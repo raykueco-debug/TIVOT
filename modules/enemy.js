@@ -158,8 +158,13 @@ function setBattleBgVideo(nm){
   v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s';
   top.style.isolation='isolate';   // 讓 z-index:-1 的影片落在 #top 的底圖之上、所有內容之下
   top.prepend(v);
-  v.onloadeddata=()=>{ if(battleVid!==v) return; v.style.opacity='1'; const p=v.play(); if(p && p.catch) p.catch(()=>{}); };
-  v.onerror=()=>{ if(battleVid===v) stopBattleBgVideo(); };
+  v.onloadeddata=()=>{ if(battleVid!==v) return; v.style.opacity='1'; v.dataset.ok='1'; const p=v.play(); if(p && p.catch) p.catch(()=>{}); };
+  /* 播不起來的退路（11-29，同 story 的 vidFail）：-3144 起會動的戰鬥背景不墊靜態圖 —— 影片出不來（iPhone 低耗電擋自動播放、載不到）
+     就把靜態背景掛回 #top（只在失敗時；正常能播照舊不墊）。 */
+  const fail=()=>{ if(battleVid!==v) return; stopBattleBgVideo(); const t=$('top'); if(t && nm) t.style.backgroundImage='url("'+story.bgUrl(nm)+'")';
+    console.warn('[battle-bg] 背景影片播不起來，改掛靜態背景：'+nm); };
+  v.onerror=fail;
+  setTimeout(()=>{ if(battleVid===v && !v.dataset.ok) fail(); }, 4000);
   v.src=src;
 }
 function windupSe(key, ms, alive, fit){ if(!key) return; const go=()=>{ if(!alive || alive()){ if(fit) SFX.playFit(asset(key), sfxGain(key), fit); else SFX.play(asset(key), sfxGain(key)); } };   // fit＝保持音高的時間伸縮 {from,to,dur}（`windupFit`，ver -2692）

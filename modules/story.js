@@ -2467,6 +2467,7 @@ let bgAnimOn=null;
 let bgSizeHook=null;
 export function setBgSizeHook(fn){ bgSizeHook=fn; }
 const BG_FX_FRAME_MS=33;   // 程式層的格率上限（手機發熱，鐵律 12）
+const BG_VID_FAIL_MS=4000; // 背景影片幾秒還畫不出第一格＝當它播不起來，改畫靜態背景（11-29）
 function bgStemOf(src){
   const p=String(src||'').split('?')[0];
   let f=p.slice(p.lastIndexOf('/')+1); try{ f=decodeURIComponent(f); }catch(_){}
@@ -2534,11 +2535,20 @@ function playBgAnim(img, src, video, fxSpec){
              raf:0, vfc:0, shown:false, t0:performance.now(), last:0, hid:false, base:null, fxFailed:false, sig:'' };
   bgAnimOn=on;
   /* 程式層的地面＝那一張靜態背景（沒有影片、spec 也沒給 base 時）：自己載進記憶體當素材，不貼到 `#storyBg` 上（11-28）。 */
-  if(fxSpec && !video && !fxSpec.base){
-    const b=new Image(); b.decoding='async'; on.base=b;
-    b.onload=()=>{ if(bgAnimOn===on && bgSizeHook && b.naturalWidth) try{ bgSizeHook(src, b.naturalWidth, b.naturalHeight); }catch(_){} };
-    b.src=/[\/]/.test(src) ? src : imgSrc(src);
-  }
+  const loadBase=()=>{ if(on.base) return; const b=new Image(); b.decoding='async'; on.base=b;
+    b.onload=()=>{ if(bgAnimOn!==on) return; if(bgSizeHook && b.naturalWidth) try{ bgSizeHook(src, b.naturalWidth, b.naturalHeight); }catch(_){} on.sig=''; };
+    b.src=/[\/]/.test(src) ? src : imgSrc(src); };
+  if(fxSpec && !video && !fxSpec.base) loadBase();
+  /* ══ 影片播不起來的退路（11-29，Ray：「第一場夢境的對話劇情背景是不是不見了」）══
+     -3144 起會動的背景不墊靜態圖 —— 影片出不來（iPhone 低耗電模式擋自動播放、解碼失敗、載不到）就整片黑。
+     影片**真的失敗**（onerror，或 BG_VID_FAIL_MS 內一格都沒畫上去）才把那張靜態背景畫進畫布（fxFailed 那一條，取景沒變不重畫）。
+     正常能播的時候照舊一格靜態都不出（不跳）。 */
+  const vidFail=()=>{ if(bgAnimOn!==on || on.shown && on.v) return;
+    if(on.v){ try{ on.v.pause(); on.v.removeAttribute('src'); on.v.load(); on.v.remove(); }catch(_){} on.v=null; }
+    loadBase();                                        // 程式層也要地面（spec.base 沒給時就是這一張）
+    if(on.fx) return;                                  // 程式層照跑（來源改成地面圖）
+    on.fxFailed=true; console.warn('[bg] 背景影片播不起來，改畫靜態背景：'+src);
+    cancelAnimationFrame(on.raf); on.raf=requestAnimationFrame(loop); };
   /* 靜態圖與程式層的構圖不一樣（獅口水道）：程式層畫上去之前先藏起來，不然會先閃一張別的構圖。 */
   if(fxSpec && fxSpec.hideStatic){ on.hid=true; img.style.visibility='hidden'; }
   const loop=(now)=>{
@@ -2571,8 +2581,9 @@ function playBgAnim(img, src, video, fxSpec){
     let started=false;
     v.onloadedmetadata=()=>{ if(bgAnimOn===on && bgSizeHook && v.videoWidth) try{ bgSizeHook(src, v.videoWidth, v.videoHeight); }catch(_){} };
     v.onloadeddata=()=>{ if(bgAnimOn!==on) return; const p=v.play(); if(p && p.catch) p.catch(()=>{}); if(!started && !on.fx){ started=true; loop(); } };
-    v.onerror=()=>{ if(bgAnimOn!==on) return; try{ v.remove(); }catch(_){} on.v=null; if(!on.fx) stopBgAnim(); };   // 載不到：只剩程式層（或收掉）
+    v.onerror=()=>{ if(bgAnimOn!==on) return; vidFail(); };   // 載不到：程式層照跑；沒有程式層就退回靜態背景（11-29）
     v.src=video;
+    setTimeout(()=>{ if(bgAnimOn===on && on.v===v && !on.shown) vidFail(); }, BG_VID_FAIL_MS);
   }
   if(on.fx) loop();
 }
