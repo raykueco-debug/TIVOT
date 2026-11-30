@@ -18,7 +18,7 @@ let GM = {}; try { GM = await imp('script/group_members.js'); } catch (_) {}
 
 const DEMO_TOWNS = ['capital', 'northport', 'canyon'];
 const FLIGHT_BATTLES = ['flight_centipede', 'flight_pirate', 'flight_serpent', 'valse_pirate'];
-const BANDS = ['dawn', 'day', 'dusk', 'night', 'midnight'];
+const BANDS = ['dawn', 'day', 'dusk', 'night', 'midnight', 'dd'];   // dd＝清晨黃昏共用（story.js 的 BAND_FALL 黃昏第二順位就找它；11-30 漏收 005_kerberos_dd ⇒ 試玩包黃昏槍棺插圖退回 day）
 
 const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline_list.json'), 'utf8')).files;
 const size = {}; for (const f of list) size[f] = fs.statSync(path.join(ROOT, f)).size;
