@@ -4317,6 +4317,12 @@ function spawnPurgeStars(box){
      優先於淨化判定 —— 卡上寫了它就不會同時淨化。
    ⚠ 聲音走 `story.playSe`（音效表只有那一份，鐵律 7；它自己擋 brickcrush 疊播）。
    ⚠ 冪等：同 `enemy-purge`，overkill 期間重複叫到不會重播。 */
+/* 撤離（ENEMY_DOWN 的 `flyOut:{ms,scale}`，ver -3157）：倒地片停在最後一格之後，整張往上平移出畫面上緣、略縮小（往後飛遠）、越飛越快。
+   只動 `translate`／`scale`（不碰 transform，受擊動畫不打架）；fill:forwards 停在框外，換怪時 stopIdleLoop 把整個元素收掉。 */
+function flyOutUp(el, fo){ if(!el) return; const top=$('top'), tr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect(); if(!tr) return;
+  const k=parseFloat(el.style.scale)||1, dy=-(r.bottom - tr.top) - 20;
+  el.style.transformOrigin='50% 50%';
+  el.animate([{translate:'0 0', scale:String(k)}, {translate:`0 ${dy}px`, scale:String(k*(fo.scale||0.85))}], { duration:fo.ms||700, easing:'cubic-bezier(.55,0,.9,.45)', fill:'forwards' }); }
 let diveFor=null;   // deathFx:'dive' 演過的那一隻（冪等；換怪自然對不上）
 export function purgeEnemy(){
   const en = GAME_CONFIG.enemies[state.currentEnemyKey];
@@ -4324,7 +4330,10 @@ export function purgeEnemy(){
   /* 倒地片（ENEMY_DOWN，ver -2858）：播一次、停在最後一格（opts.hold），不淨化、不回待機；換下一隻怪時 stopIdleLoop 收掉。
      冪等：overkill 期間重複叫到不重播。片子還沒載好（回 0）就退回原本的死法。 */
   if(clipFor('down', en)){ if(downFor===state.currentEnemyKey) return;
-    if(playActionClip('down', null, { hold:true })){ downFor=state.currentEnemyKey; return; } }
+    const dc=clipFor('down', en), fo=dc.flyOut, L=clipCache[dc.dir];
+    if(playActionClip('down', fo ? el=>flyOutUp(el, fo) : null, { hold:true })){ downFor=state.currentEnemyKey;
+      /* `flyOut`（撤離，ver -3157，王座徘徊者追擊型「撤離（上）」）：片子播完接著整張往上飛出畫面上緣 ⇒ 回傳總毫秒，combat 等它飛完才閉棺 */
+      return (fo && L && L.fr) ? Math.round(L.fr.length*1000/((L.j && L.j.fps)||24)) + (fo.ms||700) : undefined; } }
   /* `deathFx:'skyfall'`（ver -2456，樹寄生石龍；Ray：「龍被擊敗是斜下墜出畫面外」）：不淨化，
      整條龍（照舊播待機動檔，沒動檔就用靜態圖）往右下斜墜平移、加速掉出畫面。冪等（掛 _falling）。 */
   if(en && en.deathFx==='skyfall'){
