@@ -1521,7 +1521,7 @@ function clipFor(kind, en){ en=en||curCard(); if(!en || en.group) return null; c
   if(kind==='hurt') return ENEMY_HURT[s] || null;   // 受擊（ver -2895）
   if(kind==='down') return ENEMY_DOWN[s] || null;   // 倒地（ver -2858）   // 點錯：有 M 用 M，沒有就借延時那一支（ver -2524）
   return ((kind==='atk'?ENEMY_ATK:ENEMY_DELAY)[s])||null; }
-function preloadActionClips(en){ for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(c && c.dir) loadClip(c.dir); if(c && c.sweep) loadClip(c.sweep); if(c && c.sweepImg) (new Image()).src=c.sweepImg; } }
+function preloadActionClips(en){ for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(c && c.dir) loadClip(c.dir); if(c && c.pre) loadClip(c.pre.dir); if(c && c.exits) Object.values(c.exits).forEach(x=>x && x.dir && loadClip(x.dir)); if(c && c.sweep) loadClip(c.sweep); if(c && c.sweepImg) (new Image()).src=c.sweepImg; } }
 function preloadDodge(en){ const S=dodgeSpec(en); if(!S) return; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ loadClip(seg.out); if(seg.back) loadClip(seg.back); } }   // sweep＝A 本體（準備動作之後那一支，-2550）
 /* 這隻怪有沒有 M（點錯）動作：點錯播的是延時那一支（ENEMY_DELAY），有它就算有 M（ver -2523）。 */
 /* ══ 只有一支攻擊動畫的怪：延時／點錯一律照攻擊的受擊特效與音效（ver -2678，Ray：「蠕蟲全攻擊受擊跟音效都一樣」「都要一樣」「只有單一攻擊動畫的怪一體適用」）══
@@ -1540,7 +1540,7 @@ function applyFar(en){ const k=farOf(en); for(const el of [$('enemyImg'), idleEl
 /* 演一次；回傳「還要幾毫秒才打到玩家」（扣血延到那一格），沒演就回 0。 */
 export function playActionClip(kind, onDone, opts){   // opts.hold：播完停在最後一格、不回待機（交給 onDone 收，ver -2546 蜈蚣的 A 準備動作）
   if(groupCard && groupCard.group && (kind==='delay' || kind==='miss')) return groupAction(kind);   // 群戰：逐人的 D／M（ver -2623）
-  const c=clipFor(kind), L=c && clipCache[c.dir]; if(!L || !L.fr) return 0;
+  const c=(opts && opts.clip) || clipFor(kind), L=c && clipCache[c.dir]; if(!L || !L.fr) return 0;   // opts.clip：指定播哪一支（ver -3167，倒地片的 pre／依方向的 exits）
   if(dodgePlaying==='parry') return 0;   // 格擋播完之前不切別的動畫（傷害照常、不演）
   if(dodgePlaying||dodgeCur) resetShift(); dodgeCur=null; dodgeBusy=false; dodgePend=null; dodgePlaying=null;   // 攻擊片接手：閃避狀態作廢（從待機重新起）
   const eImg=$('enemyImg'), r=canvasBoxInTop(eImg, L.j); if(!r) return 0;
@@ -4371,11 +4371,16 @@ export function purgeEnemy(){
   /* 倒地片（ENEMY_DOWN，ver -2858）：播一次、停在最後一格（opts.hold），不淨化、不回待機；換下一隻怪時 stopIdleLoop 收掉。
      冪等：overkill 期間重複叫到不重播。片子還沒載好（回 0）就退回原本的死法。 */
   if(clipFor('down', en)){ if(downFor===state.currentEnemyKey) return;
-    const dc=clipFor('down', en), fo=dc.flyOut, L=clipCache[dc.dir];
-    if(playActionClip('down', (fo && fo.from==null) ? el=>flyOutUp(el, fo) : null, { hold:true })){ downFor=state.currentEnemyKey;
-      /* `flyOut`（撤離，ver -3157，王座徘徊者追擊型「撤離（上）」）：片子播完接著整張往上飛出畫面上緣 ⇒ 回傳總毫秒，combat 等它飛完才閉棺 */
-      if(!(fo && L && L.fr)) return undefined; const fps=(L.j && L.j.fps)||24, fly=(fo.charge||0)+(fo.ms||700);
-      return Math.round(fo.from!=null ? Math.max(L.fr.length*1000/fps, fo.from*1000/fps + fly) : L.fr.length*1000/fps + fly); } }
+    /* 依方向挑哪一支（ver -3167，Ray：「打完怪往左走就播左 反之播右 往上就播飛」）：`exits:{L,R}` 依 state.enemyExitDir（town 開打前算好）；沒有那一支就用本體（往上飛）。
+       `pre`＝先播的那一段（「從 IDLE 微一踉嗆回到 IDLE」），播完才接撤離。片子還沒載好就跳過那一段。 */
+    const base=clipFor('down', en), dc=(base.exits && base.exits[state.enemyExitDir]) || base, pre=base.pre && clipCache[base.pre.dir] ? base.pre : null;
+    const dur=c=>{ const L=c && clipCache[c.dir]; if(!(L && L.fr)) return 0; const fps=(L.j && L.j.fps)||24, fo=c.flyOut, T=L.fr.length*1000/fps;
+      if(!fo) return T; const fly=(fo.charge||0)+(fo.ms||700); return fo.from!=null ? Math.max(T, fo.from*1000/fps+fly) : T+fly; };
+    const runExit=()=>playActionClip('down', (dc.flyOut && dc.flyOut.from==null) ? el=>flyOutUp(el, dc.flyOut) : null, { hold:true, clip:dc });
+    const ok = pre ? playActionClip('down', ()=>runExit(), { hold:true, clip:pre }) : runExit();
+    if(ok){ downFor=state.currentEnemyKey;
+      /* `flyOut`（撤離，ver -3157）：片子播完接著整張往上飛出畫面上緣 ⇒ 回傳總毫秒，combat 等它演完才閉棺 */
+      const ms=Math.round((pre ? dur(pre) : 0) + dur(dc)); return (pre || dc.flyOut || dc!==base) ? ms : undefined; } }
   /* `deathFx:'skyfall'`（ver -2456，樹寄生石龍；Ray：「龍被擊敗是斜下墜出畫面外」）：不淨化，
      整條龍（照舊播待機動檔，沒動檔就用靜態圖）往右下斜墜平移、加速掉出畫面。冪等（掛 _falling）。 */
   if(en && en.deathFx==='skyfall'){

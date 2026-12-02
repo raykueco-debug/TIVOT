@@ -1778,7 +1778,16 @@ function dragonPlaceNear(id){
    所以「進入房間的反方向」＝**繼續往玩家來的方向前進**，也就是 `pendingDir`。
    ⚠ 那個方向沒有路時怎麼辦，看 `dragonPickExit`（ver -1442 的兩階段）：
      第一階段隨機、第二階段「唯一那條路 → 往王座廳」，**不是隨機**。 */
+/* 擊退演出要先知道牠往哪邊跑（ver -3167，Ray：「打完怪往左走就播左 反之播右 往上就播飛」）：
+   開打前先 `dragonPlanFlee` 算好（含隨機），結果存著；打完的 `dragonFleeStep` 直接用那一份 ⇒ 演出的方向與地圖上的移動一定一致（鐵律 7）。 */
+let dragonPlan=null;
+function dragonPlanFlee(cameDir){ const keep=dragonNode, track={dir:null};
+  dragonFleeStepRaw(cameDir, track); const plan={ node:dragonNode, dir:track.dir }; dragonNode=keep; return plan; }
 function dragonFleeStep(cameDir){
+  if(dragonPlan){ const p=dragonPlan; dragonPlan=null; if(p.node) dragonNode=p.node; return; }
+  dragonFleeStepRaw(cameDir, null);
+}
+function dragonFleeStepRaw(cameDir, track){
   if(!dragonNode) return;
   /* ══⚠⚠ **漏斗：站在那一格就直接往目標跑**（ver -1437，Ray：「龍的移動行為
      只要踩到謁見前廳就會往王座廳跑」；-1454 加上「踩到甲冑廊就必往獅階走」）══
@@ -1794,8 +1803,8 @@ function dragonFleeStep(cameDir){
      ⚠ 真的滑不出去（整條都停不住）才停在目標上 —— 那時至少牠還在圖上。 */
   { const T=TOWNS[townId]||{}, f=(T.dragonFunnel||{})[dragonNode];
     if(f && (T.nodes||{})[f]){
+      const e=nodeNeighbors(dragonNode).find(x=>x.to===f); if(track) track.dir=e ? e.dir : 'up';
       if(dragonCanStop(f)){ dragonNode=f; return; }
-      const e=nodeNeighbors(dragonNode).find(x=>x.to===f);
       dragonNode = (e && dragonSlide(dragonNode, e.dir)) || f;
       return;
     } }
@@ -1815,7 +1824,7 @@ function dragonFleeStep(cameDir){
                                 others.length ? ns.filter(e=>e.dir===back) : []);
   for(const e of tries){
     const dest = dragonCanStop(e.to) ? e.to : dragonSlide(dragonNode, e.dir);
-    if(dest && dest!==dragonNode){ dragonNode=dest; return; }
+    if(dest && dest!==dragonNode){ dragonNode=dest; if(track) track.dir=e.dir; return; }
   }
 }
 /* ══ 超過 5 場之後：自己往王座之間走一格（玩家每動一步牠就動一步）══ */
@@ -5105,6 +5114,12 @@ export function enter(id){
          ⚠ 拔在**開演**、插在**演完** —— 中途離開（或打輸）會停在「拔掉」的狀態，
            下次走進來這一段還在（`flag` 沒記），照樣拔了再打，收尾時一起插回去。 */
       if(act && act.pullSafehouse) prog.removeFlags([safehouseFlag()]);
+      /* 追擊戰開打前先算好牠等一下往哪跑（ver -3167）⇒ 擊退演出播左／右／飛（state.enemyExitDir，enemy.purgeEnemy 讀）。
+         地圖剛把牠擺到隔壁（dragonJustPlaced）那一場不移動 ⇒ 照舊往上飛。 */
+      state.enemyExitDir=null; dragonPlan=null;
+      if(act && dragonChaseOn() && (act===DRAGON_LINES.chaseMore || DRAGON_LINES.chase.indexOf(act)>=0) && !dragonJustPlaced){
+        dragonPlan=dragonPlanFlee(backDir ? OPPOSITE[backDir] : null);
+        state.enemyExitDir = dragonPlan.dir==='left' ? 'L' : dragonPlan.dir==='right' ? 'R' : 'up'; }
       story.playAdhoc(play, ()=>{ story.clearCast();
         if(act){
           if(act.pullSafehouse) prog.addFlags([safehouseFlag()]);   // 打完插回去（見上）
