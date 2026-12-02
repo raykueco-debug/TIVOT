@@ -1070,11 +1070,14 @@ function perfectShotKind(num){
   if(pcTest==='all' && num===state.expect && state.enemyHp>0 && !state.saintMode && !state.niMode && !state.dualWield) return 'crit';   // 管理人測試：每發都爆
   if(!(num===state.expect && state.expect===state.N && state.boardClean && state.enemyHp>0)) return null;
   if(state.saintMode || state.niMode || state.dualWield || state.tutorialActive) return null;
-  const C=PC(); if(!C.mbStreak && !C.chance) return null;
+  const C=PC(); if(!C.mbStreak && !C.time) return null;
   if(C.mbStreak && (state.perfStreak|0)+1 >= C.mbStreak) return 'mb';
-  const ch = ((C.chance||{})[state.N] || 0) + charmSum('critPerfect');
+  const ch = perfectChance((Date.now()-state.boardStartTime)/1000) + charmSum('critPerfect');
   return (pcTest==='crit' || Math.random() < ch) ? 'crit' : null;
 }
+/* 完美清盤爆擊的機率（ver -3166，參數 config.tuning.perfectCrit.time）：用時 ≤ 必中秒數＝100%，之後由 hi 平滑降到 lo。 */
+export function perfectChance(sec){ const T=(PC().time)||{}, sure=(state.N||9)*(T.perCell||2/9); if(sec<=sure) return 1;
+  const x=Math.min(1, (sec-sure)/(sure*(T.win||1))), sm=x*x*(3-2*x), hi=T.hi!=null?T.hi:0.5, lo=T.lo!=null?T.lo:0.2; return lo+(hi-lo)*(1-sm); }
 function perfectSe(){ const k=PC().se; if(k){ const src=asset(k); if(src){ try{ SFX.play(src, sfxGain(k)); }catch(_){} } } }
 /* 搭檔讚聲（ver -3055）：搭檔卡 `cheerVoice`（陣列＝輪播，同 levelUpVoice 的 pickRot）；沒有搭檔或卡上沒寫就不出聲。 */
 function perfectCheer(){

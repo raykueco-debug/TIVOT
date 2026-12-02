@@ -116,7 +116,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.02-3165';
+export const VERSION = 'ver 2026.12.02-3166';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -3548,7 +3548,11 @@ export const GAME_CONFIG = {
          追加「這幾盤造成的總傷害 ×`mbPct`」；觸發後從 0 重數。中間一盤不完美歸零、換怪不歸零、換局歸零。
        搭檔讚聲在搭檔卡的 `cheerVoice`（ver -3055 接上，E／D 發動時輪播）。
        實作只有 combat 的 perfectShotKind／perfectBoardCleared 兩支（鐵律 7／8）。 */
-    perfectCrit: { chance:{ 9:0.30, 16:0.50 }, mul:3, se:'se_sniper_falcon',
+    /* 機率改看用時（ver -3166，Ray：「完美清盤最好有一個100%觸發的秒數 離該秒數越近 機率越高」「兩秒吧」「超過兩秒最高就50%」「保底要有20%」）：
+       必中秒數 T＝格數 × `perCell`（九宮格 2 秒、十六宮格 3.6 秒）；用時 ≤ T ＝ 100%；
+       超過 T：x＝(用時−T)÷(T×`win`)，機率＝`lo` + (`hi`−`lo`)×(1−smoothstep(x))（剛過 50% → 兩倍 T 以上 20%）。掛飾 critPerfect 照舊加在上面。
+       實作只有 combat.perfectChance 一支（鐵律 7）。舊的固定機率表 `chance` 已不讀。 */
+    perfectCrit: { time:{ perCell:2/9, hi:0.5, lo:0.2, win:1 }, mul:3, se:'se_sniper_falcon',
                    mbStreak:5, mbPct:0.20,
                    /* 子彈時間（ver -3048，Ray：「開槍那一瞬間有子彈時間那種時間變慢的效果」）：rate＝畫面動畫倍率、ms＝持續（子彈飛滿這段）、
                       ms 700→490（ver -3049，Ray：「子彈時間減30%」）→350（ver -3052，Ray：「子彈再飛快一點」）→400（ver -3054，Ray 定）；子彈飛滿這段，所以也就是子彈時間的長度、zoom＝拉近、se（＋可選 seMod 變調）＝子彈時間音（Ray 11-26：「用 holybeam」—— 專案裡沒有這個檔名，暫用 se_enemy_holyburst，待確認）、duckBgm＝期間壓低 BGM。 */
