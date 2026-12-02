@@ -236,3 +236,4 @@ Ray：「可交件 colossus_A_AB_cut／saint_inspector_A_AB_cut／stag_rot_A_AB_
 
 - **王座徘徊者追擊型 D＝甩尾＝`mon_dragon_v1_shackled_delay_v1`**（12-02 ver -3168，Ray：「dragon_chase_kling40_tail_cut D接上」）：Kling 4.0 首尾 A，Ray 剪 21 格、24fps；`ENEMY_DELAY` 已登記，第 3 格尾巴掃滿畫面＝打到；受擊＝卡上 `hitFx.delay:'dragon_tail'`（鈍擊衝擊環＋em_smack）。首尾都是 A，不另做 R。連帶：這隻有了自己的 D 片 ⇒ `singleAttackAnim` 不再成立，延時照卡上的 delay 受擊。
 - **王座徘徊者追擊型 擊敗＝先原地踉蹌 `mon_dragon_v1_shackled_stagger_v1` 再接撤離**（12-02 ver -3169，Ray：「dragon_chase_stagger2_ABBA_cut 被擊敗時播這個 播完接各R」；用 20:27 的 `_cut_2`）：Wan A→B（伏低側傾、頭垂）＋B→A，Ray 剪 23 格（含停格展開 28 格），從 720 寬原始輸出重抽。已接在 `ENEMY_DOWN.mon_dragon_v1_shackled.pre`；撤離方向照龍在地圖上真的要逃的那一格（town 開打前算好 `state.enemyExitDir`）：右＝`exitR_v1`、其餘＝`exit_v2` 往上飛（往左那支重跑中）。
+- **王座徘徊者追擊型 踉蹌往左撤離＝`mon_dragon_v1_shackled_exitL_v2`**（12-02 ver -3171，Ray 剪 `dragon_chase_kling40_exitL3_cut` 44 格、原片第 35～120 格）：Kling 4.0 第三版（首幀縮 0.72、鏡頭不推近，整段離上緣 ≥60px）。已接在 `ENEMY_DOWN.mon_dragon_v1_shackled.exits.L`。`exitL_v1`（未剪整支）已不用。
