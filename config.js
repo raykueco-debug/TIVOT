@@ -45,6 +45,7 @@ export const HITFX = {
   dragon_rush: { base:'rush', se:'se_enemy_roardeer', wipe:true, ms:2520 },   /* ms＝模糊與速度線撐多久＝吼的長度（se_enemy_roardeer 2.52 秒，ffprobe） */   // 王座徘徊者追擊型 M＝吼（ver -3162，Ray：「M不是咬 是吼」「效果是模糊速度線 會把當前盤面清空」）：模糊＋放射速度線＋龍吼（同這隻出場的吼 se_enemy_roardeer），打中把當前盤面清空
   blood:  { base:'blood',  se:'em_smack'  },
   blunt:  { base:'blunt',  se:'em_smack'  },
+  dragon_tail: { base:'blunt', se:'em_smack' },   // 王座徘徊者甩尾（ver -3168）：尾巴橫掃是鈍擊，不見爪痕 —— 衝擊環＋悶響
   censer_crash: { base:'blunt', se:'se_crash_rocks' },
   hound_maul:   { base:'claw', se:'em_slash', count:3, scale:1.35 },   // 餓獸撲咬（ver -2707，Ray：「爪痕跟爪擊音呢」：打擊格放三道爪痕＋揮砍音；起手吼 windupSe 照舊）。-2661 的「打擊格不另響」已推翻
   bell_claw:    { base:'claw', se:'em_slash', count:1 },   // 鐘殼蟲揮鉗（ver -2663，Ray：「slash 保留 跟隨動作三下」）：單爪痕＋揮砍音，跟著 strikes 三下各一次；嘶鳴另走 ENEMY_ATK 的 `windupSe`
@@ -116,7 +117,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.02-3167';
+export const VERSION = 'ver 2026.12.02-3168';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6110,6 +6111,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_flap_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:48, type:'rubble', se:'se_rockimpact' }] },   // M＝大力振翅（81 格），下拍到底噴瓦礫（ver -2525）
 };
 export const ENEMY_DELAY = {
+  mon_dragon_v1_shackled: { dir:'resources/enemy/anim/mon_dragon_v1_shackled_delay_v1/', hit:3 },   // 王座徘徊者追擊型 D＝甩尾（12-02 ver -3168，Ray：「dragon_chase_kling40_tail_cut D接上」）：Kling 4.0 首尾 A，Ray 剪 21 格；第 3 格尾巴橫掃滿畫面＝打到；首尾都是 A，不另做 R
 mon_bellfounder: { dir:'resources/enemy/anim/mon_bellfounder_atk_v1/', hit:7 },   // ver -2944 Ray 剪的 tomb3_bellfounder_A_AB_cut（8 格）＋ R 原片倒放留 1/3
 mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 },   // ver -2943 Ray 剪的 tomb3_pallid_stag_A_AB_cut（5 格）＋ R 原片倒放留 1/3
   mon_choir_organ: { dir:'resources/enemy/anim/mon_choir_organ_atk_v1/', hit:6, near:1.45, nearIn:120, nearHold:220, nearOut:120, nearSteps:2, nearOrigin:'50% 98%' },   // ver -2943 Ray：「位移要貼地不要浮空」→ 以腳底為軸；-2942 Ray：「風琴攻擊要位移拉近」（同雙頭骷髏犬）；-2941 Ray 剪的 tomb3_choir_organ_A_AB_cut（7 格）＋ R 原片倒放留 1/3
