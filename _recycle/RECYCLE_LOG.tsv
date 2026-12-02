@@ -3640,3 +3640,5 @@ when	from	to	reason
 20261126-225716	resources/audio/vo/vo_sorana_cheer6B.m4a	_recycle/resources/audio/vo/vo_sorana_cheer6B.m4a	讚聲 B 版命名撞到 A 版第二次（Windows 不分大小寫），改用 cheerB<n> 重出
 20261127-201017	resources/audio/vo/vo_cecilie_cheer2.m4a	_recycle/resources/audio/vo/vo_cecilie_cheer2.m4a	Ray 11-27：剪掉開頭第一聲哼（換成剪後版）
 20261127-201017	resources/audio/vo/vo_cecilie_cheerB2.m4a	_recycle/resources/audio/vo/vo_cecilie_cheerB2.m4a	Ray 11-27：剪掉開頭第一聲哼（換成剪後版）
+20261202-162053	_chk_crossclip_test	_recycle/_chk_crossclip_test	chk 跨片貼上功能的測試輸出（Ray 12-02 同意丟回收）
+20261202-185833	resources/enemy/anim/mon_dragon_v1_shackled_exit_v1	_recycle/resources/enemy/anim/mon_dragon_v1_shackled_exit_v1	12-02 撤離(上) 低解析第一版（480 寬重抽前），自己剛產的、未 commit

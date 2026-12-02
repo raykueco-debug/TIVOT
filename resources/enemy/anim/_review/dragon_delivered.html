@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><title>王座徘徊者：已交件動畫一覽（12-02）</title>
+<style>
+html,body{height:100%;margin:0}
+body{background:#1b1c22;color:#ddd;font-family:"Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:6px 12px;font-size:13px;line-height:1.5;flex:0 0 auto}
+header b{font-size:16px}
+.k{color:#f0d070}.n{color:#f08080}
+main{flex:1 1 auto;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr;gap:8px;padding:0 10px 8px;min-height:0}
+figure{margin:0;display:flex;flex-direction:column;min-height:0;min-width:0;background:#24252d;border-radius:6px;padding:5px}
+.pic{flex:1 1 auto;min-height:0;background:repeating-conic-gradient(#3a3b44 0 25%,#2c2d35 0 50%) 0 0/18px 18px;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pic img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+figcaption{font-size:12px;color:#ccc;padding-top:3px;line-height:1.4}
+figcaption b{color:#fff}
+.tag{display:inline-block;font-size:11px;padding:0 5px;border-radius:3px;margin-right:4px}
+.g{background:#2f5d3a;color:#bfe8c8}.a{background:#2f4566;color:#bcd2f0}.x{background:#5a4a2a;color:#f0dca8}
+</style>
+<header>
+<b>王座徘徊者：已交件、已接進遊戲的動畫</b>（全部在 <code>resources/enemy/anim/</code>，設定在 config.js 的 ENEMY_IDLE／ENEMY_ATK）<br>
+<span class="k">地面兩型＝敵人副理</span>・空戰型態＝空戰副理・<span class="n">還沒交：王座型攻擊、王座型新 A 待機（dragon_throne_idle_v2 在 chk 等剪）、Wan 兩批（A↔B 8 段、E、爬行）</span>
+</header>
+<main id="m"></main>
+<script>
+const L=[
+ ['mon_dragon_v1_shackled_idle_v2','g','追擊型（拘束態）待機','12 格 4fps 循環・舊的'],
+ ['mon_dragon_v1_shackled_atk_v2','g','追擊型 攻擊','12-02 Kling 4.0 爪擊→左右後撤→歸位・39 格 24fps・hit 第 1 格'],
+ ['mon_dragon_v1_shackled_exit_v1','g','追擊型 撤離（上）','12-02 Wan E_AB＋E_BC 20 格・程式接著往上飛出（引擎還沒接）'],
+ ['mon_dragon_v1_unsealed_idle_v2','g','王座型（解放態）待機','12 格 4fps 循環・<span style="color:#f08080">舊 A</span>（新 A 還沒換進遊戲）'],
+ ['mon_dragon_throne_awakened_idle_v2','x','覺醒 待機','v1 草稿立繪・目前沒有戰鬥用到'],
+ ['mon_dragon_throne_roar_idle_v2','x','咆哮 待機','v1 草稿立繪・目前沒有戰鬥用到'],
+ ['mon_dragon_v1_flight_idle_v2','a','第三型態 正面飛行 待機','空戰副理'],
+ ['mon_dragon_v1_flight_side_idle_v1','a','第三型態 側面飛行 待機','空戰副理・68 格 24fps'],
+ ['mon_dragon_v1_ascendant_idle_v2','a','第四型態 立姿 待機','空戰副理'],
+];
+const m=document.getElementById('m');
+L.forEach(([d,c,t,s])=>{
+ const f=document.createElement('figure');
+ f.innerHTML=`<div class="pic"><img></div><figcaption><span class="tag ${c}">${c==='g'?'地面':c==='a'?'空戰':'未使用'}</span><b>${t}</b>　${s}<br><span style="color:#888">${d}</span></figcaption>`;
+ m.appendChild(f);
+ const img=f.querySelector('img');
+ fetch(`../${d}/anim.json`).then(r=>r.json()).then(a=>{
+  const fr=[...Array(a.frames).keys()].map(i=>{const im=new Image();im.src=`../${d}/frame_${String(i).padStart(2,'0')}.webp`;return im});
+  let i=0,wait=0;const ms=1000/(a.fps||24);
+  setInterval(()=>{
+   if(wait>0){wait-=ms;return}
+   img.src=fr[i].src;i++;
+   if(i>=fr.length){i=0;if(!a.loop)wait=900}
+  },ms);
+ });
+});
+</script>
