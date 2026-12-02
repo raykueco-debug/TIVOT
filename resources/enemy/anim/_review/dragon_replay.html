@@ -1,0 +1,77 @@
+<!doctype html><meta charset="utf-8"><title>王座徘徊者追擊型：攻擊／撤離 重播</title>
+<style>
+html,body{height:100%;margin:0}
+body{background:#1b1c22;color:#ddd;font-family:"Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:6px 12px;font-size:13px;line-height:1.55}
+header b{font-size:16px}.k{color:#f0d070}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px 10px;min-height:0}
+section{display:flex;flex-direction:column;background:#24252d;border-radius:6px;padding:6px;min-height:0}
+.stage{flex:1;position:relative;overflow:hidden;background:repeating-conic-gradient(#3a3b44 0 25%,#2c2d35 0 50%) 0 0/18px 18px;border-radius:4px}
+.stage img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-width:100%;max-height:100%}
+.flash{position:absolute;inset:0;background:#f33;opacity:0;pointer-events:none}
+.bar{display:flex;gap:6px;align-items:center;padding-top:5px;font-size:13px;flex-wrap:wrap}
+button{background:#3a3d4a;color:#eee;border:1px solid #556;border-radius:4px;padding:3px 9px;cursor:pointer;font-size:13px}
+.f{font:bold 15px monospace;color:#fff;min-width:110px}
+.strip{display:flex;gap:2px;overflow-x:auto;padding-top:4px}
+.strip span{flex:0 0 auto;width:22px;height:18px;font:11px monospace;display:flex;align-items:center;justify-content:center;background:#333;border-radius:2px;cursor:pointer}
+.strip span.cur{background:#fc6;color:#000}.strip span.hit{outline:2px solid #f44}
+</style>
+<header>
+<b>王座徘徊者追擊型：攻擊（Kling 39 格）／撤離（20 格＋程式飛出）重播</b><br>
+<span class="k">攻擊</span>：紅框＝目前設定的「打到」格（現在只有第 1 格，扣一次血）。<b>點下面的格號可以加／拿掉打到格</b>（2 HITS 就點兩格），閃紅＝那一格扣血。定好把格號告訴我。<br>
+空白＝播放/暫停　←→＝逐格　速度鈕可放慢。撤離那一格會照遊戲裡的參數演「蓄力一下 → 迅速上飛」。
+</header>
+<main>
+<section>
+ <div class="stage" id="sA"><img id="iA"><div class="flash" id="fA"></div></div>
+ <div class="bar"><button data-p="A">▶/❚❚</button><button data-s="A" data-d="-1">◀</button><button data-s="A" data-d="1">▶|</button>
+  速度 <button data-r="1">1×</button><button data-r="0.5">½×</button><button data-r="0.25">¼×</button>
+  <span class="f" id="nA"></span><span id="hA" style="color:#f88"></span></div>
+ <div class="strip" id="tA"></div>
+</section>
+<section>
+ <div class="stage" id="sB"><img id="iB"></div>
+ <div class="bar"><button data-p="B">▶/❚❚</button><span class="f" id="nB"></span>
+  蓄力 <input id="ch" type="number" value="260" step="20" style="width:60px">ms　下沉 <input id="dp" type="number" value="0.05" step="0.01" style="width:55px">　上飛 <input id="ms" type="number" value="340" step="20" style="width:60px">ms</div>
+</section>
+</main>
+<script>
+if(location.hash==='#exit'){ document.querySelector('main').style.gridTemplateColumns='1fr'; document.querySelector('main section').style.display='none'; }
+const rate={v:1};
+function clip(id, dir, opt){
+ const C={i:0,play:true,fr:[],hits:new Set(opt.hits||[]),fps:24};
+ const img=document.getElementById('i'+id), num=document.getElementById('n'+id);
+ return fetch(dir+'anim.json').then(r=>r.json()).then(j=>{
+  C.fps=j.fps||24; C.fr=[...Array(j.frames).keys()].map(k=>{const im=new Image();im.src=dir+'frame_'+String(k).padStart(2,'0')+'.webp';return im});
+  C.show=()=>{img.src=C.fr[C.i].src;num.textContent=`第 ${C.i} 格 / ${C.fr.length-1}`;opt.onShow&&opt.onShow(C)};
+  let wait=0;
+  C.tick=()=>{ if(!C.play) return; if(wait>0){wait--;return} C.i++; if(C.i>=C.fr.length){ C.i=0; if(opt.onEnd){ wait=opt.onEnd(C)||0; } else wait=Math.round(C.fps*0.6);} C.show(); };
+  C.show(); return C; });
+}
+let A,B;
+const tA=document.getElementById('tA'), hA=document.getElementById('hA'), fA=document.getElementById('fA');
+function hitText(){ hA.textContent='打到格：'+[...A.hits].sort((a,b)=>a-b).join('、'); }
+clip('A','../mon_dragon_v1_shackled_atk_v2/',{hits:[1],onShow:C=>{
+  [...tA.children].forEach((s,k)=>{s.classList.toggle('cur',k===C.i);s.classList.toggle('hit',C.hits.has(k))});
+  if(C.hits.has(C.i)&&C.play){fA.style.transition='none';fA.style.opacity=.35;requestAnimationFrame(()=>{fA.style.transition='opacity .25s';fA.style.opacity=0})}
+}}).then(c=>{A=c; for(let k=0;k<A.fr.length;k++){const s=document.createElement('span');s.textContent=k;s.onclick=()=>{A.hits.has(k)?A.hits.delete(k):A.hits.add(k);hitText();A.show()};s.ondblclick=()=>{A.i=k;A.play=false;A.show()};tA.appendChild(s)} hitText(); A.show();});
+const iB=document.getElementById('iB');
+clip('B','../mon_dragon_v1_shackled_exit_v1/',{onEnd:C=>{
+  // 照 enemy.flyOutUp：播完停在最後一格 → 蓄力（下沉＋壓扁）→ 迅速上飛出框
+  C.i=C.fr.length-1; C.show();
+  const ch=+document.getElementById('ch').value, ms=+document.getElementById('ms').value, dip=+document.getElementById('dp').value;
+  const H=iB.parentElement.clientHeight, r=iB.getBoundingClientRect(), pr=iB.parentElement.getBoundingClientRect(), dy=-(r.bottom-pr.top)-20, T=ch+ms, c1=ch/T, d=r.height*dip;
+  const an=iB.animate([{translate:'0 0',scale:'1',offset:0,easing:'cubic-bezier(.3,.6,.4,1)'},
+    ...(ch?[{translate:`0 ${d}px`,scale:'1.03 0.95',offset:c1*0.6,easing:'linear'},{translate:`0 ${d}px`,scale:'1.03 0.95',offset:c1,easing:'cubic-bezier(.2,.9,.3,1)'}]:[]),
+    {translate:`0 ${dy}px`,scale:'0.85',offset:1}],{duration:T/rate.v,fill:'forwards'});
+  C.play=false; an.onfinish=()=>setTimeout(()=>{an.cancel();C.i=0;C.show();C.play=true},700);
+  return 0; }}).then(c=>B=c);
+let acc=0,lastT=performance.now();
+(function loop(now){ const dt=now-lastT; lastT=now; acc+=dt*rate.v; while(acc>=1000/24){acc-=1000/24; A&&A.tick(); B&&B.tick();} requestAnimationFrame(loop); })(performance.now());
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const C=b.dataset.p==='A'?A:B;C.play=!C.play});
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{A.play=false;A.i=(A.i+(+b.dataset.d)+A.fr.length)%A.fr.length;A.show()});
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>rate.v=+b.dataset.r);
+document.addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return;
+ if(e.key===' '){e.preventDefault();A.play=!A.play}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){A.play=false;A.i=(A.i+(e.key==='ArrowRight'?1:-1)+A.fr.length)%A.fr.length;A.show()} });
+</script>

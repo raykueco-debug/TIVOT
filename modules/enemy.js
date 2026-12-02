@@ -4322,7 +4322,13 @@ function spawnPurgeStars(box){
 function flyOutUp(el, fo){ if(!el) return; const top=$('top'), tr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect(); if(!tr) return;
   const k=parseFloat(el.style.scale)||1, dy=-(r.bottom - tr.top) - 20;
   el.style.transformOrigin='50% 50%';
-  el.animate([{translate:'0 0', scale:String(k)}, {translate:`0 ${dy}px`, scale:String(k*(fo.scale||0.85))}], { duration:fo.ms||700, easing:'cubic-bezier(.55,0,.9,.45)', fill:'forwards' }); }
+  /* 蓄力（ver -3158，Ray：「撤離有點假 要蓄力一下 迅速上飛」）：先往下沉一點、壓扁一點停住（charge 毫秒），再一口氣彈上去出框（ms 毫秒、前段就很快） */
+  const ch=fo.charge||0, T=ch+(fo.ms||700), c1=ch/T, dip=r.height*(fo.dip||0);
+  el.animate([
+    {translate:'0 0', scale:String(k), offset:0, easing: ch ? 'cubic-bezier(.3,.6,.4,1)' : 'cubic-bezier(.2,.9,.3,1)'},   /* 不蓄力＝直接用上飛那條曲線（ver -3158，Ray：「不蓄力了 直接用那個速度飛出」） */
+    ...(ch ? [{translate:`0 ${dip}px`, scale:`${k*1.03} ${k*0.95}`, offset:c1*0.6, easing:'linear'},
+              {translate:`0 ${dip}px`, scale:`${k*1.03} ${k*0.95}`, offset:c1, easing:'cubic-bezier(.2,.9,.3,1)'}] : []),
+    {translate:`0 ${dy}px`, scale:String(k*(fo.scale||0.85)), offset:1}], { duration:T, fill:'forwards' }); }
 let diveFor=null;   // deathFx:'dive' 演過的那一隻（冪等；換怪自然對不上）
 export function purgeEnemy(){
   const en = GAME_CONFIG.enemies[state.currentEnemyKey];
@@ -4333,7 +4339,7 @@ export function purgeEnemy(){
     const dc=clipFor('down', en), fo=dc.flyOut, L=clipCache[dc.dir];
     if(playActionClip('down', fo ? el=>flyOutUp(el, fo) : null, { hold:true })){ downFor=state.currentEnemyKey;
       /* `flyOut`（撤離，ver -3157，王座徘徊者追擊型「撤離（上）」）：片子播完接著整張往上飛出畫面上緣 ⇒ 回傳總毫秒，combat 等它飛完才閉棺 */
-      return (fo && L && L.fr) ? Math.round(L.fr.length*1000/((L.j && L.j.fps)||24)) + (fo.ms||700) : undefined; } }
+      return (fo && L && L.fr) ? Math.round(L.fr.length*1000/((L.j && L.j.fps)||24)) + (fo.charge||0) + (fo.ms||700) : undefined; } }
   /* `deathFx:'skyfall'`（ver -2456，樹寄生石龍；Ray：「龍被擊敗是斜下墜出畫面外」）：不淨化，
      整條龍（照舊播待機動檔，沒動檔就用靜態圖）往右下斜墜平移、加速掉出畫面。冪等（掛 _falling）。 */
   if(en && en.deathFx==='skyfall'){
