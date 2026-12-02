@@ -230,4 +230,4 @@ Ray：「可交件 colossus_A_AB_cut／saint_inspector_A_AB_cut／stag_rot_A_AB_
   · 什麼時候播：取代這兩型原本「被打退／變身」那一刻的收場（兩型都是 `kind:'multi'` 沒有淨化）—— 接在哪個事件請程式端依現有的 morph／退場流程判，不確定問 Ray。
 - **王座徘徊者 左右爬行**（同日，Ray：「往左爬行往右爬行 要有一點點踉嗆」；只做追擊型）。Wan 跑**原地爬行的循環**（首尾同一格，不倒放不來回），**位移由程式水平平移**；往右＝往左那一支**水平翻轉**（Ray 照方案准；鎖鏈會換邊）。交件時補檔名與每秒位移量建議。
 
-- **王座徘徊者追擊型 攻擊＝`mon_dragon_v1_shackled_atk_v2`**（12-02 交件，Ray：「dragon_chase_kling40_v1_cut 交件」）：Kling 4.0 首尾幀同一張 A（爪擊揮向鏡頭 → 左右後撤 → 歸位），Ray 在 animechk 剪 39 格、24fps、不停格；**一段演完含收回，不另做 R**。打到＝第 1 格（開頭就是爪子揮到鏡頭前）。畫面很寬：box `[-853,0,2731,1536]`（立繪畫布 1024×1536），出框是 Ray 准的。已登記在 `config.js` 的 `ENEMY_ATK.mon_dragon_v1_shackled`。舊的 `_atk_v1` 已退件移到 `_originals/enemy/anim_rejected/`。
+- **王座徘徊者追擊型 攻擊＝`mon_dragon_v1_shackled_atk_v2`**（12-02 交件，Ray：「dragon_chase_kling40_v1_cut 交件」）：Kling 4.0 首尾幀同一張 A（爪擊揮向鏡頭 → 左右後撤 → 歸位），Ray 在 animechk 剪 39 格、24fps、不停格；**一段演完含收回，不另做 R**。打到＝**兩下**（-3161 Ray：「A有2 hits」）：`strikes:[1,11]`、`hitFx:'claw'` —— 第 1 格第一爪補爪痕＋音，第 11 格第二爪扣血。畫面很寬：box `[-853,0,2731,1536]`（立繪畫布 1024×1536），出框是 Ray 准的。已登記在 `config.js` 的 `ENEMY_ATK.mon_dragon_v1_shackled`。舊的 `_atk_v1` 已退件移到 `_originals/enemy/anim_rejected/`。

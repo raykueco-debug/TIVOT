@@ -51,7 +51,7 @@ function clip(id, dir, opt){
 let A,B;
 const tA=document.getElementById('tA'), hA=document.getElementById('hA'), fA=document.getElementById('fA');
 function hitText(){ hA.textContent='打到格：'+[...A.hits].sort((a,b)=>a-b).join('、'); }
-clip('A','../mon_dragon_v1_shackled_atk_v2/',{hits:[1],onShow:C=>{
+clip('A','../mon_dragon_v1_shackled_atk_v2/',{hits:[1,11],onShow:C=>{
   [...tA.children].forEach((s,k)=>{s.classList.toggle('cur',k===C.i);s.classList.toggle('hit',C.hits.has(k))});
   if(C.hits.has(C.i)&&C.play){fA.style.transition='none';fA.style.opacity=.35;requestAnimationFrame(()=>{fA.style.transition='opacity .25s';fA.style.opacity=0})}
 }}).then(c=>{A=c; for(let k=0;k<A.fr.length;k++){const s=document.createElement('span');s.textContent=k;s.onclick=()=>{A.hits.has(k)?A.hits.delete(k):A.hits.add(k);hitText();A.show()};s.ondblclick=()=>{A.i=k;A.play=false;A.show()};tA.appendChild(s)} hitText(); A.show();});
