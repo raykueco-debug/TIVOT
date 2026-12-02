@@ -56,7 +56,7 @@ clip('A','../mon_dragon_v1_shackled_atk_v2/',{hits:[1],onShow:C=>{
   if(C.hits.has(C.i)&&C.play){fA.style.transition='none';fA.style.opacity=.35;requestAnimationFrame(()=>{fA.style.transition='opacity .25s';fA.style.opacity=0})}
 }}).then(c=>{A=c; for(let k=0;k<A.fr.length;k++){const s=document.createElement('span');s.textContent=k;s.onclick=()=>{A.hits.has(k)?A.hits.delete(k):A.hits.add(k);hitText();A.show()};s.ondblclick=()=>{A.i=k;A.play=false;A.show()};tA.appendChild(s)} hitText(); A.show();});
 const iB=document.getElementById('iB');
-clip('B','../mon_dragon_v1_shackled_exit_v1/',{onEnd:C=>{
+clip('B','../mon_dragon_v1_shackled_exit_v2/',{onEnd:C=>{
   // 照 enemy.flyOutUp：播完停在最後一格 → 蓄力（下沉＋壓扁）→ 迅速上飛出框
   C.i=C.fr.length-1; C.show();
   const ch=+document.getElementById('ch').value, ms=+document.getElementById('ms').value, dip=+document.getElementById('dp').value;
