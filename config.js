@@ -116,7 +116,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.02-3164';
+export const VERSION = 'ver 2026.12.02-3165';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6067,7 +6067,7 @@ export const ENEMY_DODGE = {
 /* ══ 點錯（M）的動作（ver -2524，Ray 的 IADMR：A 攻擊／D 延時／M 點錯）══ 沒寫的怪點錯照舊播 ENEMY_DELAY 那一支。
    鑰匙同 ENEMY_ATK（立繪檔名）。 */
 export const ENEMY_MISS = {
-  mon_dragon_v1_shackled: { dir:'resources/enemy/anim/mon_dragon_v1_shackled_miss_v2/', hit:6, loopSeg:{ from:5, to:11, ms:2520 } },   /* -3164 Ray：「m的r從27格倒放回i」＝吼完接原片第 27 格倒放回第 0 格（抽半：27,25…1,0，15 格），第 12 格起 */   /* -3163 Ray：「42~48格要loop到音效播完 不要移近」＝剪後第 5～11 格（原片 42～48）循環到吼完 */   // 王座徘徊者追擊型 M＝吼（12-02，Ray：「M不是咬 是吼」；片子是 dragon_chase_bite_A_AB_cut_2 12 格，第 6 格嘴張到最大衝到鏡頭前＝吼到；受擊＝卡上 hitFx.wrong 的 dragon_rush：模糊速度線＋清盤）
+  mon_dragon_v1_shackled: { dir:'resources/enemy/anim/mon_dragon_v1_shackled_miss_v3/', hit:6, loopSeg:{ from:5, to:11, ms:2520 } },   /* -3164 Ray：「m的r從27格倒放回i」＝吼完接原片第 27 格倒放回第 0 格（抽半：27,25…1,0，15 格），第 12 格起；-3165 Ray：「吼叫不要放大敵人」→ 選 B＝每格縮掉一半的「變大量」（份量比的 1/4 次方，腳底對齊中立）＝miss_v3 */   /* -3163 Ray：「42~48格要loop到音效播完 不要移近」＝剪後第 5～11 格（原片 42～48）循環到吼完 */   // 王座徘徊者追擊型 M＝吼（12-02，Ray：「M不是咬 是吼」；片子是 dragon_chase_bite_A_AB_cut_2 12 格，第 6 格嘴張到最大衝到鏡頭前＝吼到；受擊＝卡上 hitFx.wrong 的 dragon_rush：模糊速度線＋清盤）
   mon_saint_temperance: { dir:'resources/enemy/anim/mon_saint_temperance_split_v1/', hit:12 },   // 節制者 點錯＝分離出蠟化人形（ver -2980，Ray：「節制者的點錯是 SPAWN 怪」；第 12 格分離怪成形＝敵人卡 missSpawn 生怪、HP+100、先吃傷害）
 mon_bellfounder: { dir:'resources/enemy/anim/mon_bellfounder_atk_v1/', hit:7 },   // ver -2944 Ray 剪的 tomb3_bellfounder_A_AB_cut（8 格）＋ R 原片倒放留 1/3
 mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 },   // ver -2943 Ray 剪的 tomb3_pallid_stag_A_AB_cut（5 格）＋ R 原片倒放留 1/3
