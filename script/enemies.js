@@ -3693,7 +3693,7 @@ export const ENEMIES = {
       /* ══⚠⚠ **追擊戰只有爪擊跟咬擊**（ver -1351，Ray 指定）══ 沒有放光
          （那是空中戰限定），也不加別的花樣 —— 正好就是從 `sf_tiger` 照抄過來的
          這三格：延時一道爪、點錯咬一口、主動攻擊三爪。 */
-      hitFx:{ delay:'claw1', wrong:'bite', assault:'claw' },
+      hitFx:{ delay:'claw1', wrong:'dragon_rush', assault:'claw' },   // wrong：ver -3162 Ray「M 效果是模糊速度線 會把當前盤面清空」
       loot:[],
     },
     /* ② 王座廳決戰 —— 數值＝`ruins_saint_temperance`（節制者）逐格照抄。 */

@@ -1666,7 +1666,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
        它發佈的 `state.lastAssaultUlt`；擋一半（block）也是同一顆圈，所以一起吃。
      ⚠ 卡上沒寫 `hitFx.ult` ＝ **退回 assault**（見 enemy.showHitFx）——
        六十張卡不必為了這一版全部補一格。 */
-  const fxKind = (kind==='delay' || kind==='wrong') ? (enemy.singleAttackAnim() ? 'assault' : kind)   // 只有一支攻擊動畫的怪：延時／點錯照攻擊那一套（ver -2678）
+  const fxKind = (kind==='delay' || kind==='wrong') ? (enemy.singleAttackAnim(kind) ? 'assault' : kind)   // 只有一支攻擊動畫的怪：延時／點錯照攻擊那一套（ver -2678）
                : (state.lastAssaultUlt ? 'ult' : 'assault');
   /* 這一擊的震動力道（ver -3007）：卡上 `hitShake:{assault|block|delay|wrong:'heavy'}`（空賊船的砲擊），沒寫＝一般。 */
   const _shk = (((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).hitShake||{})[kind] || null;

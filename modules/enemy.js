@@ -250,6 +250,17 @@ export function playFx(name){
 }
 /* 名字打錯只唸一次（同 story.js 的 `missingExpr`：一行 console，不要洗版）。 */
 const warnedFx = new Set();
+/* 放射速度線（ver -3162）：敵窗（#top）中心往四邊炸散的白線、0.36 秒淡掉。畫法同子彈時間的 btfx（combat.btFxStart 打到那一刻的散開），這裡只要散開那一段。 */
+function spawnRushLines(fx){ const top=$('top'); if(!top) return; const W=top.clientWidth, H=top.clientHeight, dpr=Math.min(2, devicePixelRatio||1);
+  const box=document.createElement('div'); box.className='btfx'; const cv=document.createElement('canvas'); cv.width=W*dpr; cv.height=H*dpr; box.appendChild(cv); top.appendChild(box);
+  const cx=cv.getContext('2d'); cx.scale(dpr,dpr); const R=Math.hypot(W,H)/2, ms=(fx && fx.ms)||360;
+  const LN=Array.from({length:(fx && fx.n)||80},()=>({ a:Math.random()*6.283, r0:0.12+Math.random()*0.3, len:0.25+Math.random()*0.45, w:0.8+Math.random()*2.6 }));
+  const t0=performance.now(); const tick=now=>{ const h=(now-t0)/ms; if(h>=1){ box.remove(); return; }
+    cx.clearRect(0,0,W,H); cx.strokeStyle='#fff'; cx.lineCap='round';
+    for(const l of LN){ const r=(l.r0+h*0.9)*R; cx.globalAlpha=0.9*(1-h); cx.lineWidth=l.w;
+      cx.beginPath(); cx.moveTo(W/2+Math.cos(l.a)*r, H/2+Math.sin(l.a)*r); cx.lineTo(W/2+Math.cos(l.a)*(r+l.len*R), H/2+Math.sin(l.a)*(r+l.len*R)); cx.stroke(); }
+    requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); setTimeout(()=>box.remove(), ms+300); }
 function spawnFxNamed(key, fx){
   const base = (HITFX[key] && HITFX[key].base) || key;
   switch(base){
@@ -267,6 +278,9 @@ function spawnFxNamed(key, fx){
     /* 迎面衝擊模糊（ver -2846，Ray：地下聖徒「拳頭受擊用 impact 效果 透明那個」→ 選了龍吟那一個）：
        沒有受擊圖，整個鏡頭被撞一下。走 combat 擁有的 `roarBlast`（鐵律 8，同咆哮音波／龍吟）。 */
     case 'blast': if(api.roarBlast) api.roarBlast(); break;
+    /* 吼的衝擊（ver -3162，Ray：王座徘徊者追擊型 M＝吼，「效果是模糊速度線 會把當前盤面清空」）：鏡頭被撞一下的模糊（同 blast，combat 的 roarBlast）
+       ＋放射速度線從畫面中心往外炸散；`wipe`＝震掉整盤換下一盤（combat 的 wipeBoard，同咆哮那一支，鐵律 8）。 */
+    case 'rush': if(api.roarBlast) api.roarBlast(); spawnRushLines(fx); if(fx.wipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(), 160); break;
     /* 墓香爐受擊（ver -2931，Ray：「香爐受擊畫面用透明氣圈 然後畫面有煙霧殘留 會遮攻擊圈」）：
        透明衝擊（同 blast）＋一團香爐煙停在攻擊圈（#redDots z9）之上、幾秒後散掉。煙只擋視線，點擊照樣穿過。 */
     case 'censer': if(api.roarBlast) api.roarBlast(); spawnCenserSmoke(fx); break;
@@ -1507,7 +1521,7 @@ function preloadDodge(en){ const S=dodgeSpec(en); if(!S) return; for(const seg o
 /* ══ 只有一支攻擊動畫的怪：延時／點錯一律照攻擊的受擊特效與音效（ver -2678，Ray：「蠕蟲全攻擊受擊跟音效都一樣」「都要一樣」「只有單一攻擊動畫的怪一體適用」）══
    單隻：有 ENEMY_ATK、沒有延時片（點錯沒有自己的片時借的也是延時片）⇒ combat 的 fxKind 把 delay／wrong 讀成 assault（判定只有這一支）。
    群戰：那一隻拿攻擊片代演 D／M 時，memberActOnce 記的 actFx 用牠攻擊那一套（片上 hitFx，沒寫就是群戰卡的 assault）。 */
-export function singleAttackAnim(){ return !groupCard && !!clipFor('atk') && !clipFor('delay'); }
+export function singleAttackAnim(kind){ return !groupCard && !!clipFor('atk') && !clipFor('delay') && !(kind==='wrong' && ENEMY_MISS[imgStem(curCard()||{})]); }   // 有自己的 M 片（ENEMY_MISS）時點錯照卡上的 wrong（ver -3162，王座徘徊者的吼）
 function cardAssaultKey(){ const h=groupCard && groupCard.hitFx && groupCard.hitFx.assault; return typeof h==='string' ? h : (h && h.type) || null; }
 export function hasMissClip(){ return groupCard ? groupHas('miss') : (!!clipFor('miss') || !!(curCard()||{}).featherBlock); }   // 羽蛇的 M＝羽毛封窗（程式特效，沒有動檔，ver -2792）
 export function hasActionClips(){ return groupCard ? (groupHas('atk') || groupHas('delay')) : !!(clipFor('atk') || clipFor('delay')); }   // 這隻怪有攻擊／延時動畫嗎（ver -2496）
