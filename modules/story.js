@@ -2501,7 +2501,10 @@ function bgAnimDraw(on, now){
        那張的天空是原圖畫死的，先畫它再換成程式雲就是「跳一下」；寧可黑。程式層載不到（fxFailed）才退回只畫地面。 */
   let src=null, sw=0, sh=0, live=false;
   const base=on.base && on.base.complete && on.base.naturalWidth ? on.base : null;
-  if(v && v.videoWidth && v.readyState>=2){ src=v; sw=v.videoWidth; sh=v.videoHeight; live=true; }
+  /* ⚠ 影片要**真的開播過**（`playing`）才拿來畫（12-02，Ray：「第一場夢境背景缺失 變成黑畫面了」）：
+     iOS 上沒播過的影片 `readyState` 照樣到 2、`loadeddata` 照樣來，但畫進畫布是**黑的** ——
+     v3148 拿「畫過第一格」當成功，於是黑格算數、退路永遠不觸發。 */
+  if(v && on.playing && v.videoWidth && v.readyState>=2){ src=v; sw=v.videoWidth; sh=v.videoHeight; live=true; }
   else if(on.fx && on.fx.ready){
     const b=on.fx.img.base || base;
     if(b){ src=b; sw=b.naturalWidth; sh=b.naturalHeight; }
@@ -2532,7 +2535,7 @@ function playBgAnim(img, src, video, fxSpec){
   cv.className='bg-anim'; cv.style.cssText='position:absolute;z-index:0;pointer-events:none;visibility:hidden;';
   img.after(cv);
   const on={ v:null, cv, ctx:cv.getContext('2d'), img, src, video, fxSpec, fx:fxSpec?prepFx(fxSpec):null,
-             raf:0, vfc:0, shown:false, t0:performance.now(), last:0, hid:false, base:null, fxFailed:false, sig:'' };
+             raf:0, vfc:0, shown:false, t0:performance.now(), last:0, hid:false, base:null, fxFailed:false, sig:'', playing:false };
   bgAnimOn=on;
   /* 程式層的地面＝那一張靜態背景（沒有影片、spec 也沒給 base 時）：自己載進記憶體當素材，不貼到 `#storyBg` 上（11-28）。 */
   const loadBase=()=>{ if(on.base) return; const b=new Image(); b.decoding='async'; on.base=b;
@@ -2543,7 +2546,7 @@ function playBgAnim(img, src, video, fxSpec){
      -3144 起會動的背景不墊靜態圖 —— 影片出不來（iPhone 低耗電模式擋自動播放、解碼失敗、載不到）就整片黑。
      影片**真的失敗**（onerror，或 BG_VID_FAIL_MS 內一格都沒畫上去）才把那張靜態背景畫進畫布（fxFailed 那一條，取景沒變不重畫）。
      正常能播的時候照舊一格靜態都不出（不跳）。 */
-  const vidFail=()=>{ if(bgAnimOn!==on || on.shown && on.v) return;
+  const vidFail=()=>{ if(bgAnimOn!==on || on.playing && on.v) return;
     if(on.v){ try{ on.v.pause(); on.v.removeAttribute('src'); on.v.load(); on.v.remove(); }catch(_){} on.v=null; }
     loadBase();                                        // 程式層也要地面（spec.base 沒給時就是這一張）
     if(on.fx) return;                                  // 程式層照跑（來源改成地面圖）
@@ -2581,9 +2584,14 @@ function playBgAnim(img, src, video, fxSpec){
     let started=false;
     v.onloadedmetadata=()=>{ if(bgAnimOn===on && bgSizeHook && v.videoWidth) try{ bgSizeHook(src, v.videoWidth, v.videoHeight); }catch(_){} };
     v.onloadeddata=()=>{ if(bgAnimOn!==on) return; const p=v.play(); if(p && p.catch) p.catch(()=>{}); if(!started && !on.fx){ started=true; loop(); } };
+    v.onplaying=()=>{ if(bgAnimOn===on) on.playing=true; };   // 真的開播了（見 bgAnimDraw）
     v.onerror=()=>{ if(bgAnimOn!==on) return; vidFail(); };   // 載不到：程式層照跑；沒有程式層就退回靜態背景（11-29）
     v.src=video;
-    setTimeout(()=>{ if(bgAnimOn===on && on.v===v && !on.shown) vidFail(); }, BG_VID_FAIL_MS);
+    /* 期限內**沒開播**就退回靜態背景（不是「沒畫過」—— 見 bgAnimDraw 的 iOS 黑格）。分頁在背景時不算（回來再等一輪）。 */
+    const failCheck=()=>{ if(bgAnimOn!==on || on.v!==v || on.playing) return;
+      if(document.hidden){ setTimeout(failCheck, BG_VID_FAIL_MS); return; }
+      vidFail(); };
+    setTimeout(failCheck, BG_VID_FAIL_MS);
   }
   if(on.fx) loop();
 }

@@ -124,6 +124,7 @@ function startBattleBgFx(stem, url){
     v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1;';
     document.body.appendChild(v);
     v.onloadeddata=()=>{ if(battleFx!==o) return; const p=v.play(); if(p && p.catch) p.catch(()=>{}); };
+    v.onplaying=()=>{ if(battleFx===o) o.playing=true; };   // 真的開播才拿影片當底（12-02，iOS 沒播過的影片畫出來是黑的）
     v.onerror=()=>{ if(battleFx!==o) return; try{ v.remove(); }catch(_){} o.v=null; };
     v.src=spec.video+assetVer(spec.video); }
   const loop=now=>{
@@ -132,7 +133,7 @@ function startBattleBgFx(stem, url){
     if(document.hidden || now-o.last<33) return; o.last=now;
     if(o.fx.failed){ stopBattleBgFx(); return; }
     if(!o.fx.ready) return;
-    const vd=o.v && o.v.videoWidth && o.v.readyState>=2 ? o.v : null;
+    const vd=o.v && o.playing && o.v.videoWidth && o.v.readyState>=2 ? o.v : null;
     if(!vd && (!img.complete || !img.naturalWidth)) return;
     const sw=vd ? vd.videoWidth : img.naturalWidth, sh=vd ? vd.videoHeight : img.naturalHeight, src=drawFx(o.fx, vd||img, sw, sh, (now-o.t0)/1000, !!vd);
     const W=top.clientWidth, H=top.clientHeight; if(!W||!H) return;
@@ -158,13 +159,16 @@ function setBattleBgVideo(nm){
   v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s';
   top.style.isolation='isolate';   // 讓 z-index:-1 的影片落在 #top 的底圖之上、所有內容之下
   top.prepend(v);
-  v.onloadeddata=()=>{ if(battleVid!==v) return; v.style.opacity='1'; v.dataset.ok='1'; const p=v.play(); if(p && p.catch) p.catch(()=>{}); };
+  /* ⚠ 真的開播（`playing`）才淡入、才算成功（12-02）：iOS 沒播過的影片 loadeddata 照樣來、畫面卻是黑的。 */
+  v.onloadeddata=()=>{ if(battleVid!==v) return; const p=v.play(); if(p && p.catch) p.catch(()=>{}); };
+  v.onplaying=()=>{ if(battleVid!==v) return; v.style.opacity='1'; v.dataset.ok='1'; };
   /* 播不起來的退路（11-29，同 story 的 vidFail）：-3144 起會動的戰鬥背景不墊靜態圖 —— 影片出不來（iPhone 低耗電擋自動播放、載不到）
      就把靜態背景掛回 #top（只在失敗時；正常能播照舊不墊）。 */
   const fail=()=>{ if(battleVid!==v) return; stopBattleBgVideo(); const t=$('top'); if(t && nm) t.style.backgroundImage='url("'+story.bgUrl(nm)+'")';
     console.warn('[battle-bg] 背景影片播不起來，改掛靜態背景：'+nm); };
   v.onerror=fail;
-  setTimeout(()=>{ if(battleVid===v && !v.dataset.ok) fail(); }, 4000);
+  const failCheck=()=>{ if(battleVid!==v || v.dataset.ok) return; if(document.hidden){ setTimeout(failCheck, 4000); return; } fail(); };
+  setTimeout(failCheck, 4000);
   v.src=src;
 }
 function windupSe(key, ms, alive, fit){ if(!key) return; const go=()=>{ if(!alive || alive()){ if(fit) SFX.playFit(asset(key), sfxGain(key), fit); else SFX.play(asset(key), sfxGain(key)); } };   // fit＝保持音高的時間伸縮 {from,to,dur}（`windupFit`，ver -2692）
