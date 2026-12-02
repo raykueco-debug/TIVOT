@@ -117,7 +117,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.02-3174';
+export const VERSION = 'ver 2026.12.02-3175';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6042,7 +6042,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
    擊敗時（enemy.purgeEnemy，「一隻怪倒下」的唯一入口）播一次、**停在最後一格**接結算，不切回待機；有這一支就不走淨化／其他死法。 */
 export const ENEMY_DOWN = {
   npc_guildhunter_neutral: { dir:'resources/enemy/anim/npc_guildhunter_neutral_down_v1/' },
-  mon_dragon_v1_shackled: { closeAfter:1000, dir:'resources/enemy/anim/mon_dragon_v1_shackled_exit_v2/', flyOut:{ from:25, ms:340, scale:0.85 }, fx:[{ frame:17, type:'groundDust' },{ frame:26, type:'groundDust', n:16 }],
+  mon_dragon_v1_shackled: { closeAfter:1000, critStagger:true, dir:'resources/enemy/anim/mon_dragon_v1_shackled_exit_v2/', flyOut:{ from:25, ms:340, scale:0.85 }, fx:[{ frame:17, type:'groundDust' },{ frame:26, type:'groundDust', n:16 }],
     /* -3167 Ray：「打完怪往左走就播左 反之播右 往上就播飛」：方向由 town 開打前算好（龍在地圖上逃往哪一格）；exits 沒寫的方向＝本體（往上飛）。`pre`＝先演「微一踉嗆回到 IDLE」（Wan 跑好、Ray 剪完再填） */
     pre:{ dir:'resources/enemy/anim/mon_dragon_v1_shackled_stagger_v1/' },   // -3169 Ray：「dragon_chase_stagger2_ABBA_cut 被擊敗時播這個 播完接各R」＝先原地踉蹌（Ray 剪 23 格含停格→28 格），再依方向接撤離
     exits:{ R:{ dir:'resources/enemy/anim/mon_dragon_v1_shackled_walkR_v1/', pinTop:true, pre:{ dir:'resources/enemy/anim/mon_dragon_v1_shackled_stagger_to52_v1/' } },   // R：-3172 同左，Ray 剪 walk52_exR_cut 32 格

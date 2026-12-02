@@ -830,7 +830,7 @@ function tap(num,cell,e){
     };
     /* PERFECT CRITICAL（ver -3048，Ray：「開槍那一瞬間有子彈時間那種時間變慢的效果」）：
        開槍那一刻進子彈時間，子彈慢慢飛過去；打到那一刻時間恢復，同時扣血＋放大的槍火與火星飛濺＋字（-3051 起不用 critfx）。期間不能點下一格。 */
-    if(pShot==='crit') bulletTime(()=>{ perfectCritFx(hitPt); land(); });
+    if(pShot==='crit') bulletTime(()=>{ perfectCritFx(hitPt); land(); if(state.enemyHp>0) enemy.playCritStagger(); });   // 被清盤爆擊打中（沒死）播踉蹌（ver -3175，Ray：「被清盤爆擊也要踉蹌」；卡在 ENEMY_DOWN 的 critStagger）
     else land();
   }else{
     // （overkill 免順序已在上方分支攔截；此處必為敵存活時的按錯）

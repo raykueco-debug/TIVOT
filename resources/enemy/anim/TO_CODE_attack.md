@@ -239,3 +239,4 @@ Ray：「可交件 colossus_A_AB_cut／saint_inspector_A_AB_cut／stag_rot_A_AB_
 - **王座徘徊者追擊型 踉蹌往左撤離＝`mon_dragon_v1_shackled_exitL_v2`**（12-02 ver -3171，Ray 剪 `dragon_chase_kling40_exitL3_cut` 44 格、原片第 35～120 格）：Kling 4.0 第三版（首幀縮 0.72、鏡頭不推近，整段離上緣 ≥60px）。已接在 `ENEMY_DOWN.mon_dragon_v1_shackled.exits.L`。`exitL_v1`（未剪整支）已不用。
 - **王座徘徊者追擊型 往左撤離改 Wan＝`mon_dragon_v1_shackled_walkL_v1`**（12-02 ver -3172，Ray：「踉蹌跟左右走沒接上 把左右走給WAN跑 用踉蹌的第52格跑 跑的時候也從第52格接」）：Wan 首幀＝踉蹌第 52 格、往左一跛一跛走出畫面；Ray 剪 33 格；位置以第 0 格對齊踉蹌第 52 格在立繪座標的框。`exits.L.pre`＝`stagger_to52_v1`（踉蹌只播到第 52 格，21 格）。往右待 Ray 剪 `walk52_exR`。
 - 同上 ver -3173：往右＝`mon_dragon_v1_shackled_walkR_v1`（Ray 剪 walk52_exR_cut 32 格，同樣從踉蹌第 52 格接）；`pinTop:true`（頭被 Wan 上緣切平的那幾格：片子上緣若落在敵窗內就以底邊為軸放大貼齊上緣）。`closeAfter:1000`＝撤離片開播 1 秒就開始閉棺（Ray：「R播1秒後開始閉棺」，左右上三種都吃）。
+- ver -3175：`critStagger:true`＝被清盤爆擊（PERFECT CRITICAL）打中而沒死時，播一次 `pre`（原地踉蹌 28 格）再回待機（Ray：「被清盤爆擊也要踉蹌」）。`enemy.playCritStagger`，combat 子彈時間打到那一刻叫。

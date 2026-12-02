@@ -4366,6 +4366,8 @@ function flyOutUp(el, fo){ if(!el) return; const top=$('top'), tr=top && top.get
     ...(ch ? [{translate:`0 ${dip}px`, scale:`${k*1.03} ${k*0.95}`, offset:c1*0.6, easing:'linear'},
               {translate:`0 ${dip}px`, scale:`${k*1.03} ${k*0.95}`, offset:c1, easing:'cubic-bezier(.2,.9,.3,1)'}] : []),
     {translate:`0 ${dy}px`, scale:String(k*(fo.scale||0.85)), offset:1}], { duration:T, fill:'forwards' }); }
+/* 被清盤爆擊打中的踉蹌（ver -3175，Ray 王座徘徊者：「被清盤爆擊也要踉蹌」）：ENEMY_DOWN 那一支寫了 `critStagger:true` ＝把它的 `pre`（擊敗前那段原地踉蹌）整段播一次，播完回待機。 */
+export function playCritStagger(){ const b=clipFor('down'); if(!(b && b.critStagger && b.pre && clipCache[b.pre.dir])) return 0; return playActionClip('down', null, { clip:b.pre }); }
 let diveFor=null;   // deathFx:'dive' 演過的那一隻（冪等；換怪自然對不上）
 export function purgeEnemy(){
   const en = GAME_CONFIG.enemies[state.currentEnemyKey];
