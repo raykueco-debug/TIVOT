@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>王座徘徊者 ADMIRE：A/B 關鍵圖（寬幅）</title>
+<style>
+html,body{height:100%;margin:0}
+body{background:#1b1c22;color:#ddd;font-family:"Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:6px 14px;font-size:14px;line-height:1.45;flex:0 0 auto}
+header b{font-size:16px}
+.ok{color:#8fd28f}.w{color:#f0b060}.q{color:#8fb8f0}
+main{flex:1 1 auto;display:grid;grid-template-rows:1fr 1fr;gap:6px;padding:0 10px 8px;min-height:0}
+.row{display:grid;grid-template-columns:110px 1fr 1fr 1fr;gap:8px;min-height:0}
+.lab{font-size:13px;color:#ccc;align-self:center;line-height:1.5}
+figure{margin:0;display:flex;flex-direction:column;min-height:0;min-width:0}
+.pic{flex:1 1 auto;min-height:0;background:repeating-conic-gradient(#3a3b44 0 25%,#2c2d35 0 50%) 0 0/20px 20px;border-radius:5px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pic img{max-width:100%;max-height:100%;object-fit:contain;display:block;outline:1px dashed #666}
+figcaption{font-size:12px;color:#aaa;padding-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<header>
+<b>王座徘徊者：ADMIRE 的 A/B 關鍵圖（12-02 寬幅重出，等 Ray 確認才跑 Wan）</b><br>
+全部改寬幅 1536×1024、整隻入框（虛線＝畫框；四邊最少留 1.6%～7%，沒有任何一張碰邊）。背景是真 alpha（GPT 出白底 → 本機 si_matting 去背，100% 裁切驗過無白霧）。底下棋盤格是頁面畫的。
+<br><span class="ok">②' 王座第二型態</span>＝與②同一張立繪同一組招式，直接共用。
+<span class="w">③ 空中戰第一形態（flight_side）</span>等主 session 判是否算空戰敵，沒做。
+<span class="q">④⑤ 覺醒／咆哮</span>卡還沒接、設計不同（白鱗實體龍），等 Ray 定要不要用。
+<span class="q">D／M 共用、R 類別</span>見各圖說明，Ray 定。
+</header>
+<main>
+<div class="row">
+ <div class="lab"><b>① 追擊</b><br>bl_dragon_chase<br>（鎖鏈腳鐐）</div>
+ <figure><div class="pic"><img src="dragon_chase_A_wide.png"></div><figcaption>A 中立＝定稿原樣放上寬幅（未重畫）</figcaption></figure>
+ <figure><div class="pic"><img src="dragon_chase_B_claw_wide.png"></div><figcaption>B 爪擊劈到底 → A 攻擊（D 一道爪？建議共用）</figcaption></figure>
+ <figure><div class="pic"><img src="dragon_chase_B_bite_wide.png"></div><figcaption>B 撲咬 → M 點錯</figcaption></figure>
+</div>
+<div class="row">
+ <div class="lab"><b>② 王座</b><br>bl_dragon_throne<br>／throne2 共用<br>（解封）</div>
+ <figure><div class="pic"><img src="dragon_throne_A_wide.png"></div><figcaption>A 中立（GPT 重出：定稿翼尖被裁，這張翅膀完整）</figcaption></figure>
+ <figure><div class="pic"><img src="dragon_throne_B_claw_wide.png"></div><figcaption>B 爪擊斜劈 → A 攻擊（M 斬？建議共用）</figcaption></figure>
+ <figure><div class="pic"><img src="dragon_throne_B_blunt_wide.png"></div><figcaption>B 雙臂鈍擊砸下 → D 延時</figcaption></figure>
+</div>
+</main>
