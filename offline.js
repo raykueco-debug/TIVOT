@@ -38,6 +38,14 @@
   const keyOf = p => { const u = new URL(p, location.href); u.search = ''; u.hash = ''; return u.href; };
   /* 兩筆中繼資料的鑰匙：sw.js 用同一套算法（scope 底下的同名路徑），改一邊要改另一邊。 */
   const READY = keyOf('__offline_ready__'), HASHES = keyOf('__offline_hashes__');
+  /* ══ ver -3176（Ray 12-03：等到「✓ 完成」才玩，東泊驛站的鎖與王座動畫照樣是舊的）══
+     GitHub Pages 前面是 CDN（`max-age=600`）：剛部署完的十分鐘內，邊緣節點可能還在發**舊檔**。
+     清單 `offline_list.json?t=` 每次都繞過 CDN（新的），各支檔卻是**原網址**抓 ⇒ 抓到舊內容，
+     卻記下**新的雜湊** ⇒ 之後每次更新都以為它是最新的、直接跳過 ＝ 永久卡在舊檔（驗收只看有沒有這支，看不出來）。
+     ⇒ ① 抓檔一律帶 `?h=<內容雜湊>`（每一版、每一支網址都不同，CDN 一定回源；快取鑰匙照舊去掉參數）。
+       ② 已經被汙染的裝置：這次修正後的**第一輪**把程式檔（js／html／css／json，約 850 支、11 MB）整批重抓一次，
+          完成後記 `BUSTED` 標記，之後照雜湊只抓有變的。 */
+  const BUSTED = keyOf('__offline_bust_v1__');
   const CHECK = ['index.html', 'main.js', 'config.js', 'style.css', 'offline.js'];   // 開啟時抽查的關鍵檔
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
@@ -147,6 +155,7 @@
       /* 舊版下載（-3078 以前）沒有雜湊紀錄：素材已在快取就沿用、記下這一版的雜湊（不要逼 iPhone 重下 1.5 GB）。 */
       const legacy = !Object.keys(stored).length;
       const fresh = doneVer() !== list.version;
+      const heal = !(await cache.match(BUSTED).catch(()=>null));   // 這台還沒做過「程式檔整批重抓」（見 BUSTED 的說明）
       /* 雜湊表＝續傳的依據（已存且雜湊對得上就跳過）。⚠ 低頻寫（ver -3101）：以前每 200 檔整份序列化寫回一次；
          改成 30 秒一次、切背景／關頁時補一次、結束時一次 —— 有改動（dirty）才寫。 */
       let dirty = false;
@@ -168,7 +177,7 @@
       const getOne = async (f, k, h) => {
         for(let tries = 0; ; ){
           try{
-            const res = await fetch(f, { cache: 'no-cache' });
+            const res = await fetch(f + (f.indexOf('?') < 0 ? '?' : '&') + 'h=' + encodeURIComponent(h || list.version), { cache: 'no-cache' });   // 繞過 CDN 的舊副本（見 BUSTED）
             if(!res.ok) throw new Error(res.status);
             const ct = res.headers.get('Content-Type') || '';
             if(/text\/html/i.test(ct) && !/\.html$/i.test(f)) throw new Error('拿到 HTML（缺檔）');
@@ -196,7 +205,7 @@
           const k = keyOf(f);
           const code = /\.(js|html|css|json|webmanifest)$/i.test(f);
           let have = null; try{ have = await cache.match(k); }catch(_){}
-          const same = h ? (stored[f] === h || (legacy && !code)) : !(fresh && code);
+          const same = (heal && code) ? false : (h ? (stored[f] === h || (legacy && !code)) : !(fresh && code));
           if(have && same){ if(h && stored[f] !== h){ stored[f] = h; dirty = true; } skip++; }
           else if(await getOne(f, k, h)){ ok++; got++; }
           else { fail++; failed.push(n0); }
@@ -216,8 +225,14 @@
          ⚠ ver -3101：不再一次 `cache.keys()` 掃到底（七千多筆一次撈出來是個尖峰）—— 每批 40 支、批與批之間讓一拍，
          遊戲中照樣讓位。 */
       if(!fail){
+        /* 100% 到「✓ 完成」之間的過渡訊息（ver -3176，Ray：「100%以後到完成中間應該要有過渡訊息吧?」）：
+           這一段是逐支問快取（一萬九千多支），手機上要一陣子 —— 不講話會被讀成卡住。 */
+        say(T('下載完成 · 檢查完整性…'));
         const miss = [];
+        let lastP = -1;
         for(let s = 0; s < allF.length; s += 40){
+          const p = Math.floor(s / allF.length * 100);
+          if(p !== lastP && p % 5 === 0){ lastP = p; say(T('下載完成 · 檢查完整性 {p}%').replace('{p}', p)); }
           while(lanes() === 0) await sleep(800);
           const part = await Promise.all(allF.slice(s, s + 40).map(f => cache.match(keyOf(f)).catch(()=>null)));
           part.forEach((r, j) => { if(!r) miss.push(s + j); });
@@ -225,6 +240,7 @@
         }
         if(miss.length){
           console.warn('[offline] 驗收缺', miss.length, '支，補抓');
+          say(T('補抓 {n} 個檔…').replace('{n}', miss.length));
           files.splice(0, files.length, ...miss.map(n => allF[n]));
           if(hs) hs.splice(0, hs.length, ...miss.map(n => allH[n]));
           for(const f of files){ delete stored[f]; } dirty = true;
@@ -235,7 +251,9 @@
       await saveHashes();
       if(fail){ say(T('失敗 {n} 個 · 點一下重試').replace('{n}', fail)); tell('fail'); }
       else{
+        say(T('寫入完成紀錄…'));
         await cache.put(READY, new Response(list.version, { headers:{ 'Content-Type':'text/plain' } }));
+        if(heal) await cache.put(BUSTED, new Response(list.version, { headers:{ 'Content-Type':'text/plain' } })).catch(()=>{});
         setDone(list.version); updAvail = null; verified = 'ok'; tellSW(); want(null);
         /* ver -3104（Ray：「連0秒一起解決」）：秒數只是「這一輪」的時間 —— 續傳／檢查更新那一輪全部跳過就是 0 秒，
            讀起來像沒下載。字樣不寫秒數；統計只在這一輪真的有新抓時才報 time_ms（全部跳過＝0 ⇒ TEL.offline 不帶時間）。 */
