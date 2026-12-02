@@ -1552,6 +1552,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   const step=()=>{ i++;
     if(fxAt.has(i)) fxAt.get(i).forEach(f=>clipFx(f, el));
     if(c.flame && i===c.flame.from) spawnFlame(el, c.flame, fps, ()=>!!clipT);
+    if(c.flyOut && c.flyOut.from===i) flyOutUp(el, c.flyOut);   // 撤離：中途那一格就起飛（ver -3159，Ray：「第二下振翅時上飛」）
     if(c.hitFx && c.strikes && i<hitF && c.strikes.indexOf(i)>=0) strikeFx(c.hitFx);   // 前面幾下各補一道特效＋音效（單隻也跟著片子的打擊節奏，ver -2663）
     if(i<N){ el.src=L.fr[i].src; clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
     clipT=0;
@@ -1775,6 +1776,18 @@ function clipFx(f, el){
       if(hr && r.width) o={ x:r.left-hr.left+f.at[0]*r.width, y:r.top-hr.top+f.at[1]*r.height }; }
     return spawnRubble(o, f.n, f.speed); }
   if(f.type==='violetFlash') return spawnVioletFlash();
+  /* 振翅揚塵（ver -3159，Ray：「兩次振翅下方都有塵 塵是由中心往兩側吹飛」）：在牠腳下那條地面線（立繪底緣）從中心炸開、貼地往左右兩邊吹，邊飛邊變大變淡。
+     `n`＝團數、`spread`＝往兩側吹多遠（敵人區寬的比例）、`col`＝[r,g,b]、`ms`＝壽命。 */
+  if(f.type==='groundDust'){ const top=$('top'), eImg=$('enemyImg'); if(!top) return; const W=top.clientWidth, H=top.clientHeight, hr=top.getBoundingClientRect();
+    let ox=W/2, gy=H*0.92; const pr=eImg && eImg.getBoundingClientRect(); if(pr && pr.width){ ox=pr.left-hr.left+pr.width/2; gy=Math.min(H-4, pr.bottom-hr.top-pr.height*0.03); }
+    const C=(f.col||[176,160,138]).join(','), N=f.n||22, ms=f.ms||1100, sp=f.spread||0.55;
+    for(let k=0;k<N;k++){ const side=k%2?1:-1, d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.08+Math.random()*0.1);
+      d.style.cssText=`left:${ox-sz/2+side*W*0.03*Math.random()}px;top:${gy-sz*0.6}px;width:${sz}px;height:${sz*0.7}px;z-index:6;background:radial-gradient(ellipse,rgba(${C},.85) 0%,rgba(${C},.55) 45%,rgba(${C},0) 72%);`; top.appendChild(d);
+      const dist=W*sp*(0.45+Math.random()*0.55), rise=-H*(0.02+Math.random()*0.07), life=ms*(0.75+Math.random()*0.5), delay=Math.random()*90;
+      const a=d.animate([{ transform:'translate(0,0) scale(.4)', opacity:0 },{ transform:`translate(${side*dist*0.25}px,${rise*0.2}px) scale(1.1)`, opacity:.9, offset:.15 },
+                         { transform:`translate(${side*dist}px,${rise}px) scale(2.2)`, opacity:0 }], { duration:life, delay, easing:'cubic-bezier(.15,.7,.35,1)', fill:'backwards' });
+      a.onfinish=()=>d.remove(); setTimeout(()=>d.remove(), life+delay+200); }
+    return; }
   /* 爆煙（ver -2976，Ray 裂肉獸：「蓄力 然後接程式爆煙遮住敵人區」）：`col`＝[r,g,b]，`n`＝幾團，`ms`＝撐多久；從牠身上炸開、整個敵人區被罩住再慢慢散。 */
   if(f.type==='smokeBurst'){ const top=$('top'); if(!top) return; const W=top.clientWidth, H=top.clientHeight, C=(f.col||[214,222,214]).join(','), N=f.n||34, ms=f.ms||2600;
     let ox=W/2, oy=H*0.55; if(el){ const hr=top.getBoundingClientRect(), r=el.getBoundingClientRect(); if(r.width){ ox=r.left-hr.left+r.width*(f.at?f.at[0]:0.5); oy=r.top-hr.top+r.height*(f.at?f.at[1]:0.45); } }
@@ -4337,9 +4350,10 @@ export function purgeEnemy(){
      冪等：overkill 期間重複叫到不重播。片子還沒載好（回 0）就退回原本的死法。 */
   if(clipFor('down', en)){ if(downFor===state.currentEnemyKey) return;
     const dc=clipFor('down', en), fo=dc.flyOut, L=clipCache[dc.dir];
-    if(playActionClip('down', fo ? el=>flyOutUp(el, fo) : null, { hold:true })){ downFor=state.currentEnemyKey;
+    if(playActionClip('down', (fo && fo.from==null) ? el=>flyOutUp(el, fo) : null, { hold:true })){ downFor=state.currentEnemyKey;
       /* `flyOut`（撤離，ver -3157，王座徘徊者追擊型「撤離（上）」）：片子播完接著整張往上飛出畫面上緣 ⇒ 回傳總毫秒，combat 等它飛完才閉棺 */
-      return (fo && L && L.fr) ? Math.round(L.fr.length*1000/((L.j && L.j.fps)||24)) + (fo.charge||0) + (fo.ms||700) : undefined; } }
+      if(!(fo && L && L.fr)) return undefined; const fps=(L.j && L.j.fps)||24, fly=(fo.charge||0)+(fo.ms||700);
+      return Math.round(fo.from!=null ? Math.max(L.fr.length*1000/fps, fo.from*1000/fps + fly) : L.fr.length*1000/fps + fly); } }
   /* `deathFx:'skyfall'`（ver -2456，樹寄生石龍；Ray：「龍被擊敗是斜下墜出畫面外」）：不淨化，
      整條龍（照舊播待機動檔，沒動檔就用靜態圖）往右下斜墜平移、加速掉出畫面。冪等（掛 _falling）。 */
   if(en && en.deathFx==='skyfall'){

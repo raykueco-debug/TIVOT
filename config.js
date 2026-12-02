@@ -115,7 +115,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.02-3158';
+export const VERSION = 'ver 2026.12.02-3159';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6036,7 +6036,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
    擊敗時（enemy.purgeEnemy，「一隻怪倒下」的唯一入口）播一次、**停在最後一格**接結算，不切回待機；有這一支就不走淨化／其他死法。 */
 export const ENEMY_DOWN = {
   npc_guildhunter_neutral: { dir:'resources/enemy/anim/npc_guildhunter_neutral_down_v1/' },
-  mon_dragon_v1_shackled: { dir:'resources/enemy/anim/mon_dragon_v1_shackled_exit_v1/', flyOut:{ ms:340, scale:0.85 } },   // 王座徘徊者追擊型「撤離（上）」（12-02，Ray 剪的 dragon_chase_E_A_AB_cut 20 格：蹲低→翼舉蹬地→下拍升高）；播完往上飛出畫面再閉棺   // 賞金獵人：單膝跪地、槍撐地（Ray 剪的 hunter_down_A_AB_cut，9 格 24fps）
+  mon_dragon_v1_shackled: { dir:'resources/enemy/anim/mon_dragon_v1_shackled_exit_v1/', flyOut:{ from:15, ms:340, scale:0.85 }, fx:[{ frame:11, type:'groundDust' },{ frame:16, type:'groundDust', n:16 }] },   // -3159 Ray：第二下振翅（第 15 格）就上飛；兩次振翅（第 11、16 格）腳下揚塵、由中心往兩側吹   // 王座徘徊者追擊型「撤離（上）」（12-02，Ray 剪的 dragon_chase_E_A_AB_cut 20 格：蹲低→翼舉蹬地→下拍升高）；播完往上飛出畫面再閉棺   // 賞金獵人：單膝跪地、槍撐地（Ray 剪的 hunter_down_A_AB_cut，9 格 24fps）
 };
 /* 受擊（ver -2895，Ray 11-21：「賞金獵人的受擊也要放」）：玩家的傷害真的扣到血那一刻插播一次，播完回待機。
    攻擊／延時／點錯／倒地片優先（它們一接手就蓋掉受擊）；受擊播放中再被打到不重播。閃避型（ENEMY_DODGE）不吃。鑰匙＝立繪檔名。 */
