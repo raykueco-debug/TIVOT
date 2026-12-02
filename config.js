@@ -117,7 +117,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.02-3168';
+export const VERSION = 'ver 2026.12.02-3169';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6044,6 +6044,7 @@ export const ENEMY_DOWN = {
   npc_guildhunter_neutral: { dir:'resources/enemy/anim/npc_guildhunter_neutral_down_v1/' },
   mon_dragon_v1_shackled: { dir:'resources/enemy/anim/mon_dragon_v1_shackled_exit_v2/', flyOut:{ from:25, ms:340, scale:0.85 }, fx:[{ frame:17, type:'groundDust' },{ frame:26, type:'groundDust', n:16 }],
     /* -3167 Ray：「打完怪往左走就播左 反之播右 往上就播飛」：方向由 town 開打前算好（龍在地圖上逃往哪一格）；exits 沒寫的方向＝本體（往上飛）。`pre`＝先演「微一踉嗆回到 IDLE」（Wan 跑好、Ray 剪完再填） */
+    pre:{ dir:'resources/enemy/anim/mon_dragon_v1_shackled_stagger_v1/' },   // -3169 Ray：「dragon_chase_stagger2_ABBA_cut 被擊敗時播這個 播完接各R」＝先原地踉蹌（Ray 剪 23 格含停格→28 格），再依方向接撤離
     exits:{ R:{ dir:'resources/enemy/anim/mon_dragon_v1_shackled_exitR_v1/' } } },   // -3160 Ray 重剪 dragon_chase_E_A_AB_cut_2（30 格，第一次振翅放慢）：格號照新剪法對（第二下振翅＝第 25 格起飛；揚塵第 17、26 格）   // -3159 Ray：第二下振翅（第 15 格）就上飛；兩次振翅（第 11、16 格）腳下揚塵、由中心往兩側吹   // 王座徘徊者追擊型「撤離（上）」（12-02，Ray 剪的 dragon_chase_E_A_AB_cut 20 格：蹲低→翼舉蹬地→下拍升高）；播完往上飛出畫面再閉棺   // 賞金獵人：單膝跪地、槍撐地（Ray 剪的 hunter_down_A_AB_cut，9 格 24fps）
 };
 /* 受擊（ver -2895，Ray 11-21：「賞金獵人的受擊也要放」）：玩家的傷害真的扣到血那一刻插播一次，播完回待機。
