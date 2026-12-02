@@ -8224,8 +8224,12 @@ export const TOWNS = {
         exits:{ back:'oldtown', up:'@plainsroad' },
         /* ver -2195（Ray）：驛站 → 古道 2 小時，出發時刻固定 11:00（只往前推，見 modules/town.js 的 stepCost）。 */
         walk:{ '@plainsroad':{ min:120, departAt:11 } },
-        /* ver -2258（Ray：「初訪時驛站出圖也要上鎖 髮飾事件之後才開放從那裡出去」）：第一列＝初訪到追髮飾那一夜之前。 */
-        lock:{ up:[ { until:Q_HAIRPIN.flag, lines:[ { speaker:'NARRATION', text:'（現在還不是走陸路的時候。）' } ] },
+        /* ver -2258（Ray：「初訪時驛站出圖也要上鎖 髮飾事件之後才開放從那裡出去」）：第一列＝初訪時鎖。
+           ⚠⚠⚠ ver -3150 修（Ray 12-02：「東泊要走古道去古城的劇情 驛站莫名被上鎖 走不出去」）：-2259 把這一列寫成 `until:Q_HAIRPIN.flag`（追髮飾那一夜），
+             但劇情是**第二天蕾娜交代走舊道去古城（`ep_day2`）在前**、追髮飾在後（古城回來才夜襲）—— 而且那時飛行還降不了古城（`belisar_land_ok` 追髮飾才插）
+             ⇒ 死鎖。解鎖點改成 `ep_day2`（蕾娜說「從南門驛站出發，走舊道過去吧」那一段演完）；追髮飾期間的第二列照舊。
+             舊存檔不必補旗：鎖是每次按下去現算的，有 `ep_day2` 就自動放行。 */
+        lock:{ up:[ { until:'ep_day2', lines:[ { speaker:'NARRATION', text:'（現在還不是走陸路的時候。）' } ] },
                     { need:Q_HAIRPIN.flag, until:Q_HAIRPIN.until,
                       lines:[ sor('confuse','喂！開船去比較快啦！') ] } ] },
         acts:[ { flag:'ep_dock_anya', withWho:'ANYA', lines:[
