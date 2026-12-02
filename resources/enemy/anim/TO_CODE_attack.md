@@ -222,3 +222,9 @@ Ray：「可交件 colossus_A_AB_cut／saint_inspector_A_AB_cut／stag_rot_A_AB_
   · D／M＝擲飛刀 `sorana_guard_throw_v1/`（第 2 格出手；程式飛刀平飛、90ms、由小變大；音效同共鬥；受擊 `HITFX.sorana_knife` 不放刀痕）
   · 閃避三種＋格擋 `ENEMY_DODGE.sorana_si_guard`（`dodgeL_v4`／`dodgeR_v3`／`dodgeD_v3`／`parry_v2`，無程式位移）；普攻與反擊有效率 30%（`parryBasic:0.7`），BR 也演閃避／格擋（只演出、照舊打穿）；格擋音＝米夏劈落 `se_bulletguard`
   · 背景 `resources/enemy/sorana_battle_bg_v3.webp`（湖上甲板，`bgLock`）＋程式水面／雲（`script/bg_fx.js` 的 `sorana_battle_bg_v3`）
+
+- **王座徘徊者 E＝振翅飛出畫面外**（12-02，Ray：「E也要做 振翅飛出畫面外 看怎麼跟wan配合」→ 方案 Ray「照方案做」）。卡：`bl_dragon_chase`（追擊）、`bl_dragon_throne`／`throne2`（王座，兩張共用）。**動畫還在做**（KF 在 `resources/enemy/_neutral_refs/dragon_kf/e_crawl/`），交件時補檔名；程式先照這個規格準備。
+  · **Wan 只演框內**，三段同一生成空間（寬幅 720×480、FIT 0.78）：① `E_AB` 中立→蹲低→雙翼上舉蹬地離地（播一次）② `E_BC` 下拍升高 ③ `E_CB` 上拍回翼舉 —— ②③ 首尾相接＝**往前播**的拍翅循環（不是倒放）。
+  · **程式那一半**：播完 ① 後循環 ②③，同時整張敵人圖**往上平移飛出畫面上緣**（建議 0.6～0.8 秒、ease-in 越飛越快），可略縮小（往後飛的感覺，建議收到 0.85）；完全出框才結束。影子（`castShadow`）隨離地淡出。
+  · 什麼時候播：取代這兩型原本「被打退／變身」那一刻的收場（兩型都是 `kind:'multi'` 沒有淨化）—— 接在哪個事件請程式端依現有的 morph／退場流程判，不確定問 Ray。
+- **王座徘徊者 左右爬行**（同日，Ray：「往左爬行往右爬行 要有一點點踉嗆」；只做追擊型）。Wan 跑**原地爬行的循環**（首尾同一格，不倒放不來回），**位移由程式水平平移**；往右＝往左那一支**水平翻轉**（Ray 照方案准；鎖鏈會換邊）。交件時補檔名與每秒位移量建議。

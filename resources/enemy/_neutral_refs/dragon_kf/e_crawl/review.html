@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>王座徘徊者 E（振翅飛出）＋爬行：方案與 KF</title>
+<style>
+html,body{height:100%;margin:0}
+body{background:#1b1c22;color:#ddd;font-family:"Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:5px 12px;font-size:12.5px;line-height:1.45;flex:0 0 auto}
+header b{font-size:15px}
+.k{color:#f0d070}.q{color:#8fb8f0}
+main{flex:1 1 auto;display:grid;grid-template-rows:1fr 1fr 1fr;gap:5px;padding:0 10px 6px;min-height:0}
+.row{display:grid;grid-template-columns:150px 1fr 1fr 1fr;gap:7px;min-height:0}
+.lab{font-size:12px;color:#ccc;align-self:center;line-height:1.45}
+figure{margin:0;display:flex;flex-direction:column;min-height:0;min-width:0}
+.pic{flex:1 1 auto;min-height:0;background:repeating-conic-gradient(#3a3b44 0 25%,#2c2d35 0 50%) 0 0/18px 18px;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pic img{max-width:100%;max-height:100%;object-fit:contain;display:block;outline:1px dashed #999}
+figcaption{font-size:11.5px;color:#aaa;padding-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{font-size:12px;color:#bbb;line-height:1.5;align-self:center}
+</style>
+<header>
+<b>王座徘徊者：E（振翅飛出畫面外）＋ 左右爬行 —— 方案與 KF（等 Ray 確認才跑 Wan）</b>　KF 全部寬幅 1536×1024、整隻入框（虛線＝畫框）；已轉真 alpha（棋盤格是頁面畫的）。<br>
+<span class="k">E 方案</span>：Wan 只演「框內」的部分，<b>飛出畫面交給程式</b>（Wan 不擅長大位移，主體出框會糊、會碰邊）。
+① <b>A→B</b>（49 格）：中立→蹲低蓄力→雙翼上舉、蹬地離地　② <b>B→C</b>（33）：下拍一次、身體升高　③ <b>C→B</b>（33）：上拍回到翼舉（兩段接起來＝一個<b>往前</b>的拍翅循環，不是倒放）。
+<b>程式</b>：播完 ①，接著循環 ②③ 拍翅，同時整張往上（略往後縮小）位移、約 0.6～0.8 秒飛出畫面上緣 → 結束（寫進 TO_CODE，美術不碰程式）。
+<br><span class="k">爬行方案</span>：建議只做<b>追擊型</b>（四足拖著鎖鏈，爬行最自然；王座型是直立的，<span class="q">要不要也做請 Ray 定</span>）。
+Wan 用同一張側面爬姿頭尾相接跑<b>原地踏步的循環</b>（49 格，首尾同一格、不倒放不來回），踉蹌寫進提示詞（步伐微晃、偶爾一腳沒踩穩，不誇張）；<b>位移交程式水平平移</b>。
+<span class="q">右爬：這隻的腳鐐鎖鏈左右不對稱，翻轉後鎖鏈換邊 —— 可接受就用翻轉（省一組），不行就另出一張右爬 KF。</span>
+</header>
+<main>
+<div class="row">
+ <div class="lab"><b>① 追擊型 E</b><br>A→B→C（＋C→B）</div>
+ <figure><div class="pic"><img src="../dragon_chase_A_wide.png"></div><figcaption>A 中立（定稿）</figcaption></figure>
+ <figure><div class="pic"><img src="../dragon_chase_E_B_wide.png"></div><figcaption>B 雙翼上舉、蹬地離地</figcaption></figure>
+ <figure><div class="pic"><img src="../dragon_chase_E_C_wide.png"></div><figcaption>C 下拍、升高（之後程式往上飛出）</figcaption></figure>
+</div>
+<div class="row">
+ <div class="lab"><b>② 王座型 E</b><br>（第二型態共用）</div>
+ <figure><div class="pic"><img src="../dragon_throne_A_wide.png"></div><figcaption>A 中立（新 A）</figcaption></figure>
+ <figure><div class="pic"><img src="../dragon_throne_E_B_wide.png"></div><figcaption>B 雙翼上舉、蹬地離地</figcaption></figure>
+ <figure><div class="pic"><img src="../dragon_throne_E_C_wide.png"></div><figcaption>C 下拍、升高</figcaption></figure>
+</div>
+<div class="row">
+ <div class="lab"><b>③ 追擊型 爬行</b><br>原地循環＋程式平移</div>
+ <figure><div class="pic"><img src="../dragon_chase_crawl_L_wide.png"></div><figcaption>往左爬（GPT 出）</figcaption></figure>
+ <figure><div class="pic"><img src="../dragon_chase_crawl_L_wide.png" style="transform:scaleX(-1)"></div><figcaption>往右爬＝左爬水平翻轉（鎖鏈換邊，要不要另出？）</figcaption></figure>
+ <div class="note">排程：A/B 那 8 段 Wan 正在跑 → 之後 E（每型 3 段）→ 爬行（1～2 段）→ 王座型新 A 待機。<br>Ray 確認這頁再排；動作要改的請直接說哪一張。</div>
+</div>
+</main>

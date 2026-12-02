@@ -19,7 +19,7 @@ select{max-width:420px;font-size:14px}button{padding:5px 12px;font-size:14px}
 .t span{position:absolute;left:4px;top:2px;font:bold 15px monospace;color:#fff;text-shadow:0 0 4px #000}
 .t input{position:absolute;right:4px;top:4px;margin:0;width:26px;height:26px;pointer-events:none}
 .t.off::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:bold 64px sans-serif;color:#f44;text-shadow:0 0 6px #000;pointer-events:none}
-.t.off img{opacity:.25}.t.cur{border-color:#fc6}
+.t.off img{opacity:.25}.t.cur{border-color:#fc6}.t.sel{outline:3px solid #4af;outline-offset:-3px}.t.sel img{filter:brightness(1.15)}
 .t b{position:absolute;left:4px;bottom:4px;font:bold 18px monospace;color:#000;background:#9f9;padding:0 5px;border-radius:4px;pointer-events:none}.t b.h1{display:none}
 #kept{width:100%;font:12px monospace;background:#222;color:#9f9;border:1px solid #444}
 small{color:#888}
@@ -34,7 +34,7 @@ small{color:#888}
  基準 <select id=base><option>24</option><option>16</option><option>12</option><option>8</option></select> fps
  停格 <button class=ha data-h=1>全×1</button><button class=ha data-h=2>全×2</button><button class=ha data-h=3>全×3</button> <button id=qc title="Ray 的剪法（cecilienemo_s7_mouthlock2_cut）：原片隔一抽一，每 4 張裡第 3 張停 ×2（1,1,2,1 循環），基準 24fps" style="background:#2a6;color:#fff;font-weight:bold">⚡ 一鍵快剪</button>
  <button id=clr>全部取消勾選</button> <span id=dur style="font:bold 15px monospace;color:#9f9;margin-left:8px"></span> <button id=exp style="background:#c90;color:#000;font-weight:bold">⬇ 輸出</button>
- <small>Enter＝播放/暫停・← →＝逐格・空白（或 X）＝勾/取消目前格・點縮圖＝勾掉／取消，按住拖過去＝一次勾多格（勾掉的格不播）・<b style="color:#9f9">停格：數字 1～9＝目前格凍結幾格（1＝不停），右鍵縮圖＝×1→×2→×3→×4 輪換</b></small>
+ <small>Enter＝播放/暫停・← →＝逐格・空白（或 X）＝勾/取消目前格・<b style="color:#4af">左鍵縮圖＝選取（Ctrl 加選・Shift 連選・按住拖＝連選）・右鍵＝打 ✕ 不播（選取範圍內＝整批）・Ctrl+C／X／V＝複製／剪下／貼在目前格後・Ctrl+A 全選・Delete 刪格・Esc 取消選取</b>・<b style="color:#9f9">停格：數字 1～9＝目前格凍結幾格（1＝不停）</b></small>
 </div>
 <div id=main><div id=list></div>
  <div id=view><div id=vw><img id=gh><img id=im></div><div id=info></div>
@@ -46,17 +46,18 @@ small{color:#888}
 <script>
 const $=id=>document.getElementById(id);
 let refK=null;
-let A=null,off=new Set(),hold={},xf={},i=0,timer=null,playing=false,drag=null,left=0;
+let A=null,off=new Set(),hold={},xf={},seq=[],sel=new Set(),anc=null,clip=null,i=0,timer=null,playing=false,drag=null,left=0;
 const XF=k=>xf[k]||{s:1,dx:0,dy:0};
 const H=k=>hold[k]||1;
+const FR=p=>A.frames[seq[p]];   /* 位置 p 那一格的圖（12-02：可剪下貼上之後，位置≠原片格號；勾格／停格／大小位置都跟著位置走） */
 document.addEventListener('pointerup',()=>{drag=null});
 const key=()=>'tivot_player_off_'+A.dir;
 /* 復原（Ctrl+Z）／重做（Ctrl+Y、Ctrl+Shift+Z）：每次存檔前把上一個狀態推進堆疊（勾格、停格、大小位置都算） */
-let undoS=[],redoS=[],lastSt=null;const snap=()=>JSON.stringify({off:[...off],hold,xf});
-function restore(js){const o=JSON.parse(js);off=new Set(o.off);hold=o.hold;xf=o.xf;lastSt=js;persist();mark();keptText();show()}
+let undoS=[],redoS=[],lastSt=null;const snap=()=>JSON.stringify({off:[...off],hold,xf,seq});
+function restore(js){const o=JSON.parse(js);off=new Set(o.off);hold=o.hold;xf=o.xf;seq=o.seq||A.frames.map((_,k)=>k);sel=new Set();lastSt=js;build();persist();mark();keptText();show()}
 function save(){const now=snap();if(lastSt!==null&&lastSt!==now){undoS.push(lastSt);if(undoS.length>300)undoS.shift();redoS=[]}lastSt=now;persist()}
-function persist(){try{localStorage.setItem(key(),JSON.stringify([...off]));localStorage.setItem(key()+'_hold',JSON.stringify(hold));localStorage.setItem(key()+'_xf',JSON.stringify(xf))}catch(e){}}
-function load(){undoS=[];redoS=[];lastSt=null;try{xf=JSON.parse(localStorage.getItem(key()+'_xf')||'{}')}catch(e){xf={}}try{off=new Set(JSON.parse(localStorage.getItem(key())||'[]'))}catch(e){off=new Set()}let sv=null;try{sv=localStorage.getItem(key()+'_hold')}catch(e){}if(sv){try{hold=JSON.parse(sv)}catch(e){hold={}}}else{hold={};(A.holds||[]).forEach((v,k)=>{if(v>1)hold[k]=v})}lastSt=snap()}
+function persist(){try{localStorage.setItem(key(),JSON.stringify([...off]));localStorage.setItem(key()+'_hold',JSON.stringify(hold));localStorage.setItem(key()+'_xf',JSON.stringify(xf));if(seq.length===A.frames.length&&seq.every((v,p)=>v===p))localStorage.removeItem(key()+'_seq');else localStorage.setItem(key()+'_seq',JSON.stringify(seq))}catch(e){}}
+function load(){undoS=[];redoS=[];lastSt=null;sel=new Set();anc=null;seq=A.frames.map((_,k)=>k);try{const q=JSON.parse(localStorage.getItem(key()+'_seq')||'null');if(Array.isArray(q)&&q.length&&q.every(v=>Number.isInteger(v)&&v>=0&&v<A.frames.length))seq=q}catch(e){}try{xf=JSON.parse(localStorage.getItem(key()+'_xf')||'{}')}catch(e){xf={}}try{off=new Set(JSON.parse(localStorage.getItem(key())||'[]'))}catch(e){off=new Set()}let sv=null;try{sv=localStorage.getItem(key()+'_hold')}catch(e){}if(sv){try{hold=JSON.parse(sv)}catch(e){hold={}}}else{hold={};(A.holds||[]).forEach((v,k)=>{if(v>1)hold[k]=v})}lastSt=snap()}
 function setHold(k,v){if(v<=1)delete hold[k];else hold[k]=v;save();mark();keptText()}
 function list(){const q=$('q').value.trim().toLowerCase(),L=$('list');L.innerHTML='';let g=null;
  ANIMS.forEach((a,k)=>{if(q&&!a.name.toLowerCase().includes(q))return;if(CAT==='新作'?!a.new:CAT==='空賊之後'?!a.after:(CAT!=='全部'&&(a.cat||'其他')!==CAT))return;if(a.group!==g){g=a.group;const h=document.createElement('h4');h.textContent=g;L.appendChild(h)}
@@ -68,27 +69,28 @@ const QCAT=new URLSearchParams(location.search).get('cat');if(QCAT)CAT=QCAT;cons
 (function(){const C=$('cats');['全部','新作','倒放R','KF第二輪','空賊之後','空賊A','背景','敵','CI','插畫','其他'].forEach(c=>{const b=document.createElement('button');const n=c==='全部'?ANIMS.length:c==='新作'?ANIMS.filter(a=>a.new).length:c==='空賊之後'?ANIMS.filter(a=>a.after).length:ANIMS.filter(a=>(a.cat||'其他')===c).length;b.textContent=c+'（'+n+'）';b.dataset.c=c;if(c===CAT)b.classList.add('on');
  b.onclick=()=>{CAT=c;try{localStorage.setItem('tivot_player_cat',c)}catch(e){}C.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.c===c));list()};C.appendChild(b)})})();
 function open(k){stop();refK=null;A=ANIMS[k];if(A.fps){const sel=$('base');const v=String(Math.round(A.fps));if(![...sel.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;sel.appendChild(o)}sel.value=v}load();i=first();build();show();document.querySelectorAll('.c.cur').forEach(x=>x.classList.remove('cur'));const cc=$('c'+k);if(cc){cc.classList.add('cur');cc.scrollIntoView({block:'nearest'})}try{localStorage.setItem('tivot_player_last',A.dir)}catch(e){}}
-function kept(){return A.frames.map((_,k)=>k).filter(k=>!off.has(k))}
+function kept(){return seq.map((_,k)=>k).filter(k=>!off.has(k))}
 function first(){return kept()[0]??0}
-function build(){const s=$('strip');s.innerHTML='';A.frames.forEach((f,k)=>{const d=document.createElement('div');d.className='t';d.id='t'+k;
- d.innerHTML=`<img loading=lazy src="${A.dir}/${f}"><span>${k}</span><input type=checkbox title="勾＝不播"><b></b>`;
- d.oncontextmenu=e=>{e.preventDefault();setHold(k,H(k)>=4?1:H(k)+1)};
+function build(){const s=$('strip');s.innerHTML='';seq.forEach((sk,k)=>{const f=A.frames[sk];const d=document.createElement('div');d.className='t';d.id='t'+k;
+ d.innerHTML=`<img loading=lazy src="${A.dir}/${f}"><span>${sk}</span><input type=checkbox title="勾＝不播"><b></b>`;
+ d.oncontextmenu=e=>{e.preventDefault();stop();const v=!off.has(k),g=sel.has(k)&&sel.size>1?[...sel]:[k];g.forEach(x=>v?off.add(x):off.delete(x));save();mark();keptText();show()};
  d.querySelector('input').checked=off.has(k);
- d.onpointerdown=e=>{if(e.button===2)return;e.preventDefault();stop();drag=!off.has(k);tog(k,drag);i=k;show()};
- d.onpointerenter=()=>{if(drag===null)return;if(off.has(k)!==drag)tog(k,drag)};s.appendChild(d);new Image().src=`${A.dir}/${f}`});mark()}
+ d.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();stop();if(e.shiftKey&&anc!==null){selRange(anc,k,e.ctrlKey||e.metaKey)}else if(e.ctrlKey||e.metaKey){sel.has(k)?sel.delete(k):sel.add(k);anc=k}else{sel=new Set([k]);anc=k}drag=k;i=k;show()};
+ d.onpointerenter=()=>{if(drag===null)return;selRange(drag,k,false);i=k;show()};s.appendChild(d);new Image().src=`${A.dir}/${f}`});mark()}
+function selRange(a,b,add){if(!add)sel=new Set();for(let x=Math.min(a,b);x<=Math.max(a,b);x++)sel.add(x);mark()}
 function tog(k,v){v?off.add(k):off.delete(k);save();mark();keptText()}
-function mark(){A.frames.forEach((_,k)=>{const d=$('t'+k);d.classList.toggle('off',off.has(k));d.classList.toggle('cur',k===i);d.querySelector('input').checked=off.has(k);const b=d.querySelector('b');b.textContent='×'+H(k);b.className='h'+H(k)});keptText()}
+function mark(){seq.forEach((_,k)=>{const d=$('t'+k);if(!d)return;d.classList.toggle('sel',sel.has(k));d.classList.toggle('off',off.has(k));d.classList.toggle('cur',k===i);d.querySelector('input').checked=off.has(k);const b=d.querySelector('b');b.textContent='×'+H(k);b.className='h'+H(k)});keptText()}
 function outN(){return kept().reduce((s,k)=>s+H(k),0)}
 function ranges(a){const r=[];for(const k of a){if(r.length&&r[r.length-1][1]===k-1)r[r.length-1][1]=k;else r.push([k,k])}return r.map(([a,b])=>a===b?`${a}`:`${a}-${b}`).join(', ')}
-function durText(){const f=+$('base').value*+$('sp').value,n=A.frames.length,m=kept().length;
- const o=outN();$('dur').textContent=`原始 ${n} 格 ${(n/f).toFixed(2)} 秒 → 保留 ${m} 張・停格後 ${o} 格 ${(o/f).toFixed(2)} 秒（${f.toFixed(1)} fps）`}
-function keptText(){durText();const k=kept();const hs=k.filter(x=>H(x)>1).map(x=>`${x}×${H(x)}`).join(', ');$('kept').value=`${k.length} 張・輸出 ${outN()} 格（${(outN()/+$('base').value).toFixed(2)} 秒 @${$('base').value}fps）\n保留：${ranges(k)}\n停格：${hs||'無（全×1）'}\n去掉：${ranges([...off].sort((a,b)=>a-b))||'無'}`}
+function durText(){const f=+$('base').value*+$('sp').value,n=seq.length,m=kept().length;
+ const o=outN();$('dur').textContent=`${n===A.frames.length?'原始':'目前'} ${n} 格 ${(n/f).toFixed(2)} 秒 → 保留 ${m} 張・停格後 ${o} 格 ${(o/f).toFixed(2)} 秒（${f.toFixed(1)} fps）`}
+function keptText(){durText();const k=kept();const hs=k.filter(x=>H(x)>1).map(x=>`${x}×${H(x)}`).join(', ');const src=k.map(p=>seq[p]);$('kept').value=`${k.length} 張・輸出 ${outN()} 格（${(outN()/+$('base').value).toFixed(2)} 秒 @${$('base').value}fps）\n保留（原片格號，依目前順序）：${src.join(', ')}\n停格：${hs||'無（全×1）'}\n去掉：${ranges([...off].sort((a,b)=>a-b))||'無'}`}
 function place(el,src,t){el.onload=()=>{const W=el.naturalWidth,H=el.naturalHeight,bw=$('vw').clientWidth,bh=$('vw').clientHeight,r=Math.min(bw/W,bh/H);
  el.style.width=W*r+'px';el.style.height=H*r+'px';el.style.left=(bw-W*r)/2+'px';el.style.top=(bh-H*r)/2+'px';el.dataset.r=r;tf(el,t)};if(el.getAttribute('src')!==src)el.src=src;else if(el.complete)el.onload()}
 function tf(el,t){const r=+el.dataset.r||1;el.style.transform=`translate(${t.dx*r}px,${t.dy*r}px) scale(${t.s})`}
 function drawXf(){tf($('im'),XF(i));const t=XF(i);$('xfv').textContent=`這一格：大小 ${t.s.toFixed(3)}　X ${t.dx}　Y ${t.dy}`+(xf[i]?'':'（原樣）')}
-function show(){place($('im'),`${A.dir}/${A.frames[i]}`,XF(i));const bm=$('bmode').checked,gk=bm?(refK!==null&&A.frames[refK]?refK:first()):+$('ghk').value;$('refv').textContent=refK!==null?refK:'第一幀';$('gh').style.display=(bm||$('ghon').checked)&&A.frames[gk]?'':'none';$('gh').style.opacity=bm?1:.4;$('im').style.opacity=bm?.5:1;if(A.frames[gk])place($('gh'),`${A.dir}/${A.frames[gk]}`,XF(gk));drawXf();const fps=+$('base').value*+$('sp').value;
- $('info').textContent=`${A.dir}　第 ${i} 格 / 0~${A.frames.length-1}${off.has(i)?'（已勾掉）':''}　停 ×${H(i)}　${fps.toFixed(1)} fps`;mark();
+function show(){place($('im'),`${A.dir}/${FR(i)}`,XF(i));const bm=$('bmode').checked,gk=bm?(refK!==null&&seq[refK]!==undefined?refK:first()):+$('ghk').value;$('refv').textContent=refK!==null?refK:'第一幀';$('gh').style.display=(bm||$('ghon').checked)&&seq[gk]!==undefined?'':'none';$('gh').style.opacity=bm?1:.4;$('im').style.opacity=bm?.5:1;if(seq[gk]!==undefined)place($('gh'),`${A.dir}/${FR(gk)}`,XF(gk));drawXf();const fps=+$('base').value*+$('sp').value;
+ $('info').textContent=`${A.dir}　位置 ${i}（原片第 ${seq[i]} 格）/ 0~${seq.length-1}${off.has(i)?'（已勾掉）':''}　停 ×${H(i)}　${fps.toFixed(1)} fps`;mark();
  const d=$('t'+i);if(d)d.scrollIntoView({block:'nearest'})}
 function nextIdx(d){const k=kept();if(!k.length)return null;let p=k.findIndex(x=>x>=i);
  if(d>0){const n=k.find(x=>x>i);if(n!==undefined)return n;return $('loop').checked?k[0]:null}
@@ -110,13 +112,15 @@ $('base').onchange=()=>{show();keptText();if(playing)play()};
 $('exp').onclick=async()=>{const k=kept();if(!k.length){alert('沒有保留的格');return}
  const name=prompt(`輸出 ${k.length} 張（停格後 ${outN()} 格），資料夾名稱：`,A.name+'_cut');if(!name)return;
  const ex=k.flatMap(x=>Array(H(x)).fill(x));
- const body={dir:A.dir,name,keep:k,holds:k.map(H),frames:ex.map(x=>A.frames[x]),xf:ex.map(x=>xf[x]||null),fps:+$('base').value*+$('sp').value};
+ const body={dir:A.dir,name,keep:k.map(p=>seq[p]),holds:k.map(H),frames:ex.map(x=>FR(x)),xf:ex.map(x=>xf[x]||null),fps:+$('base').value*+$('sp').value};
  if(location.protocol==='file:'){const b=new Blob([JSON.stringify(body,null,1)],{type:'application/json'});const a=document.createElement('a');
   a.href=URL.createObjectURL(b);a.download=name+'.json';a.click();alert('目前是直接開檔，只能下載清單 json。\n要直接輸出成資料夾，請用 http://localhost:8130/player.html 開');return}
  try{const r=await (await fetch('/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
   alert(r.ok?`已輸出 ${r.count} 格：\n${r.path}`:'輸出失敗：'+r.error)}catch(e){alert('輸出失敗：'+e)}};
 $('clr').onclick=()=>{off.clear();save();mark()};
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z'||e.key==='y'||e.key==='Y')){e.preventDefault();
+document.addEventListener('keydown',e=>{if(A&&(e.ctrlKey||e.metaKey)&&e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA'&&'cxva'.includes(e.key.toLowerCase())){e.preventDefault();clipOp(e.key.toLowerCase());return}
+ if(A&&(e.key==='Delete'||e.key==='Escape')&&e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();clipOp(e.key==='Delete'?'del':'esc');return}
+ if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z'||e.key==='y'||e.key==='Y')){e.preventDefault();
   const redo=e.key==='y'||e.key==='Y'||e.shiftKey;const from=redo?redoS:undoS,to=redo?undoS:redoS;if(!from.length)return;to.push(snap());restore(from.pop());return}
  if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
  if(e.key==='Enter'){e.preventDefault();playing?stop():play()}
@@ -129,6 +133,21 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.key==='z'|
   if(c==='w')t.dy-=st;else if(c==='s')t.dy+=st;else if(c==='a')t.dx-=st;else if(c==='d')t.dx+=st;else if(c==='q')t.s=+(t.s/(1+0.004*st)).toFixed(4);else if(c==='e')t.s=+(t.s*(1+0.004*st)).toFixed(4);
   else if(c==='r'){delete xf[i];save();drawXf();return}else if(c==='c'){const p=Object.keys(xf).map(Number).filter(k=>k<i).sort((a,b)=>b-a)[0];if(p===undefined)return;Object.assign(t,xf[p])}
   xf[i]=t;save();drawXf()}});
+
+/* ══ 選取／複製／剪下／貼上（12-02 Ray：「左鍵勾選 右鍵x 還有複製剪下貼上」）══
+   左鍵＝選取（Ctrl 加選、Shift 連選、按住拖過去＝連選）；右鍵＝打 ✕ 不播（點在選取範圍裡＝整批）。
+   Ctrl+C 複製選取的格（連停格、大小位置）／Ctrl+X 剪下／Ctrl+V 貼在目前格後面／Ctrl+A 全選／Delete 刪掉選取的格／Esc 取消選取。
+   順序存在 seq（位置→原片格號）；輸出的 keep 是原片格號、frames 照目前順序。 */
+function ents(ps){return ps.map(p=>({s:seq[p],off:off.has(p),h:hold[p],x:xf[p]?{...xf[p]}:undefined}))}
+function setEnts(E){seq=E.map(e=>e.s);off=new Set();hold={};xf={};E.forEach((e,p)=>{if(e.off)off.add(p);if(e.h>1)hold[p]=e.h;if(e.x)xf[p]=e.x})}
+function clipOp(c){stop();const ps=[...sel].sort((a,b)=>a-b);const all=ents(seq.map((_,p)=>p));
+ if(c==='esc'){sel=new Set();mark();return}
+ if(c==='a'){sel=new Set(seq.map((_,p)=>p));anc=0;mark();return}
+ if(c==='c'){if(!ps.length)return;clip=ents(ps);$('info').textContent=`已複製 ${clip.length} 格`;return}
+ if(c==='x'||c==='del'){if(!ps.length)return;if(ps.length>=seq.length){alert('至少要留一格');return}if(c==='x')clip=ents(ps);
+  const keep=all.filter((_,p)=>!sel.has(p));const before=ps.filter(p=>p<i).length;setEnts(keep);i=Math.max(0,Math.min(seq.length-1,i-before));sel=new Set();anc=null;save();build();show();return}
+ if(c==='v'){if(!clip||!clip.length)return;const at=Math.min(seq.length,i+1);const ins=clip.map(e=>({...e,x:e.x?{...e.x}:undefined}));
+  all.splice(at,0,...ins);setEnts(all);sel=new Set(ins.map((_,j)=>at+j));anc=at;i=at;save();build();show();return}}
 $('ghon').onchange=()=>show();
 /* 滑鼠：在預覽框拖曳＝移動這一格、滾輪＝縮放（以腳底中心為支點）；Shift＋滾輪＝細調 */
 let vd=null;
@@ -140,7 +159,7 @@ document.querySelectorAll('.ha').forEach(b=>b.onclick=()=>{const v=+b.dataset.h;
 // ⚡ 一鍵快剪（Ray 的剪法，2026-10-18，照 out/export/cecilienemo_s7_mouthlock2_cut 歸納）：
 //   原片隔一抽一（0,2,4…，留最後一格），每 4 張裡第 3 張停 ×2（停格 1,1,2,1 循環），基準切到 24fps。
 $('qc').onclick=()=>{if(!A)return;const n=A.frames.length,ks=[];for(let x=0;x<n;x+=2)ks.push(x);
- off=new Set(A.frames.map((_,k)=>k).filter(k=>!ks.includes(k)));hold={};ks.forEach((x,j)=>{if(j%4===2)hold[x]=2});
+ seq=A.frames.map((_,k)=>k);sel=new Set();xf={};build();off=new Set(seq.map((_,k)=>k).filter(k=>!ks.includes(k)));hold={};ks.forEach((x,j)=>{if(j%4===2)hold[x]=2});
  $('base').value='24';try{localStorage.setItem('tivot_player_base','24')}catch(e){}
  i=ks[0];save();mark();keptText();show()};
 try{const bs=localStorage.getItem('tivot_player_base');if(bs)$('base').value=bs}catch(e){}
