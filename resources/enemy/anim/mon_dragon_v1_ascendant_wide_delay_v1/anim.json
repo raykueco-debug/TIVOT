@@ -1,0 +1,20 @@
+{
+ "canvas": [
+  1536,
+  1024
+ ],
+ "box": [
+  85,
+  -12,
+  1402,
+  1023
+ ],
+ "frames": 19,
+ "fps": 24,
+ "loop": false,
+ "px": [
+  359,
+  262
+ ],
+ "from": "export/dragon_air_sky_bite_A_AB_cut"
+}

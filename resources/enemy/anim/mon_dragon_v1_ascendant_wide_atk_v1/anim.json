@@ -1,0 +1,20 @@
+{
+ "canvas": [
+  1536,
+  1024
+ ],
+ "box": [
+  38,
+  -20,
+  1476,
+  1027
+ ],
+ "frames": 25,
+ "fps": 24,
+ "loop": false,
+ "px": [
+  378,
+  263
+ ],
+ "from": "export/dragon_air_sky_fold_A_AB_cut_2"
+}
