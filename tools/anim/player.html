@@ -19,7 +19,7 @@ select{max-width:420px;font-size:14px}button{padding:5px 12px;font-size:14px}
 .t span{position:absolute;left:4px;top:2px;font:bold 15px monospace;color:#fff;text-shadow:0 0 4px #000}
 .t input{position:absolute;right:4px;top:4px;margin:0;width:26px;height:26px;pointer-events:none}
 .t.off::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:bold 64px sans-serif;color:#f44;text-shadow:0 0 6px #000;pointer-events:none}
-.t.off img{opacity:.25}.t.cur{border-color:#fc6}.t.sel{outline:3px solid #4af;outline-offset:-3px}.t.sel img{filter:brightness(1.15)}
+.t.off img{opacity:.25}.t.cur{border-color:#fc6}.t.sel{border-color:#4af}
 .t b{position:absolute;left:4px;bottom:4px;font:bold 18px monospace;color:#000;background:#9f9;padding:0 5px;border-radius:4px;pointer-events:none}.t b.h1{display:none}
 #kept{width:100%;font:12px monospace;background:#222;color:#9f9;border:1px solid #444}
 small{color:#888}
@@ -34,7 +34,7 @@ small{color:#888}
  基準 <select id=base><option>24</option><option>16</option><option>12</option><option>8</option></select> fps
  停格 <button class=ha data-h=1>全×1</button><button class=ha data-h=2>全×2</button><button class=ha data-h=3>全×3</button> <button id=qc title="Ray 的剪法（cecilienemo_s7_mouthlock2_cut）：原片隔一抽一，每 4 張裡第 3 張停 ×2（1,1,2,1 循環），基準 24fps" style="background:#2a6;color:#fff;font-weight:bold">⚡ 一鍵快剪</button>
  <button id=clr>全部取消勾選</button> <span id=dur style="font:bold 15px monospace;color:#9f9;margin-left:8px"></span> <button id=exp style="background:#c90;color:#000;font-weight:bold">⬇ 輸出</button>
- <small>Enter＝播放/暫停・← →＝逐格・空白（或 X）＝勾/取消目前格・<b style="color:#4af">左鍵縮圖＝選取（Ctrl 加選・Shift 連選・按住拖＝連選）・右鍵＝打 ✕ 不播（選取範圍內＝整批）・Ctrl+C／X／V＝複製／剪下／貼在目前格後・Ctrl+A 全選・Delete 刪格・Esc 取消選取</b>・<b style="color:#9f9">停格：數字 1～9＝目前格凍結幾格（1＝不停）</b></small>
+ <small>Enter＝播放/暫停・← →＝逐格・空白（或 X）＝勾/取消目前格・<b style="color:#4af">左鍵縮圖＝打勾・右鍵＝打 ✕（不播），兩個都可按住拖過去整排標・打勾的格：Ctrl+C／X＝複製／剪下、Ctrl+V＝貼在目前格後、Delete＝刪掉・Ctrl+A 全勾・Esc 全部取消勾</b>・<b style="color:#9f9">停格：數字 1～9＝目前格凍結幾格（1＝不停）</b></small>
 </div>
 <div id=main><div id=list></div>
  <div id=view><div id=vw><img id=gh><img id=im></div><div id=info></div>
@@ -72,14 +72,14 @@ function open(k){stop();refK=null;A=ANIMS[k];if(A.fps){const sel=$('base');const
 function kept(){return seq.map((_,k)=>k).filter(k=>!off.has(k))}
 function first(){return kept()[0]??0}
 function build(){const s=$('strip');s.innerHTML='';seq.forEach((sk,k)=>{const f=A.frames[sk];const d=document.createElement('div');d.className='t';d.id='t'+k;
- d.innerHTML=`<img loading=lazy src="${A.dir}/${f}"><span>${sk}</span><input type=checkbox title="勾＝不播"><b></b>`;
- d.oncontextmenu=e=>{e.preventDefault();stop();const v=!off.has(k),g=sel.has(k)&&sel.size>1?[...sel]:[k];g.forEach(x=>v?off.add(x):off.delete(x));save();mark();keptText();show()};
- d.querySelector('input').checked=off.has(k);
- d.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();stop();if(e.shiftKey&&anc!==null){selRange(anc,k,e.ctrlKey||e.metaKey)}else if(e.ctrlKey||e.metaKey){sel.has(k)?sel.delete(k):sel.add(k);anc=k}else{sel=new Set([k]);anc=k}drag=k;i=k;show()};
- d.onpointerenter=()=>{if(drag===null)return;selRange(drag,k,false);i=k;show()};s.appendChild(d);new Image().src=`${A.dir}/${f}`});mark()}
-function selRange(a,b,add){if(!add)sel=new Set();for(let x=Math.min(a,b);x<=Math.max(a,b);x++)sel.add(x);mark()}
+ d.innerHTML=`<img loading=lazy src="${A.dir}/${f}"><span>${sk}</span><input type=checkbox title="勾＝選取（複製／剪下用）"><b></b>`;
+ d.oncontextmenu=e=>{e.preventDefault()};
+ d.querySelector('input').checked=sel.has(k);
+ d.onpointerdown=e=>{if(e.button!==0&&e.button!==2)return;e.preventDefault();stop();drag=e.button===2?{m:'off',v:!off.has(k)}:{m:'sel',v:!sel.has(k)};paint(k);i=k;show()};
+ d.onpointerenter=()=>{if(drag===null)return;paint(k)};s.appendChild(d);new Image().src=`${A.dir}/${f}`});mark()}
+function paint(k){if(!drag)return;if(drag.m==='off'){if(off.has(k)!==drag.v)tog(k,drag.v)}else{drag.v?sel.add(k):sel.delete(k);mark()}}
 function tog(k,v){v?off.add(k):off.delete(k);save();mark();keptText()}
-function mark(){seq.forEach((_,k)=>{const d=$('t'+k);if(!d)return;d.classList.toggle('sel',sel.has(k));d.classList.toggle('off',off.has(k));d.classList.toggle('cur',k===i);d.querySelector('input').checked=off.has(k);const b=d.querySelector('b');b.textContent='×'+H(k);b.className='h'+H(k)});keptText()}
+function mark(){seq.forEach((_,k)=>{const d=$('t'+k);if(!d)return;d.classList.toggle('sel',sel.has(k));d.classList.toggle('off',off.has(k));d.classList.toggle('cur',k===i);d.querySelector('input').checked=sel.has(k);const b=d.querySelector('b');b.textContent='×'+H(k);b.className='h'+H(k)});keptText()}
 function outN(){return kept().reduce((s,k)=>s+H(k),0)}
 function ranges(a){const r=[];for(const k of a){if(r.length&&r[r.length-1][1]===k-1)r[r.length-1][1]=k;else r.push([k,k])}return r.map(([a,b])=>a===b?`${a}`:`${a}-${b}`).join(', ')}
 function durText(){const f=+$('base').value*+$('sp').value,n=seq.length,m=kept().length;
@@ -135,7 +135,7 @@ document.addEventListener('keydown',e=>{if(A&&(e.ctrlKey||e.metaKey)&&e.target.t
   xf[i]=t;save();drawXf()}});
 
 /* ══ 選取／複製／剪下／貼上（12-02 Ray：「左鍵勾選 右鍵x 還有複製剪下貼上」）══
-   左鍵＝選取（Ctrl 加選、Shift 連選、按住拖過去＝連選）；右鍵＝打 ✕ 不播（點在選取範圍裡＝整批）。
+   左鍵＝打勾、右鍵＝打 ✕ 不播，兩個都可以按住拖過去整排標。
    Ctrl+C 複製選取的格（連停格、大小位置）／Ctrl+X 剪下／Ctrl+V 貼在目前格後面／Ctrl+A 全選／Delete 刪掉選取的格／Esc 取消選取。
    順序存在 seq（位置→原片格號）；輸出的 keep 是原片格號、frames 照目前順序。 */
 function ents(ps){return ps.map(p=>({s:seq[p],off:off.has(p),h:hold[p],x:xf[p]?{...xf[p]}:undefined}))}
