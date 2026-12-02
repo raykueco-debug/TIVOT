@@ -278,6 +278,9 @@
        不做成常駐狀態。
      ⚠ `scale` 也要收在同一個 `transform` 裡（transform 不疊加，§6.10 踩過兩次）。 */
   #app.roarblast{animation:appRoarBlast .48s cubic-bezier(.16,.9,.3,1) forwards;}
+  /* 只糊不拉近（ver -3163，王座徘徊者的吼：Ray「不要移近」）：只罩敵窗 #top、只動 filter，撐整段吼（enemy.roarBlur 掛／收）。速度線掛在 #top 外層不被糊。 */
+  #top.roarblur{animation:topRoarBlur .42s ease-in-out infinite alternate;}
+  @keyframes topRoarBlur{0%{filter:blur(2.5px);} 100%{filter:blur(6px);}}
   @keyframes appRoarBlast{
     0%  {transform:scale(1);    filter:blur(0px);}
     12% {transform:scale(1.14); filter:blur(9px);}

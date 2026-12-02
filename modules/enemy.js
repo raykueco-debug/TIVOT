@@ -251,16 +251,22 @@ export function playFx(name){
 /* 名字打錯只唸一次（同 story.js 的 `missingExpr`：一行 console，不要洗版）。 */
 const warnedFx = new Set();
 /* 放射速度線（ver -3162）：敵窗（#top）中心往四邊炸散的白線、0.36 秒淡掉。畫法同子彈時間的 btfx（combat.btFxStart 打到那一刻的散開），這裡只要散開那一段。 */
-function spawnRushLines(fx){ const top=$('top'); if(!top) return; const W=top.clientWidth, H=top.clientHeight, dpr=Math.min(2, devicePixelRatio||1);
-  const box=document.createElement('div'); box.className='btfx'; const cv=document.createElement('canvas'); cv.width=W*dpr; cv.height=H*dpr; box.appendChild(cv); top.appendChild(box);
-  const cx=cv.getContext('2d'); cx.scale(dpr,dpr); const R=Math.hypot(W,H)/2, ms=(fx && fx.ms)||360;
-  const LN=Array.from({length:(fx && fx.n)||80},()=>({ a:Math.random()*6.283, r0:0.12+Math.random()*0.3, len:0.25+Math.random()*0.45, w:0.8+Math.random()*2.6 }));
-  const t0=performance.now(); const tick=now=>{ const h=(now-t0)/ms; if(h>=1){ box.remove(); return; }
+/* 只糊不拉近（ver -3163）：敵窗的背景與怪一起糊、撐 ms 毫秒（吼多長就糊多久），速度線另外疊在上面不被糊到。 */
+function roarBlur(ms){ const top=$('top'); if(!top) return; top.classList.remove('roarblur'); void top.offsetWidth; top.classList.add('roarblur');
+  clearTimeout(roarBlur._t); roarBlur._t=setTimeout(()=>top.classList.remove('roarblur'), ms); }
+/* 放射速度線（ver -3162／-3163）：從敵窗中心往四邊持續流出的白線，撐 ms 毫秒再淡掉。掛在 #top 外層（#top 被糊時線條照樣銳利）。 */
+function spawnRushLines(fx){ const top=$('top'), host=top && top.parentElement; if(!top || !host) return; const W=top.clientWidth, H=top.clientHeight, dpr=Math.min(2, devicePixelRatio||1);
+  const box=document.createElement('div'); box.className='btfx'; box.style.cssText=`position:absolute;left:${top.offsetLeft}px;top:${top.offsetTop}px;width:${W}px;height:${H}px;pointer-events:none;overflow:hidden;z-index:7;`;
+  const cv=document.createElement('canvas'); cv.width=W*dpr; cv.height=H*dpr; cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;'; box.appendChild(cv); host.appendChild(box);
+  const cx=cv.getContext('2d'); cx.scale(dpr,dpr); const R=Math.hypot(W,H)/2, ms=(fx && fx.ms)||360, per=420;   // per＝一條線從中心附近衝到框外要幾毫秒
+  const LN=Array.from({length:(fx && fx.n)||80},()=>({ a:Math.random()*6.283, ph:Math.random(), len:0.2+Math.random()*0.4, w:0.8+Math.random()*2.6 }));
+  const t0=performance.now(); const tick=now=>{ const el=now-t0; if(el>=ms+per){ box.remove(); return; }
+    const fade=el<ms ? Math.min(1, el/80) : Math.max(0, 1-(el-ms)/per);
     cx.clearRect(0,0,W,H); cx.strokeStyle='#fff'; cx.lineCap='round';
-    for(const l of LN){ const r=(l.r0+h*0.9)*R; cx.globalAlpha=0.9*(1-h); cx.lineWidth=l.w;
+    for(const l of LN){ const p=(el/per+l.ph)%1, r=(0.1+p*1.0)*R; cx.globalAlpha=0.85*fade*(1-p*0.6); cx.lineWidth=l.w;
       cx.beginPath(); cx.moveTo(W/2+Math.cos(l.a)*r, H/2+Math.sin(l.a)*r); cx.lineTo(W/2+Math.cos(l.a)*(r+l.len*R), H/2+Math.sin(l.a)*(r+l.len*R)); cx.stroke(); }
     requestAnimationFrame(tick); };
-  requestAnimationFrame(tick); setTimeout(()=>box.remove(), ms+300); }
+  requestAnimationFrame(tick); setTimeout(()=>box.remove(), ms+per+400); }
 function spawnFxNamed(key, fx){
   const base = (HITFX[key] && HITFX[key].base) || key;
   switch(base){
@@ -280,7 +286,7 @@ function spawnFxNamed(key, fx){
     case 'blast': if(api.roarBlast) api.roarBlast(); break;
     /* 吼的衝擊（ver -3162，Ray：王座徘徊者追擊型 M＝吼，「效果是模糊速度線 會把當前盤面清空」）：鏡頭被撞一下的模糊（同 blast，combat 的 roarBlast）
        ＋放射速度線從畫面中心往外炸散；`wipe`＝震掉整盤換下一盤（combat 的 wipeBoard，同咆哮那一支，鐵律 8）。 */
-    case 'rush': if(api.roarBlast) api.roarBlast(); spawnRushLines(fx); if(fx.wipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(), 160); break;
+    case 'rush': roarBlur(fx.ms||2500); spawnRushLines(fx); if(fx.wipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(), 160); break;   /* -3163 Ray：「不要移近」「速度線跟模糊都要有」→ 不用 roarBlast（那一記會 scale 1.14 拉近），改成只糊不拉近、撐整段吼 */
     /* 墓香爐受擊（ver -2931，Ray：「香爐受擊畫面用透明氣圈 然後畫面有煙霧殘留 會遮攻擊圈」）：
        透明衝擊（同 blast）＋一團香爐煙停在攻擊圈（#redDots z9）之上、幾秒後散掉。煙只擋視線，點擊照樣穿過。 */
     case 'censer': if(api.roarBlast) api.roarBlast(); spawnCenserSmoke(fx); break;
@@ -1557,7 +1563,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
       const off=t=>Math.max(0,Math.min(1,t/T)), hold=Math.min(T, tHit+(c.nearHold>0?c.nearHold:60)),   /* `nearHold`＝撲到最近停多久（ms，預設 60；ver -2915） */ back=Math.min(T, c.nearOut>0 ? hold+c.nearOut : tHit+Math.max(120,(T-tHit)*0.7));   // `nearOut`＝打到停留之後幾毫秒退回原位（ver -2846，Ray：「位移不要太多幀」）；不寫＝照舊跟著收回段慢慢退
       const n=String(c.near || 1), kf = (kind==='atk' || c.near) ? [{scale:String(k),offset:0}, ...(c.nearIn>0 && tHit>c.nearIn ? [{scale:String(k),offset:off(tHit-c.nearIn)}] : []), {scale:n,offset:off(tHit)},{scale:n,offset:off(hold)},{scale:String(k),offset:off(back)},{scale:String(k),offset:1}] : [{scale:String(k)},{scale:String(k)}];
       const na=el.animate(kf.map(q=>({...q, easing: c.nearSteps>0 ? `steps(${c.nearSteps},end)` : 'ease-in-out'})),{duration:T}); if(c.nearOrigin) na.onfinish=()=>{ el.style.transformOrigin=FAR_ORIGIN; }; } }   /* `nearSteps`＝位移每一段只跳這幾格（ver -2913，Ray：「位移少幀」——像手繪抽格，不平滑補間） */   /* ease 逐段套，峰值才準準落在 hit 那一格（-2485） */
-  const t0=performance.now();
+  let t0=performance.now(); const tHitAbs=t0+tHit;   // t0 可平移：`loopSeg` 循環時把時間軸往後推（ver -3163）
   /* 出場片的起手音一隻怪只放一次（ver -3002，Ray 訓練用聖徒：「出場音跑一次就好」）—— 出場片可能被重叫（立繪重載、門開），音不跟著重來 */
   if(kind!=='enter' || enterSeDone!==enemySeq){ if(kind==='enter') enterSeDone=enemySeq; windupSe(c.windupSe, c.windupMs, ()=>clipT || i<N, c.windupFit); }
   stepSes(c, fps, ()=>!!clipT);
@@ -1566,7 +1572,9 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   const step=()=>{ i++;
     if(fxAt.has(i)) fxAt.get(i).forEach(f=>clipFx(f, el));
     if(c.flame && i===c.flame.from) spawnFlame(el, c.flame, fps, ()=>!!clipT);
-    if(c.flyOut && c.flyOut.from===i) flyOutUp(el, c.flyOut);   // 撤離：中途那一格就起飛（ver -3159，Ray：「第二下振翅時上飛」）
+    if(c.flyOut && c.flyOut.from===i) flyOutUp(el, c.flyOut);
+    /* `loopSeg:{from,to,ms}`（ver -3163，Ray 王座徘徊者的吼：「42~48格要loop到音效播完」）：播到 to 之後跳回 from 重播，直到打到那一刻起算過了 ms（＝音效長度）才往下 */
+    if(c.loopSeg && i===c.loopSeg.to+1 && performance.now()-tHitAbs < c.loopSeg.ms){ t0 += tAt(c.loopSeg.to+1)-tAt(c.loopSeg.from); i=c.loopSeg.from; }   // 撤離：中途那一格就起飛（ver -3159，Ray：「第二下振翅時上飛」）
     if(c.hitFx && c.strikes && i<hitF && c.strikes.indexOf(i)>=0) strikeFx(c.hitFx);   // 前面幾下各補一道特效＋音效（單隻也跟著片子的打擊節奏，ver -2663）
     if(i<N){ el.src=L.fr[i].src; clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
     clipT=0;
