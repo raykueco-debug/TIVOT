@@ -1888,18 +1888,73 @@ function spawnCenserSmoke(fx){
     setTimeout(()=>el.remove(), T+d+30);
   }
 }
+/* ══ 地面揚塵畫在一張畫布上（12-02，Ray：「負祭壇者的 A 跟夢二的鐵甲怪的巨錘都會大 lag 查」）══
+   以前每一叢生 14 顆 `.dustpuff` DOM（徑向漸層＋blur 濾鏡＋位移縮放淡出）：背負祭壇者一次 A 有 10 叢＝**140 個帶模糊、在動的圖層**，
+   手機的合成器扛不住（鐵衣苦修者巨錘 42 顆、巨像 14 顆）。改成全部畫進 #hitFxLayer 的一張畫布、共用一張預烘的漸層貼圖 ——
+   **外觀照抄** style.css 的 `.dustpuff`／`@keyframes dustRise`（同一份漸層色、2px 模糊、0.35→1.55 縮放、0→.95→0 透明、
+   cubic-bezier(.22,.7,.35,1) 分段套用、底緣 -10%），亂數與時長也照舊。劇情的揚煙（story.js #storyDust）數量少，照舊用 DOM。 */
+const DUST_SPRITE_PX=256;
+let dustSprite=null, dustCv=null, dustCtx=null, dustList=[], dustRaf=0;
+function dustSpriteGet(){
+  if(dustSprite) return dustSprite;
+  const S=DUST_SPRITE_PX, c=document.createElement('canvas'); c.width=c.height=S;
+  const g=c.getContext('2d');
+  /* circle at 50% 55%（大小＝最遠角，CSS 預設）＋ border-radius:50% 的圓形裁切＋ blur(2px)（元素 70～200 px ⇒ 貼圖 256 上約 3.5 px） */
+  const cx=S*0.5, cy=S*0.55, R=Math.hypot(0.5, 0.55)*S;
+  try{ g.filter='blur(3.5px)'; }catch(_){}
+  g.save(); g.beginPath(); g.arc(S/2, S/2, S/2-4, 0, 6.2832); g.clip();
+  const gr=g.createRadialGradient(cx, cy, 0, cx, cy, R);
+  gr.addColorStop(0,    'rgba(214,199,172,.55)');
+  gr.addColorStop(0.45, 'rgba(176,160,136,.34)');
+  gr.addColorStop(0.72, 'rgba(150,136,116,0)');
+  gr.addColorStop(1,    'rgba(150,136,116,0)');
+  g.fillStyle=gr; g.fillRect(0, 0, S, S); g.restore();
+  return (dustSprite=c);
+}
+/* CSS cubic-bezier(.22,.7,.35,1)：給 x 解 t（牛頓法），回 y。 */
+function dustEase(x){
+  const x1=.22, y1=.7, x2=.35, y2=1;
+  const bx=t=>3*(1-t)*(1-t)*t*x1+3*(1-t)*t*t*x2+t*t*t, by=t=>3*(1-t)*(1-t)*t*y1+3*(1-t)*t*t*y2+t*t*t;
+  let t=x; for(let i=0;i<6;i++){ const d=(bx(t+1e-4)-bx(t))/1e-4 || 1; t-=(bx(t)-x)/d; t=Math.min(1,Math.max(0,t)); }
+  return by(t);
+}
+function dustTick(now){
+  dustRaf=0;
+  const host=hitLayer();
+  if(!host || !dustCv || !dustCv.isConnected){ dustList=[]; return; }
+  const W=host.clientWidth, H=host.clientHeight, dpr=Math.min(2, window.devicePixelRatio||1);
+  const cw=Math.round(W*dpr), ch=Math.round(H*dpr);
+  if(dustCv.width!==cw || dustCv.height!==ch){ dustCv.width=cw; dustCv.height=ch; }
+  dustCtx.setTransform(1,0,0,1,0,0); dustCtx.clearRect(0,0,cw,ch); dustCtx.setTransform(dpr,0,0,dpr,0,0);
+  const spr=dustSpriteGet();
+  dustList=dustList.filter(p=>now < p.t0+p.d+p.t);
+  for(const p of dustList){
+    const a=now-p.t0-p.d; if(a<0) continue;
+    const u=Math.min(1, a/p.t);
+    /* 透明度：0%→18% 由 0 到 .95、18%→100% 回到 0，每一段各套一次曲線（CSS 關鍵影格的計時函式是逐段的） */
+    const op = u<0.18 ? 0.95*dustEase(u/0.18) : 0.95*(1-dustEase((u-0.18)/0.82));
+    const e=dustEase(u), sc=0.35+(1.55-0.35)*e;
+    const cx=p.x*W + p.dx*e, cy=H*1.10 - p.sz/2 + p.dy*e, sz=p.sz*sc;
+    dustCtx.globalAlpha=Math.max(0, Math.min(1, op));
+    dustCtx.drawImage(spr, cx-sz/2, cy-sz/2, sz, sz);
+  }
+  dustCtx.globalAlpha=1;
+  if(dustList.length) dustRaf=requestAnimationFrame(dustTick);
+  else { dustCv.remove(); dustCv=null; dustCtx=null; }
+}
 function spawnGroundDust(){
   const host=hitLayer(); if(!host) return;
-  for(let i=0;i<14;i++){
-    const el=document.createElement('i'); el.className='dustpuff';
-    el.style.setProperty('--x',  (18 + Math.random()*64).toFixed(1)+'%');
-    el.style.setProperty('--sz', (70 + Math.random()*130).toFixed(0)+'px');
-    el.style.setProperty('--dx', (Math.random()*120-60).toFixed(0)+'px');
-    el.style.setProperty('--dy', (-60 - Math.random()*140).toFixed(0)+'px');
-    el.style.setProperty('--d',  (Math.random()*160).toFixed(0)+'ms');
-    const t=900 + Math.random()*700; el.style.setProperty('--t', t.toFixed(0)+'ms');
-    host.appendChild(el); setTimeout(()=>el.remove(), t+400);
+  if(!dustCv || !dustCv.isConnected){
+    dustCv=document.createElement('canvas'); dustCv.className='dust-cv';
+    dustCv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
+    host.appendChild(dustCv); dustCtx=dustCv.getContext('2d');
   }
+  const now=performance.now();
+  for(let i=0;i<14;i++){
+    dustList.push({ t0:now, x:(18 + Math.random()*64)/100, sz:70 + Math.random()*130,
+      dx:Math.random()*120-60, dy:-60 - Math.random()*140, d:Math.random()*160, t:900 + Math.random()*700 });
+  }
+  if(!dustRaf) dustRaf=requestAnimationFrame(dustTick);
 }
 function spawnRubble(o, n, speed){
   const top=$('top'); if(!top) return;
