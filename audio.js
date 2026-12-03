@@ -863,7 +863,9 @@ export const SFX = {
     const k = v.join('|');
     const i = this._rot.get(k) || 0;
     this._rot.set(k, i + 1);
-    return v[i % v.length];
+    /* 巢狀＝分組輪播（12-03，安雅失誤語音：「同一句不要重覆出」）：外層換組、組內再輪播一次。 */
+    const x = v[i % v.length];
+    return Array.isArray(x) ? this.pickRot(x) : x;
   },
 
   /* 語音鏈參數（main.js 開機時從 config 的 tuning.voiceChain 推進來）。
