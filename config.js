@@ -117,7 +117,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.04-3188';
+export const VERSION = 'ver 2026.12.04-3189';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -3361,8 +3361,10 @@ export const GAME_CONFIG = {
        ⇒ 載入時只解到「螢幕上真的看得到的解析度」（modules/enemy.js 的 frameScale 一支算）：
        · headroom ＝ 顯示解析度再多留幾成（比例是開打前估的，留餘裕才不會糊）
        · minGain  ＝ 算出來的倍率 ≥ 這個就照原圖（省不到多少，不值得重編碼）
-       · lowSpec  ＝ 低階機（modules/device.js 的 lowSpec）再乘這個 —— 分級：最低規格可以降畫質，高階機一個像素都不動。 */
-    frameRes: { headroom:1.15, minGain:0.85, lowSpec:0.6 },
+       · lowSpec  ＝ 低階機（modules/device.js 的 lowSpec）再乘這個 —— 分級：最低規格可以降畫質，高階機一個像素都不動。
+       · bigPx／bigCap ＝ 一格超過 bigPx 像素的大片（Kling 1280×720 那一級）一律最多解到 bigCap 倍 —— **所有機型都吃**（12-04，Ray：「解析度太高的話可以降」；
+         起因王座徘徊者：陸 A 光束 61 格 214 MB、空 飛入 44 格 155 MB，cover 鋪滿時算出來是 s=1，headroom 那一條省不到）。0.7 ＝ 記憶體約剩一半。 */
+    frameRes: { headroom:1.15, minGain:0.85, lowSpec:0.6, bigPx:600000, bigCap:0.7 },
     groupRingGapMs: 700,   // 群戰一人一圈：成員與成員出圈錯開幾毫秒（ver -3015，Ray：「每個人出圈時間不一樣，要錯開」；defense.groupWave 讀）
     /* ══ 空戰的視差背景（ver -2444，Ray：「我想做出機戰那樣的背景效果」）══ 敵卡寫 `sky:'<鍵>'` 就換成這一套（modules/enemy.js 的 setSkyBattle）。
        由底至上：base（不透明、無縫、最慢）→ mid（alpha、無縫、較快）→ 敵人 → near（單根近景樹，不循環，每 nearEvery 秒從右往左一閃而過，蓋在敵人之上）＋程式跑的落葉／光點。
