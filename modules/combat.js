@@ -1084,10 +1084,10 @@ function perfectShotKind(num){
 export function perfectChance(sec){ const T=(PC().time)||{}, sure=(state.N||9)*(T.perCell||2/9); if(sec<=sure) return 1;
   const x=Math.min(1, (sec-sure)/(sure*(T.win||1))), sm=x*x*(3-2*x), hi=T.hi!=null?T.hi:0.5, lo=T.lo!=null?T.lo:0.2; return lo+(hi-lo)*(1-sm); }
 function perfectSe(){ const k=PC().se; if(k){ const src=asset(k); if(src){ try{ SFX.play(src, sfxGain(k)); }catch(_){} } } }
-/* 搭檔讚聲（ver -3055）：搭檔卡 `cheerVoice`（陣列＝輪播，同 levelUpVoice 的 pickRot）；沒有搭檔或卡上沒寫就不出聲。 */
+/* 搭檔讚聲（ver -3055）：搭檔卡 `cheerVoice`（陣列＝洗牌輪播 SFX.pickShuffle，12-04 起不照固定順序、一輪不重複）；沒有搭檔或卡上沒寫就不出聲。 */
 function perfectCheer(){
   const pc=((GAME_CONFIG.partners||{})[state.pickedPartner])||{}; if(!pc.cheerVoice || state.noPartner) return;
-  const k=SFX.pickRot(pc.cheerVoice); if(!k) return; const src=asset(k); if(src){ try{ SFX.playVoice(src, sfxGain(k)); }catch(_){} }
+  const k=SFX.pickShuffle(pc.cheerVoice); if(!k) return; const src=asset(k); if(src){ try{ SFX.playVoice(src, sfxGain(k)); }catch(_){} }
 }
 function perfectCritFx(pt){
   perfectCheer();

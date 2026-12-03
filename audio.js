@@ -867,6 +867,25 @@ export const SFX = {
     const x = v[i % v.length];
     return Array.isArray(x) ? this.pickRot(x) : x;
   },
+  /* 洗牌輪播（12-04，Ray：「miss cheer 都不要固定順序 但是一輪不要重覆」）：每一輪把整份清單洗過一次、
+     抽完才重洗 —— 同一輪不會重複；換輪時新一輪的第一支避開上一輪最後那一支（接縫也不連出）。
+     游標同 pickRot 以整份清單為鍵（純演出，不進存檔）；巢狀元素抽到再遞迴洗一次。 */
+  pickShuffle(v){
+    if(!Array.isArray(v)) return v;
+    if(!this._bag) this._bag = new Map();
+    const k = v.join('|');
+    let b = this._bag.get(k);
+    if(!b) b = { left:[], last:-1 };
+    if(!b.left.length){
+      const idx = v.map((_,i)=>i);
+      for(let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+      if(idx.length>1 && idx[0]===b.last){ const j=1+Math.floor(Math.random()*(idx.length-1)); [idx[0],idx[j]]=[idx[j],idx[0]]; }
+      b.left = idx;
+    }
+    const i = b.left.shift(); b.last = i; this._bag.set(k, b);
+    const x = v[i];
+    return Array.isArray(x) ? this.pickShuffle(x) : x;
+  },
 
   /* 語音鏈參數（main.js 開機時從 config 的 tuning.voiceChain 推進來）。
      傳 null／不呼叫＝不裝鏈，語音走一般路徑。 */

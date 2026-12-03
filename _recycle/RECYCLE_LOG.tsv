@@ -3643,3 +3643,19 @@ when	from	to	reason
 20261202-162053	_chk_crossclip_test	_recycle/_chk_crossclip_test	chk 跨片貼上功能的測試輸出（Ray 12-02 同意丟回收）
 20261202-185833	resources/enemy/anim/mon_dragon_v1_shackled_exit_v1	_recycle/resources/enemy/anim/mon_dragon_v1_shackled_exit_v1	12-02 撤離(上) 低解析第一版（480 寬重抽前），自己剛產的、未 commit
 20261202-191258	resources/enemy/anim/mon_dragon_v1_shackled_exit_v1	_recycle/resources/enemy/anim/mon_dragon_v1_shackled_exit_v1.20261202-191258	12-02 被 exit_v2（Ray 重剪 30 格）取代
+20261204-001352	resources/audio/vo/vo_anya_miss_aseri1.m4a	_recycle/resources/audio/vo/vo_anya_miss_aseri1.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）
+20261204-001352	resources/audio/vo/vo_anya_miss_aseri2.m4a	_recycle/resources/audio/vo/vo_anya_miss_aseri2.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）
+20261204-001352	resources/audio/vo/vo_anya_miss_itai1.m4a	_recycle/resources/audio/vo/vo_anya_miss_itai1.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）
+20261204-001352	resources/audio/vo/vo_anya_miss_itai2.m4a	_recycle/resources/audio/vo/vo_anya_miss_itai2.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）
+20261204-001352	resources/audio/vo/vo_anya_miss_itai3.m4a	_recycle/resources/audio/vo/vo_anya_miss_itai3.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）
+20261204-001352	resources/audio/vo/vo_anya_miss_itai4.m4a	_recycle/resources/audio/vo/vo_anya_miss_itai4.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）
+20261204-001352	resources/audio/vo/vo_anya_miss_machigai1.m4a	_recycle/resources/audio/vo/vo_anya_miss_machigai1.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）
+20261204-001352	resources/audio/vo/vo_anya_miss_machigai3.m4a	_recycle/resources/audio/vo/vo_anya_miss_machigai3.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）
+20261204-001352	resources/audio/vo/vo_anya_miss_machigai4.m4a	_recycle/resources/audio/vo/vo_anya_miss_machigai4.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）
+20261204-001352	resources/audio/vo/vo_anya_miss_miss1.m4a	_recycle/resources/audio/vo/vo_anya_miss_miss1.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）
+20261204-001352	resources/audio/vo/vo_anya_miss_miss2.m4a	_recycle/resources/audio/vo/vo_anya_miss_miss2.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）
+20261204-001352	resources/audio/vo/vo_anya_miss_miss3.m4a	_recycle/resources/audio/vo/vo_anya_miss_miss3.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）
+20261204-001352	resources/audio/vo/vo_anya_miss_yudan2.m4a	_recycle/resources/audio/vo/vo_anya_miss_yudan2.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）
+20261204-001352	resources/audio/vo/vo_anya_miss_yudan3.m4a	_recycle/resources/audio/vo/vo_anya_miss_yudan3.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）
+20261204-001352	resources/audio/vo/vo_anya_miss_yudan4.m4a	_recycle/resources/audio/vo/vo_anya_miss_yudan4.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）
+20261204-001352	resources/audio/vo/vo_anya_miss_yudan5.m4a	_recycle/resources/audio/vo/vo_anya_miss_yudan5.m4a	安雅失誤語音只留 itai5/machigai2/miss4/yudan1/aseri3 五支（Ray 12-04：其他16支收進回收區）

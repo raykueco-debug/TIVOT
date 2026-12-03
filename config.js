@@ -117,7 +117,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.03-3186';
+export const VERSION = 'ver 2026.12.04-3187';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -583,7 +583,7 @@ export const GAME_CONFIG = {
       faceSpent:'desperate',
       /* 失誤語音（12-03，Ray：「itai5 machigai2 miss4 yudan1 aseri3 就這五個輪就好 有些問音不夠」）：
          ElevenLabs Suzu／v4 五句（いたい？／まちがい？／ミス？／油断？／あせり？），每句只留問句語調夠的那一支。
-         五支輪播（`SFX.pickRot`），同一句不會連出。其餘 16 支切好的檔留在 resources/audio/vo，沒有人讀。 */
+         五支洗牌輪播（`SFX.pickShuffle`，12-04：不照固定順序、一輪不重複）。其餘 16 支 12-04 收進回收區（Ray 指定）。 */
       missVoice:['vo_anya_miss_itai5','vo_anya_miss_machigai2','vo_anya_miss_miss4','vo_anya_miss_yudan1','vo_anya_miss_aseri3'],
       levelUpVoice:'vo_anya_lvup',
       cheerVoice:['vo_anya_cheer2','vo_anya_cheer2b','vo_anya_cheer3','vo_anya_cheer4','vo_anya_cheer4b','vo_anya_cheer5','vo_anya_cheer6','vo_anya_cheer6b','vo_anya_cheerB2','vo_anya_cheerB2b','vo_anya_cheerB3','vo_anya_cheerB4','vo_anya_cheerB4b','vo_anya_cheerB5','vo_anya_cheerB6','vo_anya_cheerB6b'],   // 讚聲（ver -3055）；第 1 句驚呼 -3058 拿掉（Ray：「像在喘氣」）；原檔連唸兩次的 -3059 切成兩支都進輪播（b＝第二次）；-3060 起 B 版也進（cheerB<n>，Ray：「ＡＢ版全進輪播」）
@@ -3990,11 +3990,11 @@ export const GAME_CONFIG = {
            miss4 −21.0／−2.8（CAP，比目標小約 2.8 dB）   miss5 −20.2／−4.7（CAP） */
       vo_cecilie_miss1:2.02, vo_cecilie_miss2:1.50, vo_cecilie_miss3:2.32, vo_cecilie_miss4:1.74, vo_cecilie_miss5:2.16,
       /* 安雅失誤語音（12-03）：ebur128，平坦與 600Hz 高通兩次的平均拉到 −20 LUFS ÷ masterVolume；CAP＝峰值夾住 */
-      vo_anya_miss_aseri1:4.867, vo_anya_miss_aseri2:4.569, vo_anya_miss_aseri3:3.253,
-      vo_anya_miss_itai1:6.343, vo_anya_miss_itai2:4.517 /*CAP*/, vo_anya_miss_itai3:4.414, vo_anya_miss_itai4:4.702, vo_anya_miss_itai5:3.822,
-      vo_anya_miss_machigai1:3.197, vo_anya_miss_machigai2:2.933, vo_anya_miss_machigai3:3.486, vo_anya_miss_machigai4:3.735,
-      vo_anya_miss_miss1:3.054, vo_anya_miss_miss2:2.950, vo_anya_miss_miss3:3.310, vo_anya_miss_miss4:2.850,
-      vo_anya_miss_yudan1:5.461, vo_anya_miss_yudan2:5.686, vo_anya_miss_yudan3:5.010, vo_anya_miss_yudan4:5.039, vo_anya_miss_yudan5:4.119,
+      vo_anya_miss_aseri3:3.253,
+      vo_anya_miss_itai5:3.822,
+      vo_anya_miss_machigai2:2.933,
+      vo_anya_miss_miss4:2.850,
+      vo_anya_miss_yudan1:5.461,
       se_windblock:1.31,      // CAP（峰值頂到 +2 dBFS）
       /* ══ 升級的 SE 與三支語音（ver -1033）══ 同上式反推，實測（WebAudio 閘控積分）：
            se_lvup        −21.42／peak −6.43
@@ -5303,26 +5303,10 @@ export const ASSETS = {
   vo_sorana_miss2:   "resources/audio/vo/vo_sorana_miss2.m4a",
   vo_sorana_miss3:   "resources/audio/vo/vo_sorana_miss3.m4a",
   vo_sorana_miss4:   "resources/audio/vo/vo_sorana_miss4.m4a",   // ver -1105（原 wahetta.wav）
-  vo_anya_miss_itai1: "resources/audio/vo/vo_anya_miss_itai1.m4a",   // 12-03 安雅失誤語音（ElevenLabs Suzu，切成單句）
-  vo_anya_miss_itai2: "resources/audio/vo/vo_anya_miss_itai2.m4a",
-  vo_anya_miss_itai3: "resources/audio/vo/vo_anya_miss_itai3.m4a",
-  vo_anya_miss_itai4: "resources/audio/vo/vo_anya_miss_itai4.m4a",
-  vo_anya_miss_itai5: "resources/audio/vo/vo_anya_miss_itai5.m4a",
-  vo_anya_miss_machigai1: "resources/audio/vo/vo_anya_miss_machigai1.m4a",
+  vo_anya_miss_itai5: "resources/audio/vo/vo_anya_miss_itai5.m4a",   // 12-03 安雅失誤語音（ElevenLabs Suzu，切成單句）；12-04 只留五支，其餘 16 支已回收
   vo_anya_miss_machigai2: "resources/audio/vo/vo_anya_miss_machigai2.m4a",
-  vo_anya_miss_machigai3: "resources/audio/vo/vo_anya_miss_machigai3.m4a",
-  vo_anya_miss_machigai4: "resources/audio/vo/vo_anya_miss_machigai4.m4a",
-  vo_anya_miss_miss1: "resources/audio/vo/vo_anya_miss_miss1.m4a",
-  vo_anya_miss_miss2: "resources/audio/vo/vo_anya_miss_miss2.m4a",
-  vo_anya_miss_miss3: "resources/audio/vo/vo_anya_miss_miss3.m4a",
   vo_anya_miss_miss4: "resources/audio/vo/vo_anya_miss_miss4.m4a",
   vo_anya_miss_yudan1: "resources/audio/vo/vo_anya_miss_yudan1.m4a",
-  vo_anya_miss_yudan2: "resources/audio/vo/vo_anya_miss_yudan2.m4a",
-  vo_anya_miss_yudan3: "resources/audio/vo/vo_anya_miss_yudan3.m4a",
-  vo_anya_miss_yudan4: "resources/audio/vo/vo_anya_miss_yudan4.m4a",
-  vo_anya_miss_yudan5: "resources/audio/vo/vo_anya_miss_yudan5.m4a",
-  vo_anya_miss_aseri1: "resources/audio/vo/vo_anya_miss_aseri1.m4a",
-  vo_anya_miss_aseri2: "resources/audio/vo/vo_anya_miss_aseri2.m4a",
   vo_anya_miss_aseri3: "resources/audio/vo/vo_anya_miss_aseri3.m4a",
   vo_cecilie_miss1:  "resources/audio/vo/vo_cecilie_miss1.m4a?v=87712784",   // ver -2961：賽西莉失誤語音（ver -3031 換付費期重生版）
   vo_cecilie_miss2:  "resources/audio/vo/vo_cecilie_miss2.m4a?v=3a948a99",
