@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><title>王座徘徊者 ADMIRE：追擊型（已交）／陸戰覺醒態（待填）</title>
+<style>
+html,body{height:100%;margin:0}body{background:#1b1c22;color:#ddd;font-family:"Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:6px 12px;font-size:13px;line-height:1.5}header b{font-size:16px}
+.k{color:#f0d070}.g{color:#8fd89a}.n{color:#f08080}
+table{flex:1;border-collapse:separate;border-spacing:6px;width:100%;table-layout:fixed;min-height:0}
+th{font-size:13px;color:#f0d070;font-weight:normal;text-align:center;padding:0}
+th.row{width:110px;text-align:left;color:#ddd;font-size:12px;line-height:1.5}
+td{background:#24252d;border-radius:6px;vertical-align:top;padding:4px}
+.cell{display:grid;gap:4px;height:calc(50vh - 62px);grid-auto-rows:minmax(0,1fr)}
+.clip{min-height:0;display:flex;flex-direction:column}
+.pic{flex:1;min-height:60px;background:repeating-conic-gradient(#3a3b44 0 25%,#2c2d35 0 50%) 0 0/14px 14px;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pic img{max-width:100%;max-height:100%;object-fit:contain}
+.cap{font-size:11px;color:#bbb;line-height:1.35;padding-top:2px;word-break:break-all}
+.tag{display:inline-block;font-size:10px;padding:0 4px;border-radius:3px;margin-right:3px}
+.ok{background:#2f5d3a;color:#bfe8c8}.cand{background:#5a4a2a;color:#f0dca8}.old{background:#4a3a5a;color:#e0c8f0}
+.empty{flex:1;border:2px dashed #555;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#888;font-size:13px;text-align:center;line-height:1.5}
+</style>
+<header><b>王座徘徊者 ADMIRE 對照表</b>　上排＝追擊型（拘束態，已全部交件，當範本）；下排＝<span class="k">陸戰覺醒態（王座型／解放態 `bl_dragon_throne`）</span>，空格＝要填的。<br>
+<span class="tag ok">已交</span>接進遊戲的　<span class="tag cand">候選</span>已跑好在 chk、還沒剪　<span class="tag old">舊</span>舊 A 做的、遊戲裡現在用的　A＝攻擊　D＝延時　M＝點錯　I＝待機　R＝收回（追擊型都含在各段裡）　E＝擊敗／撤離</header>
+<table id="t"><tr><th class="row"></th><th>A 攻擊</th><th>D 延時</th><th>M 點錯</th><th>I 待機</th><th>R 收回</th><th>E 擊敗／撤離</th></tr></table>
+<script>
+const RES='/resources/enemy/anim/', CHK='http://localhost:8130/enemy_atk/';
+const ok=(d,cap)=>({src:RES+d+'/',kind:'anim',tag:'ok',cap});
+const NCHK={dragon_throne_claw_A_AB:49,dragon_throne_blunt_A_AB:49,dragon_throne_idle_v2:24,dragon_throne_claw_B_BA:33,dragon_throne_blunt_B_BA:33,dragon_throne_E_A_AB:49,dragon_throne_E_B_BC:33};   // chk 在別的埠，讀不到它的清單檔 ⇒ 格數直接寫在這裡
+const cand=(d,cap)=>({src:CHK+d+'/',kind:'n',n:NCHK[d],tag:'cand',cap});
+const old=(d,cap)=>({src:RES+d+'/',kind:'anim',tag:'old',cap});
+const ROWS=[
+ ['追擊型<br>（拘束態）<br><span class="g">已交件・範本</span>',[
+   [ok('mon_dragon_v1_shackled_atk_v2','Kling 爪擊→左右後撤→歸位・兩下 1／11')],
+   [ok('mon_dragon_v1_shackled_delay_v1','Kling 甩尾・第 3 格打到・鈍擊')],
+   [ok('mon_dragon_v1_shackled_miss_v3','吼・42~48 格循環到吼完・模糊速度線・清盤')],
+   [ok('mon_dragon_v1_shackled_idle_v2','待機')],
+   ['（各段自帶收回／倒放）'],
+   [ok('mon_dragon_v1_shackled_stagger_v1','先原地踉蹌'),ok('mon_dragon_v1_shackled_walkL_v1','往左走（從踉蹌 52 格接）'),ok('mon_dragon_v1_shackled_walkR_v1','往右走'),ok('mon_dragon_v1_shackled_exit_v2','往上振翅飛走')],
+ ]],
+ ['陸戰覺醒態<br>（王座型）<br><span class="n">待填</span>',[
+   [cand('dragon_throne_claw_A_AB','Wan 爪擊 A→B'),cand('dragon_throne_blunt_A_AB','Wan 鈍擊 A→B')],
+   ['待填'],
+   ['待填'],
+   [old('mon_dragon_v1_unsealed_idle_v2','遊戲裡現在的待機（舊 A）'),cand('dragon_throne_idle_v2','新 A 待機（重跑版）')],
+   [cand('dragon_throne_claw_B_BA','爪擊 B→A'),cand('dragon_throne_blunt_B_BA','鈍擊 B→A')],
+   [cand('dragon_throne_E_A_AB','Wan 振翅飛出 A→B'),cand('dragon_throne_E_B_BC','B→C 下拍升高')],
+ ]],
+];
+const t=document.getElementById('t'), players=[];
+ROWS.forEach(([lab,cols])=>{ const tr=document.createElement('tr'); tr.innerHTML=`<th class="row">${lab}</th>`;
+ cols.forEach(items=>{ const td=document.createElement('td'), c=document.createElement('div'); c.className='cell'; c.style.gridTemplateColumns=`repeat(${items.length>2?2:1},minmax(0,1fr))`; td.appendChild(c);
+  items.forEach(it=>{ if(typeof it==='string'){ const e=document.createElement('div'); e.className='empty'; e.textContent=it; c.appendChild(e); return; }
+   const d=document.createElement('div'); d.className='clip'; d.innerHTML=`<div class="pic"><img></div><div class="cap"><span class="tag ${it.tag}">${it.tag==='ok'?'已交':it.tag==='cand'?'候選':'舊'}</span>${it.cap}<br><span style="color:#777">${it.src.split('/').slice(-2,-1)[0]}</span></div>`; c.appendChild(d);
+   const img=d.querySelector('img');
+   (it.kind==='n' ? Promise.resolve({frames:[...Array(it.n).keys()].map(k=>'frame_'+String(k).padStart(2,'0')+'.webp'), loop:false}) : fetch(it.src+(it.kind==='anim'?'anim.json':'meta.json')).then(r=>r.json())).then(j=>{ const n=it.kind==='anim'?j.frames:(j.frames||[]).length; const names=it.kind==='anim'?[...Array(n).keys()].map(k=>'frame_'+String(k).padStart(2,'0')+'.webp'):j.frames;
+     const fr=names.map(f=>{ const im=new Image(); im.src=it.src+f; return im; }); players.push({img,fr,i:0,wait:0,loop:!!(j.loop)}); }).catch(()=>{ img.alt='讀不到'; }); });
+  tr.appendChild(td); });
+ t.appendChild(tr); });
+setInterval(()=>players.forEach(p=>{ if(p.wait>0){p.wait--;return} p.img.src=p.fr[p.i].src; p.i++; if(p.i>=p.fr.length){ p.i=0; if(!p.loop) p.wait=18; } }), 1000/24);
+</script>
