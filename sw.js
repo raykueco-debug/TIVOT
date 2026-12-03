@@ -53,7 +53,7 @@ async function isReady(){
   }
   return !!ready;
 }
-self.addEventListener('message', e => { if(e.data && e.data.type === 'offline-ready-changed') ready = null; });
+self.addEventListener('message', e => { if(e.data && e.data.type === 'offline-ready-changed'){ ready = null; newerSeen = false; e.waitUntil && e.waitUntil(isReady().then(dropOldVersioned)); } });
 
 async function fromCache(req){
   const cache = await caches.open(CACHE);
@@ -99,6 +99,55 @@ async function indexFallback(req){
   return clean(await (await caches.open(CACHE)).match(keyOf(scoped('index.html'))));
 }
 
+/* ══ ver -3183（Ray 12-03：「修」—— 更新沒跑完之前一直吃舊檔）══
+   離線版（快取優先）下，**首頁本身也是快取優先** ⇒ 新版部署了，手機開遊戲拿到的還是快取裡的舊 index.html／舊程式，
+   要等首頁那顆「更新」整輪跑完（可能很久）才吃得到新程式（東泊驛站的鎖看起來沒修就是這樣）。
+   ⇒ 只動「程式」這一小撮，素材照舊快取優先（不逼重下 1.6 GB）：
+   ① 導覽頁（index.html／flight/index.html）：**網路優先、限時 NAV_WAIT_MS**；斷網或太慢就退回快取（離線照樣能開）。
+   ② 程式檔（js／css／html／json／webmanifest）帶 `?v=<版號>`（importmap／bust.py 蓋的）而且**版號 ≠ 已下載那一版**
+      ＝ 新版首頁要的新程式 ⇒ 網路優先（同樣限時、斷網退快取），拿到就存進快取（只有程式檔、只有這種情況）——
+      斷網後再開也是同一版，不會新首頁配舊模組。版號相同＝照舊快取優先（快）。
+   ③ 程式檔沒帶版號（程式自己 fetch 的 json 之類）：這次執行看過「比已下載新」的版號才網路優先，否則快取優先。
+   ⚠ 版號只認純數字（`?v=3183`）—— 素材的 `?v=<內容雜湊>` 不是版號，不吃這一條。
+   ⚠ 寫快取原本只歸 offline.js（-3101）；這裡多一個例外，但只寫程式檔（總共約 11 MB）、而且只在版本不一致時。
+     offline.js 之後比雜湊時發現對不上照樣重抓，不衝突。 */
+const NAV_WAIT_MS = 3000;
+const CODE_RE = /\.(js|mjs|css|html|json|webmanifest)$/i;
+let newerSeen = false;   // 這次執行看過比已下載新的版號（③）
+const readyShort = () => String(ready || '').split('-').pop();
+/* 新版程式存在「帶版號」的鑰匙（`…/x.js?v=3183`），**不蓋掉**去參數的那一份（＝已下載那一版）：
+   斷網時舊首頁照舊拿到整套舊程式、新首頁拿到它載過的新程式 —— 兩邊各自一致。
+   更新跑完（offline-ready-changed）就把舊於現行版的帶版號副本清掉。 */
+const vKey = (url, v) => keyOf(url) + '?v=' + v;
+async function netThenCache(req, v){
+  const net = fetch(req).then(async res => {
+    if(v && res.ok && res.status === 200 && !(/text\/html/i.test(res.headers.get('Content-Type') || '') && !/\.html$/i.test(new URL(req.url).pathname))){
+      const c2 = await clean(res.clone());
+      caches.open(CACHE).then(c => c.put(vKey(req.url, v), c2)).catch(()=>{});
+    }
+    return clean(res);
+  });
+  const timer = new Promise(r => setTimeout(() => r(null), NAV_WAIT_MS));
+  try{
+    const first = await Promise.race([net, timer]);
+    if(first) return first;
+  }catch(_){ /* 斷網：直接退快取 */ }
+  const vhit = v ? await clean(await (await caches.open(CACHE)).match(vKey(req.url, v)).catch(()=>null)) : null;
+  const hit = vhit || await fromCache(req) || await indexFallback(req);
+  if(hit) return hit;
+  return net;   // 快取也沒有：只能等網路
+}
+async function dropOldVersioned(){
+  try{
+    const cur = Number(readyShort()) || 0;
+    const cache = await caches.open(CACHE);
+    for(const r of await cache.keys()){
+      const v = new URL(r.url).searchParams.get('v');
+      if(v && /^\d+$/.test(v) && Number(v) <= cur) await cache.delete(r);
+    }
+  }catch(_){}
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if(req.method !== 'GET') return;
@@ -107,6 +156,14 @@ self.addEventListener('fetch', e => {
   const netFirst = /\/offline_list\.json$/.test(url.pathname) || req.cache === 'no-store' || req.cache === 'no-cache' || req.cache === 'reload';
   e.respondWith((async () => {
     if(!netFirst && await isReady()){
+      const code = req.mode === 'navigate' || CODE_RE.test(url.pathname);
+      if(code){
+        const v = url.searchParams.get('v');
+        const stamped = v && /^\d+$/.test(v);
+        if(stamped && v !== readyShort()) newerSeen = true;
+        if(req.mode === 'navigate') return netThenCache(req, null);
+        if(stamped ? v !== readyShort() : newerSeen) return netThenCache(req, stamped ? v : null);
+      }
       const hit = await fromCache(req) || (req.mode === 'navigate' ? await indexFallback(req) : null);
       if(hit) return hit;
       return fromNet(req);
