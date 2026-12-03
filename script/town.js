@@ -1648,7 +1648,9 @@ const VF_SKIP = [
   { speaker:'NARRATION', text:'', clockToNext:8, clockAddDays:2, auto:300 },
 ];
 const VF_MOLLY = [
-  { speaker:'NARRATION', text:'', bg:'sofiaout_hall', fadeIn:3000, auto:3100 },   // 莊園大廳（同 VF_MANOR 那一張）
+  /* 「三天後」卡（12-03，Ray：「睡覺醒來以後一定要有翌日提示」）：`darkStart` 的黑底下換景出卡，點掉再亮回來（同 LI_REFIT）。 */
+  { speaker:'NARRATION', text:'', bg:'sofiaout_hall', dayBreak:'三天後' },   // 莊園大廳（同 VF_MANOR 那一張）
+  { speaker:'NARRATION', text:'', fadeIn:3000, auto:3100 },
   mol('talk','數日不見，各位看來休養得不錯。'),
   sor('smile','好棒的城市！如果第一晚沒被人襲擊就完美了呢。'),
   mol('softsmile','您能喜歡真是太好了。'),
@@ -3305,6 +3307,8 @@ export const TOWNS = {
               clockToNext:7, healFull:true, flags:['inn_missed'] },
             { load:true },
             { speaker:'NARRATION', text:'', auto:900, fadeOut:1, bgBand:'capital_hotel', hide:'*', noSkip:true },
+            /* 翌日卡（12-03，Ray：「睡覺醒來以後一定要有翌日提示」）：全黑底下出卡，點掉才亮回旅店清晨。 */
+            { speaker:'NARRATION', text:'', dayBreak:true },
             { speaker:'NARRATION', text:'', auto:3300, bgm:'@town', fadeIn:3000 },
           ] },
         ],

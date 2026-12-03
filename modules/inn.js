@@ -965,9 +965,13 @@ function sleepHere(){
     /* ⚠ 存檔要在**時鐘推完之後**：存的是「醒來的那一刻」，不是躺下的那一刻 ——
        讀檔回來才會接在早上七點的旅店，而不是又要睡一次。 */
     save.storySave();
-    /* 被強制移走了（stage 0 的結尾 → 船塢）→ 黑幕交給 `town.enter()` 收。
-       其餘情況：淡入回旅店（Ray：「如果沒有特別劇情就淡入回旅店」）。 */
-    if(settle()) return;
+    /* ══ 翌日卡（12-03，Ray：「睡覺醒來以後一定要有翌日提示」）══
+       睡了一夜**一律**先出翌日卡（與腳本 `dayBreak` 同一支 `story.showTitleCard`，鐵律 8），
+       黑透的卡蓋著場景區時把全畫面黑幕掀掉，點掉卡才往下問「現在該發生什麼」（`settle`）——
+       有劇情就接劇情（stage 0 結尾 → 船塢那種強制轉場，黑幕交給 `town.enter()`），沒有就是回到旅店。
+       ⚠ 小睡（上面那條，只推幾小時、多半接夢）不出這張卡：那不是「隔天」。 */
+    story.showTitleCard({ title:i18nT('翌日'), sub:clock.dateText()+'　'+clock.timeText(), opaque:true },
+                        ()=>{ settle(); });
     story.veil(false, WAKE_FADE_MS);
   });
 }
