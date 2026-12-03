@@ -1,0 +1,22 @@
+{
+ "canvas": [
+  1536,
+  1024
+ ],
+ "box": [
+  -142,
+  0,
+  1820,
+  1024
+ ],
+ "frames": 66,
+ "fps": 24,
+ "loop": false,
+ "px": [
+  1280,
+  720
+ ],
+ "tailFrom": 26,
+ "from": "enemy_atk/dragon_air_spin_idle2top_kling40_v1",
+ "note": "cut 26 格（原片 47→80）＋原片 81→120 尾巴 40 格；tailFrom 起由程式推出畫面"
+}

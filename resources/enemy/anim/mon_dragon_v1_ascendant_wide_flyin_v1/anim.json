@@ -1,0 +1,21 @@
+{
+ "canvas": [
+  1536,
+  1024
+ ],
+ "box": [
+  -142,
+  0,
+  1820,
+  1024
+ ],
+ "frames": 44,
+ "fps": 24,
+ "loop": false,
+ "px": [
+  1280,
+  720
+ ],
+ "from": "enemy_atk/dragon_air_spin_flyin_kling40_v1",
+ "note": "飛入畫面（Kling：右側畫面外側飛進來→翻滾減速→轉向鏡頭懸停＝idle）；Ray 剪的 cut 44 格（原片 7→119），最後一格＝idle 定稿構圖，播完接待機"
+}

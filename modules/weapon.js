@@ -194,6 +194,8 @@ export function resetCounterCd(){ ammoLeft = Object.create(null); reloadAt = Obj
 export function weaponCounter(dmgScale, hitRate, dmgRoll, grade, opt){
   /* `opt`（ver -1778）：`{crit:true}` ＝這一發全暴擊、`{mul:2}` ＝兩倍傷害 —— 安雅的反擊威力升階（defense 換算）。 */
   const forceCrit = !!(opt && opt.crit), extraMul = (opt && opt.mul) || 1;
+  const noDmg = !!(opt && opt.noDamage);   // 光點圈（12-03 王座徘徊者覺醒態）：開火演出照走、不扣敵人 HP
+  const dealDmg = (...x)=>{ if(!noDmg) api.enemyDamage(...x); };
   /* ⚠ 本篇與試玩版是**兩套數值**（ver -378）——一律走 `weaponOf`，不要直接查 WEAPONS。 */
   const w = weaponOf(state.equippedWeapon, storyMode());
   if(!w) return;
@@ -360,7 +362,7 @@ export function weaponCounter(dmgScale, hitRate, dmgRoll, grade, opt){
       return;
     }
     const h=critHit(base, forceCrit);
-    api.enemyDamage(h.dmg, true, true, 'counter');   // 靜默扣血（含 overkill/擊殺判定）
+    dealDmg(h.dmg, true, true, 'counter');   // 靜默扣血（含 overkill/擊殺判定）
     addCounter(h.dmg); onCounterFired(); counterEnergy(h.dmg, base);
     /* ⚠ 爆發型（陸戰萊福槍／船戰高爆砲，**同一條分支**）：一發大的 ＋ **大煙**
        （ver -1654 立、-1655 加大，Ray：「步槍跟高爆砲加大煙」）。 */
@@ -389,12 +391,12 @@ export function weaponCounter(dmgScale, hitRate, dmgRoll, grade, opt){
       mzHit(0.55, 0.95, 0.45);
       if(roll){
         const n=rollOne(); sum+=n;
-        if(n>0) api.enemyDamage(n, true, true, 'counter');
+        if(n>0) dealDmg(n, true, true, 'counter');
         api.floatDmg(String(n), (bx-6+k*3)+'%', (34+(k%2)*6)+'%', n>0);
         continue;
       }
       const h=critHit(base, forceCrit); sum+=h.dmg;
-      api.enemyDamage(h.dmg, true, true, 'counter');
+      dealDmg(h.dmg, true, true, 'counter');
       api.floatDmg((h.crit?L.battle.crit:'')+h.dmg, (bx-6+k*3)+'%', (34+(k%2)*6)+'%', true);
     }
     addCounter(sum); onCounterFired();
@@ -438,7 +440,7 @@ export function weaponCounter(dmgScale, hitRate, dmgRoll, grade, opt){
     if(!h) mzHit(0.68, 1.35, 0.35);
     if(h){
       mzHit(0.8, 1, 0.35);         // 速射型：逐發在圈內亂跳（圈越大越散）
-      if(!h.zero) api.enemyDamage(h.dmg, true, true, 'counter'); // 靜默扣血 → 由自訂 float 控制「暴擊」字樣
+      if(!h.zero) dealDmg(h.dmg, true, true, 'counter'); // 靜默扣血 → 由自訂 float 控制「暴擊」字樣
       api.floatDmg((h.crit?L.battle.crit:'')+h.dmg, (30+Math.random()*40)+'%','35%', !h.zero);
     }else{
       api.floatDmg(MISS, (30+Math.random()*40)+'%','35%', false);

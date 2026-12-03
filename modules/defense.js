@@ -189,6 +189,10 @@ export function startCharge(){
      ⚠ 取代這一次的 ASSAULT_SHOTS 連發（那是單隻 Boss 的「一隻連開幾發」，與「幾個人各開一發」是兩件事）。 */
   const src=api.groupRingSources && api.groupRingSources();
   if(src && src.length){ groupWave(src); return; }
+  /* 光點攻擊（卡上 orbAssault，12-03 王座徘徊者空戰覺醒態 A）：先演收翅、收到最緊那一刻才出圈（每一顆圈由頭上光點飛過去），
+     enemy.orbWave 回傳要等幾毫秒 */
+  const od=api.orbWave ? (api.orbWave()||0) : 0;
+  if(od>0){ waveTimers.push(setTimeout(()=>{ if(state.over||state.enemyHp<=0||state.cutinPlaying||state.transitioning) return; spawnWave(state.ASSAULT_SHOTS, state.ASSAULT_GAP_MS); }, od)); return; }
   spawnWave(state.ASSAULT_SHOTS, state.ASSAULT_GAP_MS);
 }
 function groupWave(src){
@@ -274,6 +278,15 @@ export function resumeThreats(){
 }
 // 某個攻擊點時間到 → 釋放攻擊，移除該點
 export function releaseAssault(th){
+  /* 光點攻擊（12-03 Ray：「每一個光點都有一個攻擊圈 沒點掉那個光點就會朝玩家射出光束」）：
+     這一顆沒點掉 ⇒ 它的光點朝鏡頭射光束、打到才扣血；其他圈照舊各自倒數（不清圈、不走 A 片） */
+  if(((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).orbAssault && th.orb){
+    const o=th.orb; th.orb=null; removeThreat(th);
+    if(state.over||state.cutinPlaying){ if(api.orbGone) api.orbGone(o); return; }
+    if(api.breakCombo) api.breakCombo();
+    const ms=api.orbBeam ? (api.orbBeam(o)||0) : 0;
+    setTimeout(()=>{ if(state.over||state.enemyHp<=0) return; landAssault(th); }, ms);
+    return; }
   removeThreat(th);
   if(state.over||state.cutinPlaying) return;
   /* 收圈＝攻擊落下 ⇒ 空戰怪的攻擊演出（ver -2445／-2446，Ray：「攻擊圈沒點掉就刷一根近樹，近樹掃過龍就消失，然後龍從左下往右上衝出，玩家受擊」）：
@@ -296,6 +309,10 @@ export function releaseAssault(th){
   if(wait>0) return;
   landAssault(th);
 }
+/* 光點強制發射（12-03 Ray：「光球出來以後如果 m 的話就直接發射一顆 如果 D 的話就齊射」）：
+   n＝要發幾顆（Infinity＝全部齊射）；挑最早出的那幾顆，各自走上面那條光點路（光束→打到才扣血）。回傳實際發了幾顆。 */
+export function fireOrbs(n){ const list=(state.threats||[]).filter(t=>t.orb).sort((a,b)=>a.t0-b.t0).slice(0, n>0 ? n : 0);
+  list.forEach(th=>releaseAssault(th)); return list.length; }
 function landAssault(th){
   /* 受擊特效落在**這一顆圈**的位置（ver -766，Ray：「攻擊效果要跟光圈的位置
      一樣」）—— 座標發佈給 state，enemy.spawnBite 讀完即清。 */
@@ -345,19 +362,27 @@ export function spawnThreat(){
   if(ts && ts.first && api.firstThreatPending && api.firstThreatPending()){
     lp=ts.first.left; tp=ts.first.top;
   }
-  for(let tries=0;tries<40;tries++){
+  const orbMode=!!((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).orbAssault;
+  /* 光點攻擊（12-03 Ray：「光點再分散一點」）：出圈範圍放寬到敵窗四邊、圈之間至少隔 0.3 個敵窗短邊；挑不到就取「離其他圈最遠」的那一個候選（不是最後亂丟的那個） */
+  const spreadD=orbMode ? Math.max(coreR*2, Math.min(lw,lh)*0.30) : coreR*2;
+  const rollL2=()=> orbMode ? 12+Math.random()*76 : rollL(), rollT2=()=> orbMode ? 15+Math.random()*62 : rollT();
+  if(orbMode && !(own && own.lp!=null)){ lp=rollL2(); tp=rollT2(); }
+  let best=null;
+  for(let tries=0;tries<80;tries++){
     const cx=pxLeft(lp), cy=pxTop(tp);
-    let ok=true;
+    let ok=true, md=Infinity;
     for(const o of state.threats){
       const ol=parseFloat(o.el.style.left), ot=parseFloat(o.el.style.top);
       const ox=pxLeft(ol), oy=pxTop(ot);
-      const dx=cx-ox, dy=cy-oy;
-      if(dx*dx+dy*dy < (coreR*2)*(coreR*2)){ ok=false; break; }
+      const dx=cx-ox, dy=cy-oy, d2=dx*dx+dy*dy; if(d2<md) md=d2;
+      if(d2 < spreadD*spreadD){ ok=false; }
     }
-    if(ok) break;
+    if(ok){ best=null; break; }
+    if(!best || md>best.md) best={ lp, tp, md };
     if(own && own.lp!=null){ lp=Math.max(12,Math.min(88, own.lp+(Math.random()-0.5)*(10+tries*2))); tp=Math.max(15,Math.min(80, own.tp+(Math.random()-0.5)*(8+tries*2))); }
-    else { lp=rollL(); tp=rollT(); }
+    else { lp=rollL2(); tp=rollT2(); }
   }
+  if(best && orbMode){ lp=best.lp; tp=best.tp; }
   dot.style.left=lp+'%';
   dot.style.top=tp+'%';
   const th={el:dot, vis, t0:Date.now(), lp, tp, ult:waveIsUlt, owner:own ? own.key : null};   // 圈的落點（ver -766）＋是不是門檻波（-932）
@@ -366,6 +391,7 @@ export function spawnThreat(){
   dot.addEventListener('click',()=>resolveThreat(th));
   layer.appendChild(dot);
   state.threats.push(th);
+  if(api.orbThreat){ th.orb=api.orbThreat(th)||null; th.isOrb=!!th.orb; }   // 光點攻擊：頭上飛一顆光點到這顆圈（12-03）
   if(settings.fxOn('alert')) $('grid').classList.add('alert');   // 可關的提示（ver -748）
   if(api.onThreatSpawned) api.onThreatSpawned();   // 教學「首紅點」節點通知（教學外為 no-op）
   /* ══ 共鬥（Predator's Pack，ver -822，Ray）══ 「只要敵人出黃圈瞬間就反擊」——
@@ -388,13 +414,14 @@ export function spawnExtraThreat(atk){ if(state.over||state.enemyHp<=0||state.cu
   const n0=state.threats.length; spawnThreat(); const th=state.threats[state.threats.length-1]; if(state.threats.length>n0 && th){ th.atk=atk; th.el.classList.add('rd-spawn'); } }
 export function removeThreat(th){
   if(th.el && th.el.parentNode) th.el.remove();
+  if(th.orb){ if(api.orbGone) api.orbGone(th.orb); th.orb=null; }   // 圈被點掉／收掉 ⇒ 光點一起消失
   const i=state.threats.indexOf(th);
   if(i>=0) state.threats.splice(i,1);
   if(!state.threats.length){ $('grid').classList.remove('alert','hot'); stopThreatTick(); }
 }
 // 清除全部攻擊點（清盤/overkill/聖徒化結束等）
 export function clearThreat(){
-  state.threats.forEach(th=>{ if(th.el && th.el.parentNode) th.el.remove(); });
+  state.threats.forEach(th=>{ if(th.el && th.el.parentNode) th.el.remove(); if(th.orb){ if(api.orbGone) api.orbGone(th.orb); th.orb=null; } });
   state.threats=[];
   $('grid').classList.remove('alert','hot');
   stopThreatTick();
@@ -541,7 +568,9 @@ function resolveOne(th, ratio, w){
      階梯：0 黃圈 → 1 橘圈 → 2 紅圈 → 3 紅圈全暴擊 → 4 紅圈兩倍傷害。
      這一發的實際階 ＝ 玩家點到的那一帶（黃 0／橘 1／紅 2）＋ `atkStep`（赤足 +1、鐵蹄 +2）。
      ⚠ 回傳多一格 `opt`（`{crit}`／`{mul}`），交給 `weaponCounter` 的第 5 個參數。 */
-  const fireArgs = (nat, natHit, base)=>{
+  const noDmg = !!th.isOrb;   // 光點圈：點掉照開火，但不扣敵人 HP（12-03 Ray：「點掉要開火 … 打掉了不要扣敵人hp」）
+  const fireArgs = (nat, natHit, base)=>{ const r0=fireArgs0(nat, natHit, base); if(noDmg) r0.opt={ ...(r0.opt||{}), noDamage:true }; return r0; };
+  const fireArgs0 = (nat, natHit, base)=>{
     const lv = Math.min(4, (base|0) + atkStep);
     const hit = (hitForce || counterAll) ? 1 : natHit;
     if(lv>=2){

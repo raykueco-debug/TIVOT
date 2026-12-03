@@ -1,0 +1,21 @@
+{
+ "canvas": [
+  1536,
+  1024
+ ],
+ "box": [
+  299,
+  295,
+  1020,
+  580
+ ],
+ "frames": 16,
+ "fps": 24,
+ "loop": false,
+ "px": [
+  362,
+  206
+ ],
+ "from": "export/dragon_air_front_dive_A_AB_cut",
+ "note": "box 對齊遊戲裡的待機 mon_dragon_v1_flight_side_idle_v1 第 0 格（待機比定稿小 0.789 倍）"
+}

@@ -1,0 +1,21 @@
+{
+ "canvas": [
+  1536,
+  1024
+ ],
+ "box": [
+  -41,
+  135,
+  1625,
+  914
+ ],
+ "frames": 51,
+ "fps": 24,
+ "loop": false,
+ "px": [
+  853,
+  480
+ ],
+ "from": "out/export/dragon_air_front_beam_kling40_v1_cut_3",
+ "note": "Kling 第 0 格（定稿 A）的外框對齊遊戲裡的待機第 0 格（scale 1.905）"
+}

@@ -3887,7 +3887,7 @@ export const ENEMIES = {
       special:[],
       boardGrids:[9,9,9,16,16],   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       beamFrom:{ x:0.50, y:0.12 },
-      hitFx:{ delay:'blood', wrong:'slash', assault:'holyburst' },
+      hitFx:{ delay:'blood', wrong:'slash', assault:'none' },   // 12-03 Ray：「原本的閃光效果拿掉」＝一般態攻擊命中不再全畫面放光（holyburst）；'none'＝只留畫面震動，等 Kling 光束攻擊片接上
       /* ══⚠⚠⚠ **ver -1449：由「掉到 50%」改成「血打空那一刻」**（Ray：「空中戰 hp500
          被打空，放光動畫，但是不給與玩家損傷，光退去後第四型態，hp500」）══
          `onDeath:true` ＝血歸零那一刻換卡（`combat.maybeMorph` 把那一下從死亡流程
@@ -3913,19 +3913,24 @@ export const ENEMIES = {
          （＝任何血量都成立），不是 50 —— 寫 50 的話前半場又變回前段了。
          ⚠ 其餘節奏逐格照抄鹿主（`openAssault`／`assaultEvery`／`assault`／count/gap/cd）。 */
       openAssault:[1,2],
-      ult:{ on:1, hp:100, count:4, atk:25, gap:1, cd:4 },
-      assaultEvery:[3,5],   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
-      assault:{ count:1, gap:0.35 },
+      ult:{ on:0, hp:100, count:4, atk:25, gap:1, cd:4 },   // 12-03 Ray：「攻擊圈的頻率跟覺醒前一樣」⇒ 關掉門檻波（一般態也是 on:0）
+      assaultEvery:[2,4],   // 12-03：同一般態（原 [3,5]）
+      assault:{ count:4, gap:0.12 },   // 12-03 光點攻擊：一波四顆（四個光點各一顆圈）
+      farD:{ upClip:{ dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_flyoff_v2/', slideOut:{ dir:'right', ms:256, ease:'linear' }, pinFrame:true }, backClip:{ dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_flyin_v1/', pinFrame:true, settle:{ from:29 } },   // 12-04 Ray：「登場跟遠影飛回」⇒ 遠影結束飛回＝Kling 飛入片（右側畫面外飛進來→轉成懸停），取代程式飛回（backMs）；登場那一支在 config.js ENEMY_ENTER
+              // 12-04 飛離畫面＝Kling 翻滾片（只用 Ray 剪的 cut 26 格、不接尾巴；播完最後一格由程式往右推出 0.256 秒（12-04 Ray：「平移出去的速度太慢」800→400ms；「不要起步慢 直接出去 因為是接動畫的」→ 等速；「平移再快20%」400→320ms；再快20% 320→256ms）（12-04 Ray：「應該是左往右」））
+            y:0.34, h:0.09, enterMs:900, enterX:0.55, cruiseMs:40000, trailMs:4200, upMs:800, beamMs:900, blindMs:1000, blindFadeMs:300, escMs:900, backMs:1300 },   // 12-03 遠影 D（combat.enemyAttack／enemy.far*）：延時到＝飛上天化成遠影，再延時或點錯＝橫掃光線清盤，遠影期間完美清盤＝飛走
+      orbAssault:true,   // 12-03 光點攻擊（enemy.orb*／defense）：圈由頭上光點飛出、沒點掉的光點射光束
+      orbSe:['se_dragon_orbsplit_1','se_dragon_orbsplit_2','se_dragon_orbsplit_3','se_dragon_orbsplit_4'],   // 12-03 光點分出來的聲音：每顆隨機一支（enemy.orbThreat）
       kind:'aerial',
       riseFx:0,   // 降臨：0＝照 kind 判定（見檔頭「統一欄位」）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'A',
       atype:'P',
       stageScale:1,
-      stack:1,
+      stack:0,   // 12-03：場上還有光點圈就不出下一波（不然四顆一波會疊滿畫面）
       image:'enemy_bl_dragon_sky',
       bg:'sky_towers',       // ver -1441：夜空交件（同第三型態，兩張必須一致）
-      fit:{ mode:'contain', pos:'center bottom' },
+      fit:{ mode:'contain', pos:'center 30%' },   // 12-03 換寬幅 A（1536×1024）：不貼底
       /* ⚠ ver -1449：700 → **500**（Ray：「光退去後第四型態，hp500」）。 */
       hp:510,   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       attack:21,   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
@@ -3947,7 +3952,7 @@ export const ENEMIES = {
          ⚠ 發動點＝**頭部的光點**（Ray 指定）：神化態就是懸浮冠環正中那一點白熱光。
            值是**那一張圖**的比例（`object-fit:contain` 的留白由
            `enemy.spawnHolyBurst` 自己算掉 —— 拿元素框去乘會偏）。 */
-      beamFrom:{ x:0.53, y:0.055 },
+      beamFrom:{ x:0.50, y:0.18 },   // 12-03 寬幅 A 頭部光核（量最亮點）
       hitFx:{ delay:'blood', wrong:'slash', assault:'holyburst' },
       /* ⚠⚠ 放光的冷卻（秒，ver -1667，Ray：「怎麼沒 CD 啊」「CD 沒有在 enemie.xls 嗎?」）
          —— Excel 的「受擊特效／CD秒」那一欄。牠每 3~5 秒攻擊一次，而那一發光是

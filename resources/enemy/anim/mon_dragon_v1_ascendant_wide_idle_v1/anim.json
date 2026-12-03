@@ -1,0 +1,20 @@
+{
+ "canvas": [
+  1536,
+  1024
+ ],
+ "box": [
+  120,
+  -55,
+  1296,
+  1098
+ ],
+ "frames": 80,
+ "fps": 24.0,
+ "loop": true,
+ "px": [
+  332,
+  281
+ ],
+ "from": "enemy_atk/dragon_air_sky_idlechain"
+}

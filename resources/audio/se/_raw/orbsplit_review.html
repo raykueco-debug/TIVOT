@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>分出光球 音效候選（小調＋降 pitch）</title>
+<style>body{background:#222;color:#eee;font:16px sans-serif;margin:20px}div{margin:14px 0}button{font-size:18px;padding:6px 18px;margin-right:12px}h3{margin-top:28px}</style>
+<h2>se_dragon_orbsplit 候選</h2>
+<h3>小調＋降 5 個半音（本機處理）</h3>
+<div><button onclick="new Audio('se_dragon_orbsplit_c1_minor_d5_v2.mp3').play()">▶ #1m</button>G‑A‑D → Dm</div>
+<div><button onclick="new Audio('se_dragon_orbsplit_c2_minor_d5_v2.mp3').play()">▶ #2m</button>C‑G → Gm（補小三度）</div>
+<div><button onclick="new Audio('se_dragon_orbsplit_c3_minor_d5_v2.mp3').play()">▶ #3m</button>F‑G‑C → Cm</div>
+<div><button onclick="new Audio('se_dragon_orbsplit_c4_minor_d5_v2.mp3').play()">▶ #4m</button>F‑A‑C‑D → Cm6</div>
+<h3>原版（大調）對照</h3>
+<div><button onclick="new Audio('se_dragon_orbsplit_c1.mp3').play()">▶ #1</button><button onclick="new Audio('se_dragon_orbsplit_c2.mp3').play()">▶ #2</button><button onclick="new Audio('se_dragon_orbsplit_c3.mp3').play()">▶ #3</button><button onclick="new Audio('se_dragon_orbsplit_c4.mp3').play()">▶ #4</button></div>
+<h3>連發三顆試聽</h3>
+<div><button onclick="['1','2','3'].forEach((n,k)=>setTimeout(()=>new Audio(document.getElementById('sel').value).play(),k*350))">▶ 連發三顆</button>
+選：<select id=sel><option value="se_dragon_orbsplit_c1_minor_d5_v2.mp3">#1m<option value="se_dragon_orbsplit_c2_minor_d5_v2.mp3">#2m<option value="se_dragon_orbsplit_c3_minor_d5_v2.mp3">#3m<option value="se_dragon_orbsplit_c4_minor_d5_v2.mp3">#4m<option value="se_dragon_orbsplit_c1.mp3">#1<option value="se_dragon_orbsplit_c2.mp3">#2<option value="se_dragon_orbsplit_c3.mp3">#3<option value="se_dragon_orbsplit_c4.mp3">#4</select></div>

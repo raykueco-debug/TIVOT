@@ -80,7 +80,8 @@ export function setup(){
                  /* 重擊那一震（ver -1659）：演出的擁有者是 enemy（`#enemyImg`），
                     「什麼時候該震」的判斷在 defense —— 經此轉交（defense 不 import enemy）。 */
                  slamEnemy: enemy.slamEnemy,
-                 onAssaultLand: enemy.onAssaultLand, breakCombo,   // breakCombo：圈沒擋下來落下那一刻就斷連擊（12-03）
+                 onAssaultLand: enemy.onAssaultLand, breakCombo,
+                 orbWave: enemy.orbWave, orbThreat: enemy.orbThreat, orbBeam: enemy.orbBeam, orbGone: enemy.orbGone,   // 光點攻擊（12-03 王座徘徊者空戰覺醒態 A）   // breakCombo：圈沒擋下來落下那一刻就斷連擊（12-03）
                  groupRingSources: enemy.groupRingSources, ringOwnerAlive: enemy.ringOwnerAlive, setRingActor: enemy.setRingActor,   // 群戰一人一圈（ver -3015）
                  hasActionClips: enemy.hasActionClips,   // 有攻擊／延時動畫的怪（ver -2496）：攻擊落下就把延時倒數歸零   // 空戰怪主動攻擊的演出（ver -2445：收圈那一刻）：演出歸 enemy，「圈收了」歸 defense
                  /* 拉栓冷卻（ver -1009）：這一發開不開得出來由 weapon 回答
@@ -137,7 +138,7 @@ export function setup(){
                       下一顆自己會回來，不會整場不攻擊。
                     ⚠ **已經在場上的圈不清**：`activateDual` 那一刻已經
                       `resetEnemyTimers()` 過了（weapon.js），所以窗口是乾淨的。 */
-                 assaultSuppressed: ()=> !!state.dualWield || tutorial.assaultSuppressed(),
+                 assaultSuppressed: ()=> !!state.dualWield || !!state.farPhase || tutorial.assaultSuppressed(),   // farPhase：遠影期間不出攻擊圈（12-03）
                  firstThreatPending: tutorial.firstThreatPending,
                  threatBand: tutorial.threatBand });
   // 教學：真暫停/續戰＋腳本化終盤所需原語注入（雙槍/聖徒化/搭檔主動技/三爪腳本/敵血封頂）
@@ -273,7 +274,7 @@ export function setup(){
   // 敵人：換敵刷血條（updateBars）等注入（Boss 亂入的 startIntruderFight 已隨挑戰撤，ver -3133）。
   /* ⚠ `screenShake` 給「降臨」的著地那一拍用（ver -640）——
      震動的實作只有 combat 這一支（鐵律 8），enemy 不自己加 class。 */
-  enemy.init({ updateBars, screenShake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy,   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
+  enemy.init({ updateBars, screenShake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
     /* ══ 放光（光砲）那一段的整套處理（ver -1449 清圈；-1666 補齊）══
        清畫面上的圈 ＋ 取消這一波還沒出的 ＋ 光退了才從頭算下一次攻擊 ——
        **三件事在 defense 那一支裡**（它才擁有 threats 與排程，鐵律 7/8），
@@ -888,6 +889,8 @@ function tap(num,cell,e){
       /* 罰了多少秒要**看得見**，不然玩家只覺得「時間怎麼變慢了」。 */
       floatDmg('+'+pen+'s', '50%', '46%', true);
       if(state.threats.length) defense.clearThreat();
+    }else if(state.threats.some(t=>t.orb) && ((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).orbAssault){
+      SFX.wrong(); defense.fireOrbs(1);   // 光點亮著時點錯：不清圈、不演 M，最早那一顆直接射（12-03 Ray：「光球出來以後如果 m 的話就直接發射一顆」）
     }else if(state.threats.length && !((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).keepRingsOnMiss){
       defense.clearThreat();          // 攻擊點消失，不能再補救
       SFX.wrong();                    // 點錯音當下就響（12-03：M 可能排在 A 後面，扣血與受擊要等它打到；不等的回饋只剩伙伴叫聲不夠）
@@ -990,6 +993,7 @@ function clearLucidFlood(burst){
 /* `opts.br`（ver -1829，Ray：「BR 清盤也不給 BR 計量獎勵，BR 清盤不能算在索的被動技計數中」）：
    這一盤是 BR 收窗掃掉的（`brSweepBoard`）—— 那一刻 `dualWield` 已經關了，只有呼叫端知道。 */
 function clearBoard(opts){
+  if(state.farPhase && !state.farBeaming){ state.farBeaming=true; enemy.farEscape(); }   // 遠影期間清完一盤（沒點錯才到得了這裡）＝防禦成功：往左飛走（12-03）
   const brClear = !!(opts && opts.br);
   const wasAlive = state.enemyHp>0;   // overkill 那一盤不算進五連完美清盤（ver -3045）
   SFX.clear();                      // 清盤：神聖鈴響
@@ -1456,6 +1460,10 @@ function shatterHalf(){
   state.boardClean=false; SFX.heavyHit();
   advanceExpectPastCleared(); markNext(); updateStatus();
 }
+/* 遠影 D（12-03）：橫掃光線打到那一刻 ⇒ 結束遠影、照延時扣血、一擊清盤；遠影結束（打到或飛走）⇒ 延時倒數從頭算 */
+let _farLand=false;
+function farHit(dmg, kind){ state.farPhase=false; _farLand=true; try{ enemyAttack(dmg, 'delay', undefined, true); } finally { _farLand=false; } wipeBoard(); resetIntervalDeadline(); }
+function farDone(){ state.farPhase=false; state.farBeaming=false; resetIntervalDeadline(); }
 function wipeBoard(){
   if(state.over || state.transitioning || state.saintMode || state.niMode) return;
   state.transitioning=true; stopIntervalTimer();   // 碎裂期間鎖點擊（goNextBoard 會再接手）
@@ -1594,6 +1602,18 @@ function breakCombo(){
 }
 let owedMiss=null;   // 欠著的 M（見 enemyAttack 的延時／點錯動畫那一段）；stopAll 清，另有 8 秒過期保險
 function enemyAttack(dmg, kind, saintAmt, _rainLanded){
+  /* ══ 遠影 D（卡上 farD，12-03 Ray 王座徘徊者空戰覺醒態）══
+     延時倒數跑完 ⇒ 不當場扣血：龍振翅飛出畫面、在極遠方化成黑影帶飛機雲（state.farPhase）——
+     這段期間無敵（enemyDamage 擋）、不出攻擊圈（assaultSuppressed 擋）；點對數字照常重置延時倒數。
+     延時倒數再跑完 或 點錯 ⇒ 從頭部橫掃光線：扣血＋一擊清盤；遠影期間清完一盤（沒點錯）⇒ 往左飛走＝防禦成功。 */
+  /* 光點還亮著時（卡上 orbAssault，12-03 Ray：「光球出來以後如果 m 的話就直接發射一顆 如果 D 的話就齊射」）：
+     點錯 ⇒ 不演 M，最早那一顆光點直接射；延時 ⇒ 不進遠影，所有光點齊射（延時倒數重算）。扣血由光束打到那一刻（defense.landAssault）結算。 */
+  if(!_rainLanded && !_farLand && (kind==='wrong' || kind==='delay') && ((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).orbAssault && !state.farPhase){
+    if(defense.fireOrbs(kind==='wrong' ? 1 : Infinity) > 0){ if(kind==='delay') resetIntervalDeadline(); return; } }
+  if(!_farLand && ((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).farD){
+    if(state.farPhase && (kind==='delay' || kind==='wrong')){ if(!state.farBeaming){ state.farBeaming=true; enemy.farBeam(dmg, kind); } return; }
+    if(kind==='delay' && !state.farPhase && !state.over && state.enemyHp>0){ defense.clearThreat(); state.farPhase=true; state.farBeaming=false; enemy.farStart(); resetIntervalDeadline(); return; }
+  }
   /* 斷連擊＋取消完美清盤＝觸發當下判一次（12-03 Ray：「斷連擊判定應該要即時 同時影響完美清盤」）。
      `_rainLanded`＝這一下是延後結算回來的（鱗雨／毒液／動作片打到／defense 收圈後的 A）—— 觸發時已經判過，結算時**不再判**：
      不然 M／A 排隊晚幾秒才打到，會把失誤之後新打出來的連擊、甚至下一盤的完美清盤一起斷掉（罰兩次）。 */
@@ -1603,7 +1623,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   /* -2449（Ray：「我說了攻擊不用另外給受擊效果」「點錯或延時龍會往後噴鱗片，然後鱗片雨刮過受擊，畫面抖動」）：
      點錯／延時也一樣不放受擊特效 —— 改演龍噴鱗片＋鱗片雨（enemy.skyScaleRain），只留畫面抖動。 */
   const _feather = (kind==='delay'||kind==='wrong') && !!((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).featherBlock;   // 羽蛇 D／M＝羽毛封窗（ver -2792）：同鱗雨，不放受擊特效、延到羽毛貼上那一刻扣血
-  const _plain = !!((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).hitPlain || _feather
+  const _plain = _farLand || !!((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).hitPlain || _feather
     || ((kind==='assault'||kind==='block') && enemy.takeIssenHit());   // 一閃那一刀（-2643，Ray：「不要有其他的受擊特效」）：同 hitPlain，只留震動
   /* -2450（Ray：「噴鱗跟鱗雨要有一點時間差，鱗雨時才受擊」）：先噴、隔一拍鱗雨刮過，這一擊（扣血、計數、畫面抖動）延到鱗雨那一刻 */
   if(_plain && (kind==='delay'||kind==='wrong') && !_rainLanded){
@@ -1720,7 +1740,8 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   const fxKind = (kind==='delay' || kind==='wrong') ? (enemy.singleAttackAnim(kind) ? 'assault' : kind)   // 只有一支攻擊動畫的怪：延時／點錯照攻擊那一套（ver -2678）
                : (state.lastAssaultUlt ? 'ult' : 'assault');
   /* 這一擊的震動力道（ver -3007）：卡上 `hitShake:{assault|block|delay|wrong:'heavy'}`（空賊船的砲擊），沒寫＝一般。 */
-  const _shk = (((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).hitShake||{})[kind] || null;
+  const _airCrash = state.shipBattle && (kind==='assault' || kind==='block');   // 空戰主動攻擊撞上船：音只放空戰撞擊組（enemy.showHitFx 裡放），原本的受擊音拿掉（12-03 Ray：「原本的受擊音拿掉」）
+  const _shk = (((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).hitShake||{})[kind] || (_airCrash ? 'heavy' : null);   // 空戰：敵人的主動攻擊撞上船＝撞擊系 ⇒ 重震（12-03 Ray：「撞擊系的攻擊畫面震動都要大一點」「全部空戰敵都套」）；卡上 hitShake 寫了的照卡
   /* ══ 共鬥（Predator's Pack，ver -803）══ 無敵：不扣血、不記失誤、無延時懲罰；
      敵攻擊自動完美反擊（全額）。點錯（kind==='wrong'）只吃「不受擊」，不反擊
      （縮短窗口由 tap 的 coopMode 分支做）。放在計數之前 → 期間一律不算失誤。 */
@@ -1733,7 +1754,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
       saint.coopShorten((_c.coop&&_c.coop.wrongShortenSec)||1);
     }
     const sk0  = enemy.actHitSe(fxKind) || state.curEnemyHitSe || hitFxSe(state.curEnemyHitFx, fxKind);   // 群戰成員自己的受擊音優先（-2651）   // 卡上 hitSe 優先（ver -1881）
-    if(sk0 && !_plain) playHitSe(sk0);
+    if(sk0 && !_plain && !_airCrash) playHitSe(sk0);
     screenShake(_shk);
     if(!_plain) enemy.showHitFx(fxKind);
     if(!_plain){ $('redFlash').style.opacity=.35; setTimeout(()=>$('redFlash').style.opacity=0,120); }
@@ -1760,7 +1781,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
      （HITFX 那張表：type→{base 視覺, se 音效}）。卡上不再有 `sound` 欄位，改 hitFx
      的 type 就連特效帶音一起換（Ray 定案）。block 讀 ult（fxKind 已折）。 */
   const sk  = enemy.actHitSe(fxKind) || state.curEnemyHitSe || hitFxSe(state.curEnemyHitFx, fxKind);   // 群戰成員自己的受擊音優先（-2651）   // 卡上 hitSe 優先（ver -1881）
-  if(sk && !_plain) playHitSe(sk);   // 受擊層增益（全域響度階層見 tuning.sfxGain）
+  if(sk && !_plain && !_airCrash) playHitSe(sk);   // 受擊層增益（全域響度階層見 tuning.sfxGain）
   if(state.saintMode){
     // 聖徒化期間敵攻擊不扣血：改推進倒數槽（推滿＝OBE）。視覺（震動/受擊特效/紅閃）留在 combat，
     //   倒數槽推進交由 saint.saintAdvance（內部走 HP API healPlayer，滿則觸發 OBE）。
@@ -1978,6 +1999,7 @@ function parryNow(){ return shotParry && parryOpen(); }
 /* 六角護罩張著嗎（ver -2120）：卡上 `hexShield` ＋ 這一盤還沒清 ＋ 牠還活著。聖徒化／BR 期間**照樣擋**（Ray：「BR 反擊都一樣」）。 */
 function shieldUp(){ return !!state.enemyHexShield && !state.shieldDown && state.enemyHp>0; }
 function enemyDamage(dmg,isCrit,silent,src){
+  if(state.farPhase && src!=='dev') return;   // 遠影期間無敵（12-03 覺醒態 D）
   /* 劈落（ver -1957，Ray：「普攻無效」「劈落在畫面顯示字樣跳 guard」）：普攻整發不計，
      浮一個 GUARD。⚠ 連擊／破防值／清盤照常（`tap` 那一支在這之外記帳）——
      那是「打中了但被擋下」，不是「沒點到」；破防值照累積，BR 才開得出來。 */
