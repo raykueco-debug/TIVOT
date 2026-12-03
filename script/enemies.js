@@ -3732,7 +3732,7 @@ export const ENEMIES = {
          ⚠ `center top` ＝切下緣（腳與尾）不切上緣：這一張的重心在頭與雙翼。
          ⚠ 這一格是**明寫的例外**，不要改成通則：去背立繪的預設仍是 `contain`
            （ver -375），其餘三張龍照舊。 */
-      fit:{ mode:'cover', pos:'center top' },
+      fit:{ mode:'contain', pos:'50% 100%', scale:1.5, shiftY:-0.24 },   // 12-03 換新 A（mon_dragon_v1_unsealed_wide，翅膀完整）⇒ 上面那段 cover 的例外已不需要，回到 contain（同追擊型）
       hp:510,   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       attack:21,   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       atkInterval:null,
@@ -3743,7 +3743,7 @@ export const ENEMIES = {
          ⚠ 自檢：插欄位進既有的卡之前，先 grep 那張卡裡有沒有同名的那一格。 */
       special:[],
       boardGrids:[9,9,9,16,16],   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
-      hitFx:{ delay:'blunt', wrong:'slash', assault:'claw' },
+      hitFx:{ delay:'colossus_smash', wrong:'none', assault:'none' },   // 12-03 Ray：「不要有爪擊特效 拍擊用既有的石兵擊地音效」⇒ D 下砸＝崩岩巨像拳砸地（揚塵＋se_rockimpact／se_crush_deepmetal）；A 光束／M 振翅不放爪痕，只留畫面震動與動畫自帶 fx
       /* ══⚠⚠⚠ **兩條血**（ver -1433，Ray：「龍把第一條血打完進入第二型態，
          第二型態血 500，但是攻擊節奏走鹿主」）══
          `onDeath:true` ＝**血歸零那一刻**換型態（不是百分比門檻，也不是死亡結算）——

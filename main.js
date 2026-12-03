@@ -9,7 +9,7 @@
  * ========================================================================== */
 
 import { i18nT } from './i18n/scriptTr.js';   // 介面字譯文（ver -1909；中文時原樣回傳）
-import { GAME_CONFIG, VERSION, asset, ASSETS, bgmVol, sfxGain, HOME_IMG, HOME_SFX, HITFX, ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS, ENEMY_ENTER, floorTop } from './config.js';
+import { GAME_CONFIG, VERSION, asset, ASSETS, bgmVol, sfxGain, HOME_IMG, HOME_SFX, HITFX, ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS, ENEMY_ENTER, ENEMY_DOWN, floorTop } from './config.js';
 import { L, LANG, applyToConfig, applyToDom, decorateLine } from './i18n.js';   // 多語言＋台詞關鍵字裝飾
 import { UI_LANGS } from './i18n/ui/langs.js';   // 語種清單（i18n_ui.xlsx 的譯文欄，ver -2582）
 import { trTree, trDom } from './i18n/scriptTr.js';   // 劇本譯文（戰鬥卡上的對白 talk 那一族，ver -1908）
@@ -344,7 +344,8 @@ function battleAudioSet(battleId){
     : Object.keys(C.partners||{});
   for(const k of pks) if(C.partners && C.partners[k]) scanAudioNames(C.partners[k], names, 0);
   /* 動作片的起手音（`windupSe`，ver -2657）：群戰成員是哪幾隻要開打才知道，所以整張表的起手音都收（每支只有幾十 KB）。 */
-  for(const T of [ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS, ENEMY_ENTER]) for(const k of Object.keys(T||{})) { if(T[k] && T[k].windupSe) names.push(T[k].windupSe); if(T[k] && T[k].retractSe) names.push(T[k].retractSe); }   // ENEMY_ENTER：出場片的起手音（ver -2992，訓練用聖徒出場吼）
+  const clipSe=c=>{ if(!c) return; if(c.windupSe) names.push(c.windupSe); if(c.retractSe) names.push(c.retractSe); if(c.stepSe && c.stepSe.se) names.push(c.stepSe.se); if(c.exits) Object.values(c.exits).forEach(clipSe); };   // 12-03：連撤離片（ENEMY_DOWN 與它的左右 exits）的起手音／腳步音一起收（王座徘徊者振翅飛走、拖鐵鍊走離）
+  for(const T of [ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS, ENEMY_ENTER, ENEMY_DOWN]) for(const k of Object.keys(T||{})) clipSe(T[k]);   // ENEMY_ENTER：出場片的起手音（ver -2992，訓練用聖徒出場吼）
   /* 戰鬥共用的那幾支（UI／升級／回復／碎裂）＋ 這一場的曲子。 */
   names.push('se_general_click','se_lvup','se_healing','se_bulletpiece','se_glasscrack','sfx_saint',
              'se_ginclick');   // 空槍點圈（ver -1807）

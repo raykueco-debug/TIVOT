@@ -80,7 +80,7 @@ export function setup(){
                  /* 重擊那一震（ver -1659）：演出的擁有者是 enemy（`#enemyImg`），
                     「什麼時候該震」的判斷在 defense —— 經此轉交（defense 不 import enemy）。 */
                  slamEnemy: enemy.slamEnemy,
-                 onAssaultLand: enemy.onAssaultLand,
+                 onAssaultLand: enemy.onAssaultLand, breakCombo,   // breakCombo：圈沒擋下來落下那一刻就斷連擊（12-03）
                  groupRingSources: enemy.groupRingSources, ringOwnerAlive: enemy.ringOwnerAlive, setRingActor: enemy.setRingActor,   // 群戰一人一圈（ver -3015）
                  hasActionClips: enemy.hasActionClips,   // 有攻擊／延時動畫的怪（ver -2496）：攻擊落下就把延時倒數歸零   // 空戰怪主動攻擊的演出（ver -2445：收圈那一刻）：演出歸 enemy，「圈收了」歸 defense
                  /* 拉栓冷卻（ver -1009）：這一發開不開得出來由 weapon 回答
@@ -273,7 +273,7 @@ export function setup(){
   // 敵人：換敵刷血條（updateBars）等注入（Boss 亂入的 startIntruderFight 已隨挑戰撤，ver -3133）。
   /* ⚠ `screenShake` 給「降臨」的著地那一拍用（ver -640）——
      震動的實作只有 combat 這一支（鐵律 8），enemy 不自己加 class。 */
-  enemy.init({ updateBars, screenShake, roarBlast, healEnemyPct, wipeBoard, plunderCell, setEnergy,   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
+  enemy.init({ updateBars, screenShake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy,   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
     /* ══ 放光（光砲）那一段的整套處理（ver -1449 清圈；-1666 補齊）══
        清畫面上的圈 ＋ 取消這一波還沒出的 ＋ 光退了才從頭算下一次攻擊 ——
        **三件事在 defense 那一支裡**（它才擁有 threats 與排程，鐵律 7/8），
@@ -890,15 +890,20 @@ function tap(num,cell,e){
       if(state.threats.length) defense.clearThreat();
     }else if(state.threats.length && !((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).keepRingsOnMiss){
       defense.clearThreat();          // 攻擊點消失，不能再補救
+      SFX.wrong();                    // 點錯音當下就響（12-03：M 可能排在 A 後面，扣血與受擊要等它打到；不等的回饋只剩伙伴叫聲不夠）
       enemyAttack(tutAtkDmg(wrongDamage(DMG_HEAVY)), 'wrong');
     }else if(state.threats.length){
       /* 卡上 keepRingsOnMiss（ver -2455，樹寄生石龍；Ray：「點錯、延時不重置攻擊圈」）：圈留著照常縮，這一下只算一般點錯 */
+      SFX.wrong();                    // 同上：點錯音當下就響（12-03）
       enemyAttack(tutAtkDmg(wrongDamage(DMG_WRONG)), 'wrong');
     }else{
       SFX.wrong();
       enemyAttack(tutAtkDmg(wrongDamage(DMG_WRONG)), 'wrong');
     }
-    resetIntervalDeadline(); updateStatus();
+    /* 12-03 Ray 過的第 4 條：點錯不重置 D 倒數 —— D 罰的是「不顧數字」，點錯不算點對數字（以前任何一下都重置，亂點就能拖 D）。
+       計時還沒在跑才立起來（同 easeIntervalDeadline 的第一下）。 */
+    if(!state.intervalDeadline) resetIntervalDeadline();
+    updateStatus();
     tutorial.onMistake('wrong');      // 教學中按錯 → 監察官插話（懲罰已落地才暫停；非教學為 no-op）
   }
 }
@@ -1438,6 +1443,19 @@ function plunderCell(){
   state.boardClean=false;   // 這一盤沒有清盤獎勵（同上）—— 完美清盤的折秒／破防值／連續完美清盤都掛在 boardClean 上
   advanceExpectPastCleared(); markNext(); updateStatus();
 }
+/* 隨機碎掉盤面上一半的格子（12-03，Ray：王座徘徊者覺醒態 M「暴風…隨機碎掉盤面上一半格子」）：
+   還沒點掉的格子裡隨機挑一半（無條件捨去、至少留一格）碎裂作廢 —— 碎掉的等於點掉了（不給傷害、不算連擊），
+   這一盤沒有清盤獎勵；順序游標推過它們（同 plunderCell）。特效同 wipeBoard（碎裂＋玻璃碎片）。 */
+function shatterHalf(){
+  if(state.over || state.transitioning || state.saintMode || state.niMode) return;
+  const live=state.cells.filter(c=>!c.classList.contains('done'));
+  const n=Math.min(live.length-1, Math.floor(live.length/2)); if(n<1) return;
+  for(let k=live.length-1;k>0;k--){ const j=(Math.random()*(k+1))|0; [live[k],live[j]]=[live[j],live[k]]; }
+  live.slice(0,n).forEach((c,k)=>{ c.classList.add('done'); c.classList.remove('next');
+    setTimeout(()=>{ enemy.shatterCell(c); glassShards(c); }, k*40); });
+  state.boardClean=false; SFX.heavyHit();
+  advanceExpectPastCleared(); markNext(); updateStatus();
+}
 function wipeBoard(){
   if(state.over || state.transitioning || state.saintMode || state.niMode) return;
   state.transitioning=true; stopIntervalTimer();   // 碎裂期間鎖點擊（goNextBoard 會再接手）
@@ -1565,7 +1583,21 @@ function venomBoard(){
 function clearVenom(){
   document.querySelectorAll('#grid .venom-slime').forEach(e=>{ e.classList.add('venom-off'); setTimeout(()=>e.remove(), 260); });
 }
+/* ══ 斷連擊＝失誤發生的那一刻（12-03 Ray：「斷連擊判定應該要即時」）══
+   點錯／延時觸發／攻擊圈沒擋下來落下 ⇒ 當下就斷，不等動作片（可能排在別支後面）真的打到。
+   enemyAttack 進門（還沒延後之前）與 defense 的收圈各叫一次；真的扣血那一刻原本那幾行照跑（冪等）。
+   聖徒化期間 combo 不斷（-1016）、共鬥／惡夢化的分流照舊 —— 這裡只把「何時」提前，「斷什麼」與原本那幾行一致。 */
+function breakCombo(){
+  saint.resetSaintCombo();
+  if(!state.saintMode){ state.combo=0; state.counterStreak=0; }
+  if(!state.coopMode && !state.niMode){ state.critCombo=0; state.boardClean=false; }
+}
+let owedMiss=null;   // 欠著的 M（見 enemyAttack 的延時／點錯動畫那一段）；stopAll 清，另有 8 秒過期保險
 function enemyAttack(dmg, kind, saintAmt, _rainLanded){
+  /* 斷連擊＋取消完美清盤＝觸發當下判一次（12-03 Ray：「斷連擊判定應該要即時 同時影響完美清盤」）。
+     `_rainLanded`＝這一下是延後結算回來的（鱗雨／毒液／動作片打到／defense 收圈後的 A）—— 觸發時已經判過，結算時**不再判**：
+     不然 M／A 排隊晚幾秒才打到，會把失誤之後新打出來的連擊、甚至下一盤的完美清盤一起斷掉（罰兩次）。 */
+  if(!_rainLanded) breakCombo();
   /* 卡上 `hitPlain:true`（ver -2446，樹寄生石龍；Ray：「玩家受擊…畫面震動，不用其他受擊效果」）：
      主動攻擊（assault／擋一半 block）打到時只震畫面 —— 受擊特效、紅閃、受擊音都不放（龍自己衝過畫面就是那一擊）。 */
   /* -2449（Ray：「我說了攻擊不用另外給受擊效果」「點錯或延時龍會往後噴鱗片，然後鱗片雨刮過受擊，畫面抖動」）：
@@ -1588,14 +1620,30 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   if(_venom){ venomBoard(); dmg=0; }   // -2541 Ray：「毒液不扣 hp」—— 懲罰就是盤面被污損；計數、震動、受擊音照走
   if(kind==='assault' || kind==='block'){ clearVenom(); enemy.clearFeathers(); }   // -2792 Ray：羽毛「被攻擊才會被吹走」（同毒液）   // -2541 Ray：「毒液被 A 攻擊就會消失」—— 主動攻擊打到（含擋一半）那一刻盤面的毒液全清
   /* 延時／點錯的動畫（ver -2472，config.ENEMY_DELAY）：先演、劈到那一格才扣血（同上一段的延後法） */
+  let _missAbsorbed=false;   // 12-03 第 2 條：這一下點錯被正在播的 A／D 吸收（不排 M）
   if(!_plain && (kind==='delay'||kind==='wrong') && !_rainLanded){
-    /* -2496 Ray「攻擊播放時延時先到的話就消掉攻擊圈，所以不會兩動畫衝突」：有動作動畫的怪，延時先到 ⇒ 場上的攻擊圈全消 */
+    /* -2496 Ray「攻擊播放時延時先到的話就消掉攻擊圈，所以不會兩動畫衝突」：有動作動畫的怪，延時先到 ⇒ 場上的攻擊圈全消
+       （12-03 定為 A、D 互相取消的一半；另一半「A 先到 ⇒ D 倒數歸零」在 defense.releaseAssault） */
     if(kind==='delay' && enemy.hasActionClips()) defense.clearThreat();
-    const wait=enemy.playActionClip(kind==='wrong' ? 'miss' : 'delay');   // 點錯播 M（沒有 M 的怪 clipFor 會借延時那一支，ver -2524）
-    if(wait>0){ setTimeout(()=>{ if(state.over) return; if(kind==='wrong') missSpawnNow(); enemyAttack(dmg, kind, saintAmt, true); }, wait); return; }
+    /* ══ 欠著的 M（12-03，Ray：「A 的時候如果 M 了就會欠著 不管 M 幾次就放一次動畫 但是效果與傷害一次結算 此為通用規則」）══
+       M 從觸發到真的打到那一格之間（含排在 A 後面等的那一段）再點錯 ⇒ 不另播一支，傷害與聖徒推進累加進同一筆，打到那一刻一次結算（召喚等效果也只一次）。 */
+    if(owedMiss && (!enemy.missPending() || performance.now()-owedMiss.t>8000)) owedMiss=null;   // 那一支 M 已經不在了（打死／換怪＝作廢，12-03 Ray：「打死就作廢」）   // 保險：那一支被清掉（換怪／倒地）沒有叫到 onHit ⇒ 過期作廢，不讓之後的點錯永遠併進一筆不會結算的帳
+    if(kind==='wrong' && owedMiss){ owedMiss.dmg+=dmg; owedMiss.saint+=(saintAmt!=null ? saintAmt : state.playerMax/SAINT_ADVANCE_DIVISOR); owedMiss.n++; return; }
+    /* 12-03 Ray 過的第 2 條：A 或 D 正在播（或排著）時點錯 ⇒ 不排 M 動畫，當下結算（扣血、受擊、碎盤都現在；不跟 A／D 互相取消） */
+    if(kind==='wrong' && enemy.adBusy()){ enemy.boardFxNow('miss'); _missAbsorbed=true; }
+  }
+  if(!_plain && (kind==='delay'||kind==='wrong') && !_rainLanded && !_missAbsorbed){
+    if(kind==='wrong'){ owedMiss={ t:performance.now(), dmg, saint:(saintAmt!=null ? saintAmt : state.playerMax/SAINT_ADVANCE_DIVISOR), n:1 };
+      enemy.boardFxNow('miss'); }   // 第 1 條：盤面效果（碎盤）在點錯當下就發生，動畫只負責演
+    const hitNow = kind==='wrong'
+      ? ()=>{ const o=owedMiss; owedMiss=null; if(state.over || !o || state.enemyHp<=0) return; enemyAttack(o.dmg, 'wrong', o.n>1 ? o.saint : saintAmt, true); }
+      : ()=>{ if(state.over || state.enemyHp<=0) return; enemyAttack(dmg, kind, saintAmt, true); };
+    const wait=enemy.playActionClip(kind==='wrong' ? 'miss' : 'delay', null, { onHit:hitNow, boardDone:kind==='wrong' });   // 點錯播 M（沒有 M 的怪 clipFor 會借延時那一支，ver -2524）；12-03 ADM 排隊：扣血由 enemy 在真的打到那一刻叫 hitNow
+    if(wait>0) return;
+    if(kind==='wrong') owedMiss=null;   // 沒有動作片（當場結算）＝沒有欠
   }
   if(kind==='wrong' && !_plain) missSpawnNow();
-  saint.resetSaintCombo();   // 受擊／點錯／逾時 → 連擊斷（九階「源泉」，ver -707）
+  if(!_rainLanded) saint.resetSaintCombo();   // 受擊／點錯／逾時 → 連擊斷（九階「源泉」，ver -707）；延後結算的不再斷（入口已判，12-03）
   /* 卡上 `delayEmpowers`（ver -2525，安雅光翼：「爆炎是 D，下一發攻擊會 200% 傷害」）：
      延時落地 → 下一發主動攻擊（含擋一半）傷害 ×N，用掉就歸 1。 */
   if((kind==='assault' || kind==='block') && state.enemyNextAtkMul>1){ dmg=Math.round(dmg*state.enemyNextAtkMul); state.enemyNextAtkMul=1; enemy.setEmpowered(0); }
@@ -1641,7 +1689,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
          `startSaintReactTimer` 自己歸零）—— 那是玩家的失誤，不是免傷管得到的事。
        ⚠ 惡夢化（`niMode`）**不吃這一條**：那一段的血條是她自己的代價，
          Ray 沒說要改，不要順手一起給。 */
-  if(!state.saintMode){ state.combo=0; state.counterStreak=0; }  // 斷 combo＝赤爪星的連續反擊中斷（ver -2007）
+  if(!state.saintMode && !_rainLanded){ state.combo=0; state.counterStreak=0; }  // 斷 combo＝赤爪星的連續反擊中斷（ver -2007）；延後結算的不再斷（12-03）
   if(state.over) return;
   /* ══ 玩家失誤／受擊 → 敵人回血（ver -1858，Ray 的羅賽爾稿：「慈愛的殘像：玩家點錯／受擊／超時受攻擊時，
      敵回血 10%」）══ 卡上的 `healOnFault`（enemy.setEnemy 搬進 state）。守在這個唯一入口，四條扣血路都吃到（鐵律 8）。
@@ -1748,8 +1796,8 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
     return;
   }
   SFX.hit();                         // 受擊撞擊音
-  state.boardClean=false;            // 受擊 → 本盤取消清盤破防獎勵
-  state.critCombo=0;                 // 受擊中斷：暴擊連擊歸零（延時懲罰/按錯重擊/大絕/格擋掉血皆經此路徑）
+  if(!_rainLanded){ state.boardClean=false;            // 受擊 → 本盤取消清盤破防獎勵（延後結算的不再取消：入口已判，不能罰到下一盤，12-03）
+  state.critCombo=0; }                 // 受擊中斷：暴擊連擊歸零（延時懲罰/按錯重擊/大絕/格擋掉血皆經此路徑）
   state.hitsTaken++;                 // 評價受擊數（此路徑＝真實掉血；=0 即無傷 gate）
   if(charmHas('revengeCrit')) state.charmRevenge=true;   // 掛飾 C09 復仇手鍊：受擊上膛（ver -2505）
   state.enemyHitsTaken++;            // 這一隻的受擊數（九階「方舟」，ver -708）
@@ -2771,7 +2819,7 @@ export function giveUpTimeAttack(){
   return storyBattleEnd(true);
 }
 
-function stopAll(){
+function stopAll(){ owedMiss=null;
   document.body.classList.remove('timeattack');   // 棄權鈕：所有結束路徑的匯流點（ver -730）
   stopIntervalTimer();   // 含光圈（ver -464 修：raw clearInterval 會把 rAF 留著抱過期 deadline 繼續畫）
   clearTimeout(state.atkBuffTimer);

@@ -117,7 +117,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.03-3180';
+export const VERSION = 'ver 2026.12.03-3182';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -4110,6 +4110,7 @@ export const GAME_CONFIG = {
          squeal −14.9／squeal2 −14.3 LUFS，峰值都沒觸頂。 */
       se_enemy_chant:8.219, se_enemy_magic:1.396, se_enemy_beastgrowl:0.922,
       se_enemy_beastgrowl2:5.246, se_enemy_squeal:1.134, se_enemy_squeal2:1.059, se_enemy_squeal_echo:2.343, se_enemy_bite:1.698, se_chain_heavy:0.631, se_crush_deepmetal:1.747, se_enemy_breathfire:3.09,
+      se_dragon_beam:0.785, se_dragon_flapgust:0.794, se_dragon_flapaway:0.617, se_dragon_tailswipe:0.617,   // 12-03 ebur128：beam −15.9／flapgust −16.0／flapaway −13.8／tailswipe −13.8 LUFS ⇒ 拉到 −18
       /* ── 飛行頁（那一頁用 HTMLAudio，讀同一張表，見 flight/index.html）── */
       se_flight_heartbeat:5.064, se_flight_idle_loop:2.848,
       se_flight_sail_loop:7.928, se_flight_seagull:3.353, se_flight_train:5.059,
@@ -4794,7 +4795,7 @@ export const ASSETS = {
      而**畫面上不會有任何錯誤訊息**，症狀只是「翅膀還是被切掉的」。
      ⚠ 立繪這條路的路徑是**手寫字串**，所以直接把 `?v=` 打進去（背景才走 ASSET_VER）。 */
   enemy_bl_dragon_chase:  "resources/enemy/mon_dragon_v1_shackled.webp?v=19baca48",
-  enemy_bl_dragon_throne: "resources/enemy/mon_dragon_v1_unsealed.webp",
+  enemy_bl_dragon_throne: "resources/enemy/mon_dragon_v1_unsealed_wide.webp",   // 12-03 換新 A（翅膀完整、1536×1024；舊 unsealed 那張留著沒刪）
   enemy_cap_mage:         "resources/si/npc/mage_si_threat.webp",   // ver -2117：碼頭戰愛里歐（Ray 指定用 threat 立繪）
   /* 第三型態（空中戰第一形態，ver -1418 接線、**-1424 圖到了**）：
      美術去背完交的是 `mon_dragon_v1_flight.webp`（1536×1024，真 alpha：
@@ -5114,6 +5115,10 @@ export const ASSETS = {
   se_enemy_squeal_echo: "resources/audio/se/se_enemy_squeal_echo.m4a",   // squeal 加迴音尾（ffmpeg aecho 220/440/700ms），朝聖者團塊聲波（ver -2676）
   se_enemy_bite:      "resources/audio/se/se_enemy_bite.m4a",   // 喪鐘蠕蟲咬下（ver -2677）
   se_chain_heavy:     "resources/audio/se/se_chain_heavy.m4a",       // 鐵衣苦修者出手／收回的鐵鏈聲（ver -2680）
+  se_dragon_beam:      "resources/audio/se/se_dragon_beam.mp3",       // 王座徘徊者覺醒態 A 光束（12-03 ElevenLabs 付費帳號，四版挑第 4 版；原檔 resources/audio/_raw/dragon_11labs_1203/）
+  se_dragon_flapgust:  "resources/audio/se/se_dragon_flapgust.mp3",   // 王座徘徊者 振翅攻擊（覺醒態 M 暴風；同上，第 1 版）
+  se_dragon_flapaway:  "resources/audio/se/se_dragon_flapaway.mp3",   // 王座徘徊者 振翅飛走（追擊型撤離／覺醒態 E；同上，第 3 版）
+  se_dragon_tailswipe: "resources/audio/se/se_dragon_tailswipe.mp3",  // 王座徘徊者追擊型 D 甩尾（同上，第 4 版）
   se_crush_deepmetal: "resources/audio/se/se_crush_deepmetal.m4a",
   se_clickstep: "resources/audio/se/se_clickstep.mp3",
   se_brickcrush: "resources/audio/se/se_brickcrush.m4a",   // 崩岩巨像咆哮清盤的碎瓦聲（ver -2728，Ray：「miss 音配碎瓦」；劇情那邊走 story.SE_FILES，同一支檔）   // 肋籠獸爪子踩地（ver -2724，Ray 找的）
@@ -5815,6 +5820,7 @@ export const ENEMY_IDLE = {
   mon_dragon_v1_flight: 'resources/enemy/anim/mon_dragon_v1_flight_idle_v2/',
   mon_dragon_v1_shackled: 'resources/enemy/anim/mon_dragon_v1_shackled_idle_v2/',
   mon_dragon_v1_unsealed: 'resources/enemy/anim/mon_dragon_v1_unsealed_idle_v2/',
+  mon_dragon_v1_unsealed_wide: 'resources/enemy/anim/mon_dragon_v1_unsealed_wide_idle_v1/',   // 王座徘徊者覺醒態 新 A 呼吸待機（12-03）
   mon_gorge_toad: 'resources/enemy/anim/mon_gorge_toad_idle_v2/',
   mon_gravekeeper_crypt: 'resources/enemy/anim/mon_gravekeeper_crypt_idle_v2/',
   mon_gravekeeper_many: 'resources/enemy/anim/mon_gravekeeper_many_idle_v2/',
@@ -5955,6 +5961,7 @@ export const SHIP_TRAIL = {
    ATK：主動攻擊圈沒擋住、攻擊落下那一刻（defense.releaseAssault → enemy.onAssaultLand）；
    DELAY：延時／點錯懲罰那一刻（combat.enemyAttack）。播完切回待機 loop。沒登記的敵人照舊。 */
 export const ENEMY_ATK = {
+  mon_dragon_v1_unsealed_wide: { dir:'resources/enemy/anim/mon_dragon_v1_unsealed_wide_atk_v1/', hit:14, windupSe:'se_dragon_beam', windupMs:300, fx:[{ frame:14, type:'shake' }, { frame:14, type:'drainBR', pct:100 }, { frame:35, type:'shake' }] },   // 王座徘徊者覺醒態 A＝光束橫掃（12-03，Ray：「14 跟 35 畫面要震動」「光束攻擊 傷害最高 會清空破防值」）：第 14 格打到＋震動＋破防值歸零，第 35 格再震一次；傷害＝卡上 attack（四種攻擊裡最高）
   mon_dragon_v1_shackled: { dir:'resources/enemy/anim/mon_dragon_v1_shackled_atk_v2/', strikes:[1,11], hitFx:'claw' },   // -3161 Ray：「A有2 hits 受擊效果跟音效配合動作」——第一爪（第 1 格）補一道爪痕＋音、第二爪（第 11 格，拖影最重那一格）扣血＋卡上的受擊；hit 由 strikes 最後一下取代   // 12-02 王座徘徊者追擊型：Kling 4.0 首尾同一張 A（爪擊→左右後撤→歸位），Ray 剪的 dragon_chase_kling40_v1_cut（39 格，開頭就是爪擊揮到鏡頭前、收在 A；不另做 R）
 mon_bellfounder: { dir:'resources/enemy/anim/mon_bellfounder_atk_v1/', hit:7 },   // ver -2944 Ray 剪的 tomb3_bellfounder_A_AB_cut（8 格）＋ R 原片倒放留 1/3
 mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 },   // ver -2943 Ray 剪的 tomb3_pallid_stag_A_AB_cut（5 格）＋ R 原片倒放留 1/3
@@ -6042,11 +6049,12 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
    擊敗時（enemy.purgeEnemy，「一隻怪倒下」的唯一入口）播一次、**停在最後一格**接結算，不切回待機；有這一支就不走淨化／其他死法。 */
 export const ENEMY_DOWN = {
   npc_guildhunter_neutral: { dir:'resources/enemy/anim/npc_guildhunter_neutral_down_v1/' },
-  mon_dragon_v1_shackled: { closeAfter:1000, critStagger:true, dir:'resources/enemy/anim/mon_dragon_v1_shackled_exit_v2/', flyOut:{ from:25, ms:340, scale:0.85 }, fx:[{ frame:17, type:'groundDust' },{ frame:26, type:'groundDust', n:16 }],
+  mon_dragon_v1_unsealed_wide: { closeAfter:1000, dir:'resources/enemy/anim/mon_dragon_v1_unsealed_wide_exit_v1/', flyOut:{ from:30, ms:778, scale:0.85, afterSe:'se_brickcrush', afterFx:[{ type:'topSmoke' }, { type:'topRubble' }] }, windupSe:'se_dragon_flapaway', fx:[{ frame:11, type:'groundDust' }, { frame:22, type:'groundDust', n:16 }] },   // 王座徘徊者覺醒態 E＝振翅飛走（12-03，Ray：「E飛走要有塵」）：兩次下拍（第 11、22 格）腳下揚塵，第 30 格起整張往上飛出畫面（12-03 Ray：「戰敗飛走位移慢 30%」340→486ms＝速度 ×0.7；同日「位移再慢 50%」486→972ms、「再快 25%」972→778ms；「上方煙之外還要落碎石」＝afterFx 加 topRubble；「飛出畫面後放碎瓦音 上方特效煙」）
+  mon_dragon_v1_shackled: { closeAfter:1000, critStagger:true, windupSe:'se_dragon_flapaway', dir:'resources/enemy/anim/mon_dragon_v1_shackled_exit_v2/', flyOut:{ from:25, ms:340, scale:0.85 }, fx:[{ frame:17, type:'groundDust' },{ frame:26, type:'groundDust', n:16 }],
     /* -3167 Ray：「打完怪往左走就播左 反之播右 往上就播飛」：方向由 town 開打前算好（龍在地圖上逃往哪一格）；exits 沒寫的方向＝本體（往上飛）。`pre`＝先演「微一踉嗆回到 IDLE」（Wan 跑好、Ray 剪完再填） */
     pre:{ dir:'resources/enemy/anim/mon_dragon_v1_shackled_stagger_v1/' },   // -3169 Ray：「dragon_chase_stagger2_ABBA_cut 被擊敗時播這個 播完接各R」＝先原地踉蹌（Ray 剪 23 格含停格→28 格），再依方向接撤離
-    exits:{ R:{ dir:'resources/enemy/anim/mon_dragon_v1_shackled_walkR_v1/', pinTop:true, pre:{ dir:'resources/enemy/anim/mon_dragon_v1_shackled_stagger_to52_v1/' } },   // R：-3172 同左，Ray 剪 walk52_exR_cut 32 格
-            L:{ dir:'resources/enemy/anim/mon_dragon_v1_shackled_walkL_v1/', pre:{ dir:'resources/enemy/anim/mon_dragon_v1_shackled_stagger_to52_v1/' } } } },   // L：-3172 Ray「踉蹌跟左右走沒接上 把左右走給WAN跑 用踉蹌的第52格跑」→ 踉蹌只播到第 52 格（stagger_to52）接 Wan 往左走（Ray 剪 walk52_exL_cut 33 格，第 0 格對齊踉蹌第 52 格）   // -3160 Ray 重剪 dragon_chase_E_A_AB_cut_2（30 格，第一次振翅放慢）：格號照新剪法對（第二下振翅＝第 25 格起飛；揚塵第 17、26 格）   // -3159 Ray：第二下振翅（第 15 格）就上飛；兩次振翅（第 11、16 格）腳下揚塵、由中心往兩側吹   // 王座徘徊者追擊型「撤離（上）」（12-02，Ray 剪的 dragon_chase_E_A_AB_cut 20 格：蹲低→翼舉蹬地→下拍升高）；播完往上飛出畫面再閉棺   // 賞金獵人：單膝跪地、槍撐地（Ray 剪的 hunter_down_A_AB_cut，9 格 24fps）
+    exits:{ R:{ dir:'resources/enemy/anim/mon_dragon_v1_shackled_walkR_v1/', pinTop:true, stepSe:{ se:'se_chain_heavy', at:[2,12,22] },  pre:{ dir:'resources/enemy/anim/mon_dragon_v1_shackled_stagger_to52_v1/' } },   // R：-3172 同左，Ray 剪 walk52_exR_cut 32 格
+            L:{ dir:'resources/enemy/anim/mon_dragon_v1_shackled_walkL_v1/', stepSe:{ se:'se_chain_heavy', at:[2,12,22] },  pre:{ dir:'resources/enemy/anim/mon_dragon_v1_shackled_stagger_to52_v1/' } } } },   // L：-3172 Ray「踉蹌跟左右走沒接上 把左右走給WAN跑 用踉蹌的第52格跑」→ 踉蹌只播到第 52 格（stagger_to52）接 Wan 往左走（Ray 剪 walk52_exL_cut 33 格，第 0 格對齊踉蹌第 52 格）   // -3160 Ray 重剪 dragon_chase_E_A_AB_cut_2（30 格，第一次振翅放慢）：格號照新剪法對（第二下振翅＝第 25 格起飛；揚塵第 17、26 格）   // -3159 Ray：第二下振翅（第 15 格）就上飛；兩次振翅（第 11、16 格）腳下揚塵、由中心往兩側吹   // 王座徘徊者追擊型「撤離（上）」（12-02，Ray 剪的 dragon_chase_E_A_AB_cut 20 格：蹲低→翼舉蹬地→下拍升高）；播完往上飛出畫面再閉棺   // 賞金獵人：單膝跪地、槍撐地（Ray 剪的 hunter_down_A_AB_cut，9 格 24fps）
 };
 /* 受擊（ver -2895，Ray 11-21：「賞金獵人的受擊也要放」）：玩家的傷害真的扣到血那一刻插播一次，播完回待機。
    攻擊／延時／點錯／倒地片優先（它們一接手就蓋掉受擊）；受擊播放中再被打到不重播。閃避型（ENEMY_DODGE）不吃。鑰匙＝立繪檔名。 */
@@ -6076,6 +6084,7 @@ export const ENEMY_DODGE = {
 /* ══ 點錯（M）的動作（ver -2524，Ray 的 IADMR：A 攻擊／D 延時／M 點錯）══ 沒寫的怪點錯照舊播 ENEMY_DELAY 那一支。
    鑰匙同 ENEMY_ATK（立繪檔名）。 */
 export const ENEMY_MISS = {
+  mon_dragon_v1_unsealed_wide: { dir:'resources/enemy/anim/mon_dragon_v1_unsealed_wide_miss_v1/', hit:22, windupSe:'se_dragon_flapgust', fx:[{ frame:8, type:'dustRush' }, { frame:8, type:'rubble' }, { frame:18, type:'dustRush' }, { frame:18, type:'rubble' }, { frame:22, type:'dustRush', n:36, streaks:24 }, { frame:22, type:'rubble' }, { frame:22, type:'shake' }, { frame:22, type:'shatterHalf' }] },   // 王座徘徊者覺醒態 M＝振翅暴風（12-03，Ray：「M加入風暴與碎石朝viewer襲來 並隨機碎掉盤面上一半格子」）：三次拍翅各噴一把碎石＋一陣襲向鏡頭的煙塵（dustRush；12-03 Ray：「振翅應該要風暴特效 現在怎麼是霧」⇒ 拿掉 smokeBurst），第 22 格（最後一拍到底）打到＋震動＋隨機碎掉一半格子
   mon_dragon_v1_shackled: { dir:'resources/enemy/anim/mon_dragon_v1_shackled_miss_v3/', hit:6, loopSeg:{ from:5, to:11, ms:2520 } },   /* -3164 Ray：「m的r從27格倒放回i」＝吼完接原片第 27 格倒放回第 0 格（抽半：27,25…1,0，15 格），第 12 格起；-3165 Ray：「吼叫不要放大敵人」→ 選 B＝每格縮掉一半的「變大量」（份量比的 1/4 次方，腳底對齊中立）＝miss_v3 */   /* -3163 Ray：「42~48格要loop到音效播完 不要移近」＝剪後第 5～11 格（原片 42～48）循環到吼完 */   // 王座徘徊者追擊型 M＝吼（12-02，Ray：「M不是咬 是吼」；片子是 dragon_chase_bite_A_AB_cut_2 12 格，第 6 格嘴張到最大衝到鏡頭前＝吼到；受擊＝卡上 hitFx.wrong 的 dragon_rush：模糊速度線＋清盤）
   mon_saint_temperance: { dir:'resources/enemy/anim/mon_saint_temperance_split_v1/', hit:12 },   // 節制者 點錯＝分離出蠟化人形（ver -2980，Ray：「節制者的點錯是 SPAWN 怪」；第 12 格分離怪成形＝敵人卡 missSpawn 生怪、HP+100、先吃傷害）
 mon_bellfounder: { dir:'resources/enemy/anim/mon_bellfounder_atk_v1/', hit:7 },   // ver -2944 Ray 剪的 tomb3_bellfounder_A_AB_cut（8 格）＋ R 原片倒放留 1/3
@@ -6113,7 +6122,8 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_flap_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:48, type:'rubble', se:'se_rockimpact' }] },   // M＝大力振翅（81 格），下拍到底噴瓦礫（ver -2525）
 };
 export const ENEMY_DELAY = {
-  mon_dragon_v1_shackled: { dir:'resources/enemy/anim/mon_dragon_v1_shackled_delay_v1/', hit:3 },   // 王座徘徊者追擊型 D＝甩尾（12-02 ver -3168，Ray：「dragon_chase_kling40_tail_cut D接上」）：Kling 4.0 首尾 A，Ray 剪 21 格；第 3 格尾巴橫掃滿畫面＝打到；首尾都是 A，不另做 R
+  mon_dragon_v1_shackled: { dir:'resources/enemy/anim/mon_dragon_v1_shackled_delay_v1/', hit:3, windupSe:'se_dragon_tailswipe' },
+  mon_dragon_v1_unsealed_wide: { dir:'resources/enemy/anim/mon_dragon_v1_unsealed_wide_delay_v1/', hit:8, fx:[{ frame:8, type:'shake', wipe:true }, { frame:8, type:'dust', n:3 }] },   // 王座徘徊者覺醒態 D＝強透視下砸爪擊（12-03，Ray：「搭配震動與煙塵 還有格子全清」）：第 8 格砸到底＝打到＋震動＋煙塵＋震掉整盤   // 王座徘徊者追擊型 D＝甩尾（12-02 ver -3168，Ray：「dragon_chase_kling40_tail_cut D接上」）：Kling 4.0 首尾 A，Ray 剪 21 格；第 3 格尾巴橫掃滿畫面＝打到；首尾都是 A，不另做 R
 mon_bellfounder: { dir:'resources/enemy/anim/mon_bellfounder_atk_v1/', hit:7 },   // ver -2944 Ray 剪的 tomb3_bellfounder_A_AB_cut（8 格）＋ R 原片倒放留 1/3
 mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 },   // ver -2943 Ray 剪的 tomb3_pallid_stag_A_AB_cut（5 格）＋ R 原片倒放留 1/3
   mon_choir_organ: { dir:'resources/enemy/anim/mon_choir_organ_atk_v1/', hit:6, near:1.45, nearIn:120, nearHold:220, nearOut:120, nearSteps:2, nearOrigin:'50% 98%' },   // ver -2943 Ray：「位移要貼地不要浮空」→ 以腳底為軸；-2942 Ray：「風琴攻擊要位移拉近」（同雙頭骷髏犬）；-2941 Ray 剪的 tomb3_choir_organ_A_AB_cut（7 格）＋ R 原片倒放留 1/3

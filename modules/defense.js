@@ -279,13 +279,21 @@ export function releaseAssault(th){
   /* 收圈＝攻擊落下 ⇒ 空戰怪的攻擊演出（ver -2445／-2446，Ray：「攻擊圈沒點掉就刷一根近樹，近樹掃過龍就消失，然後龍從左下往右上衝出，玩家受擊」）：
      演出回傳「還要幾毫秒才撞到玩家」—— 扣血延到那一刻（沒有演出的怪回 0 ＝當場）。 */
   if(api.setRingActor) api.setRingActor(th.owner);   // 群戰：落下的是誰的圈就由誰出手（ver -3015）
-  const wait = api.onAssaultLand ? (api.onAssaultLand()||0) : 0;
-  /* -2496 Ray「攻擊圈先到的話延時倒數歸零」：有攻擊／延時動畫的怪，攻擊落下 ⇒ 延時倒數重算（兩支動畫不會疊在一起） */
-  if(api.hasActionClips && api.hasActionClips() && api.resetIntervalDeadline) api.resetIntervalDeadline();
+  const hitNow=()=>{ if(state.over||state.enemyHp<=0) return; landAssault(th); };
+  /* A 開播那一刻（排在 M 後面的話是輪到它的那一刻）：清掉其餘的圈（12-03 Ray：「A 的設計本來就是發動就清圈 不會連 A」）。 */
+  const hasClips = !!(api.hasActionClips && api.hasActionClips());
+  if(api.breakCombo) api.breakCombo();   // 圈沒擋下來＝失誤：連擊當下就斷，不等 A 片真的打到（12-03 Ray：「斷連擊判定應該要即時」）
+  /* ⚠⚠ A、D 互相取消（12-03 Ray：「D 跟 A 設成互相取消好了 只要一個先到另一個就歸零」）：
+     A 先到 ⇒ D 倒數當下歸零重算（這裡）；D 先到 ⇒ 攻擊圈全清（combat.enemyAttack 的 delay 分支）。
+     只對有動作動畫的怪（同 -2496 的範圍）。取代同日早先的「A 跟 D 分開、A 不動 D」。 */
+  if(hasClips && api.resetIntervalDeadline) api.resetIntervalDeadline();
+  const aStart=()=>{ if(state.over) return; if(hasClips) clearThreat(); };
+  const wait = api.onAssaultLand ? (api.onAssaultLand(hitNow, aStart)||0) : (aStart(), 0);   // 12-03 ADM 排隊：wait>0 ＝ enemy 已經在真的打到那一刻排好 hitNow
   /* 卡上 resetRingsOnAssault（ver -2455，樹寄生石龍；Ray：「只要發動一次攻擊就重置攻擊圈」）：
      一發攻擊落下 ⇒ 其餘亮著的圈與這一波還沒出的全部作廢，攻擊演出跑完才重新開始算下一次攻擊（holdAssaultFor 那一套） */
-  if(((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).resetRingsOnAssault) holdAssaultFor(wait+600);
-  if(wait>0){ setTimeout(()=>{ if(state.over||state.enemyHp<=0) return; landAssault(th); }, wait); return; }
+  /* 12-03 通用規則（Ray：「兩 A 不會重疊 1A 發動就會清圈 清 D」）：有動作動畫的怪，A 一發動 ⇒ 其餘的圈全清、這一波還沒出的作廢、演完才重新排下一發（同 resetRingsOnAssault 那一套）；D 倒數在上面已經歸零重算（A、D 互相取消） */
+  if(((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).resetRingsOnAssault || hasClips) holdAssaultFor(wait+600);
+  if(wait>0) return;
   landAssault(th);
 }
 function landAssault(th){
@@ -299,7 +307,7 @@ function landAssault(th){
        門檻波打中照樣算一次 assault。分開的是**受擊特效**，走 `state.lastAssaultUlt`
        —— 一個量一個計算點（鐵律 7），combat 的 fxKind 只讀不算。 */
   state.lastAssaultUlt = !!th.ult;
-  api.enemyAttack(ringDamage(th), 'assault');   // 大絕那一波用 ult.atk（見 ringDamage）
+  api.enemyAttack(ringDamage(th), 'assault', undefined, true);   // 大絕那一波用 ult.atk（見 ringDamage）；第 4 個參數 true＝連擊／完美清盤在收圈那一刻已判過（breakCombo），結算不再判（12-03）
   if(!((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).hitPlain) api.floatDmg(L.battle.hitByAssault,'45%','25%',true);   // hitPlain：只震畫面，不浮字（ver -2446）
 }
 // 兼容舊呼叫：結束/清除所有攻擊點
