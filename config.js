@@ -117,7 +117,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.03-3185';
+export const VERSION = 'ver 2026.12.03-3186';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -581,14 +581,10 @@ export const GAME_CONFIG = {
            聖徒化／夢魘化／共鬥發動即鎖，所以「用掉了」對三個人是同一件事。
          ⚠ 沒寫＝一直用基本立繪（蕾妮／馬季諾就是這樣）。 */
       faceSpent:'desperate',
-      /* 失誤語音（12-03，Ray：「全都進輪播 有些單檔重復了好幾次 切開丟進池裡 同一句不要重覆出」）：
-         ElevenLabs Suzu／v4 五句（いたい？／まちがい？／ミス？／油断？／あせり？）各兩條，原檔連唸的切成單支。
-         **一句一組**：外層輪播換句（同一句不會連出）、組內再輪播換條 —— 巢狀陣列由 `SFX.pickRot` 遞迴處理。 */
-      missVoice:[['vo_anya_miss_itai1','vo_anya_miss_itai2','vo_anya_miss_itai3','vo_anya_miss_itai4','vo_anya_miss_itai5'],
-                 ['vo_anya_miss_machigai1','vo_anya_miss_machigai2','vo_anya_miss_machigai3','vo_anya_miss_machigai4'],
-                 ['vo_anya_miss_miss1','vo_anya_miss_miss2','vo_anya_miss_miss3','vo_anya_miss_miss4'],
-                 ['vo_anya_miss_yudan1','vo_anya_miss_yudan2','vo_anya_miss_yudan3','vo_anya_miss_yudan4','vo_anya_miss_yudan5'],
-                 ['vo_anya_miss_aseri1','vo_anya_miss_aseri2','vo_anya_miss_aseri3']],
+      /* 失誤語音（12-03，Ray：「itai5 machigai2 miss4 yudan1 aseri3 就這五個輪就好 有些問音不夠」）：
+         ElevenLabs Suzu／v4 五句（いたい？／まちがい？／ミス？／油断？／あせり？），每句只留問句語調夠的那一支。
+         五支輪播（`SFX.pickRot`），同一句不會連出。其餘 16 支切好的檔留在 resources/audio/vo，沒有人讀。 */
+      missVoice:['vo_anya_miss_itai5','vo_anya_miss_machigai2','vo_anya_miss_miss4','vo_anya_miss_yudan1','vo_anya_miss_aseri3'],
       levelUpVoice:'vo_anya_lvup',
       cheerVoice:['vo_anya_cheer2','vo_anya_cheer2b','vo_anya_cheer3','vo_anya_cheer4','vo_anya_cheer4b','vo_anya_cheer5','vo_anya_cheer6','vo_anya_cheer6b','vo_anya_cheerB2','vo_anya_cheerB2b','vo_anya_cheerB3','vo_anya_cheerB4','vo_anya_cheerB4b','vo_anya_cheerB5','vo_anya_cheerB6','vo_anya_cheerB6b'],   // 讚聲（ver -3055）；第 1 句驚呼 -3058 拿掉（Ray：「像在喘氣」）；原檔連唸兩次的 -3059 切成兩支都進輪播（b＝第二次）；-3060 起 B 版也進（cheerB<n>，Ray：「ＡＢ版全進輪播」）
       install:{ name:i18nT('夢魘化'), en:'NIGHTMARE INSTALL',
@@ -3896,7 +3892,7 @@ export const GAME_CONFIG = {
                 'vo_nouvellemiss1','vo_nouvellemiss2','vo_nouvellemiss3',
                 'vo_sorana_miss1','vo_sorana_miss2','vo_sorana_miss3','vo_sorana_miss4',
                 'vo_cecilie_miss1','vo_cecilie_miss2','vo_cecilie_miss3','vo_cecilie_miss4','vo_cecilie_miss5',   // ver -2961：賽西莉失誤語音
-                'vo_anya_miss_itai1','vo_anya_miss_itai2','vo_anya_miss_itai3','vo_anya_miss_itai4','vo_anya_miss_itai5','vo_anya_miss_machigai1','vo_anya_miss_machigai2','vo_anya_miss_machigai3','vo_anya_miss_machigai4','vo_anya_miss_miss1','vo_anya_miss_miss2','vo_anya_miss_miss3','vo_anya_miss_miss4','vo_anya_miss_yudan1','vo_anya_miss_yudan2','vo_anya_miss_yudan3','vo_anya_miss_yudan4','vo_anya_miss_yudan5','vo_anya_miss_aseri1','vo_anya_miss_aseri2','vo_anya_miss_aseri3',   // 12-03：安雅失誤語音
+                'vo_anya_miss_itai5','vo_anya_miss_machigai2','vo_anya_miss_miss4','vo_anya_miss_yudan1','vo_anya_miss_aseri3',   // 12-03：安雅失誤語音
                 'vo_nouvelle_lvup','vo_anya_lvup','vo_sorana_lvup',
                 'vo_cecilie_cheer1','vo_cecilie_cheer2','vo_cecilie_cheer3','vo_cecilie_cheer4','vo_cecilie_cheer5','vo_cecilie_cheer6','vo_nouvelle_cheer1','vo_nouvelle_cheer2','vo_nouvelle_cheer3','vo_nouvelle_cheer4','vo_nouvelle_cheer5','vo_nouvelle_cheer6','vo_sorana_cheer1','vo_sorana_cheer1b','vo_sorana_cheer2','vo_sorana_cheer3','vo_sorana_cheer4','vo_sorana_cheer5','vo_sorana_cheer6','vo_anya_cheer2','vo_anya_cheer2b','vo_anya_cheer3','vo_anya_cheer4','vo_anya_cheer4b','vo_anya_cheer5','vo_anya_cheer6','vo_anya_cheer6b',
                 'vo_anya_cheerB2','vo_anya_cheerB2b','vo_anya_cheerB3','vo_anya_cheerB4','vo_anya_cheerB4b','vo_anya_cheerB5','vo_anya_cheerB6','vo_anya_cheerB6b','vo_cecilie_cheerB1','vo_cecilie_cheerB2','vo_cecilie_cheerB3','vo_cecilie_cheerB4','vo_cecilie_cheerB5','vo_cecilie_cheerB6','vo_nouvelle_cheerB1','vo_nouvelle_cheerB2','vo_nouvelle_cheerB3','vo_nouvelle_cheerB4','vo_nouvelle_cheerB5','vo_nouvelle_cheerB6','vo_sorana_cheerB1','vo_sorana_cheerB2','vo_sorana_cheerB3','vo_sorana_cheerB4','vo_sorana_cheerB5','vo_sorana_cheerB6'],   // 讚聲（ver -3055）
