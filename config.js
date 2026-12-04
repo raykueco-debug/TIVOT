@@ -117,7 +117,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.04-3196';
+export const VERSION = 'ver 2026.12.05-3197';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6114,7 +6114,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
 /* ══ 倒地（E，ver -2858，敵人線 TO_CODE：賞金獵人「E也要跑」）══ 鑰匙＝立繪檔名（同其他動畫表）。
    擊敗時（enemy.purgeEnemy，「一隻怪倒下」的唯一入口）播一次、**停在最後一格**接結算，不切回待機；有這一支就不走淨化／其他死法。 */
 export const ENEMY_DOWN = {
-  mon_dragon_v1_ascendant_wide: { dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_down_v1/' },   // 王座徘徊者空戰覺醒態 擊墜（12-04 Ray 剪的 dragon_air_hitfall_wan_v1_cut，39 格）：受擊後仰→塌翅翻落→沉出畫面下緣→全空，停在空格接結算
+  mon_dragon_v1_ascendant_wide: { dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_down_v1/', pinFrame:true, nearAt:0.2, nearMs:1200, nearZoom:1.12 },   // 12-04 Ray：「要貼底啊 下切線露餡了 hp見底的時候就開始貼近一點準備」⇒ pinFrame 片框貼敵窗、切邊推出去；敵血 ≤20% 起待機慢慢推到同一個框（enemy.nearTick）   // 王座徘徊者空戰覺醒態 擊墜（12-04 Ray 剪的 dragon_air_hitfall_wan_v1_cut，39 格）：受擊後仰→塌翅翻落→沉出畫面下緣→全空，停在空格接結算
   npc_guildhunter_neutral: { dir:'resources/enemy/anim/npc_guildhunter_neutral_down_v1/' },
   mon_dragon_v1_unsealed_wide: { closeAfter:1000, dir:'resources/enemy/anim/mon_dragon_v1_unsealed_wide_exit_v1/', flyOut:{ from:30, ms:778, scale:0.85, afterSe:'se_brickcrush', afterFx:[{ type:'topSmoke' }, { type:'topRubble' }] }, windupSe:'se_dragon_flapaway', fx:[{ frame:11, type:'groundDust' }, { frame:22, type:'groundDust', n:16 }] },   // 王座徘徊者覺醒態 E＝振翅飛走（12-03，Ray：「E飛走要有塵」）：兩次下拍（第 11、22 格）腳下揚塵，第 30 格起整張往上飛出畫面（12-03 Ray：「戰敗飛走位移慢 30%」340→486ms＝速度 ×0.7；同日「位移再慢 50%」486→972ms、「再快 25%」972→778ms；「上方煙之外還要落碎石」＝afterFx 加 topRubble；「飛出畫面後放碎瓦音 上方特效煙」）
   mon_dragon_v1_shackled: { closeAfter:1000, critStagger:true, windupSe:'se_dragon_flapaway', dir:'resources/enemy/anim/mon_dragon_v1_shackled_exit_v2/', flyOut:{ from:25, ms:340, scale:0.85 }, fx:[{ frame:17, type:'groundDust' },{ frame:26, type:'groundDust', n:16 }],

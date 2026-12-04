@@ -1473,7 +1473,34 @@ function idleZoom(){ const en=curCard(); if(!en || en.group) return null; const 
   if(r && top){ const hh=top.clientHeight; if(r.top<z.py && r.top>=0) k=Math.min(k, z.py/(z.py-r.top)); const b=r.top+r.height; if(b>z.py && b<=hh) k=Math.min(k, (hh-z.py)/(b-z.py)); }
   return k>1 ? { ...z, k } : null; }
 function zoomBox(r, z){ return { left:z.px+(r.left-z.px)*z.k, top:z.py+(r.top-z.py)*z.k, width:r.width*z.k, height:r.height*z.k }; }
-function placeIdle(){ if(!idleEl || !idleJ) return; let r=canvasBoxInTop($('enemyImg'), idleJ); if(!r) return; { const z=idleZoom(); if(z) r=zoomBox(r, z); }
+/* `pinFrame` 的貼框（12-04 王座徘徊者）：片框上下緣貼齊敵窗上下緣、各多拉 4%（至少 6px），左右置中（比敵窗寬就夾住不露邊）。一處算，飛離／飛入／倒地／低血貼近都讀它（鐵律 7） */
+function pinFrameBox(r, zoom){ const tp=$('top'), hw=tp ? tp.clientWidth : r.width, hh0=tp ? tp.clientHeight : r.height, pad=Math.max(6, hh0*0.04), hh=hh0+pad*2, k=hh/r.height, w=r.width*k;
+  let lf=r.left+r.width/2-w/2; if(w>=hw){ lf=Math.min(0, Math.max(hw-w, lf)); } const P={ left:lf, top:-pad, width:w, height:hh };
+  /* zoom＞1（ENEMY_DOWN 的 nearZoom）：再以敵窗中心往鏡頭推近一點，片框四邊都推得更出去（12-04 Ray：「貼近一點準備」） */
+  if(!(zoom>1)) return P; const cx=hw/2, cy=hh0/2; return { left:cx+(P.left-cx)*zoom, top:cy+(P.top-cy)*zoom, width:P.width*zoom, height:P.height*zoom }; }
+/* 低血貼近（12-04 Ray 王座徘徊者擊墜：「要貼底啊 下切線露餡了 hp見底的時候就開始貼近一點準備」）：
+   ENEMY_DOWN 那一支寫了 pinFrame＋nearAt ⇒ 敵血比例 ≤ nearAt 時，整個畫布（待機與動作片）由自然框慢慢推到「倒地片貼框」那一組倍率（nearMs）；
+   倒地片開播時已經在同一個框上，不跳，片子的下切線推出敵窗。回血到門檻以上就退回。換怪歸零（stopIdleLoop）。 */
+let downNear=false, nearAnim=null;
+function nearMap(r){ if(!downNear || !r) return r; const b=clipFor('down'), L=b && clipCache[b.dir]; if(!(L && L.j)) return r;
+  const rd=canvasBoxInTop($('enemyImg'), L.j); if(!(rd && rd.height>0)) return r; const P=pinFrameBox(rd, b.nearZoom), k=P.height/rd.height;
+  return { left:P.left+(r.left-rd.left)*k, top:P.top+(r.top-rd.top)*k, width:r.width*k, height:r.height*k }; }
+/* 12-04 Ray：「怎麼打掉以後反而先往後退了? 一進ovk就要往前壓」⇒ 血歸零（overkill）一律算貼近（以前要 enemyHp>0，打死那一刻反而判成「回血了」退回去） */
+function nearWant(){ const b=clipFor('down'); if(!(b && b.pinFrame && b.nearAt>0)) return false; if(state.enemyHp<=0) return true; return state.enemyMax>0 && state.enemyHp/state.enemyMax<=b.nearAt; }
+function nearTick(){ const b=clipFor('down'); if(!(b && b.pinFrame && b.nearAt>0) || far || clipT || !idleEl) return;
+  const want=nearWant(); if(want===downNear) return;
+  /* 先不動框：從目前的框往前推（transform），推完那一刻才換成新框並拔掉 transform（同一個 task，畫面不會閃）。
+     12-04 Ray：「重點就是不要跳」—— 反過來寫（先換新框、再從舊框補間回來）在補間生效前會先閃一格新框。 */
+  const el=idleEl, o={ l:parseFloat(el.style.left)||0, t:parseFloat(el.style.top)||0, w:parseFloat(el.style.width)||1 };
+  nearCommit(); downNear=want; driftPin=want; if(want) for(const m of motionTargets()) if(m){ m.style.scale=''; m.style.translate=''; }   // 貼近期間漂移停手（漂移會把框推回窗內）
+  let r=canvasBoxInTop($('enemyImg'), idleJ); if(!r) return; { const z=idleZoom(); if(z) r=zoomBox(r, z); } const n=nearMap(r);
+  const og=el.style.transformOrigin; el.style.transformOrigin='0 0';
+  const a=el.animate([{ transform:'none' },{ transform:`translate(${(n.left-o.l).toFixed(1)}px, ${(n.top-o.t).toFixed(1)}px) scale(${(n.width/o.w).toFixed(4)})` }],
+    { duration:state.enemyHp<=0 ? (b.ovkMs||450) : (b.nearMs||1200), easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards' });   // 一進 overkill 就一口氣壓上來（ovkMs）
+  a._el=el; a._og=og; nearAnim=a; a.onfinish=()=>{ if(nearAnim===a) nearCommit(); }; }
+/* 推近補間收尾：拔掉 transform、框換成新的（placeIdle 讀 downNear）。動作片開播前也先叫它（不然片子會疊在補間的 transform 上）。 */
+function nearCommit(){ const a=nearAnim; if(!a) return; nearAnim=null; try{ a.cancel(); }catch(_){} if(a._el) a._el.style.transformOrigin=a._og||''; placeIdle(); }
+function placeIdle(){ if(!idleEl || !idleJ) return; let r=canvasBoxInTop($('enemyImg'), idleJ); if(!r) return; { const z=idleZoom(); if(z) r=zoomBox(r, z); } r=nearMap(r);
   idleEl.style.left=r.left+'px'; idleEl.style.top=r.top+'px'; idleEl.style.width=r.width+'px'; idleEl.style.height=r.height+'px'; }
 try{ window.addEventListener('resize', ()=>placeIdle()); }catch(_){}
 /* 這張卡的待機動檔資料夾：卡上 `idle` 明寫優先（false＝關），否則照立繪檔名查 config 的 ENEMY_IDLE（ver -2075）。群體敵人不吃。 */
@@ -1869,13 +1896,16 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     clipT=setTimeout(()=>{ try{ ap.cancel(); }catch(_){} el.style.transformOrigin=''; clipT=0; playActionClip(kind, onDone, { ...(opts||{}), approached:true, fromRatio:kMid/z.k }); }, ms);
     return (opts && opts.onHit) ? Math.max(1, Math.round(ms+clipHitMs(c,L))) : Math.round(ms+clipHitMs(c,L)); } }
   if(dodgePlaying||dodgeCur) resetShift(); dodgeCur=null; dodgeBusy=false; dodgePend=null; dodgePlaying=null;   // 攻擊片接手：閃避狀態作廢（從待機重新起）
+  nearCommit();   // 低血貼近還在推：直接到位再開播（12-04）
   const eImg=$('enemyImg'); let r=canvasBoxInTop(eImg, L.j); if(!r) return 0;
+  if(!c.pinFrame) r=nearMap(r);   // 低血貼近中：動作片跟待機同一個框（12-04）
   /* `pinTop`（ver -3173，Ray 王座徘徊者往右走：「讓他最後上緣貼螢幕上緣不要漏餡」）：片子的頭被 Wan 畫面上緣切平過 ⇒ 片子上緣若落在敵窗裡，以底邊為軸放大到上緣貼齊敵窗上緣，切線就不會露出來 */
   if(c.pinBottom){ const z=pinZoom(); if(z) r=zoomBox(r, z); }
   /* `pinFrame`（12-04，Ray 王座徘徊者飛離：「飛出畫面要貼框 不要有切線」）：片框上下緣貼齊敵窗上下緣（倍率＝敵窗高／片框高），左右緣推到敵窗外 ⇒ Kling 畫面的切邊一條都不會落在敵窗裡 */
-  const r0=r;   // pinFrame 之前的自然位置（＝待機的框）：settle 收回用
-  if(c.pinFrame){ const tp=$('top'), hw=tp ? tp.clientWidth : r.width, hh0=tp ? tp.clientHeight : r.height, pad=Math.max(6, hh0*0.04), hh=hh0+pad*2, k=hh/r.height, w=r.width*k;   // 12-04 Ray：「飛走下方裁邊了 拉到不會裁」⇒ 上下各多拉 4%（至少 6px），切邊推到敵窗外（敵窗的邊框那 2px 會透出背景）
-    let lf=r.left+r.width/2-w/2; if(w>=hw){ lf=Math.min(0, Math.max(hw-w, lf)); } r={ left:lf, top:-pad, width:w, height:hh };
+  /* 飛入片收回（settle）的落點：低血時直接收到貼近的框（12-04 Ray：「飛入的時候就要拉近了 不然會跳」）—— 先照血量同步貼近狀態，再拿貼近後的框當 r0 */
+  if(c.pinFrame && c.settle){ const w=nearWant(); if(w!==downNear){ downNear=w; } if(w) driftPin=true; }
+  const r0=c.pinFrame ? nearMap(r) : r;   // pinFrame 之前的自然位置（＝待機的框）：settle 收回用
+  if(c.pinFrame){ r=pinFrameBox(r, kind==='down' ? c.nearZoom : 0);   // 12-04 Ray：「飛走下方裁邊了 拉到不會裁」⇒ 上下各多拉 4%（至少 6px），切邊推到敵窗外（敵窗的邊框那 2px 會透出背景）
     driftPin=true; for(const m of motionTargets()) if(m){ m.style.scale=''; m.style.translate=''; } }
   if(c.pinTop && r.top>0){ const k=(r.top+r.height)/r.height; r={ left:r.left-r.width*(k-1)/2, top:0, width:r.width*k, height:r.height*k }; }
   clearTimeout(clipT); clearInterval(idleT); idleT=0; killSettle();
@@ -1966,7 +1996,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(c.slideOut && !(L.j.tailFrom>0) && !slid){ slid=true; const ms=c.slideOut.ms||800; slideOutOf(el, c.slideOut, ms); clipT=setTimeout(step, ms); return; }
     clipT=0; clipKind=null; if(kind==='enter') introQ=false;
     if(settleEnd){ settleEnd(); settleEnd=null; }   // 收回動畫交棒給待機的定位（placeIdle 擺的就是同一個框）
-    if(c.pinFrame && !(opts && opts.hold)) driftPin=false;   // pinFrame 片播完回待機：漂移恢復（12-04 飛入片）
+    if(c.pinFrame && !(opts && opts.hold)) driftPin=downNear;   // pinFrame 片播完回待機：漂移恢復（12-04 飛入片）；低血貼近中照舊停手
     if(opts && opts.hold){ if(onDone) onDone(el); return; }
     if(onDone) onDone();
     if(nextActQ()) return;                                          // 隊伍裡還有 A／D／M：直接接下一支，不先回待機
@@ -2469,9 +2499,9 @@ function spawnRubble(o, n, speed){
 let idleFr=null;
 let idleRate=1, idleI=0;   // idleRate：子彈時間放慢待機影格（ver -3048，combat.bulletTime 叫 setIdleRate）
 function runIdle(keep){ clearInterval(idleT); if(!idleEl || !idleFr) return; if(!keep) idleI=0; idleEl.src=idleFr[idleI%idleFr.length].src;
-  idleT=setInterval(()=>{ idleI=(idleI+1)%idleFr.length; idleEl.src=idleFr[idleI].src; }, 1000/(((idleJ&&idleJ.fps)||8)*idleRate)); }
+  idleT=setInterval(()=>{ idleI=(idleI+1)%idleFr.length; idleEl.src=idleFr[idleI].src; nearTick(); }, 1000/(((idleJ&&idleJ.fps)||8)*idleRate)); }
 export function setIdleRate(r){ idleRate=r>0 ? r : 1; if(idleT && !clipT) runIdle(true); }
-function stopIdleLoop(){ farKill(); downFor=null; clearInterval(idleT); idleT=0; clearTimeout(clipT); clipT=0; clipKind=null; dropActQ(); if(clipEl){ clipEl.remove(); clipEl=null; } idleFr=null; if(idleEl){ idleEl.remove(); idleEl=null; }
+function stopIdleLoop(){ farKill(); downFor=null; downNear=false; if(nearAnim){ try{ nearAnim.cancel(); }catch(_){} nearAnim=null; } clearInterval(idleT); idleT=0; clearTimeout(clipT); clipT=0; clipKind=null; dropActQ(); if(clipEl){ clipEl.remove(); clipEl=null; } idleFr=null; if(idleEl){ idleEl.remove(); idleEl=null; }
   const e=$('enemyImg'); if(e && e.style.visibility==='hidden' && !document.querySelector('#top .en-fall')) e.style.visibility=''; }
 function startIdleLoop(dir){
   stopIdleLoop();
@@ -5022,7 +5052,7 @@ export function randomBodyPoint(){
 
 let enemySeq=0, enterSeDone=-1;   // 每換一隻怪 +1；出場音放過的是哪一隻（ver -3002）
 export function setEnemy(key, opts){
-  state.farPhase=false; state.farBeaming=false;   // 遠影 D 是逐隻的狀態（12-03）：換怪就收
+  state.farPhase=false; state.farBeaming=false; { const c=$('energyClasp'); if(c) c.classList.remove('far-lock'); }   // 遠影 D 是逐隻的狀態（12-03）：換怪就收
   enemySeq++;
   const en = GAME_CONFIG.enemies[key];
   if(!en) return;

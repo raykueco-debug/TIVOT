@@ -1056,7 +1056,7 @@ function clearBoard(opts){
        所以這裡**什麼都不做**就對了。 */
   const after = ()=>{
     if(morphSwapping) return;
-    if(state.enemyHp<=0){ finishEnemyOrAdvance(); return; }   // 敵死 → 轉下一敵 or（最後一敵）結算
+    if(state.enemyHp<=0){ if(ovkRefill()) return; finishEnemyOrAdvance(); return; }   // 敵死 → 轉下一敵 or（最後一敵）結算
     defense.resetEnemyTimers();   // 清盤瞬間即重置敵大絕與延遲懲罰（間隔懲罰由 loadBoard 重置）
     goNextBoard();
   };
@@ -1462,8 +1462,10 @@ function shatterHalf(){
 }
 /* 遠影 D（12-03）：橫掃光線打到那一刻 ⇒ 結束遠影、照延時扣血、一擊清盤；遠影結束（打到或飛走）⇒ 延時倒數從頭算 */
 let _farLand=false;
-function farHit(dmg, kind){ state.farPhase=false; _farLand=true; try{ enemyAttack(dmg, 'delay', undefined, true); } finally { _farLand=false; } wipeBoard(); resetIntervalDeadline(); }
-function farDone(){ state.farPhase=false; state.farBeaming=false; resetIntervalDeadline(); }
+function farHit(dmg, kind){ setFarPhase(false); _farLand=true; try{ enemyAttack(dmg, 'delay', undefined, true); } finally { _farLand=false; } wipeBoard(); resetIntervalDeadline(); }
+/* 遠影的開關只有這一支：順手掛／拔破防計量表的鎖（12-04 Ray：「遠景無法發動br 上個鎖 弄個禁止標微閃」；擋發動在 weapon.activateDual） */
+function setFarPhase(on){ state.farPhase=!!on; const c=$('energyClasp'); if(c) c.classList.toggle('far-lock', !!on); }
+function farDone(){ setFarPhase(false); state.farBeaming=false; resetIntervalDeadline(); }
 function wipeBoard(){
   if(state.over || state.transitioning || state.saintMode || state.niMode) return;
   state.transitioning=true; stopIntervalTimer();   // 碎裂期間鎖點擊（goNextBoard 會再接手）
@@ -1612,7 +1614,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
     if(defense.fireOrbs(kind==='wrong' ? 1 : Infinity) > 0){ if(kind==='delay') resetIntervalDeadline(); return; } }
   if(!_farLand && ((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).farD){
     if(state.farPhase && (kind==='delay' || kind==='wrong')){ if(!state.farBeaming){ state.farBeaming=true; enemy.farBeam(dmg, kind); } return; }
-    if(kind==='delay' && !state.farPhase && !state.over && state.enemyHp>0){ defense.clearThreat(); state.farPhase=true; state.farBeaming=false; enemy.farStart(); resetIntervalDeadline(); return; }
+    if(kind==='delay' && !state.farPhase && !state.over && state.enemyHp>0){ defense.clearThreat(); setFarPhase(true); state.farBeaming=false; enemy.farStart(); resetIntervalDeadline(); return; }
   }
   /* 斷連擊＋取消完美清盤＝觸發當下判一次（12-03 Ray：「斷連擊判定應該要即時 同時影響完美清盤」）。
      `_rainLanded`＝這一下是延後結算回來的（鱗雨／毒液／動作片打到／defense 收圈後的 A）—— 觸發時已經判過，結算時**不再判**：
@@ -2358,7 +2360,7 @@ function layoutClasp(){
   svgEl.style.left=(CX-RAD)+'px'; svgEl.style.top=(CY-RAD)+'px';
   svgEl.style.width=BOX+'px';     svgEl.style.height=BOX+'px';
   /* ver -1804：會動的兩層各自一張 SVG（見 index.html 的說明）—— 擺位與本體同一組數字。 */
-  for(const id of ['claspArcG','claspArcSh']){ const e=$(id); if(!e) continue;
+  for(const id of ['claspArcG','claspArcSh','claspLock']){ const e=$(id); if(!e) continue;
     e.style.left=svgEl.style.left; e.style.top=svgEl.style.top; e.style.width=svgEl.style.width; e.style.height=svgEl.style.height; }
   /* ⚠ ver -1074：形狀**完全由 `ARC` 決定**（橫槓與上緣切齊、下緣帶弧度），
      不再吃版面量出來的長度 —— 所以 viewBox 回到固定的 100×100，
@@ -2938,6 +2940,16 @@ let overkillTimer=null;
 /* ══ 人類不給 OVK（ver -2048，Ray：「人類敵人不給 ovk」）══
    判定只有這一支（鐵律 7）：卡上 `kind:'human'` ＝沒有 overkill 那一段；
    個案要給回來就在卡上寫 `overkill:1`。 */
+/* 必出 overkill（12-04 Ray 王座徘徊者：「讓BOSS必出ovk 這樣就可以趁ovk移到正確大小」「重點就是不要跳」）：
+   卡上 `ovkAlways` ⇒ 擊殺落在最後一格（盤面清空、沒有 overkill 可打）時，就地補一盤新的給 overkill 敲（不轉場、不排攻擊），
+   這一段裡敵人推到倒地片的框（enemy.nearTick），倒地片開播時不跳。一次擊殺只補一次（鑰匙＝killTime）。 */
+let ovkRefillFor=0;
+function ovkRefill(){ const en=(GAME_CONFIG.enemies||{})[state.currentEnemyKey];
+  if(!(en && en.ovkAlways) || state.over || state.saintMode || state.niMode || state.dualWield || noOverkill() || ovkRefillFor===state.killTime) return false;
+  ovkRefillFor=state.killTime;
+  state.boardIndex++; const g=boardGridFor(state.boardIndex); state.N=g.grid; state.cols=g.cols;
+  buildGrid(); state.expect=1; $('grid').classList.add('overkill'); state.transitioning=false;
+  advanceExpectPastCleared(); armOverkillLimit(); return true; }
 function noOverkill(){
   const en=(GAME_CONFIG.enemies||{})[state.currentEnemyKey];
   return !!(en && en.kind==='human' && !en.overkill);

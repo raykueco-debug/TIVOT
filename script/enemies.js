@@ -3899,6 +3899,7 @@ export const ENEMIES = {
     bl_dragon_sky: {
       name:'王座徘徊者',
       story:1, counterStagger:1, boss:0,
+      ovkAlways:true,   // 12-04 Ray：「讓BOSS必出ovk 這樣就可以趁ovk移到正確大小」⇒ 擊殺落在最後一格也補一盤 overkill（combat.ovkRefill），倒地前在 overkill 裡推到倒地片的框，不跳
       Ganymede:0,
       weaponMod:{ '重機槍':[0,0.3], '霰彈槍':[0.3,0], '萊福槍':[1,0] },
       /* ⚠ 登場音（ver -1433，同族）：這一張是 `aerial` ⇒ **走降臨**。

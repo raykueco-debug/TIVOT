@@ -669,6 +669,7 @@ function clearAim(){
 }
 export function activateDual(){
   if(state.over||state.dualWield||state.huntMode||state.saintMode||state.cutinPlaying||state.transitioning) return;
+  if(state.farPhase) return;                   // 遠影期間上鎖（12-04 Ray：「遠景無法發動br 上個鎖 弄個禁止標微閃」；鎖的樣子是 #energyClasp.far-lock）
   if(state.enemyHp<=0) return;                 // overkill（敵已死）不可發動；雙槍中殺敵觸發 overkill 則照常（見 enterOverkillFx）
   if(state.energy<100) return;                 // 破防值未滿不能發動
   SFX.unlock(); SFX.ultCharge();
