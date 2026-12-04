@@ -1,0 +1,59 @@
+<!doctype html><meta charset="utf-8"><title>守墓者 ADMIRE：三態資源全覽</title>
+<style>
+html,body{height:100%;margin:0}body{background:#1b1c22;color:#ddd;font-family:"Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:6px 12px;font-size:13px;line-height:1.5}header b{font-size:16px}
+.k{color:#f0d070}.g{color:#8fd89a}.n{color:#f08080}
+table{flex:1;border-collapse:separate;border-spacing:6px;width:100%;table-layout:fixed;min-height:0}
+th{font-size:13px;color:#f0d070;font-weight:normal;text-align:center;padding:0}
+th.row{width:120px;text-align:left;color:#ddd;font-size:12px;line-height:1.5}
+td{background:#24252d;border-radius:6px;vertical-align:top;padding:4px}
+.cell{display:grid;gap:4px;height:calc(25vh - 34px);grid-auto-rows:minmax(0,1fr)}
+.clip{min-height:0;display:flex;flex-direction:column}
+.pic{flex:1;min-height:40px;background:repeating-conic-gradient(#3a3b44 0 25%,#2c2d35 0 50%) 0 0/14px 14px;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pic img{max-width:100%;max-height:100%;object-fit:contain}
+.cap{font-size:11px;color:#bbb;line-height:1.35;padding-top:2px;word-break:break-all}
+.tag{display:inline-block;font-size:10px;padding:0 4px;border-radius:3px;margin-right:3px}
+.ok{background:#2f5d3a;color:#bfe8c8}.st{background:#3a4a6a;color:#c8d8f0}
+.empty{flex:1;border:2px dashed #555;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#888;font-size:12px;text-align:center;line-height:1.5}
+</style>
+<header><b>守墓者・不死者之龍 資源全覽</b>　三張卡是同一隻（kind:multi、不淨化）：<span class="k">聖印失效（追擊／柱廳二戰／墓底夢魘戰）＋數不清＋墓室胸腔決戰</span>（錯格重影 12-04 拿掉）。空格＝還沒做。<br>
+<span class="tag ok">已交</span>已接進遊戲的動檔　<span class="tag st">靜態</span>立繪／差分圖　A＝攻擊　D＝延時　M＝點錯　I＝待機　R＝收回　E＝擊退／倒地／撤離</header>
+<table id="t"><tr><th class="row"></th><th>立繪（A 圖）</th><th>I 待機</th><th>A 攻擊</th><th>D 延時</th><th>M 點錯</th><th>E 擊退／撤離</th></tr></table>
+<script>
+const E='/resources/enemy/', RES='/resources/enemy/anim/';
+const ok=(d,cap)=>({src:RES+d+'/',kind:'anim',tag:'ok',cap});
+const st=(f,cap)=>({src:E+f,kind:'img',tag:'st',cap});
+const ROWS=[
+ ['聖印失效<br><span style="color:#999">gk_seal・追擊<br>HP 270・墓園圓廳</span>',[
+   [st('mon_gravekeeper_seal.webp','A 圖')],
+   [ok('mon_gravekeeper_seal_idle_v2','待機 12 格 4fps')],
+   ['待做'],['待做'],['待做'],
+   [st('mon_gravekeeper_seal_down.webp','倒地差分（被擊退後殘留那一格）')],
+ ]],
+ ['數不清<br><span style="color:#999">gk_many・追擊<br>HP 340・墓園圓廳</span>',[
+   [st('mon_gravekeeper_many.webp','A 圖')],
+   [ok('mon_gravekeeper_many_idle_v2','待機 12 格 4fps')],
+   ['待做'],['待做'],['待做'],['待做'],
+ ]],
+ ['墓室胸腔<br><span style="color:#999">gk_crypt・決戰<br>HP 510・墓室</span>',[
+   [st('mon_gravekeeper_crypt.webp','A 圖')],
+   [ok('mon_gravekeeper_crypt_idle_v2','待機 12 格 4fps')],
+   ['待做'],['待做'],['待做'],['待做'],
+ ]],
+];
+const t=document.getElementById('t'), players=[];
+ROWS.forEach(([lab,cols])=>{ const tr=document.createElement('tr'); tr.innerHTML=`<th class="row">${lab}</th>`;
+ cols.forEach(items=>{ const td=document.createElement('td'), c=document.createElement('div'); c.className='cell'; c.style.gridTemplateColumns=`repeat(${items.length>1?Math.min(items.length,3):1},minmax(0,1fr))`; td.appendChild(c);
+  items.forEach(it=>{ if(typeof it==='string'){ const e=document.createElement('div'); e.className='empty'; e.textContent=it; c.appendChild(e); return; }
+   const d=document.createElement('div'); d.className='clip'; d.innerHTML=`<div class="pic"><img></div><div class="cap"><span class="tag ${it.tag}">${it.tag==='ok'?'已交':'靜態'}</span>${it.cap}<br><span style="color:#777">${it.src.split('/').filter(Boolean).pop()}</span></div>`; c.appendChild(d);
+   const img=d.querySelector('img');
+   if(it.kind==='img'){ img.src=it.src; img.onerror=()=>{ img.alt='讀不到'; }; return; }
+   fetch(it.src+'anim.json').then(r=>r.json()).then(j=>{ const n=j.frames; const fr=[...Array(n).keys()].map(k=>{ const im=new Image(); im.src=it.src+'frame_'+String(k).padStart(2,'0')+'.webp'; return im; });
+     players.push({img,fr,i:0,fps:j.fps||24,acc:0,loop:!!j.loop,wait:0}); }).catch(()=>{ img.alt='讀不到'; }); });
+  tr.appendChild(td); });
+ t.appendChild(tr); });
+let last=performance.now();
+(function tick(now){ const dt=now-last; last=now;
+  players.forEach(p=>{ p.acc+=dt; const step=1000/p.fps; while(p.acc>=step){ p.acc-=step; if(p.wait>0){p.wait--;continue;} p.img.src=p.fr[p.i].src; p.i++; if(p.i>=p.fr.length){ p.i=0; if(!p.loop) p.wait=Math.round(p.fps*0.75); } } });
+  requestAnimationFrame(tick); })(last);
+</script>

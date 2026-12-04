@@ -117,7 +117,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.04-3195';
+export const VERSION = 'ver 2026.12.04-3196';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2411,7 +2411,7 @@ export const GAME_CONFIG = {
        ⚠ **不寫 `sessionEnd`**：這張圖的收局點是**安全點**（二層梯廳／三層梯廳／
          底層祭壇），不是某一場戰鬥。離圖時 `leaveMapRitual` 會兜底。 */
     tomb_gk1:  { enemy:'gk_seal',   session:'tomb_wild' },
-    tomb_gk2:  { enemy:'gk_offset', session:'tomb_wild' },
+    tomb_gk2:  { enemy:'gk_seal',   session:'tomb_wild' },   // 12-04 Ray：「錯格重影拿掉 沒什麼意思」「兩場都改聖印失效」
     tomb_gk3:  { enemy:'gk_many',   session:'tomb_wild' },
     tomb_gk_final: { enemy:'gk_crypt', session:'tomb_wild' },
     /* ══⚠⚠⚠ **底層那一段的三場**（ver -1671，Ray 交稿＋指定用哪張卡：
@@ -2446,7 +2446,8 @@ export const GAME_CONFIG = {
        「強制夢魘化的那一場要從滿血開始，並且加 5 秒」。
        前一場（`tomb_low_solo`）通常會把血打得很低，而惡夢化的長度是由發動時的
        血量算的（-974）⇒ 不滿血開場的話這一段只有一兩秒。 */
-    tomb_low_ni: { enemy:'gk_offset', session:'tomb_wild',
+    tomb_low_ni: { enemy:'gk_seal',   // 12-04 由 gk_offset 改（錯格重影拿掉）
+      session:'tomb_wild',
       partner:'anya', niStart:true, noSaint:true, noPartner:true,
       fullHp:true, niBonusSec:5 },
     /* ③ 祭壇終戰 —— **最終型態**（稿：「怪名從守墓者換成『伊甸古墓』」「夥伴限安雅」）。
