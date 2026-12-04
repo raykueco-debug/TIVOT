@@ -3457,13 +3457,19 @@ export function peekBattleEnemy(id){
      夜追、城鎮戰…）一律**不吃 tier**：局的終點只有卡上明寫的 `sessionEnd`、安全點（`rest:true`）與離開地圖。
      -2258 起這一條一直把那些局從中間截斷（守墓者 B／A、dm_watchW 的王座徘徊者 B…打贏就回滿），與 -1601 的
      「打完守墓者不應該結算，踩安全點才結算」互相打架。 */
-const SETTLE_TIERS = ['B','A','S'];
+/* ══⚠⚠⚠ **整條拿掉，改成「有標記的個別怪才結算」**（ver -3191，Ray 12-04：「把b級結算取消 改成有標記的個別怪才給結算」）══
+   上面 -2258／-3190 那兩段是紀錄。現在收段只認**明寫的標記**，兩處：
+   · 場次卡 `battles[id].sessionEnd:true`（既有，-585）
+   · 敵人卡 `enemies[key].sessionEnd:true`（這一版新開）＝「這一隻打贏就收局」——
+     同名同義（鐵律 7），寫在怪身上是因為隨機出沒的怪（`spawnAt` 生的 `<圖>_wild` 卡）沒有手寫的場次卡可標。
+   ⚠ 沒有任何標記＝**不結算**（局內延續到安全點／離開地圖）。不屬於任何局的單場本來每場都結算（`carryHpOrClear`），不受影響。
+   ⚠ RUSH（`enemyTier` 抽怪）不吃敵人卡的標記：它要六場打完才收，抽到有標記的怪也不能半途收。 */
 function endsSession(b){
   if(!b) return false;
   if(b.sessionEnd) return true;
-  if(b.enemyTier || b.session) return false;
+  if(b.enemyTier) return false;
   const c = (GAME_CONFIG.enemies||{})[state.currentEnemyKey];
-  return !!(c && SETTLE_TIERS.indexOf(c.tier) >= 0);
+  return !!(c && c.sessionEnd);
 }
 function midSession(){
   const b = state.scriptBattleId && GAME_CONFIG.battles && GAME_CONFIG.battles[state.scriptBattleId];
