@@ -1459,14 +1459,10 @@ let wildCleared = new Set();
 /* 「這一趟踩過哪幾格」（ver -1618）：`noWildFirst` 要分得出「第一次踏進來」。
    ⚠ 與 `wildCleared`（那一格**出過怪**了）是兩件事 —— 沒出怪也算踩過。 */
 let wildVisited = new Set();
-/* ══ 探索地圖的局內道具（ver -3192，Ray 12-04）══ 三個都是**這一趟**的狀態（同 wildDone）：`open()` 歸零、不進存檔。
-   · `wardMul`      驅魔香點著時＝遇怪率的倍數（卡上的 `use.ward`），沒點＝null。走進安全點（不是回城卷送過去的那一次）就熄。
-   · `lastRestNode` 這一趟最後走進的安全點（`rest:true`）—— 回城卷的目的地。
-   · `recallNode`   回城卷送到的那一格：**人還站在那一格**的期間不結算、不擲野怪；走到別格就清掉
-                    （走出去再走回來＝正常踩安全點，照常結算）。 */
+/* ══ 驅魔香（ver -3192，Ray 12-04）══ **這一趟**的狀態（同 wildDone）：`open()` 歸零、不進存檔。
+   點著時＝遇怪率的倍數（卡上的 `use.ward`），沒點＝null。走進安全點（`rest:true`）就熄。
+   ⚠ 同一版原本還有回城卷，Ray 撤了（「算了 不要回城卷 設定上咬不起來」）。 */
 let wardMul = null;
-let lastRestNode = null;
-let recallNode = null;
 function wildSpecies(v){ return (typeof v==='string') ? v : (v && (v.day||v.night)) || ''; }
 function wildVariant(v){
   if(!v) return null;
@@ -1535,7 +1531,6 @@ export function tripEnds(){ return { start:cameNodeId, end:endNodeId }; }
      不該在結算之前先冒一隻怪出來。 */
 function restActDue(n){
   if(!n || !n.rest) return null;
-  if(recallNode && recallNode===nodeId) return null;   // 回城卷送過來的（ver -3192）：「退回安全點，但不結算」
   /* `restOff:{ need, until }`（ver -2139，Ray：「夢境卡耶爾只有打到最後一隻怪才結算」）＝這段期間這個安全點**不結算**。 */
   if(n.restOff && needOk(n.restOff.need) && !(n.restOff.until && prog.hasFlag(n.restOff.until))) return null;
   /* ══ **終點必出結算怪**（ver -1026）══ 這一格是這一趟的終點、卡還在、而且這一趟
@@ -2827,7 +2822,7 @@ let enterSeq = 0;         // 第幾次 enter（保底計時器要認得出自己
 let cutMs = CUT_MS;
 function sceneCut(to, ms){ cutMs = ms || CUT_MS;
   story.veil(true, cutMs); setTimeout(()=>enter(to), cutMs); }
-function forceGo(to, ms){   // ms：這一次的淡出淡入（不給＝劇情轉場三秒；回城卷給一般走一步的 CUT_MS，ver -3192）
+function forceGo(to){
   clearTimeout(arriveT); arriveT=0;
   busy=true; showNav(false);
   document.body.classList.remove('town-nav');
@@ -2865,7 +2860,7 @@ function forceGo(to, ms){   // ms：這一次的淡出淡入（不給＝劇情�
   /* ⚠ 換景仍然**隔一拍**才跑（同 `sceneCut` 的形狀）：這一支是從上一段對白的
      `done` 回呼裡被叫到的，同步再進一次 `enter()` 等於在別人的收尾中間插隊。 */
   if(preDark){ story.veil(true, 0); cutMs = STORY_CUT_MS; setTimeout(()=>enter(to), 0); return; }
-  sceneCut(to, ms || STORY_CUT_MS);   // 劇情轉場＝三秒（ver -739）
+  sceneCut(to, STORY_CUT_MS);   // 劇情轉場＝三秒（ver -739）
 }
 
 /* ══ 營業時間（ver -391，Ray 指定）══════════════════════════════════════
@@ -4161,9 +4156,9 @@ export function gearBlocked(){
   /* 吊墜藏著時其他入口（鍵盤）也不放行；戰鬥地圖演對白時吊墜是出來的，照放行（ver -2179）。 */
   return (gearOff()==='battle' && !document.body.classList.contains('story-talking')) ? true : null;
 }
-/* ══ 探索地圖的局內道具：驅魔香／回城卷（ver -3192，Ray 12-04）══ **唯一的實作**（鐵律 8）：
+/* ══ 探索地圖的局內道具：驅魔香（ver -3192，Ray 12-04）══ **唯一的實作**（鐵律 8）：
    整備頁的「使　用」走 gear 注入的這一支（`gear.setFieldUse`，模組載入時就掛上）。
-   回 { note, close?, after? } —— 用不了時只回 note、**不扣數量**。
+   回 { note } —— 用不了時**不扣數量**。
    ⚠ 「戰鬥中不能用」不必另外擋：戰鬥畫面叫不出整備頁；這裡只擋「人不在一張會出怪的探索地圖上」。 */
 function fieldUse(id, u){
   if(!townId || !townLive || wildMapOff())
@@ -4172,15 +4167,6 @@ function fieldUse(id, u){
     if(wardMul!=null) return { note:i18nT('驅魔香還在燃著') };
     inv.remove(id, 1); wardMul = +u.ward;
     return { note:i18nT('點燃了驅魔香。走進安全點或離開地圖就會熄滅') };
-  }
-  if(u.recall){
-    const T=TOWNS[townId]||{}, nodes=T.nodes||{};
-    const to = (lastRestNode && nodes[lastRestNode]) ? lastRestNode : entryNodeId;
-    if(!to || !nodes[to]) return { note:i18nT('這裡沒有可以退回的地方') };
-    if(to===nodeId) return { note:i18nT('已經在那裡了') };
-    if(busy) return { note:i18nT('現在不能用') };
-    inv.remove(id, 1); recallNode = to;
-    return { close:true, after:()=>forceGo(to, CUT_MS) };
   }
   return null;
 }
@@ -4894,9 +4880,7 @@ export function enter(id){
   const T=TOWNS[townId]; if(!T){ bail(i18nT('沒有這座城：')+townId); return; }
   const n=T.nodes[id];  if(!n){ bail(i18nT('沒有這個節點：')+id); return; }
   nodeId=id;
-  /* 局內道具（ver -3192）：離開回城卷落腳的那一格就恢復正常；**走進**安全點＝記成回城卷的目的地、熄掉驅魔香。 */
-  if(recallNode && recallNode!==id) recallNode=null;
-  if(n.rest){ lastRestNode=id; if(recallNode!==id) wardMul=null; }
+  if(n.rest) wardMul=null;   // 走進安全點＝驅魔香熄（ver -3192）
   /* ══⚠⚠ **這一格自己的環境音**（ver -1565 建、**-1568 改成循環**，Ray：
      「水拾洞跟瀑布底兩個場景都要播 se_waterfall」→「waterfall 在**場景內要一直 loop**」）══
      節點寫 `amb:'<音效名>'`。
@@ -5075,7 +5059,7 @@ export function enter(id){
        ⚠ 只看**有 `flag` 的**段落（＝只演一次的劇情）：每次抵達都演的常駐句不擋野怪。 */
     const storyFirst = (()=>{ const a0=actDue(n); return !!(a0 && a0.flag); })();
     act = defendActDue(n) || dragonActDue(n) || dragonTalkDue() || chaseActDue(n) || chaseNextAct(n)
-        || ((immediate || storyFirst || recallNode===id) ? null : wildRoll(n))
+        || ((immediate || storyFirst) ? null : wildRoll(n))
         || dateCurfewAct(n) || dateByeAct(n) || actDue(n) || restActDue(n);
     /* 段落裡打的那一場，也算「這一趟這隻打過了」（ver -1858）：同一趟走回來，那一格的固定怪不再攔一次。 */
     if(act && act.lines) for(const ln of act.lines) if(ln && typeof ln.battle==='string') wildDone.add(ln.battle);
@@ -5939,7 +5923,7 @@ export function open(town, node, opts){
   wildNext=null;              // 先抽好的下一隻（ver -3064）
   wildCleared=new Set();      // 「這一趟哪幾格出過」（ver -924，重刷率用）
   wildVisited=new Set();      // 「這一趟踩過哪幾格」（ver -1618，noWildFirst 用）
-  wardMul=null; lastRestNode=null; recallNode=null;   // 局內道具（ver -3192）：換一趟就全部歸零
+  wardMul=null;   // 驅魔香（ver -3192）：換一趟就熄
   pendingFavor=null;          // 「下一步去哪」也是（ver -440，見 armFavor）
   /* 夥伴的所在（ver -461）：進城算一次。⚠ 要在 townId 設好之後（leftoverForNou 要查表）。 */
   escortId=null;

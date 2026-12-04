@@ -627,13 +627,12 @@ function bind(){
       niemPick=true; render();
       return;
     }
-    /* ══ 探索地圖的局內道具（ver -3192：驅魔香／回城卷）══ 能不能用、用了怎樣只有 town 知道
-       （這張圖會不會出怪、上一個安全點在哪）—— 交給注入的 `fieldUse`，這裡只負責說話與收頁。 */
-    if(def.use && (def.use.ward!=null || def.use.recall)){
+    /* ══ 探索地圖的局內道具（ver -3192：驅魔香）══ 能不能用、用了怎樣只有 town 知道
+       （這張圖會不會出怪）—— 交給注入的 `fieldUse`，這裡只負責說話與收頁。 */
+    if(def.use && def.use.ward!=null){
       const r=fieldUse ? fieldUse(b.dataset.id, def.use) : null;
       try{ SFX.menuClick(); }catch(_){}
       if(!r){ gsNote(i18nT('現在不能用')); return; }
-      if(r.close){ close(); if(r.after) setTimeout(r.after, 0); return; }
       render(); if(r.note) gsNote(r.note);
       return;
     }
@@ -896,7 +895,7 @@ function closeTip(){
 let blocker=null;
 export function setBlocker(fn){ blocker=fn; }
 /* 探索地圖的局內道具（ver -3192）：town 注入（town → gear 的依賴方向，反過來會循環）。
-   回 { note, close?, after? }；null ＝這裡不能用。 */
+   回 { note }；null ＝這裡不能用。 */
 let fieldUse=null;
 export function setFieldUse(fn){ fieldUse=fn; }
 export function open(opts){

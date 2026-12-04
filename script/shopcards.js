@@ -20,7 +20,6 @@ export const SHOP_CARDS = {
       {"id": "cheese", "n": 5},
       {"id": "lime_rum", "n": 3},
       {"id": "ward_incense", "n": 3},
-      {"id": "recall_scroll", "n": 2},
     ],
   },
   gunstore: {
@@ -52,7 +51,6 @@ export const SHOP_CARDS = {
       {"id": "lime_rum", "n": 3},
       {"id": "season_goatbutter", "n": 4},
       {"id": "ward_incense", "n": 3},
-      {"id": "recall_scroll", "n": 2},
     ],
   },
   np_gunstore: {
@@ -83,7 +81,6 @@ export const SHOP_CARDS = {
       {"id": "milk", "n": 4},
       {"id": "cheese", "n": 3},
       {"id": "ward_incense", "n": 3},
-      {"id": "recall_scroll", "n": 2},
     ],
   },
   sv_workshop: {
@@ -107,7 +104,6 @@ export const SHOP_CARDS = {
       {"id": "cheese", "n": 5},
       {"id": "lime_rum", "n": 3},
       {"id": "ward_incense", "n": 3},
-      {"id": "recall_scroll", "n": 2},
     ],
   },
   ep_gunstore: {
@@ -138,7 +134,6 @@ export const SHOP_CARDS = {
       {"id": "cheese", "n": 5},
       {"id": "lime_rum", "n": 3},
       {"id": "ward_incense", "n": 3},
-      {"id": "recall_scroll", "n": 2},
     ],
   },
   ss_gunstore: {
@@ -167,7 +162,6 @@ export const SHOP_CARDS = {
       {"id": "cheese", "n": 5},
       {"id": "lime_rum", "n": 3},
       {"id": "ward_incense", "n": 3},
-      {"id": "recall_scroll", "n": 2},
     ],
   },
   rv_gunstore: {
@@ -196,7 +190,6 @@ export const SHOP_CARDS = {
       {"id": "cheese", "n": 5},
       {"id": "lime_rum", "n": 3},
       {"id": "ward_incense", "n": 3},
-      {"id": "recall_scroll", "n": 2},
     ],
   },
   vf_gunstore: {
