@@ -629,7 +629,11 @@ export const DRAGON_LINES = {
 const EP_VIGIL_SAY = '似乎不太平靜，今晚還是守著吧。';
 const Q_HAIRPIN = {
   flag:  'ep_hairpin_hunt',
-  until: 'bl_night_sky',
+  /* ⚠⚠ ver -3194（Ray 12-04：「延到古城入口 打贏除了古城都不能降 飛出國界也會觸發吐槽」）：
+     解鎖由空中戰打贏（bl_night_sky）延到古城入口那段演完（bl_night_done）。
+     ⚠ 與 flight/index.html 的 `HUNT_UNTIL` 是同一個值，改一邊要改另一邊。
+     ⚠ 前廳／中庭那兩段抵達戲（bl_night_foyer／bl_night_land）原本借這個 until，現在各自寫死 'bl_night_sky'，行為不變。 */
+  until: 'bl_night_done',
   sleep: '（不是睡覺的時候。得快點追上去。）',
   date:  '（現在不是約人出門的時候。）',
 };
@@ -12421,7 +12425,7 @@ export const TOWNS = {
           nou('shock',''),
           sor('ready','這裡太安靜了。'),
         ] },
-          { flag:'bl_night_foyer', need:Q_HAIRPIN.flag, until:Q_HAIRPIN.until,
+          { flag:'bl_night_foyer', need:Q_HAIRPIN.flag, until:'bl_night_sky',   /* ver -3194：Q_HAIRPIN.until 延到 bl_night_done，這段抵達戲維持空戰前 */
                  sides:{ RENNA:'L' }, lines:[
           /* ⚠⚠ **先停一拍**（ver -1462，Ray：「二進古城前廳先停一拍再讓索拉娜說話」）
              —— 走進來先給一段安靜，她那句「牠在。」才是**打破安靜**的那一句；
@@ -12588,7 +12592,7 @@ export const TOWNS = {
                -1433 我先用最接近的 `happy` 頂著，已換掉。
              ⚠ 安雅那一拍**只有立繪沒有台詞**（稿上就是「安：steady」）——
                台上有人 ⇒ 點擊推進（§6.5 的 -628）。 */
-          { flag:'bl_night_land', need:Q_HAIRPIN.flag, until:Q_HAIRPIN.until,
+          { flag:'bl_night_land', need:Q_HAIRPIN.flag, until:'bl_night_sky',   /* ver -3194：Q_HAIRPIN.until 延到 bl_night_done，這段抵達戲維持空戰前 */
             sides:{ RENNA:'L' }, lines:atStage(10, [
           sor('tire','呼，還真的能降落！'),
           nou('cringe','不知道那隻龍還在不在……'),

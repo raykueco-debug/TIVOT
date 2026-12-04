@@ -1565,7 +1565,7 @@ function clipFor(kind, en){ en=en||curCard(); if(!en || en.group) return null; c
 /* ══ 一張卡會用到的動檔資料夾（12-04 效能副理）══ 動作片（A／D／M／出場／倒地／受擊＋前置／出口／掃擊）＋遠影 D 的飛離／飛回片。
    預載（preloadActionClips）與換卡放片（dropCardClips）都讀這一份 —— 清單只在這裡列（鐵律 7）。待機與閃避各有自己的那一支（idleDirsOf／preloadDodge）。 */
 function actionClipDirs(en){ const out=[]; if(!en) return out; const add=d=>{ if(d && !out.includes(d)) out.push(d); };
-  { const fu=en.farD && en.farD.upClip, fb=en.farD && en.farD.backClip; if(fu) add(fu.dir); if(fb) add(fb.dir); if(en.farD) add(farSilDir(en.farD)); }   // 遠影 D 的飛離片＋遠方黑影（12-04）
+  { const fu=en.farD && en.farD.upClip, fb=en.farD && en.farD.backClip; [].concat(fu||[]).forEach(c=>{ if(c && c.dir) add(c.dir); }); if(fb) add(fb.dir); if(en.farD) add(farSilDir(en.farD)); }   // 遠影 D 的飛離片＋遠方黑影（12-04）
   for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.pre) add(c.pre.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
   return out; }
 function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } return out; }
@@ -1709,13 +1709,14 @@ const farCfg=()=>{ const c=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}
 function farKill(){ if(!far) return; if(far.up){ driftPin=false; clearTimeout(clipT); clipT=0; clipKind=null; const e=far.upEl; if(e) e.getAnimations().forEach(a=>{ try{ a.cancel(); }catch(_){} }); }   // 飛離片還在播就一起收（12-04）
   cancelAnimationFrame(far.raf); clearInterval(far.ft); (far.timers||[]).forEach(clearTimeout); far.host && far.host.remove(); far=null; }
 export function farActive(){ return !!far; }
-export function farStart(){ farKill(); const C=farCfg(), host0=$('top'); if(!host0) return;
+export function farStart(){ farKill(); killSettle(); const C=farCfg(), host0=$('top'); if(!host0) return;
   clearTimeout(clipT); clipT=0; clipKind=null; dropActQ(); if(clipEl){ clipEl.remove(); clipEl=null; }
   const eImg=$('enemyImg'), el=idleEl || eImg, hr=host0.getBoundingClientRect(), er=el.getBoundingClientRect();
   far={ timers:[], host:null, raf:0, ft:0, mode:'idle' };
   /* 飛離畫面（12-04 Ray：「飛離畫面用這個 最後留尾保持原幀數移出畫面」）：卡上 farD.upClip ＝ Kling 翻滾片（idle→側飛→翻滾→俯視），
      片尾（anim.json 的 tailFrom 起）由 slideOut 推出敵窗；播完才換遠影。片子沒載好就退回下面的「往上拉出」。 */
-  const UC=C.upClip, UL=UC && UC.dir && clipCache[UC.dir];
+  /* 12-04 Ray：「hitfall_cut 也可以用 跟飛離一起進輪播」「我剛剪的是飛離不是受擊」⇒ 那支 cut 是另一支飛離片；upClip 可以是陣列，每次從載好的那幾支隨機挑一支 */
+  const UCs=[].concat(C.upClip||[]).filter(c=>c && c.dir && clipCache[c.dir] && clipCache[c.dir].fr), UC=UCs[(Math.random()*UCs.length)|0], UL=UC && clipCache[UC.dir];
   if(UL && UL.fr){ far.up=true; SFX.play(asset('se_dragon_flapgust'), sfxGain('se_dragon_flapgust'));
     playActionClip('farup', e=>{ driftPin=false; if(!far) return; far.up=false; far.upEl=null; clearInterval(idleT); idleT=0;
       if(idleEl) idleEl.style.visibility='hidden'; if(clipEl){ clipEl.remove(); clipEl=null; } eImg.style.visibility='hidden';
@@ -1760,13 +1761,45 @@ function farSil(C){ const top=$('top'); if(!top || !far) return; const r=top.get
         g.strokeStyle=`rgba(255,255,255,${((1-age)*0.85).toFixed(3)})`; g.lineWidth=far.sh*(0.06+0.22*age); g.beginPath(); g.moveTo(p.x, p.y); }
       g.lineTo(q.x, q.y); }
     if(band>=0) g.stroke();
+    if((far.mode==='escape' || far.mode==='gone') && C.boom!==false) farBoom(g, now);
     if(far.mode==='escape' && far.x<-far.sw*1.5 && !far.escDone){ far.escDone=true; far.mode='gone'; }
     far.raf=requestAnimationFrame(step); };
   far.raf=requestAnimationFrame(step); }
+/* 音爆（12-04 Ray：「遠景加速給他一個戰鬥機音爆效果」「不用有聲音 側面應該是扇型」「太簡陋了 去參考一下別人怎麼做的」）：
+   照戰機破音障的側面構成（動畫畫法）——加速那一刻：
+   ① 起點閃光＋一道水平光痕
+   ② 蒸氣錐：側面看是扇／鐘形的雲殼，尖端黏在機頭、往後張開；殼內有幾條放射紋，後緣（張口）最亮，跟著黑影走、邊張邊散
+   ③ 震波盤：側面看是立起來的細長橢圓環，三圈接連從起點往外擴（留在起點）
+   ④ 剝落的蒸氣團：從錐的上下緣甩出去、往後飄、淡掉（一團團軟圓，雲的質感靠它）
+   ⑤ 速度線：機身後方幾條水平細線拉長淡出。畫在飛機雲那張畫布上。
+   12-04 Ray：「音爆扇形跟環狀雲就好」⇒ 只留 ② 蒸氣錐（扇形）與 ③ 震波盤（環狀雲）；①④⑤ 拿掉。「音效配個遠方龍吟」⇒ 音爆起點放卡上 farD.boomSe（王座徘徊者＝se_dragon_farroar；寫在卡上開戰預載才掃得到）。 */
+const BOOM_MS=900, BOOM_HALF=0.52, FILTER_OK=(()=>{ try{ const c=document.createElement('canvas').getContext('2d'); c.filter='blur(2px)'; return c.filter==='blur(2px)'; }catch(_){ return false; } })();
+/* 羽化（12-04 Ray：「蒸氣錐跟環狀雲 要羽化」）：錐與環整層模糊；不支援 ctx.filter 的（Safari 18 以前）改用白色 shadowBlur 暈邊 */
+function feather(g, px){ if(FILTER_OK) g.filter=`blur(${px.toFixed(1)}px)`; else { g.shadowColor='rgba(255,255,255,0.9)'; g.shadowBlur=px*2.2; } }
+function farBoom(g, now){ const sh=far.sh, sw=far.sw;
+  if(!far.boom){ const B={ x:far.x-sw*0.42, y:far.y, t:far.escT||now };
+    { const bs=farCfg().boomSe; if(bs) SFX.play(asset(bs), sfxGain(bs)); }   // 遠方龍吟（12-04 Ray）：音爆那一刻放一次
+    far.boom=B; }
+  const B=far.boom, bt=now-B.t; if(bt<0 || bt>BOOM_MS) return; const th=BOOM_HALF, W8=a=>`rgba(255,255,255,${Math.max(0,Math.min(1,a)).toFixed(3)})`;
+  g.save(); g.lineCap='round';
+  g.save(); feather(g, sh*0.22);
+  [0,75,150].forEach((d,k)=>{ const v=(bt-d)/(BOOM_MS*0.75-d); if(v<0 || v>1) return; const e=1-Math.pow(1-v,2.4), ry=sh*(0.5+3.4*e)*(1-k*0.12), rx=ry*0.2, cx=B.x+sw*0.35+e*sh*0.9*(k+1);
+    g.strokeStyle=W8((1-v)*0.28*(1-k*0.25)); g.lineWidth=Math.max(2, sh*0.4*(1-v)); g.beginPath(); g.ellipse(cx,B.y,rx,ry,0,0,Math.PI*2); g.stroke();
+    g.strokeStyle=W8((1-v)*0.95*(1-k*0.3)); g.lineWidth=Math.max(1, sh*0.09*(1-v)); g.beginPath(); g.ellipse(cx,B.y,rx,ry,0,-Math.PI/2,Math.PI/2); g.stroke();
+    g.strokeStyle=W8((1-v)*0.45*(1-k*0.3)); g.beginPath(); g.ellipse(cx,B.y,rx,ry,0,Math.PI/2,Math.PI*1.5); g.stroke(); });
+  g.restore();
+  { const cu=Math.min(1, bt/480); if(cu<1){ g.save(); feather(g, sh*0.3); const a=1-cu, nx=far.x-sw*0.42, ny=far.y, R=sh*(1.1+2.0*Math.sqrt(cu))+sw*0.55, bx=nx+R*Math.cos(th), Ry=R*Math.sin(th);
+      const shell=()=>{ g.beginPath(); g.moveTo(nx,ny); g.quadraticCurveTo(nx+(bx-nx)*0.35, ny-Ry*0.9, bx, ny-Ry); g.ellipse(bx,ny,Ry*0.24,Ry,0,-Math.PI/2,Math.PI/2); g.quadraticCurveTo(nx+(bx-nx)*0.35, ny+Ry*0.9, nx, ny); };
+      let gr=g.createLinearGradient(nx,0,bx+Ry*0.24,0); gr.addColorStop(0,W8(0.05*a)); gr.addColorStop(0.55,W8(0.35*a)); gr.addColorStop(0.88,W8(0.8*a)); gr.addColorStop(1,W8(0.2*a));
+      g.fillStyle=gr; shell(); g.fill();
+      g.save(); shell(); g.clip(); for(let i=-4;i<=4;i++){ const f=i/4.6; g.strokeStyle=W8(a*0.35*(1-Math.abs(f)*0.5)); g.lineWidth=Math.max(1, sh*0.04); g.beginPath(); g.moveTo(nx+sw*0.05,ny); g.quadraticCurveTo(nx+(bx-nx)*0.5, ny+Ry*f*0.75, bx, ny+Ry*f); g.stroke(); } g.restore();
+      g.strokeStyle=W8(a*0.95); g.lineWidth=Math.max(1.2, sh*0.1*a); g.beginPath(); g.ellipse(bx,ny,Ry*0.24,Ry,0,-Math.PI/2,Math.PI/2); g.stroke();
+      g.strokeStyle=W8(a*0.4); g.lineWidth=Math.max(1, sh*0.05); g.beginPath(); g.ellipse(bx,ny,Ry*0.24,Ry,0,Math.PI/2,Math.PI*1.5); g.stroke(); g.restore(); } }
+  g.restore(); }
 function farHead(){ if(!far || !far.host) return null; const r=$('top').getBoundingClientRect(); return { x:r.left+far.x-far.sw*0.42, y:r.top+far.y+far.sh*0.05 }; }   // 頭在左（朝飛行方向）
 /* 遠景黑影開場（12-04 Ray：「覺醒入場用遠景黑影開場 然後再飛入」）：出場片的 `farIntro:{ms}` ⇒ 先演遠影 D 那一套黑影（右邊快速切進到偏中間，farSil），
    撐 ms 之後照防禦成功那條往左加速飛出畫面，飛走才播出場片（右側畫面外飛進來）。期間 clipT 佔著、A／D／M 排隊（introQ）。 */
-function farIntro(en, ms, then){ farKill(); const C=farCfg(); if(!$('top')){ then(); return; }
+function farIntro(en, ms, then){ farKill(); killSettle(); const C=farCfg(); if(!$('top')){ then(); return; }
   far={ timers:[], host:null, raf:0, ft:0, mode:'idle' }; introQ=true; clearTimeout(clipT); clipKind='intro'; clipT=setTimeout(()=>{}, ms+(C.escMs||900)+4000);
   farSil(C);
   far.timers.push(setTimeout(()=>{ if(!far || curCard()!==en) return; far.mode='escape'; far.escT=performance.now(); far.vx=-(far.W/(C.escMs||900))*0.6;
@@ -1845,7 +1878,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     let lf=r.left+r.width/2-w/2; if(w>=hw){ lf=Math.min(0, Math.max(hw-w, lf)); } r={ left:lf, top:-pad, width:w, height:hh };
     driftPin=true; for(const m of motionTargets()) if(m){ m.style.scale=''; m.style.translate=''; } }
   if(c.pinTop && r.top>0){ const k=(r.top+r.height)/r.height; r={ left:r.left-r.width*(k-1)/2, top:0, width:r.width*k, height:r.height*k }; }
-  clearTimeout(clipT); clearInterval(idleT); idleT=0;
+  clearTimeout(clipT); clearInterval(idleT); idleT=0; killSettle();
   let el=idleEl; if(!el){ if(!clipEl){ clipEl=document.createElement('img'); clipEl.className='en-idle'; clipEl.alt=''; eImg.after(clipEl); } el=clipEl; }
   eImg.style.visibility='hidden';
   el.style.left=r.left+'px'; el.style.top=r.top+'px'; el.style.width=r.width+'px'; el.style.height=r.height+'px';
@@ -1886,7 +1919,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   stepSes(c, fps, ()=>!!clipT);
   if(c.retractSe && c.retractAt!=null) windupSe(c.retractSe, c.retractAt*1000/fps, ()=>clipT && i<N);   // 單隻：收回音（ver -2720）
   const fxAt=new Map(); (c.fx||[]).forEach(f=>{ if(!fxAt.has(f.frame)) fxAt.set(f.frame,[]); fxAt.get(f.frame).push(f); });   // 動作段的程式特效（ver -2524：光翼下拍噴瓦礫）；-2922：同一格可掛多個（寡婦 M＝射布＋纏布）
-  let slid=false, burstAt=0, settleEnd=null; const TBL=(c.topBurst && typeof c.topBurst==='object' && c.topBurst.leadFrames>0 && !(opts && opts.hold)) ? c.topBurst.leadFrames : 0;   // 光圈提早幾格發動（12-03 Ray：「光圈發動再早一點」）
+  let slid=false, burstAt=0; const TBL=(c.topBurst && typeof c.topBurst==='object' && c.topBurst.leadFrames>0 && !(opts && opts.hold)) ? c.topBurst.leadFrames : 0;   // 光圈提早幾格發動（12-03 Ray：「光圈發動再早一點」）
   const step=()=>{ i++;
     if(TBL && i===Math.max(1,N-TBL) && !burstAt){ const tb=c.topBurst; burstAt=performance.now(); if(tb.se) playEntranceSe(tb.se, true); spawnTopBurst(tb.growMs||HOLY_GROW_MS, tb.fadeMs||(HOLY_LIFE_MS-HOLY_GROW_MS), Math.max(tb.growMs||HOLY_GROW_MS, tb.totalMs||0)-(tb.growMs||HOLY_GROW_MS)); }
     if(fxAt.has(i)) fxAt.get(i).forEach(f=>{ if(opts && opts.boardDone && BOARD_NOW[f.type]) return; clipFx(f, el); });   // boardDone：盤面效果已在觸發當下跑過
@@ -2590,7 +2623,9 @@ function isAirBio(en){ return !!(en && en.kind==='aerial' && !en.sky && /^sky_/i
 function isAirShip(en){ return !!(en && en.kind==='ship' && !en.sky && /^sky_/i.test(en.bg||'')); }
 /* 機頭朝哪邊：側面飛行圖一律畫成朝左（天空往右捲，-2488）；卡上 fit.flip 就是朝右。−1＝往左飛。 */
 function fwdOf(en){ return (en && en.fit && en.fit.flip) ? 1 : -1; }
-let airDrift=null, airInAnim=null, driftPin=false, introQ=false;   // introQ：遠景黑影開場＋出場片期間，A／D／M 一律排隊不打斷（12-04 覺醒態入場）   // driftPin：pinFrame 片播放中漂移停手、縮放位移歸零（12-04 飛離貼框：漂移會把片框推離敵窗上下緣，Kling 的切邊就露出來）
+let airDrift=null, airInAnim=null, driftPin=false, introQ=false;
+/* settle 收回動畫（fill:forwards）掛在待機層上：片子中途被別支片／遠影打斷時一定要收，不然那個縮放會黏在待機層上，之後每一支片都跟著縮（12-04 Ray：「大小常常會跳」）。 */
+let settleEnd=null; function killSettle(){ if(settleEnd){ const f=settleEnd; settleEnd=null; f(); } }   // introQ：遠景黑影開場＋出場片期間，A／D／M 一律排隊不打斷（12-04 覺醒態入場）   // driftPin：pinFrame 片播放中漂移停手、縮放位移歸零（12-04 飛離貼框：漂移會把片框推離敵窗上下緣，Kling 的切邊就露出來）
 function stopAirDrift(reset){
   driftPin=false; if(airDrift){ cancelAnimationFrame(airDrift.raf); airDrift=null; }
   if(airAtk){ const a=airAtk; airAtk=null; try{ a.cancel(); }catch(_){} }   // 攻擊途中被打死／換怪：歸回原位

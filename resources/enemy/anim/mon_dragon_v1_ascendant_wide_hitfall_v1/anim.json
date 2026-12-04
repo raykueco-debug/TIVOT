@@ -1,0 +1,21 @@
+{
+ "canvas": [
+  1536,
+  1024
+ ],
+ "box": [
+  0,
+  0,
+  1530,
+  1024
+ ],
+ "frames": 38,
+ "fps": 24,
+ "loop": false,
+ "px": [
+  1076,
+  720
+ ],
+ "from": "enemy_atk/dragon_air_spin_hitfall_kling40_v1",
+ "note": "飛離片（Ray 從 hitfall 原片剪的 cut，38 格，原片 31→120，自己往下掉出畫面）；遠影 D 的飛離片之一，與 flyoff_v2 隨機輪播（12-04 Ray）"
+}

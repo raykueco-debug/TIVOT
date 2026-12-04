@@ -3916,7 +3916,7 @@ export const ENEMIES = {
       ult:{ on:0, hp:100, count:4, atk:25, gap:1, cd:4 },   // 12-03 Ray：「攻擊圈的頻率跟覺醒前一樣」⇒ 關掉門檻波（一般態也是 on:0）
       assaultEvery:[2,4],   // 12-03：同一般態（原 [3,5]）
       assault:{ count:4, gap:0.12 },   // 12-03 光點攻擊：一波四顆（四個光點各一顆圈）
-      farD:{ upClip:{ dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_flyoff_v2/', slideOut:{ dir:'right', ms:256, ease:'linear' }, pinFrame:true }, backClip:{ dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_flyin_v1/', pinFrame:true, settle:{ from:29 } },   // 12-04 Ray：「登場跟遠影飛回」⇒ 遠影結束飛回＝Kling 飛入片（右側畫面外飛進來→轉成懸停），取代程式飛回（backMs）；登場那一支在 config.js ENEMY_ENTER
+      farD:{ boomSe:'se_dragon_farroar', upClip:[{ dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_flyoff_v2/', slideOut:{ dir:'right', ms:256, ease:'linear' }, pinFrame:true }, { dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_hitfall_v1/', pinFrame:true }], backClip:{ dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_flyin_v1/', pinFrame:true, settle:{ from:29 } },   // 12-04 Ray：「登場跟遠影飛回」⇒ 遠影結束飛回＝Kling 飛入片（右側畫面外飛進來→轉成懸停），取代程式飛回（backMs）；登場那一支在 config.js ENEMY_ENTER
               // 12-04 飛離畫面＝Kling 翻滾片（只用 Ray 剪的 cut 26 格、不接尾巴；播完最後一格由程式往右推出 0.256 秒（12-04 Ray：「平移出去的速度太慢」800→400ms；「不要起步慢 直接出去 因為是接動畫的」→ 等速；「平移再快20%」400→320ms；再快20% 320→256ms）（12-04 Ray：「應該是左往右」））
             y:0.34, h:0.09, enterMs:900, enterX:0.55, cruiseMs:40000, trailMs:4200, upMs:800, beamMs:900, blindMs:1000, blindFadeMs:300, escMs:900, backMs:1300 },   // 12-03 遠影 D（combat.enemyAttack／enemy.far*）：延時到＝飛上天化成遠影，再延時或點錯＝橫掃光線清盤，遠影期間完美清盤＝飛走
       orbAssault:true,   // 12-03 光點攻擊（enemy.orb*／defense）：圈由頭上光點飛出、沒點掉的光點射光束

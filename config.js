@@ -117,7 +117,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.04-3193';
+export const VERSION = 'ver 2026.12.04-3194';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -4130,7 +4130,7 @@ export const GAME_CONFIG = {
          squeal −14.9／squeal2 −14.3 LUFS，峰值都沒觸頂。 */
       se_enemy_chant:8.219, se_enemy_magic:1.396, se_enemy_beastgrowl:0.922,
       se_enemy_beastgrowl2:5.246, se_enemy_squeal:1.134, se_enemy_squeal2:1.059, se_enemy_squeal_echo:2.343, se_enemy_bite:1.698, se_chain_heavy:0.631, se_crush_deepmetal:1.747, se_enemy_breathfire:3.09,
-      se_dragon_beam:0.785, se_dragon_flapgust:0.794, se_dragon_flapaway:0.617, se_dragon_tailswipe:0.617,
+      se_dragon_beam:0.785, se_dragon_flapgust:0.794, se_dragon_flapaway:0.617, se_dragon_tailswipe:0.617, se_dragon_farroar:1,
       se_ship_crash_1:0.676, se_ship_crash_2:0.556, se_ship_crash_3:0.700, se_ship_crash_4:0.603,   // 12-03 空戰撞擊組（ElevenLabs 第二輪四版全收）ebur128：−14.6／−12.9／−14.9／−13.6 LUFS ⇒ 拉到 −18   // 12-03 ebur128：beam −15.9／flapgust −16.0／flapaway −13.8／tailswipe −13.8 LUFS ⇒ 拉到 −18
       /* ── 飛行頁（那一頁用 HTMLAudio，讀同一張表，見 flight/index.html）── */
       se_flight_heartbeat:5.064, se_flight_idle_loop:2.848,
@@ -5151,6 +5151,7 @@ export const ASSETS = {
   se_dragon_flapgust:  "resources/audio/se/se_dragon_flapgust.mp3",   // 王座徘徊者 振翅攻擊（覺醒態 M 暴風；同上，第 1 版）
   se_dragon_flapaway:  "resources/audio/se/se_dragon_flapaway.mp3",   // 王座徘徊者 振翅飛走（追擊型撤離／覺醒態 E；同上，第 3 版）
   se_dragon_tailswipe: "resources/audio/se/se_dragon_tailswipe.mp3",  // 王座徘徊者追擊型 D 甩尾（同上，第 4 版）
+  se_dragon_farroar:   "resources/audio/se/se_dragon_farroar.mp3",   // 王座徘徊者遠影加速（音爆）那一刻的遠方龍吟（12-04 Ray：「音效配個遠方龍吟 用本機做一個」）：se_enemy_dragonroar 0.1~3.3 秒，降 12% 音高、低通 1.4k、三段回聲、淡入淡出，4.2 秒
   se_crush_deepmetal: "resources/audio/se/se_crush_deepmetal.m4a",
   se_clickstep: "resources/audio/se/se_clickstep.mp3",
   se_brickcrush: "resources/audio/se/se_brickcrush.m4a",   // 崩岩巨像咆哮清盤的碎瓦聲（ver -2728，Ray：「miss 音配碎瓦」；劇情那邊走 story.SE_FILES，同一支檔）   // 肋籠獸爪子踩地（ver -2724，Ray 找的）
@@ -6090,6 +6091,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
 /* ══ 倒地（E，ver -2858，敵人線 TO_CODE：賞金獵人「E也要跑」）══ 鑰匙＝立繪檔名（同其他動畫表）。
    擊敗時（enemy.purgeEnemy，「一隻怪倒下」的唯一入口）播一次、**停在最後一格**接結算，不切回待機；有這一支就不走淨化／其他死法。 */
 export const ENEMY_DOWN = {
+  mon_dragon_v1_ascendant_wide: { dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_down_v1/' },   // 王座徘徊者空戰覺醒態 擊墜（12-04 Ray 剪的 dragon_air_hitfall_wan_v1_cut，39 格）：受擊後仰→塌翅翻落→沉出畫面下緣→全空，停在空格接結算
   npc_guildhunter_neutral: { dir:'resources/enemy/anim/npc_guildhunter_neutral_down_v1/' },
   mon_dragon_v1_unsealed_wide: { closeAfter:1000, dir:'resources/enemy/anim/mon_dragon_v1_unsealed_wide_exit_v1/', flyOut:{ from:30, ms:778, scale:0.85, afterSe:'se_brickcrush', afterFx:[{ type:'topSmoke' }, { type:'topRubble' }] }, windupSe:'se_dragon_flapaway', fx:[{ frame:11, type:'groundDust' }, { frame:22, type:'groundDust', n:16 }] },   // 王座徘徊者覺醒態 E＝振翅飛走（12-03，Ray：「E飛走要有塵」）：兩次下拍（第 11、22 格）腳下揚塵，第 30 格起整張往上飛出畫面（12-03 Ray：「戰敗飛走位移慢 30%」340→486ms＝速度 ×0.7；同日「位移再慢 50%」486→972ms、「再快 25%」972→778ms；「上方煙之外還要落碎石」＝afterFx 加 topRubble；「飛出畫面後放碎瓦音 上方特效煙」）
   mon_dragon_v1_shackled: { closeAfter:1000, critStagger:true, windupSe:'se_dragon_flapaway', dir:'resources/enemy/anim/mon_dragon_v1_shackled_exit_v2/', flyOut:{ from:25, ms:340, scale:0.85 }, fx:[{ frame:17, type:'groundDust' },{ frame:26, type:'groundDust', n:16 }],

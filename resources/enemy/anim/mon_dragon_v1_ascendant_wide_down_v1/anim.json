@@ -1,0 +1,21 @@
+{
+ "canvas": [
+  1536,
+  1024
+ ],
+ "box": [
+  -142,
+  0,
+  1820,
+  1024
+ ],
+ "frames": 39,
+ "fps": 24,
+ "loop": false,
+ "px": [
+  768,
+  432
+ ],
+ "from": "enemy_atk/dragon_air_hitfall_wan_v1",
+ "note": "擊墜（12-04 Ray 剪的 dragon_air_hitfall_wan_v1_cut）：spinC→受擊後仰→塌翅翻落→半身沒入下緣→全空；GPT 四宮格 v3 當 KF、Wan FLF 四段。全畫面 16:9 框，box 同飛入片（spinC 構圖）"
+}
