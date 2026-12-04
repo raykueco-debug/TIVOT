@@ -20,6 +20,11 @@ export const SHOP_CARDS = {
       {"id": "cheese", "n": 5},
       {"id": "lime_rum", "n": 3},
       {"id": "ward_incense", "n": 3},
+      "refill_nou",
+      "refill_anya",
+      "vodka_frost",
+      "stout_ascetic",
+      "absinthe_fairy",
     ],
   },
   gunstore: {
@@ -37,6 +42,7 @@ export const SHOP_CARDS = {
       {"id": "Shotgun_Dragon", "n": 1},
       {"id": "MG_Squall_Kai", "n": 1},
       {"id": "Rifle_Shahin", "n": 1},
+      "refill_sorana",
     ],
   },
   np_grocery: {
@@ -51,6 +57,11 @@ export const SHOP_CARDS = {
       {"id": "lime_rum", "n": 3},
       {"id": "season_goatbutter", "n": 4},
       {"id": "ward_incense", "n": 3},
+      "refill_nou",
+      "refill_anya",
+      "vodka_frost",
+      "stout_ascetic",
+      "absinthe_fairy",
     ],
   },
   np_gunstore: {
@@ -68,6 +79,7 @@ export const SHOP_CARDS = {
       {"id": "Shotgun_Dragon", "n": 1},
       {"id": "MG_Squall_Kai", "n": 1},
       {"id": "Rifle_Shahin", "n": 1},
+      "refill_sorana",
     ],
   },
   sv_grocery: {
@@ -81,6 +93,11 @@ export const SHOP_CARDS = {
       {"id": "milk", "n": 4},
       {"id": "cheese", "n": 3},
       {"id": "ward_incense", "n": 3},
+      "refill_nou",
+      "refill_anya",
+      "vodka_frost",
+      "stout_ascetic",
+      "absinthe_fairy",
     ],
   },
   sv_workshop: {
@@ -104,6 +121,11 @@ export const SHOP_CARDS = {
       {"id": "cheese", "n": 5},
       {"id": "lime_rum", "n": 3},
       {"id": "ward_incense", "n": 3},
+      "refill_nou",
+      "refill_anya",
+      "vodka_frost",
+      "stout_ascetic",
+      "absinthe_fairy",
     ],
   },
   ep_gunstore: {
@@ -121,6 +143,7 @@ export const SHOP_CARDS = {
       {"id": "Shotgun_Dragon", "n": 1},
       {"id": "MG_Squall_Kai", "n": 1},
       {"id": "Rifle_Shahin", "n": 1},
+      "refill_sorana",
     ],
   },
   ss_grocery: {
@@ -134,6 +157,11 @@ export const SHOP_CARDS = {
       {"id": "cheese", "n": 5},
       {"id": "lime_rum", "n": 3},
       {"id": "ward_incense", "n": 3},
+      "refill_nou",
+      "refill_anya",
+      "vodka_frost",
+      "stout_ascetic",
+      "absinthe_fairy",
     ],
   },
   ss_gunstore: {
@@ -149,6 +177,7 @@ export const SHOP_CARDS = {
       {"id": "Shotgun_Dragon", "n": 1},
       {"id": "MG_Squall_Kai", "n": 1},
       {"id": "Rifle_Shahin", "n": 1},
+      "refill_sorana",
     ],
   },
   rv_grocery: {
@@ -162,6 +191,11 @@ export const SHOP_CARDS = {
       {"id": "cheese", "n": 5},
       {"id": "lime_rum", "n": 3},
       {"id": "ward_incense", "n": 3},
+      "refill_nou",
+      "refill_anya",
+      "vodka_frost",
+      "stout_ascetic",
+      "absinthe_fairy",
     ],
   },
   rv_gunstore: {
@@ -177,6 +211,7 @@ export const SHOP_CARDS = {
       {"id": "Shotgun_Dragon", "n": 1},
       {"id": "MG_Squall_Kai", "n": 1},
       {"id": "Rifle_Shahin", "n": 1},
+      "refill_sorana",
     ],
   },
   vf_grocery: {
@@ -190,6 +225,11 @@ export const SHOP_CARDS = {
       {"id": "cheese", "n": 5},
       {"id": "lime_rum", "n": 3},
       {"id": "ward_incense", "n": 3},
+      "refill_nou",
+      "refill_anya",
+      "vodka_frost",
+      "stout_ascetic",
+      "absinthe_fairy",
     ],
   },
   vf_gunstore: {
@@ -205,6 +245,7 @@ export const SHOP_CARDS = {
       {"id": "Shotgun_Dragon", "n": 1},
       {"id": "MG_Squall_Kai", "n": 1},
       {"id": "Rifle_Shahin", "n": 1},
+      "refill_sorana",
     ],
   },
 };

@@ -682,7 +682,53 @@ export function bonus(key){
     const f=C.firstMeal;
     if(f && f[key]!=null) sum += f[key];
   }
+  /* 酒（ver -3194）：加總型的效果（critRate／critDmg／energyMul）也收在這一支。
+     乘法型的（受傷、反擊命中）走 `drinkMul`。 */
+  const dk=drinkFx();
+  if(dk && typeof dk[key]==='number') sum += dk[key];
   return sum;
+}
+
+/* ══ 酒（ver -3194，Ray 12-04：「三種酒就不限量帶 一次只有一種酒能起效
+     效果期間再喝會跳出 任務中還是節制一點吧」）══
+   卡上 `use:{ drink:{…效果…} }`（config.items.defs，鐵律 1）；持續場數 `tuning.drinkFights`。
+   ⚠ 效果分兩種：加總型（critRate／critDmg／energyMul）由 `bonus()` 併進去；
+     乘法型（dmgTaken／counterHit）由 `drinkMul(key)` 回倍率；`blur` 是畫面效果（main 的 body class）。 */
+export function activeDrink(){
+  try{ const j=JSON.parse(rd(K.drink)||'null'); if(j && j.id && j.left>0) return j; }catch(e){}
+  return null;
+}
+function drinkFx(){
+  const a=activeDrink(); if(!a) return null;
+  const d=(GAME_CONFIG.items && GAME_CONFIG.items.defs || {})[a.id];
+  return (d && d.use && d.use.drink) || null;
+}
+export function drinkMul(key){ const f=drinkFx(); return (f && typeof f[key]==='number') ? f[key] : 1; }
+export function drinkBlur(){ const f=drinkFx(); return !!(f && f.blur); }
+/* 喝：已經有一種在起效 ⇒ `{busy:true}`、不扣；喝下去 ⇒ `{ok:true}`。 */
+export function drink(id){
+  if(activeDrink()) return { busy:true };
+  if(inv.count(id)<1) return null;
+  inv.remove(id, 1);
+  const n=((GAME_CONFIG.tuning||{}).drinkFights|0) || 3;
+  wr(K.drink, JSON.stringify({ id, left:n }));
+  drinkChanged();
+  return { ok:true };
+}
+export function drinkTick(){
+  const a=activeDrink(); if(!a) return;
+  if(a.left<=1){ try{ localStorage.removeItem(K.drink); }catch(e){} }
+  else wr(K.drink, JSON.stringify({ id:a.id, left:a.left-1 }));
+  drinkChanged();
+}
+export function drinkEnd(){
+  if(!activeDrink()) return;
+  try{ localStorage.removeItem(K.drink); }catch(e){}
+  drinkChanged();
+}
+/* 畫面效果（盤面模糊）跟著酒走：唯一那一支（鐵律 8）。讀檔／newRun 之後也要叫一次（main 開局時）。 */
+export function drinkChanged(){
+  try{ document.body.classList.toggle('drink-blur', drinkBlur()); }catch(_){}
 }
 
 /* ══ 副武器的改裝（ver -714，Ray：「每次升級增加攻擊力 20%，最高五階」）══════
@@ -1820,7 +1866,7 @@ export function newRun(opts){
                   K.hp, K.innLast, K.flightLoss, K.rennaS, K.playtime,
                   K.charms, K.gunLv, K.gunStars, K.wmod, K.jmod, K.dishes,
                   K.girlExp, K.girlStars, K.girlNiem, K.stats,
-                  K.chase, K.eventDate]) {                                   // chase＝追兵狀態（ver -1577，一輪內）   // stats＝戰績統計（ver -1023，一輪內）   // 持久HP／上次旅店／連敗數／蕾娜S計數／遊玩時間／掛件／強化／杰羅改造／吃過的料理／女主等級（-970）
+                  K.chase, K.eventDate, K.drink]) {                                   // chase＝追兵狀態（ver -1577，一輪內）   // stats＝戰績統計（ver -1023，一輪內）   // 持久HP／上次旅店／連敗數／蕾娜S計數／遊玩時間／掛件／強化／杰羅改造／吃過的料理／女主等級（-970）
     try{ localStorage.removeItem(k); }catch(e){}
   }
   /* ⚠⚠ 從頭開始＝**S0 要寫進鑰匙**（ver -563）。清掉 stage 之後不寫回的話，
@@ -1831,6 +1877,7 @@ export function newRun(opts){
      （章節工具）在之後自己 setStage 覆寫。 */
   wr(K.stage, 0);
   wr(K.playtime, 0);   // 實體遊玩時間也插著（鐵律 9）
+  drinkChanged();      // 酒的鑰匙剛清掉 ⇒ 盤面模糊一起收（ver -3194）
   /* ⚠⚠ **女主的「已點亮的星」也要插著**（ver -1777，鐵律 9）：這把鑰匙**不存在**＝`girlStarsAll` 認定是
      -1132 之前的舊存檔、照等級把星**免費點亮**（一次性遷移）。新的一局清掉它之後，第一次拿到經驗那一刻就會誤判
      （實測：新局打一場升到 Lv5，②～⑤ 憑空亮起、紀錄一份都沒拿到）。寫空物件＝「這一局一顆都還沒點」。 */
@@ -1925,7 +1972,8 @@ export function snapshot(){
            girlNiemRaw:rawJ(K.girlNiem),    // 女主的 NIEM 等級（ver -1186，一輪內）
            statsRaw:rawJ(K.stats),          // 戰績統計（ver -1023，一輪內）
            chaseRaw:rawJ(K.chase),          // 追兵狀態（ver -1577，一輪內）
-           eventDateRaw:rawJ(K.eventDate) };   // 事件日期（ver -2112，一輪內）
+           eventDateRaw:rawJ(K.eventDate),     // 事件日期（ver -2112，一輪內）
+           drinkRaw:rawJ(K.drink) };           // 喝下去的酒（ver -3194，一輪內）   // 事件日期（ver -2112，一輪內）
 }
 /* ══⚠⚠ `opts.keepSeen`（ver -3085，Ray：「已探查的小地圖就算陣亡也不歸零」）══
    小地圖的探查紀錄＝旗標 `seen_<城>_<格>`（唯一寫入點 town.js 的 `markSeen`）。回檔整包覆蓋旗標會把
@@ -1983,6 +2031,8 @@ export function restore(s, opts){
   putRaw(K.chase,    ('chaseRaw'    in s)?s.chaseRaw   :null, true);
   /* 事件日期（ver -2112）：舊存檔沒有這一欄 → 原樣移除（查詢端走「開局第 N 天」的退路）。 */
   putRaw(K.eventDate,('eventDateRaw' in s)?s.eventDateRaw:null, true);
+  putRaw(K.drink,    ('drinkRaw' in s)?s.drinkRaw:null, true);   // 酒（ver -3194）：舊存檔沒有＝沒在喝
+  drinkChanged();
 }
 /* ══ 事件日期（ver -2112）══ 讀寫只有這兩支（鐵律 7/8；飛行頁那一份見 K.eventDate 的說明）。 */
 function eventDates(){ try{ const o=JSON.parse(localStorage.getItem(K.eventDate)||'{}'); return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }

@@ -117,7 +117,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.04-3194';
+export const VERSION = 'ver 2026.12.04-3195';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -1672,6 +1672,27 @@ export const GAME_CONFIG = {
          ⚠ 價格與存貨是我擬的草案（Ray：「價格和存貨你先擬」）。同一版的回城卷 Ray 撤了。 */
       ward_incense:   { name:i18nT('驅魔香'), cat:'item', price:150, use:{ ward:0.4 },
                         desc:i18nT('點燃後遇怪率降為四成，走進安全點或離開地圖就熄滅。只能在探索地圖上用。') },
+      /* ══ 變身回填（ver -3194，Ray 12-04：「回填道具永遠買得到 身上最多帶兩個」）══
+         `use.refill` ＝給哪一位搭檔（鍵）；只對現在跟著的那一位有效、這一局的變身還沒用掉就不能用（不扣）。
+         戰鬥外用（整備頁）⇒ 下一隻怪開打就是滿槽。`maxCarry` ＝身上最多帶幾個（商店結帳擋）。
+         上架：乾糧包／水果糖在雜貨舖、飛刀在槍店，不限量（shopcards 的純字串）。名字 Ray 12-04 定方向：「諾用煙燻肉乾 麵包 乳酪類 安雅用糖果類」。 */
+      refill_nou:     { name:i18nT('燻肉乳酪乾糧包'), cat:'item', price:500, maxCarry:2, use:{ refill:'nouvelle' },
+                        desc:i18nT('一大包煙燻肉乾、黑麥硬麵包和一整塊硬乳酪，是諾薇兒的份量。聖徒化用掉之後，吃了就能再用一次（下一隻怪起）。只在戰鬥外使用。') },
+      refill_anya:    { name:i18nT('一罐水果硬糖'), cat:'item', price:500, maxCarry:2, use:{ refill:'anya' },
+                        desc:i18nT('玻璃罐裝的彩色水果硬糖，安雅的最愛。夢魘化用掉之後，吃了就能再用一次（下一隻怪起）。只在戰鬥外使用。') },
+      refill_sorana:  { name:i18nT('飛刀一組'), cat:'item', price:500, maxCarry:2, use:{ refill:'sorana' },
+                        desc:i18nT('索菈娜的共鬥用掉之後，補上這一組就能再用一次（下一隻怪起）。只在戰鬥外使用。') },
+      /* ══ 三種酒（ver -3194，Ray 12-04：「三種酒就不限量帶 一次只有一種酒能起效
+         效果期間再喝會跳出 任務中還是節制一點吧」）══
+         `use.drink` 的欄位：加總型 critRate／critDmg／energyMul（progress.bonus）、
+         乘法型 dmgTaken／counterHit（progress.drinkMul）、blur（盤面數字模糊）。
+         持續 `tuning.drinkFights` 場（清一隻怪算一場），走進安全點就退 —— 先到先算（待 Ray 確認）。 */
+      vodka_frost:    { name:i18nT('伏特加「白霜」'), cat:'item', price:300, use:{ drink:{ energyMul:0.5, counterHit:0.8 } },
+                        desc:i18nT('破防值累積 ×1.5，反擊命中率 ×0.8。三場或走進安全點為止。') },
+      stout_ascetic:  { name:i18nT('修道院黑啤「苦行者」'), cat:'item', price:300, use:{ drink:{ dmgTaken:0.8, critRate:-0.10 } },
+                        desc:i18nT('受到的傷害 −20%，爆擊率 −10%。三場或走進安全點為止。') },
+      absinthe_fairy: { name:i18nT('苦艾酒「綠仙子」'), cat:'item', price:300, use:{ drink:{ critDmg:0.4, blur:true } },
+                        desc:i18nT('爆擊傷害 +40%，但盤面數字會變模糊。三場或走進安全點為止。') },
     },
     /* 金錢的單位（Ray 指定：**G**）。⚠ 只有一種貨幣，不做多幣別。 */
     /* ⚠ ver -1024（Ray：「G 改為金錢」）：畫面上一律印「金錢」。
@@ -3363,6 +3384,7 @@ export const GAME_CONFIG = {
    *  想調手感就改這裡的數字，改完存檔重開即可。
    * ------------------------------------------------------------------ */
   tuning: {
+    drinkFights: 3,   // 酒的持續場數（ver -3194；清一隻怪算一場，走進安全點提早退）—— progress.drink 讀
     /* ══ 動畫格的取樣解析度（ver -3127 效能副理，Ray：「照這個分級走 先修動畫記憶體」；基準機 Realme RMX1851）══
        動檔是逐格 webp，以前一律全解析度解碼、整支常駐 —— 卡耶爾群戰一組同時握 240～550 MB 點陣，4 GB 手機必卡。
        ⇒ 載入時只解到「螢幕上真的看得到的解析度」（modules/enemy.js 的 frameScale 一支算）：

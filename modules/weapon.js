@@ -296,7 +296,7 @@ export function weaponCounter(dmgScale, hitRate, dmgRoll, grade, opt){
      ⚠ 減半照樣蓋到紅圈（Ray 只講了「步槍除外」這一個例外）；
        第一發保底仍在（`hits(k)` 的 `k===0`），所以不會出現整串全 miss。 */
   const pHit = partnerHitMul(w.cat, grade);
-  const hitR  = Math.min(1, baseHit * (1-evade) * pHit);   // 負迴避把命中往上加，夾到 100%
+  const hitR  = Math.min(1, baseHit * (1-evade) * pHit * prog.drinkMul('counterHit'));   // 酒「白霜」反擊命中 ×0.8（ver -3194）   // 負迴避把命中往上加，夾到 100%
   /* 第 k 發中不中。⚠ `k===0` 一定中（見上）—— **無迴避時**；有迴避一律擲
      （ver -760：不然單發武器吃不到迴避）。紅圈 evade=0＝走前一分支必中。
      ⚠⚠ **命中率被明寫成 0 就是全 miss，第一發保底不適用**（ver -968，Ray：

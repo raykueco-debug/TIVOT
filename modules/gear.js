@@ -22,6 +22,7 @@ import * as inv from '../script/inventory.js';
 import * as prog from '../script/progress.js';
 import { setPickedPartner, state } from '../state.js';
 import { showBag, bagListHtml } from './loot.js';
+import { refillCarriedInstall } from './combat.js';   // 回填道具（ver -3194）：解開連戰帶過場的變身槽
 import * as partner from './partner.js';   // 本篇現在的搭檔是誰（ver -671，唯一那一支判定）
 import { SFX } from '../audio.js';
 import { ART } from '../script/speakers.js';   // 胸像取景（ver -3016）：立繪的 top/bot/fx 只有 ART 那一份（鐵律 7）
@@ -634,6 +635,25 @@ function bind(){
       try{ SFX.menuClick(); }catch(_){}
       if(!r){ gsNote(i18nT('現在不能用')); return; }
       render(); if(r.note) gsNote(r.note);
+      return;
+    }
+    /* ══ 變身回填（ver -3194）══ 卡上 `use.refill` ＝這一樣給誰（搭檔鍵）。
+       只對現在跟著的那一位有效；這一局的變身還沒用掉 ⇒ 不扣。 */
+    if(def.use && def.use.refill){
+      try{ SFX.menuClick(); }catch(_){}
+      if(partner.storyPartnerKey()!==def.use.refill){ gsNote(i18nT('現在的夥伴用不上這個')); return; }
+      if(!refillCarriedInstall()){ gsNote(i18nT('變身還沒用掉，現在用不上')); return; }
+      inv.remove(b.dataset.id, 1);
+      render(); gsNote(i18nT('變身回填了，下一隻怪就能再用'));
+      return;
+    }
+    /* ══ 酒（ver -3194）══ 一次只有一種起效；起效中再喝 ⇒ 不扣、跳一句（Ray 的原話）。 */
+    if(def.use && def.use.drink){
+      try{ SFX.menuClick(); }catch(_){}
+      const r=prog.drink(b.dataset.id);
+      if(r && r.busy){ gsNote(i18nT('任務中還是節制一點吧')); return; }
+      if(!r) return;
+      render(); gsNote(i18nT('喝下了')+(def.name||'')+i18nT('。接下來三場，或走進安全點就退了'));
       return;
     }
     const res=prog.useHealItem(b.dataset.id);

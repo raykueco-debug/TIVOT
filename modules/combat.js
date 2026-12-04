@@ -1833,6 +1833,8 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   const immune = partner.immuneActive();
   if(immune && dmg>0) floatDmg((L.battle.immune||i18nT('免傷')),'50%','46%',true);
   // 鎖血（管理人測試，ver -463）：只擋掉血這一行——上面的特效/計數照走，手感不失真
+  /* 酒「苦行者」（ver -3194）：受到的傷害 ×0.8。只在真的扣血這一行乘（聖徒化／惡夢化的槽不受影響）。 */
+  if(dmg>0){ const _dm=prog.drinkMul('dmgTaken'); if(_dm!==1) dmg=Math.max(1, Math.round(dmg*_dm)); }
   if(!state.hpLock && !immune) state.playerHp=Math.max(0,state.playerHp-dmg);
   /* 敵人卡的 hitVoice（ver -1920，尼莫）。⚠ 點錯（`wrong`）不出聲（ver -1926，Ray：「會跟我方的點錯音混在一起」）。 */
   if(dmg>0 && !immune && !state.hpLock && kind!=='wrong') enemy.playHitVoice();
@@ -3093,6 +3095,7 @@ function finishEnemyOrAdvance(){
      ⚠ 教學戰不記：那一場的怪是打不死的道具，記進去統計就會騙人。 */
   if(!state.tutorialRun){ try{ prog.addKillStat(1); }catch(_){} }
   saint.applyInstallReload();   // ver -1775：這一場欠著的回填（MB／處決／烙印星）換怪才兌現
+  if(!state.tutorialRun){ try{ prog.drinkTick(); }catch(_){} }   // 酒（ver -3194）：清掉一隻怪＝少一場（三場或安全點，先到先算）
   partner.onEnemyCleared();   // 九階「方舟」：無傷擊殺 → 已用掉的一次性被動重新上膛（ver -707）
   /* 血歸零 → **淨化**（ver -588，Ray：「怪 hp 歸零後淡出」）。
      ⚠ 掛在這個**匯流點**（鐵律 8）：自然清盤／按錯／逾時／聖徒化擊殺四條路都經過它。
@@ -3311,6 +3314,14 @@ export function sessionOf(battleId){
   return (b && b.session) || null;
 }
 /* 這一場要不要演開棺：**沒有連續段、或這一段還沒開始**才演（story 經 main 注入）。 */
+/* ══ 回填道具（ver -3194，Ray 12-04：「回填道具永遠買得到 身上最多帶兩個」）══
+   戰鬥外用：這一局（連戰中）的變身槽已經用掉 ⇒ 解開帶過場的那一份，下一隻怪開打就是滿槽。
+   ⚠ 沒有連戰中的帳（`sessionCarry`）＝下一場本來就是新的一局、滿槽 ⇒ 回 false（不扣道具）。 */
+export function refillCarriedInstall(){
+  if(!sessionCarry || !sessionCarry.saintUsed) return false;
+  sessionCarry.saintUsed=false;
+  return true;
+}
 export function battleNeedsGate(battleId){
   const sess=sessionOf(battleId);
   return !(sess && state.battleSession===sess);

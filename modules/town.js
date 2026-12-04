@@ -4880,7 +4880,7 @@ export function enter(id){
   const T=TOWNS[townId]; if(!T){ bail(i18nT('沒有這座城：')+townId); return; }
   const n=T.nodes[id];  if(!n){ bail(i18nT('沒有這個節點：')+id); return; }
   nodeId=id;
-  if(n.rest) wardMul=null;   // 走進安全點＝驅魔香熄（ver -3192）
+  if(n.rest){ wardMul=null; try{ prog.drinkEnd(); }catch(_){} }   // 走進安全點＝驅魔香熄（ver -3192）、酒退（ver -3194，三場或安全點先到先算）
   /* ══⚠⚠ **這一格自己的環境音**（ver -1565 建、**-1568 改成循環**，Ray：
      「水拾洞跟瀑布底兩個場景都要播 se_waterfall」→「waterfall 在**場景內要一直 loop**」）══
      節點寫 `amb:'<音效名>'`。

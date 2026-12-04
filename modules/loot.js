@@ -136,7 +136,7 @@ export function bagListHtml(catFilter, opts){
              ⚠ 判「有沒有使用效果」看**那張卡自己說的**，不要在這裡列白名單
                —— 日後多一種用途只要卡上寫 `use:{…}`（鐵律 1）。 */
           const u=o.use && ((inv.defOf(r.id)||{}).use||null);
-          const useBtn=(u && (u.hp!=null || u.niem || u.ward!=null))   // ward＝驅魔香（ver -3192）
+          const useBtn=(u && (u.hp!=null || u.niem || u.ward!=null || u.refill || u.drink))   // ward＝驅魔香（ver -3192）；refill／drink＝回填道具與酒（ver -3194）
 
             ? '<button class="bag-use" data-id="'+r.id+i18nT('" type="button">使　用</button>') : '';
           return '<div class="loot-row"><span class="loot-name">'+icoHtml(r.id)+r.name+'</span>'
@@ -451,7 +451,10 @@ export function showShop(stockKey, keeper, onTalk, onChallenge, opts){
     if(tab==='sell'){ const h=inv.count(id); return isFinite(h) ? h : 99; }
     const left=shopStock.count(stockKey, id);
     const w=!!(GAME_CONFIG.weapons||{})[id];
-    return Math.min(w?1:99, isFinite(left)?left:99);
+    /* 身上最多帶幾個（卡上的 `maxCarry`，ver -3194 回填道具＝2）：扣掉手上已有的。 */
+    const mc=(inv.defOf(id)||{}).maxCarry;
+    const room=mc ? Math.max(0, mc-inv.count(id)) : 99;
+    return Math.min(w?1:99, isFinite(left)?left:99, room);
   };
   /* 這一列的 −/＋（買賣共用的那一段 HTML）。 */
   const cartCtrl=(id)=>{ const n=cart[id]||0;
