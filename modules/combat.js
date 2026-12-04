@@ -3451,12 +3451,17 @@ export function peekBattleEnemy(id){
 /* ══ B 級以上的怪打贏就自帶結算（ver -2258，Ray：「加入B級以上的怪擊敗自帶結算」）══
    問**這一隻**的敵人卡等級（`tier`）—— 卡上沒寫 `sessionEnd` 也照樣收段（閉棺、結算、資源回滿）。
    ⚠ RUSH（卡上用 `enemyTier` 抽怪的試跑台）不吃這一條：它要六場打完才結算。
-   ⚠ 判定只有這一支（鐵律 7）：`midSession` 與 win 的收段都問它。 */
+   ⚠ 判定只有這一支（鐵律 7）：`midSession` 與 win 的收段都問它。
+   ⚠⚠⚠ **只管「不屬於任何局」的單場怪**（ver -3190，Ray 12-04：「探索地圖戰的結算邏輯被改掉了 改回來只有踩到安全點才結算
+     不然每打完一場hp跟聖徒化就恢復 那幹嘛去商店買恢復道具」）—— 卡上有 `session` 的（探索地圖的 `<圖>_wild`、
+     夜追、城鎮戰…）一律**不吃 tier**：局的終點只有卡上明寫的 `sessionEnd`、安全點（`rest:true`）與離開地圖。
+     -2258 起這一條一直把那些局從中間截斷（守墓者 B／A、dm_watchW 的王座徘徊者 B…打贏就回滿），與 -1601 的
+     「打完守墓者不應該結算，踩安全點才結算」互相打架。 */
 const SETTLE_TIERS = ['B','A','S'];
 function endsSession(b){
   if(!b) return false;
   if(b.sessionEnd) return true;
-  if(b.enemyTier) return false;
+  if(b.enemyTier || b.session) return false;
   const c = (GAME_CONFIG.enemies||{})[state.currentEnemyKey];
   return !!(c && SETTLE_TIERS.indexOf(c.tier) >= 0);
 }
