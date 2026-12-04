@@ -627,6 +627,16 @@ function bind(){
       niemPick=true; render();
       return;
     }
+    /* ══ 探索地圖的局內道具（ver -3192：驅魔香／回城卷）══ 能不能用、用了怎樣只有 town 知道
+       （這張圖會不會出怪、上一個安全點在哪）—— 交給注入的 `fieldUse`，這裡只負責說話與收頁。 */
+    if(def.use && (def.use.ward!=null || def.use.recall)){
+      const r=fieldUse ? fieldUse(b.dataset.id, def.use) : null;
+      try{ SFX.menuClick(); }catch(_){}
+      if(!r){ gsNote(i18nT('現在不能用')); return; }
+      if(r.close){ close(); if(r.after) setTimeout(r.after, 0); return; }
+      render(); if(r.note) gsNote(r.note);
+      return;
+    }
     const res=prog.useHealItem(b.dataset.id);
     if(!res) return;
     if(res.full){ try{ SFX.menuClick(); }catch(_){} gsNote(i18nT('體力已滿')); return; }
@@ -885,6 +895,10 @@ function closeTip(){
    ⚠ 擋在 open 這唯一的入口（鐵律 8）：吊墜、飛行面板、劇情的 `gear:` 那一拍全部經過這裡。 */
 let blocker=null;
 export function setBlocker(fn){ blocker=fn; }
+/* 探索地圖的局內道具（ver -3192）：town 注入（town → gear 的依賴方向，反過來會循環）。
+   回 { note, close?, after? }；null ＝這裡不能用。 */
+let fieldUse=null;
+export function setFieldUse(fn){ fieldUse=fn; }
 export function open(opts){
   if(blocker){ try{ if(blocker(opts)) return; }catch(_){} }
   ensure();

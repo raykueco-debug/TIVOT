@@ -136,7 +136,8 @@ export function bagListHtml(catFilter, opts){
              ⚠ 判「有沒有使用效果」看**那張卡自己說的**，不要在這裡列白名單
                —— 日後多一種用途只要卡上寫 `use:{…}`（鐵律 1）。 */
           const u=o.use && ((inv.defOf(r.id)||{}).use||null);
-          const useBtn=(u && (u.hp!=null || u.niem))
+          const useBtn=(u && (u.hp!=null || u.niem || u.ward!=null || u.recall))   // ward／recall＝探索地圖的局內道具（ver -3192）
+
             ? '<button class="bag-use" data-id="'+r.id+i18nT('" type="button">使　用</button>') : '';
           return '<div class="loot-row"><span class="loot-name">'+icoHtml(r.id)+r.name+'</span>'
                + '<span class="loot-n">×'+qtyText(r.n)+'</span>'
