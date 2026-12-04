@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>煙塵樣本對照</title>
+<style>
+  :root{ --bg:#14110f; --fg:#eee6da; --mute:#a89c8c; --acc:#d9a441; }
+  body{ margin:0; background:var(--bg); color:var(--fg); font:14px/1.5 system-ui,"Microsoft JhengHei",sans-serif; }
+  header{ padding:12px 16px; }
+  h1{ font-size:17px; margin:0 0 4px; }
+  p.note{ margin:0; color:var(--mute); font-size:13px; }
+  .row{ display:flex; gap:16px; padding:0 16px; flex-wrap:wrap; }
+  .pane{ flex:0 0 auto; }
+  .pane h2{ font-size:14px; margin:8px 0 4px; }
+  .pane .stat{ color:var(--mute); font-size:12px; height:18px; }
+  /* 同 #top：手機 375×812 的上半 */
+  .top{ position:relative; overflow:hidden; width:375px; height:406px; background:#000 center/cover no-repeat; }
+  .top img.en{ position:absolute; left:0; width:375px; top:70px; height:auto; pointer-events:none; }
+  .ctl{ padding:12px 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button{ background:#2a241f; color:var(--fg); border:1px solid #5a4d40; border-radius:6px; padding:7px 12px; font:inherit; cursor:pointer; }
+  button:hover{ border-color:var(--acc); }
+  label{ color:var(--mute); }
+  input[type=range]{ width:260px; }
+  /* 照抄 style.css 的 .fx-smoke（舊版用） */
+  .fx-smoke{position:absolute;pointer-events:none;z-index:9;border-radius:50%;filter:blur(7px);
+    background:radial-gradient(circle,rgba(26,22,20,.85) 0%,rgba(40,34,30,.55) 45%,rgba(40,34,30,0) 72%);}
+</style></head>
+<body>
+<header>
+  <h1>王座徘徊者 M：煙塵風暴 舊／新 對照</h1>
+  <p class="note">左＝現行（每團一個 DOM＋blur 濾鏡），右＝畫布版（一張畫布、模糊預烘）。兩邊用同一組亂數，同一刻應該長得一樣。</p>
+</header>
+<div class="ctl">
+  <button id="bM">播 M（三次拍翅）</button>
+  <button id="bR">單發煙塵風暴（大）</button>
+  <button id="bG">振翅揚塵</button>
+  <button id="bT">上緣落煙</button>
+  <label><input type="checkbox" id="slow"> 慢放 ×4</label>
+</div>
+<div class="ctl">
+  <label>定格（單發大風暴）：<input type="range" id="fz" min="0" max="700" step="10" value="200"> <span id="fzv">200</span> ms</label>
+  <button id="bF">定格</button>
+</div>
+<div class="row">
+  <div class="pane"><h2>舊：DOM</h2><div class="stat" id="sL"></div><div class="top" id="tL"><img class="en" alt=""></div></div>
+  <div class="pane"><h2>新：畫布</h2><div class="stat" id="sR"></div><div class="top" id="tR"><img class="en" alt=""></div></div>
+</div>
+<script type="module">
+import * as CV from '../../modules/smokefx.js';
+
+const BG='../../resources/background/belisar/belisar_thronehall_night.webp', EN='../../resources/enemy/mon_dragon_v1_unsealed_wide.webp';
+const tL=document.getElementById('tL'), tR=document.getElementById('tR');
+for(const t of [tL,tR]){ t.style.backgroundImage=`url(${BG})`; t.querySelector('img').src=EN; }
+
+/* 同一組亂數：兩邊開始前都重設同一個種子 */
+const realRandom=Math.random;
+function seeded(seed){ let s=seed>>>0; return ()=>{ s=(s+0x6D2B79F5)>>>0; let t=s; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+function withSeed(seed, fn){ Math.random=seeded(seed); try{ fn(); } finally{ Math.random=realRandom; } }
+
+/* 時鐘：慢放／定格。畫布版讀 performance.now；DOM 版用 Animation.playbackRate／currentTime。 */
+const realNow=performance.now.bind(performance);
+let rate=1, frozen=null, base=realNow(), vBase=realNow();
+performance.now=()=> frozen!=null ? frozen : vBase+(realNow()-base)*rate;
+function setRate(r){ const v=performance.now(); base=realNow(); vBase=v; rate=r; }
+document.getElementById('slow').onchange=e=>{ setRate(e.target.checked?0.25:1); };
+
+function enemyBox(top){ const hr=top.getBoundingClientRect(), r=top.querySelector('img').getBoundingClientRect(); return { left:r.left-hr.left, top:r.top-hr.top, width:r.width, height:r.height }; }
+
+/* ── 舊版：照抄 modules/enemy.js 的 DOM 寫法 ── */
+function domAnim(d, kf, opt){ const a=d.animate(kf,opt); a.playbackRate=rate; if(frozen!=null){ a.pause(); a.currentTime=frozen-freezeT0; } a.onfinish=()=>d.remove(); setTimeout(()=>d.remove(), (opt.duration+(opt.delay||0)+200)/rate); }
+const OLD={
+  dustRush(top, ox, oy, f){ const W=top.clientWidth, H=top.clientHeight, C=(f.col||[168,146,116]).join(','), N=f.n||26, S=f.streaks||16, ms=f.ms||520, R=Math.hypot(W,H);
+    for(let k=0;k<N;k++){ const d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.12+Math.random()*0.14);
+      d.style.cssText=`left:${ox-sz/2}px;top:${oy-sz/2}px;width:${sz}px;height:${sz}px;z-index:8;background:radial-gradient(circle,rgba(${C},.9) 0%,rgba(${C},.6) 42%,rgba(${C},0) 70%);`; top.appendChild(d);
+      const ang=Math.random()*6.283, dist=R*(0.55+Math.random()*0.45), tx=Math.cos(ang)*dist, ty=Math.sin(ang)*dist*0.75+H*0.12, life=ms*(0.75+Math.random()*0.5), delay=Math.random()*90;
+      domAnim(d,[{ transform:'translate(0,0) scale(.3)', opacity:0 },{ transform:`translate(${tx*0.12}px,${ty*0.12}px) scale(1)`, opacity:.85, offset:.18 },
+                 { transform:`translate(${tx}px,${ty}px) scale(${(4+Math.random()*2).toFixed(2)})`, opacity:0 }], { duration:life, delay, easing:'cubic-bezier(.55,0,.85,.55)', fill:'backwards' }); }
+    for(let k=0;k<S;k++){ const d=document.createElement('i'); const ang=Math.random()*6.283, len=W*(0.12+Math.random()*0.16), th=2+Math.random()*3;
+      d.style.cssText=`position:absolute;pointer-events:none;left:${ox}px;top:${oy}px;width:${len}px;height:${th}px;margin-top:${-th/2}px;z-index:8;border-radius:${th}px;transform-origin:0 50%;background:linear-gradient(90deg,rgba(${C},0),rgba(${C},.7) 60%,rgba(235,225,205,.85));`; top.appendChild(d);
+      const dist=R*(0.5+Math.random()*0.4), life=ms*(0.5+Math.random()*0.3), delay=Math.random()*110, deg=(ang*57.2958).toFixed(1);
+      domAnim(d,[{ transform:`rotate(${deg}deg) translateX(${W*0.04}px) scaleX(.3)`, opacity:0 },{ transform:`rotate(${deg}deg) translateX(${dist*0.2}px) scaleX(1)`, opacity:.9, offset:.25 },
+                 { transform:`rotate(${deg}deg) translateX(${dist}px) scaleX(2.4)`, opacity:0 }], { duration:life, delay, easing:'cubic-bezier(.5,0,.9,.6)', fill:'backwards' }); } },
+  groundDust(top, ox, gy, f){ const W=top.clientWidth, H=top.clientHeight, C=(f.col||[176,160,138]).join(','), N=f.n||22, ms=f.ms||1100, sp=f.spread||0.55;
+    for(let k=0;k<N;k++){ const side=k%2?1:-1, d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.08+Math.random()*0.1);
+      d.style.cssText=`left:${ox-sz/2+side*W*0.03*Math.random()}px;top:${gy-sz*0.6}px;width:${sz}px;height:${sz*0.7}px;z-index:6;background:radial-gradient(ellipse,rgba(${C},.85) 0%,rgba(${C},.55) 45%,rgba(${C},0) 72%);`; top.appendChild(d);
+      const dist=W*sp*(0.45+Math.random()*0.55), rise=-H*(0.02+Math.random()*0.07), life=ms*(0.75+Math.random()*0.5), delay=Math.random()*90;
+      domAnim(d,[{ transform:'translate(0,0) scale(.4)', opacity:0 },{ transform:`translate(${side*dist*0.25}px,${rise*0.2}px) scale(1.1)`, opacity:.9, offset:.15 },
+                 { transform:`translate(${side*dist}px,${rise}px) scale(2.2)`, opacity:0 }], { duration:life, delay, easing:'cubic-bezier(.15,.7,.35,1)', fill:'backwards' }); } },
+  topSmoke(top, ox, f){ const W=top.clientWidth, H=top.clientHeight, C=(f.col||[150,140,128]).join(','), N=f.n||24, ms=f.ms||1600, sp=f.spread||0.7;
+    for(let k=0;k<N;k++){ const d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.14+Math.random()*0.14), x=ox+(Math.random()-0.5)*W*sp;
+      d.style.cssText=`left:${x-sz/2}px;top:${-sz*0.55}px;width:${sz}px;height:${sz}px;z-index:7;background:radial-gradient(circle,rgba(${C},.9) 0%,rgba(${C},.6) 45%,rgba(${C},0) 72%);`; top.appendChild(d);
+      const fall=H*(0.12+Math.random()*0.22), drift=(Math.random()-0.5)*W*0.12, life=ms*(0.7+Math.random()*0.6), delay=Math.random()*140;
+      domAnim(d,[{ transform:'translate(0,0) scale(.5)', opacity:0 },{ transform:`translate(${drift*0.3}px,${fall*0.25}px) scale(1.2)`, opacity:.95, offset:.15 },
+                 { transform:`translate(${drift}px,${fall}px) scale(2.4)`, opacity:0 }], { duration:life, delay, easing:'cubic-bezier(.2,.7,.4,1)', fill:'backwards' }); } },
+};
+
+/* 兩邊同時、同種子發一次 */
+let seedN=1, freezeT0=0;
+function both(kind, f){ const seed=seedN++;
+  for(const [top, impl] of [[tL,OLD],[tR,CV]]){ const b=enemyBox(top);
+    withSeed(seed, ()=>{
+      if(kind==='dustRush') impl.dustRush(top, b.left+b.width*0.5, b.top+b.height*0.45, f);
+      else if(kind==='groundDust') impl.groundDust(top, b.left+b.width/2, Math.min(top.clientHeight-4, b.top+b.height*0.97), f);
+      else impl.topSmoke(top, top.clientWidth/2, f);
+    }); } }
+const at=(ms, fn)=>setTimeout(fn, ms/rate);
+document.getElementById('bM').onclick=()=>{ frozen=null; clearAll(); const F=1000/24;   // 片子第 8／18／22 格（24fps）
+  at(8*F, ()=>both('dustRush',{})); at(18*F, ()=>both('dustRush',{})); at(22*F, ()=>both('dustRush',{ n:36, streaks:24 })); };
+document.getElementById('bR').onclick=()=>{ frozen=null; clearAll(); both('dustRush',{ n:36, streaks:24 }); };
+document.getElementById('bG').onclick=()=>{ frozen=null; clearAll(); both('groundDust',{}); };
+document.getElementById('bT').onclick=()=>{ frozen=null; clearAll(); both('topSmoke',{}); };
+const fz=document.getElementById('fz'), fzv=document.getElementById('fzv');
+fz.oninput=()=>{ fzv.textContent=fz.value; if(frozen!=null) doFreeze(); };
+document.getElementById('bF').onclick=doFreeze;
+function doFreeze(){ clearAll(); seedN=777; freezeT0=realNow(); frozen=freezeT0; both('dustRush',{ n:36, streaks:24 });
+  frozen=freezeT0+(+fz.value); for(const a of tL.getAnimations({subtree:true})){ const tm=a.effect.getTiming();
+    if(+fz.value >= (tm.delay||0)+tm.duration){ a.effect.target.remove(); continue; }   // 實際播放時播完就被 onfinish 拿掉；定格時要照做，不然會停在沒套動畫的原樣
+    a.pause(); a.currentTime=+fz.value; } }
+function clearAll(){ tL.querySelectorAll('i').forEach(d=>d.remove()); tR.querySelectorAll('canvas').forEach(c=>c.remove()); }
+
+/* 層數：舊＝當下掛著幾個特效 DOM，新＝幾張畫布 */
+const sL=document.getElementById('sL'), sR=document.getElementById('sR'); let pkL=0, pkR=0;
+(function mon(){ const nL=tL.querySelectorAll('i').length, nR=tR.querySelectorAll('canvas').length; pkL=Math.max(pkL,nL); pkR=Math.max(pkR,nR);
+  sL.textContent=`特效 DOM：${nL}（峰值 ${pkL}）`; sR.textContent=`畫布：${nR}（峰值 ${pkR}）`; requestAnimationFrame(mon); })();
+</script>
+</body></html>
