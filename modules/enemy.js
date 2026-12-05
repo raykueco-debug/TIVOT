@@ -908,7 +908,7 @@ let bfLast = 0;
    ⚠ 節流（下面那 50ms）看的是**發射的時刻**不是播放的時刻 —— 要擋的是「連發疊成
      白噪音」，而那是由發射頻率決定的。 */
 const BF_DELAY_MS = 200;
-function bulletsFlySe(){
+export function bulletsFlySe(){   // export：棺封點棺也要同一支（12-05，鐵律 8）
   const now = (typeof performance!=='undefined' ? performance.now() : Date.now());
   if(now - bfLast < 50) return;
   bfLast = now;
@@ -1593,7 +1593,7 @@ function clipFor(kind, en){ en=en||curCard(); if(!en || en.group) return null; c
    預載（preloadActionClips）與換卡放片（dropCardClips）都讀這一份 —— 清單只在這裡列（鐵律 7）。待機與閃避各有自己的那一支（idleDirsOf／preloadDodge）。 */
 function actionClipDirs(en){ const out=[]; if(!en) return out; const add=d=>{ if(d && !out.includes(d)) out.push(d); };
   { const fu=en.farD && en.farD.upClip, fb=en.farD && en.farD.backClip; [].concat(fu||[]).forEach(c=>{ if(c && c.dir) add(c.dir); }); if(fb) add(fb.dir); if(en.farD) add(farSilDir(en.farD)); }   // 遠影 D 的飛離片＋遠方黑影（12-04）
-  for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.pre) add(c.pre.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
+  for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.pre) add(c.pre.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
   return out; }
 function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } return out; }
 function idleDirsOf(en){ if(!en || en.group || en.idle===false) return []; const v=(typeof en.idle==='string') ? en.idle : ENEMY_IDLE[imgStem(en)]; return [].concat(v||[]).map(d=>typeof d==='string' ? d : d && d.dir).filter(Boolean); }
@@ -1627,6 +1627,7 @@ const ACT_Q_KINDS={ atk:1, delay:1, miss:1 };
 let clipKind=null, actQ=[], clipEndAt=0;
 function dropActQ(){ actQ=[]; }
 /* 還有一支 M 在播（還沒播完）或排著嗎 —— combat 的欠帳（owedMiss）只在這時有效；怪被打死／換怪隊伍清掉就作廢（12-03 Ray：「打死就作廢」） */
+export function missPlaying(){ return !!clipT && clipKind==='miss'; }   // M 正在播（12-05：播放中再點錯不重播）
 export function missPending(){ return (!!clipT && clipKind==='miss') || actQ.some(q=>q.kind==='miss'); }
 /* A 或 D 正在播或排著嗎 —— 這時點錯不另排 M，當下結算（12-03 Ray 過的第 2 條：M 被 A／D 吸收） */
 export function adBusy(){ return (!!clipT && (clipKind==='atk' || clipKind==='delay')) || actQ.some(q=>q.kind==='atk' || q.kind==='delay'); }
@@ -2009,6 +2010,9 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
 /* 受擊（ver -2895）：玩家的傷害真的扣到血時由 combat.enemyDamage 叫（唯一入口）。
    有任何動作片在播（clipT：攻擊／延時／點錯／登場／受擊自己）就不演 —— 受擊不打斷別人、也不重播；
    攻擊片接手時 playActionClip 自己會蓋掉受擊。閃避型（索菈娜）有自己那一套，不吃。 */
+/* 指定資料夾的一支動作片（12-05 守墓者敵窗石棺：打爆那一刻播 R 段）。warm＝先載、play＝載好就播（沒載好不等，回 0）。 */
+export function warmClipDir(dir){ return dir ? loadClip(dir) : null; }
+export function playClipDir(dir, kind){ if(!dir) return 0; const L=clipCache[dir]; if(!L || !L.fr){ loadClip(dir); return 0; } return playActionClip(kind||'retract', null, { clip:{ dir } }); }
 export function playHurt(){ if(clipT || state.enemyHp<=0 || dodgeSpec() || !clipFor('hurt')) return; playActionClip('hurt'); }
 /* ══ 閃避／格擋（ver -2805，Ray 11-19 索菈娜：「閃避圖是玩家開槍時播放 打中時則是用刀防禦」
    「如果玩家沒有持續攻擊就歸位 有持續攻擊就換另一個閃避動作」）══
@@ -2213,6 +2217,7 @@ function clipFx(f, el){
   if(!f) return;
   if(f.se) SFX.play(asset(f.se), sfxGain(f.se));   // 這一格順手放一支音效（ver -2700，巨像飛石：石塊音）
   /* `at:[u,v]`＝噴口在這一格畫面上的比例座標（ver -2700，巨像正拳：飛石從拳頭朝鏡頭飛來）；沒寫＝畫面下方中央的瓦礫堆（-2524 原行為） */
+  if(f.type==='quake'){ if(api.coffinQuake) api.coffinQuake(f.on ? 'clip' : 'clipEnd'); return; }   // 動作全程連震（12-05 守墓者射棺：on 起手、off 收成大餘震）
   if(f.type==='rubble'){ let o=null;
     if(f.at && el){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect();
       if(hr && r.width) o={ x:r.left-hr.left+f.at[0]*r.width, y:r.top-hr.top+f.at[1]*r.height }; }
@@ -2338,6 +2343,7 @@ function clipFx(f, el){
       if(hr && r.width) o={ x:r.left-hr.left+f.at[0]*r.width, y:r.top-hr.top+f.at[1]*r.height }; }
     spawnSoundwave(o, f.n||4); if(api.roarBlast) api.roarBlast();
     if(f.wipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(), 160); return; }
+  if(f.type==='heal'){ if(f.pct>0 && api.healEnemyPct) api.healEnemyPct(f.pct); return; }   // 純回血（不震畫面；12-05 Ray 聖印失效 M＝放 R 回血 10%）
   if(f.type==='shake'){ if(api.screenShake) api.screenShake(f.level); /* level：'heavy'＝重震（12-03 Ray：「撞擊系的攻擊畫面震動都要大一點」） */ if(f.heal>0 && api.healEnemyPct) api.healEnemyPct(f.heal); if(f.wipe && api.wipeBoard) api.wipeBoard(); return; }   // wipe＝震掉整盤換下一盤（ver -2694）   // 震畫面＋（可選）敵回血 heal＝最大 HP 比例（ver -2692 崩岩巨像咆哮）
 }
 /* 紫白光芒（ver -2525，Ray：「暴炎時從中心發出紫白光芒快速籠罩畫面後快速淡出，用首頁的光圈特效來改，外圈改紫色」）：
@@ -2503,15 +2509,17 @@ function runIdle(keep){ clearInterval(idleT); if(!idleEl || !idleFr) return; if(
 export function setIdleRate(r){ idleRate=r>0 ? r : 1; if(idleT && !clipT) runIdle(true); }
 function stopIdleLoop(){ farKill(); downFor=null; downNear=false; if(nearAnim){ try{ nearAnim.cancel(); }catch(_){} nearAnim=null; } clearInterval(idleT); idleT=0; clearTimeout(clipT); clipT=0; clipKind=null; dropActQ(); if(clipEl){ clipEl.remove(); clipEl=null; } idleFr=null; if(idleEl){ idleEl.remove(); idleEl=null; }
   const e=$('enemyImg'); if(e && e.style.visibility==='hidden' && !document.querySelector('#top .en-fall')) e.style.visibility=''; }
+let idleTok=0;   // 12-05：startIdleLoop 連叫兩次時，兩個 loadClip 都會回來各生一張 .en-idle ⇒ 舊的那張沒人收、停在畫面上（守墓者・聖印失效 實測）。只認最後一次。
 function startIdleLoop(dir){
   stopIdleLoop();
-  const key=state.currentEnemyKey;
+  const key=state.currentEnemyKey, tok=++idleTok;
   /* 走 loadClip（ver -3064）：戰前預載過的話這裡直接命中，門一開待機就在動。 */
   loadClip(dir).then(c=>{
     const j=c && c.j, fr=c && c.fr;
-    if(!j || !fr || state.currentEnemyKey!==key) return;
+    if(!j || !fr || state.currentEnemyKey!==key || tok!==idleTok) return;
     {
       const eImg=$('enemyImg'), r=canvasBoxInTop(eImg, j); if(!r) return;
+      if(idleEl){ idleEl.remove(); idleEl=null; }
       const el=document.createElement('img'); el.className='en-idle'; el.alt='';
       el.style.left=r.left+'px'; el.style.top=r.top+'px'; el.style.width=r.width+'px'; el.style.height=r.height+'px';
       el.src=fr[0].src; eImg.after(el); idleEl=el; idleJ=j; idleFr=fr; eImg.style.visibility='hidden'; applyFar();
@@ -4864,7 +4872,7 @@ function flyOutUp(el, fo){ if(!el) return; const top=$('top'), tr=top && top.get
   if(fo.afterSe || fo.afterFx){ const ox=r.left-tr.left+r.width/2;
     setTimeout(()=>{ if(fo.afterSe) playEntranceSe(fo.afterSe, true); [].concat(fo.afterFx||[]).forEach(f=>clipFx({ ...f, x:ox }, null)); }, T); } }
 /* 被清盤爆擊打中的踉蹌（ver -3175，Ray 王座徘徊者：「被清盤爆擊也要踉蹌」）：ENEMY_DOWN 那一支寫了 `critStagger:true` ＝把它的 `pre`（擊敗前那段原地踉蹌）整段播一次，播完回待機。 */
-export function playCritStagger(){ const b=clipFor('down'); if(!(b && b.critStagger && b.pre && clipCache[b.pre.dir])) return 0; return playActionClip('down', null, { clip:b.pre }); }
+export function playCritStagger(){ const b=clipFor('down'), c=b && (b.crit || b.pre); if(!(b && b.critStagger && c && clipCache[c.dir])) return 0; return playActionClip('down', null, { clip:c }); }   // `crit`（12-06 守墓者）：爆擊踉蹌另給一支、不當擊敗前的 pre；沒寫就沿用 pre（王座徘徊者）
 let diveFor=null;   // deathFx:'dive' 演過的那一隻（冪等；換怪自然對不上）
 export function purgeEnemy(){
   const en = GAME_CONFIG.enemies[state.currentEnemyKey];

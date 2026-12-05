@@ -186,6 +186,13 @@ export function castOnFrame(img, castEl, host, opt){
   castEl.style.transformOrigin = '50% ' + (oy*100).toFixed(2) + '%';
   castEl.style.transform = 'skewX(' + sk + 'deg) scaleY(' + sy + ')';
   castEl.style.setProperty('--cast-foot', (oy*100).toFixed(2) + '%');
+  /* `floor`（卡上 castShadow.floor，#top 高的比例；12-06 Ray「影子不要打到牆上 影子只能在地上」）：
+     地板線以上的影子一律裁掉。clip-path 吃的是變形前的座標 ⇒ 螢幕 y 依 scaleY 反推回元素內的 y（skewX 不動 y）。 */
+  if(opt && opt.floor!=null){
+    const H=r.height, org=oy*H, floorY=opt.floor*hr.height-(r.top-hr.top);
+    const cut=Math.max(0, org+(floorY-org)/sy);
+    castEl.style.clipPath = cut>=H ? 'inset(100% 0 0 0)' : 'inset(' + cut.toFixed(1) + 'px -200% 0 -200%)';
+  } else castEl.style.clipPath = '';
   castEl.classList.add('on');
   return true;
 }

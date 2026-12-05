@@ -27,7 +27,8 @@ import * as weapon from './weapon.js';
 import * as saint from './saint.js';
 import * as partner from './partner.js';
 import * as inspector from './inspector.js';
-import * as tutorial from './tutorial.js';   // 教學關卡（首次出陣穿插對話；暫停走 pauseForDialog）
+import * as tutorial from './tutorial.js';
+import * as coffin from './coffinseal.js';   // 棺封（守墓者・聖印失效 大絕命中蓋一整欄，12-05）   // 教學關卡（首次出陣穿插對話；暫停走 pauseForDialog）
 import { playTransition, hideHome } from './transition.js';   // 過渡禎（勝利進結算前的「驅逐完成」）＋收首頁（唯一那一支，ver -1372）
 import * as prog from '../script/progress.js';      // 持久 HP／talkOnce 打贏才記（葉節點，無循環）
 import { faceStyle } from '../script/speakers.js';  // 立繪當頭像（月彎中間的搭檔臉，ver -1036；唯一那一支）
@@ -66,12 +67,29 @@ const tutAtkDmg = dmg => (state.tutorialRun && GAME_CONFIG.tutorial && GAME_CONF
 //   結算受擊數扣除（win 內 clamp 0）。逐擊累計而非固定 -3：陣亡該段重來後
 //   若再經歷一次劇情殺，扣除量同步跟上；未演到就死則不誤扣玩家真實受擊。
 let _scriptedHits = 0;
+let _crashHit = false;   // 撞破石棺那一下（D 的後果）不是 A，不落數字盤棺封（12-06）
 let _scriptedAtk  = false;   // 現在這一擊是腳本演出（劇情殺）——不算玩家的失誤（ver -619）
 
 /* ============================================================================
  *  啟動：注入 api 與開機閒置畫面（由 main.js 調度）
  * ========================================================================== */
 export function setup(){
+  /* 棺封（12-05 Ray）：點棺＝同普攻的槍響＋子彈飛行音＋彈殼；震動走 screenShake。
+     「點棺不減 D 值」＝點棺**不重設**延時倒數，倒數照走（12-05 Ray 確認）。 */
+  coffin.setHooks({
+    onTap: el=>{ SFX.unlock(); try{ SFX.gunshot(false); }catch(_){} enemy.bulletsFlySe(); enemy.ejectShell(el); },
+    shake: screenShake,
+    quake: coffinQuake,
+    broke: dir=>{ if(!state.over && state.enemyHp>0) enemy.playClipDir(dir, 'retract'); },   // 敵窗石棺打爆 ⇒ 播 R 段
+    warmClip: dir=>enemy.warmClipDir(dir),
+    veilUp: ()=>defense.clearThreat(),   // 石棺蓋下 ⇒ 場上的攻擊圈收掉（之後延後到棺破，見 defense.scheduleAssault）
+    /* 敵窗石棺沒在時限內打爆 ⇒ 龍撞破石棺：衝撞傷害＝這隻怪的主動攻擊力（卡上 coffinVeil.crashAtk 可另寫） */
+    crash: ()=>{ if(state.over || state.enemyHp<=0) return; const cv=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).coffinVeil||{};
+                 const hit=()=>{ if(!state.over && state.enemyHp>0){ _crashHit=true; try{ enemyAttack(cv.crashAtk!=null ? cv.crashAtk : state.ASSAULT_DAMAGE, 'assault'); } finally { _crashHit=false; } } };   // 撞棺的扣血走 assault，但不算 A ⇒ 不落數字盤棺封
+                 /* 撞破石棺的演出（卡上 crashClip，12-06）：撲→咬（咬合那一格扣血）→後撤歸位；片子沒載好就直接扣 */
+                 const ms=(cv.crashClip && enemy.warmClipDir(cv.crashClip.dir)) ? enemy.playActionClip('retract', null, { clip:cv.crashClip, onHit:hit }) : 0;
+                 if(!ms) hit(); },
+  });
   // combat 把自己擁有的狀態變動原語注入下游模組，切斷反向依賴
   //   onThreatSpawned/onThreatResolved：教學「首紅點/首次防禦成功」節點通知
   //   assaultSuppressed/firstThreatPending：教學暫緩大絕（一次一顆/腳本盤）與首顆固定位
@@ -275,7 +293,7 @@ export function setup(){
   // 敵人：換敵刷血條（updateBars）等注入（Boss 亂入的 startIntruderFight 已隨挑戰撤，ver -3133）。
   /* ⚠ `screenShake` 給「降臨」的著地那一拍用（ver -640）——
      震動的實作只有 combat 這一支（鐵律 8），enemy 不自己加 class。 */
-  enemy.init({ updateBars, screenShake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
+  enemy.init({ updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
     /* ══ 放光（光砲）那一段的整套處理（ver -1449 清圈；-1666 補齊）══
        清畫面上的圈 ＋ 取消這一波還沒出的 ＋ 光退了才從頭算下一次攻擊 ——
        **三件事在 defense 那一支裡**（它才擁有 threats 與排程，鐵律 7/8），
@@ -398,6 +416,8 @@ function buildGrid(){
      —— 漏了這一句，`shardLive` 會一路累積到上限，之後就再也不噴了（而且沒有任何
      錯誤訊息）。同一支也負責把元素收回池子。 */
   clearShards();
+  if(!state.saintMode && !state.niMode) coffin.veilBreakNow();   // 12-06 Ray「換盤要碎」：上棺跟著換盤打爆（同點滿 12 下：碎片＋R 段）；聖徒化／惡夢化照舊直接收
+  coffin.clearAll(true);   // 棺封跟著盤面走：換盤／聖徒化／惡夢化一律收（true＝不掃上棺正在飛的碎片）
   const grid=$('grid'); grid.innerHTML=''; state.cells=[];
   grid.style.gridTemplateColumns=`repeat(${state.cols},1fr)`;
   grid.style.gridTemplateRows=`repeat(${state.cols},1fr)`;
@@ -615,7 +635,8 @@ export function dualShot(x, y){
   const dmg=brShotDmg();
   SFX.gunshot(true);
   hap.shot();                          // 破防窗口：**每一發**都震（ver -398，Ray 指定）
-  enemyDamage(Math.round(dmg), false, false, 'dual');   // 破防窗口的射擊（ver -423：來源別）
+  if(coffin.veilActive()) coffin.veilTapBonus(1);   // 12-06 Ray「上棺期間BR也是打在棺上 棺在BR結束前被打碎的話剩下的BR就可以打在敵身上」：一發＝點棺一下
+  else enemyDamage(Math.round(dmg), false, false, 'dual');   // 破防窗口的射擊（ver -423：來源別）
   shotHeal();                          // 回血窗（ver -965：BR 的每一發也算）
   updateStatus();
   brFollow(x, y);                      // 尼莫「彈雨風暴」：跟一槍（ver -2336）
@@ -820,9 +841,12 @@ function tap(num,cell,e){
     }
     state.critCombo++;
     const land = ()=>{
+      if(coffin.veilActive()) coffin.veilTapBonus(3);   // 12-06 Ray「點一數字等於點棺3次」：上棺在 ⇒ 這一發不打敵人（敵無敵），改算點棺 3 下
+      else {
       enemyDamage(Math.round(dmg),crit,false,'basic');   // 點擊直接扣敵血（crit=true → 敵區跳紅字「暴擊」）
       { const ex=charmSum('extraShotDmg'); if(ex) charmShot(hitDamage()*ex); }   // 掛飾 C03：每次點擊追加一發
       if(crit){ const er=charmSum('critEchoRate'); if(er && Math.random()<er) charmShot(hitDamage()*charmSum('critEchoDmg')); }   // 掛飾 C10
+      }
       shotHeal();                          // 回血窗（即死防禦免傷／生命歸還吸血，ver -965 三種射擊都算）
       state.expect++;
       tutorial.onBoardProgress(state.expect-1);   // 教學：第四回合清滿 N 格 → 劇情殺（非教學 no-op）
@@ -1479,6 +1503,9 @@ function wipeBoard(){
   SFX.heavyHit();
   setTimeout(()=>{ state.transitioning=false; goNextBoard(); }, k*40+450);
 }
+/* 點錯回血（卡上 missHeal＝每點錯一下敵回最大 HP 的比例，12-05 聖印失效 Ray「m就放R 效果是回血」「10%」）：
+   M 打到那一格一次結算，欠著的幾下累加（n 下＝n 倍）。 */
+function missHealNow(n){ const p=+(((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).missHeal)||0; if(p>0 && n>0) healEnemyPct(p*n); }
 function healEnemyPct(p){
   if(state.over || !(state.enemyHp>0) || state.enemyHp>=state.enemyMax) return;
   const add=Math.max(1, Math.round(state.enemyMax*p));
@@ -1489,6 +1516,22 @@ function healEnemyPct(p){
 /* `level`（ver -3007，Ray：「被敵船砲擊畫面要震動」）：'heavy'＝重砲 —— 幅度大、撐 0.6 秒蓋過整輪側舷齊射；
    手機震動同一刻一起放長（hap.burst）。由敵人卡的 `hitShake:{<kind>:'heavy'}` 決定（只有 enemyAttack 會傳，見 _shk）。
    ⚠ 仍是**唯一一支**畫面震動（鐵律 8）：力道是參數，不另開一支。 */
+/* 落棺震（12-05 Ray「劇烈快速震動到棺落下」→「天崩地裂」→「震動要含動作射棺全程」）。
+   mode：'clip'＝射棺動作起手（ENEMY_ATK 的 fx quake on）開始連震、'clipEnd'＝射棺結束（棺開始歸位那一格）接大餘震；
+   true／false＝棺砸下／落地（coffinseal 叫）—— 動作連震進行中就不打斷，沒有動作連震時才自己震一段；null＝清場。
+   保險：連震最長 4 秒自己收。 */
+let _quakeClip=false;
+function coffinQuake(mode){
+  const el=$('app'); if(!el) return;
+  if((mode===true || mode===false) && _quakeClip) return;
+  clearTimeout(coffinQuake._t);
+  el.classList.remove('hitshake','heavy','coffinquake','coffinquake-end'); void el.offsetWidth;
+  if(mode==='clip' || mode===true){ _quakeClip = mode==='clip'; el.classList.add('coffinquake'); hap.burst(600);
+          coffinQuake._t=setTimeout(()=>{ _quakeClip=false; el.classList.remove('coffinquake'); }, 4000); }
+  else if(mode==='clipEnd' || mode===false){ _quakeClip=false; el.classList.add('coffinquake-end'); hap.burst(500);
+          coffinQuake._t=setTimeout(()=>el.classList.remove('coffinquake-end'), 1000); }
+  else _quakeClip=false;
+}
 function screenShake(level){
   const el=$('app'); if(!el) return;
   const heavy = level==='heavy';
@@ -1605,6 +1648,7 @@ function breakCombo(){
 }
 let owedMiss=null;   // 欠著的 M（見 enemyAttack 的延時／點錯動畫那一段）；stopAll 清，另有 8 秒過期保險
 function enemyAttack(dmg, kind, saintAmt, _rainLanded){
+  coffin.veilWarm();   coffin.warm();   // 有棺封的怪：第一次挨打就預熱 27 張棺圖（冪等）
   /* ══ 遠影 D（卡上 farD，12-03 Ray 王座徘徊者空戰覺醒態）══
      延時倒數跑完 ⇒ 不當場扣血：龍振翅飛出畫面、在極遠方化成黑影帶飛機雲（state.farPhase）——
      這段期間無敵（enemyDamage 擋）、不出攻擊圈（assaultSuppressed 擋）；點對數字照常重置延時倒數。
@@ -1640,7 +1684,8 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
     const wait=enemy.venomSpit();
     if(wait>0){ setTimeout(()=>{ if(state.over) return; enemyAttack(dmg, kind, saintAmt, true); }, wait); return; }
   }
-  if(_venom){ venomBoard(); dmg=0; }   // -2541 Ray：「毒液不扣 hp」—— 懲罰就是盤面被污損；計數、震動、受擊音照走
+  if(_venom){ venomBoard(); dmg=0; }
+  if((kind==='delay'||kind==='wrong') && coffin.veilEnabled(kind)) dmg=0;   /* 12-06 Ray「上棺是不扣血的 破牆才扣 下棺只要被命中就扣血」：敵窗石棺（D／M 落棺）本身不扣血，扣血只在 crash（破牆，kind='assault'）；下棺＝A 命中照扣 */   // -2541 Ray：「毒液不扣 hp」—— 懲罰就是盤面被污損；計數、震動、受擊音照走
   if(kind==='assault' || kind==='block'){ clearVenom(); enemy.clearFeathers(); }   // -2792 Ray：羽毛「被攻擊才會被吹走」（同毒液）   // -2541 Ray：「毒液被 A 攻擊就會消失」—— 主動攻擊打到（含擋一半）那一刻盤面的毒液全清
   /* 延時／點錯的動畫（ver -2472，config.ENEMY_DELAY）：先演、劈到那一格才扣血（同上一段的延後法） */
   let _missAbsorbed=false;   // 12-03 第 2 條：這一下點錯被正在播的 A／D 吸收（不排 M）
@@ -1648,10 +1693,13 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
     /* -2496 Ray「攻擊播放時延時先到的話就消掉攻擊圈，所以不會兩動畫衝突」：有動作動畫的怪，延時先到 ⇒ 場上的攻擊圈全消
        （12-03 定為 A、D 互相取消的一半；另一半「A 先到 ⇒ D 倒數歸零」在 defense.releaseAssault） */
     if(kind==='delay' && enemy.hasActionClips()) defense.clearThreat();
+    if(kind==='delay' && !_scriptedAtk) coffin.veilArm(kind);   // 敵窗石棺：D 一出手就撤圈、停排程到棺破（12-05 Ray）
     /* ══ 欠著的 M（12-03，Ray：「A 的時候如果 M 了就會欠著 不管 M 幾次就放一次動畫 但是效果與傷害一次結算 此為通用規則」）══
        M 從觸發到真的打到那一格之間（含排在 A 後面等的那一段）再點錯 ⇒ 不另播一支，傷害與聖徒推進累加進同一筆，打到那一刻一次結算（召喚等效果也只一次）。 */
     if(owedMiss && (!enemy.missPending() || performance.now()-owedMiss.t>8000)) owedMiss=null;   // 那一支 M 已經不在了（打死／換怪＝作廢，12-03 Ray：「打死就作廢」）   // 保險：那一支被清掉（換怪／倒地）沒有叫到 onHit ⇒ 過期作廢，不讓之後的點錯永遠併進一筆不會結算的帳
     if(kind==='wrong' && owedMiss){ owedMiss.dmg+=dmg; owedMiss.saint+=(saintAmt!=null ? saintAmt : state.playerMax/SAINT_ADVANCE_DIVISOR); owedMiss.n++; return; }
+    /* 12-05 Ray「動畫播放中連續點錯就累加 不重覆播動畫」：M 已經打到、還在播（後半段）⇒ 不再排一支 M，這一下當場結算（卡上 missHeal 照算） */
+    if(kind==='wrong' && !owedMiss && enemy.missPlaying()){ enemy.boardFxNow('miss'); missHealNow(1); enemyAttack(dmg, 'wrong', saintAmt, true); return; }
     /* 12-03 Ray 過的第 2 條：A 或 D 正在播（或排著）時點錯 ⇒ 不排 M 動畫，當下結算（扣血、受擊、碎盤都現在；不跟 A／D 互相取消） */
     if(kind==='wrong' && enemy.adBusy()){ enemy.boardFxNow('miss'); _missAbsorbed=true; }
   }
@@ -1659,7 +1707,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
     if(kind==='wrong'){ owedMiss={ t:performance.now(), dmg, saint:(saintAmt!=null ? saintAmt : state.playerMax/SAINT_ADVANCE_DIVISOR), n:1 };
       enemy.boardFxNow('miss'); }   // 第 1 條：盤面效果（碎盤）在點錯當下就發生，動畫只負責演
     const hitNow = kind==='wrong'
-      ? ()=>{ const o=owedMiss; owedMiss=null; if(state.over || !o || state.enemyHp<=0) return; enemyAttack(o.dmg, 'wrong', o.n>1 ? o.saint : saintAmt, true); }
+      ? ()=>{ const o=owedMiss; owedMiss=null; if(state.over || !o || state.enemyHp<=0) return; missHealNow(o.n); enemyAttack(o.dmg, 'wrong', o.n>1 ? o.saint : saintAmt, true); }
       : ()=>{ if(state.over || state.enemyHp<=0) return; enemyAttack(dmg, kind, saintAmt, true); };
     const wait=enemy.playActionClip(kind==='wrong' ? 'miss' : 'delay', null, { onHit:hitNow, boardDone:kind==='wrong' });   // 點錯播 M（沒有 M 的怪 clipFor 會借延時那一支，ver -2524）；12-03 ADM 排隊：扣血由 enemy 在真的打到那一刻叫 hitNow
     if(wait>0) return;
@@ -1846,6 +1894,11 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   if(!_plain) enemy.showHitFx(fxKind);           // 依 kind 播放該怪對應受擊特效（'block' 讀成 'ult'）
   if(!_plain){ $('redFlash').style.opacity=.8; setTimeout(()=>$('redFlash').style.opacity=0,120); }
   screenShake(_shk);                     // 畫面震一下（ver -593，取代原本只抖敵人立繪那一版）
+  /* 棺封（卡上 coffinSeal）：A（主動攻擊圈）**命中**（不是格擋）⇒ 一具石棺蓋住一整欄。
+     12-06 Ray：「我明明設定是 A」—— 不限門檻波，半血前的一般 A 也封（門檻波本來就是 A）。 */
+  if(kind==='assault' && !_scriptedAtk && !_crashHit && state.playerHp>0) coffin.sealOnHit();
+  /* 敵窗石棺（卡上 coffinVeil，12-05 Ray）：D／M 命中 ⇒ 石棺墜下蓋住敵窗，限時連點打爆 */
+  if((kind==='delay' || kind==='wrong') && !_scriptedAtk && state.playerHp>0) coffin.veilOnHit(kind);
   if(state.playerHp<=0){ handlePlayerLethal(kind); }
 }
 /* ============================================================================
@@ -2005,6 +2058,7 @@ function parryNow(){ return shotParry && parryOpen(); }
 function shieldUp(){ return !!state.enemyHexShield && !state.shieldDown && state.enemyHp>0; }
 function enemyDamage(dmg,isCrit,silent,src){
   if(state.farPhase && src!=='dev') return;   // 遠影期間無敵（12-03 覺醒態 D）
+  if(coffin.veilActive() && src!=='dev') return;   // 12-06 Ray「上棺在敵人就不扣血」：敵窗石棺蓋著期間敵人無敵（點數字改算點棺，見 tap）
   /* 劈落（ver -1957，Ray：「普攻無效」「劈落在畫面顯示字樣跳 guard」）：普攻整發不計，
      浮一個 GUARD。⚠ 連擊／破防值／清盤照常（`tap` 那一支在這之外記帳）——
      那是「打中了但被擋下」，不是「沒點到」；破防值照累積，BR 才開得出來。 */
@@ -2852,6 +2906,7 @@ export function giveUpTimeAttack(){
 }
 
 function stopAll(){ owedMiss=null;
+  coffin.clearAll();
   document.body.classList.remove('timeattack');   // 棄權鈕：所有結束路徑的匯流點（ver -730）
   stopIntervalTimer();   // 含光圈（ver -464 修：raw clearInterval 會把 rAF 留著抱過期 deadline 繼續畫）
   clearTimeout(state.atkBuffTimer);

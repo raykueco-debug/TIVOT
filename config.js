@@ -42,6 +42,7 @@ export const HITFX = {
   claw4:  { base:'claw',   se:'em_slash', count:4 },   // 四爪（重擊）
   slash:  { base:'slash',  se:'em_slash'  },
   bite:   { base:'bite',   se:'em_slash'  },
+  gk_coffin_fly: { base:'none', se:'se_gk_coffin_fly' },   // 守墓者・聖印失效 飛棺（12-05 Ray「不要有受擊特效」→「不要模糊 用畫面震動好了」）：不放受擊圖、只放飛棺音；震動走卡上的 hitShake:'heavy'
   dragon_rush: { base:'rush', se:'se_enemy_roardeer', wipe:true, ms:2520 },   /* ms＝模糊與速度線撐多久＝吼的長度（se_enemy_roardeer 2.52 秒，ffprobe） */   // 王座徘徊者追擊型 M＝吼（ver -3162，Ray：「M不是咬 是吼」「效果是模糊速度線 會把當前盤面清空」）：模糊＋放射速度線＋龍吼（同這隻出場的吼 se_enemy_roardeer），打中把當前盤面清空
   blood:  { base:'blood',  se:'em_smack'  },
   blunt:  { base:'blunt',  se:'em_smack'  },
@@ -117,7 +118,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.05-3198';
+export const VERSION = 'ver 2026.12.06-3231';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -4655,6 +4656,7 @@ export const ASSETS = {
   enemy_gk_offset: "resources/enemy/mon_gravekeeper_offset.webp?v=46c05edc",   // 錯格重影（追擊）
   enemy_gk_many:   "resources/enemy/mon_gravekeeper_many.webp?v=e64d8c82",     // 數不清（追擊）
   enemy_gk_crypt:  "resources/enemy/mon_gravekeeper_crypt.webp?v=9b1652d7",    // 墓室胸腔（決戰）
+  enemy_gk_seal_wide: "resources/enemy/mon_gravekeeper_seal_wide.webp",   // 聖印失效 新 IAR 的生成空間（1344×768，海螺）：新待機第 0 格（12-05 Ray：「把現有的I A R接上」）
   enemy_gk_seal_down: "resources/enemy/mon_gravekeeper_seal_down.webp",  // 倒地差分：被擊退、停頓期間殘留在那一格（ver -1701，chase.downArt）
   enemy_facelessgiant: "resources/enemy/saint_gt_ci.webp?v=2c191ece",   // 連戰第二隻：巨型聖徒（GT=giant）
   enemy_trainee:  "resources/enemy/saint_tr_neutral2.webp",   // 教學專用敵：訓練用聖徒（ver -2527 換新架勢；-2520 的直立姿勢 saint_tr_neutral 那一組不用了）
@@ -5210,6 +5212,9 @@ export const ASSETS = {
   se_bulletsfly2:    "resources/audio/se/se_bulletsfly2.m4a?v=0cf50f26",
   se_bulletsfly3:    "resources/audio/se/se_bulletsfly3.m4a?v=2cb3b08e",
   se_bulletsfly4:    "resources/audio/se/se_bulletsfly4.m4a?v=22517956",
+  se_kerberos_pop:   "resources/audio/se/se_kerberos_pop.m4a",   // 槍棺撞頂音（劇情那邊走 story 的 KERB_SFX，同一支檔）；棺封落下借用（12-05 Ray：「落下用槍棺撞頂音」）
+  se_gk_coffin_fly:     "resources/audio/se/se_gk_coffin_fly.m4a",       // 守墓者飛棺：巨石片＋碎石貼耳飛過（12-05 ElevenLabs，候選在 _cand_gk_coffin/fly1~4，暫用 1）
+  se_gk_coffin_restore: "resources/audio/se/se_gk_coffin_restore.m4a",   // 守墓者收回棺（R 段棺歸位那一格；候選 restore1~4，暫用 1）
   sfx_reload:        "resources/audio/se/se_weapon_reload.m4a",
 
   // 開始遊戲 stinger（點下開始瞬間，蓋過 BGM 切歌的淡出/進入前段）
@@ -5892,6 +5897,7 @@ export const ENEMY_IDLE = {
   mon_gravekeeper_many: 'resources/enemy/anim/mon_gravekeeper_many_idle_v2/',
   mon_gravekeeper_offset: 'resources/enemy/anim/mon_gravekeeper_offset_idle_v2/',
   mon_gravekeeper_seal: 'resources/enemy/anim/mon_gravekeeper_seal_idle_v2/',
+  mon_gravekeeper_seal_wide: 'resources/enemy/anim/mon_gravekeeper_seal_wide_idle_v1/',   // 聖印失效 新待機（12-05，Ray 剪的 gk_seal_idle2_hailuo_h3_cut，26 格 loop）
   mon_grave_censer: 'resources/enemy/anim/mon_grave_censer_idle_v2/',
   mon_halo_ring: 'resources/enemy/anim/mon_halo_ring_idle_v2/',
   mon_iron_maiden: 'resources/enemy/anim/mon_iron_maiden_idle_v2/',
@@ -6029,6 +6035,7 @@ export const SHIP_TRAIL = {
 /* 空戰撞擊組（12-03 Ray）：船被撞的那一下從這四支隨機挑一支放（clipFx 的 `shipCrash`、exitDive 的 `crash`） */
 export const SHIP_CRASH_SE = ['se_ship_crash_1','se_ship_crash_2','se_ship_crash_3','se_ship_crash_4'];
 export const ENEMY_ATK = {
+  mon_gravekeeper_seal_wide: { dir:'resources/enemy/anim/mon_gravekeeper_seal_wide_atk_v3/', hit:3, retractSe:'se_gk_coffin_restore', retractAt:36, fx:[{frame:1,type:'quake',on:1},{frame:36,type:'quake',on:0}] },   /* 12-05 Ray「震動要含動作射棺全程」：起手到棺開始歸位連震，歸位那格接大餘震 */   // 聖印失效 A＋R v3（12-05 Ray「飛棺那幾F的LOOP再長一點」）：v2 的 0~14 ＋ 飛棺 5~14 再一輪 ＋ 15~50 ＝ 61 格；打到＝射棺（3）；棺開始歸位＝36（收回音）。單 A 敵：D／M 共用（v1/v2 留著沒回收）
   mon_dragon_v1_ascendant_wide: { dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_atk_v2/', inPlace:true, orbAt:20, fx:[{ frame:14, type:'enemyShake', ms:300, amp:0.006 }] },   // 王座徘徊者空戰覺醒態 A＝光點攻擊（12-03 Ray：「A用M的前段縮緊的那一段 不會馬上攻擊 會從頭上光點飛出四個光點…沒點掉那個光點就會朝玩家射出光束」）：cut_2 的收翅段 0~20 格＋倒放回中立（41 格）；收到最緊（第 orbAt=20 格）才出四顆圈、每顆由頭上光點飛過去（卡上 orbAssault，defense／enemy.orb*）；傷害在各圈落下、光點射光束那一刻   // 王座徘徊者空戰覺醒態 A（12-03，Ray 剪的 dragon_air_sky_fold_A_AB_cut_2：收翅＋外06~16 展翅，25 格）：原地播（inPlace：不走空中生物的程式劃過；Ray：「不要有撲擊」）；原片第 34 格（第 14 格）起敵人輕震、外06（第 21 格）起震更強；最後一格＝打到＋從頭部放光（holyburst，圓心＝卡上 beamFrom）
   mon_dragon_v1_flight_side: { dir:'resources/enemy/anim/mon_dragon_v1_flight_side_atk_v3/', pinBottom:true, idleNear:0.5, approachMs:600, hit:50, fx:[{ frame:50, type:'shake', level:'heavy' }, { frame:50, type:'shipCrash' }], stepSe:{ se:'se_dragon_beam', at:[30] }, topBurst:{ leadFrames:8, growMs:400, totalMs:1500, fadeMs:200, emptyMs:300, backMs:1100 }, zoomInMs:300 },   /* 白光撐 1.5 秒、光退後空畫面 0.3 秒、待機飛入（12-03 Ray）；光束音對到噴出那一格＝第 30 格（亮白面積 0.2%→8.6%；Ray：「光束音效出太慢 要對上噴出的那一f」） */   /* 12-03 Ray：換新剪的 dragon_air_front_beam_kling40_v1_cut_3（51 格，最後一格打到）；「光圈快一點」綻放 2500→1200→700→400ms、淡出 400→300→250→200ms；放大分兩段（approachShare 0.5：位移吃一半、開播頭 zoomInMs 300 吃另一半）；「攻擊發動時靠近先畫面再播」＝approachMs（260→600，Ray：「位移自然一點 不要那麼快」） */   /* 12-03 Ray：白光改用 holyburst、圓心在敵窗底緣、只蓋敵窗不遮數字盤（取代全畫面白 1 秒） */   // 王座徘徊者空戰一般態 A＝轉頭口噴光束往鏡頭掃（12-03，Ray：「一般態的A用轉頭口中噴出光束往Viewer掃射 同陸戰光束的概念 kling出」）：Ray 剪的 dragon_air_front_beam_kling40_v1_cut（49 格）；最後一格（光束蓋到 79%）＝打到＋震動，接著畫面全白 1 秒（白底下換回待機）再 0.6 秒淡出，不另做 R（Ray：「這樣就不用做r了」）。位置以 Kling 第 0 格（定稿 A）對齊遊戲裡的待機
   mon_dragon_v1_unsealed_wide: { dir:'resources/enemy/anim/mon_dragon_v1_unsealed_wide_atk_v1/', hit:14, windupSe:'se_dragon_beam', windupMs:300, fx:[{ frame:14, type:'shake' }, { frame:14, type:'drainBR', pct:100 }, { frame:35, type:'shake' }] },   // 王座徘徊者覺醒態 A＝光束橫掃（12-03，Ray：「14 跟 35 畫面要震動」「光束攻擊 傷害最高 會清空破防值」）：第 14 格打到＋震動＋破防值歸零，第 35 格再震一次；傷害＝卡上 attack（四種攻擊裡最高）
@@ -6118,6 +6125,9 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
 /* ══ 倒地（E，ver -2858，敵人線 TO_CODE：賞金獵人「E也要跑」）══ 鑰匙＝立繪檔名（同其他動畫表）。
    擊敗時（enemy.purgeEnemy，「一隻怪倒下」的唯一入口）播一次、**停在最後一格**接結算，不切回待機；有這一支就不走淨化／其他死法。 */
 export const ENEMY_DOWN = {
+  /* 守墓者・聖印失效 新 IAR（12-06 Ray：「倒地也接上」「CRITICAL也接上」）：直式的倒地／爆擊踉蹌搬進橫式生成空間（1344×768，腳底對齊待機、身高等比 ×0.491；frames 原樣、只換 box）。
+     倒地＝擊敗時播、停最後一格（取代 deathFx quake 那一下）；`crit`＝被清盤爆擊打中沒死時播一次（不當擊敗前的 pre）。 */
+  mon_gravekeeper_seal_wide: { critStagger:true, dir:'resources/enemy/anim/mon_gravekeeper_seal_wide_down_v1/', crit:{ dir:'resources/enemy/anim/mon_gravekeeper_seal_wide_crit_v1/' } },
   mon_dragon_v1_ascendant_wide: { dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_down_v1/', pinFrame:true, nearAt:0.2, nearMs:1200, nearZoom:1.12 },   // 12-04 Ray：「要貼底啊 下切線露餡了 hp見底的時候就開始貼近一點準備」⇒ pinFrame 片框貼敵窗、切邊推出去；敵血 ≤20% 起待機慢慢推到同一個框（enemy.nearTick）   // 王座徘徊者空戰覺醒態 擊墜（12-04 Ray 剪的 dragon_air_hitfall_wan_v1_cut，39 格）：受擊後仰→塌翅翻落→沉出畫面下緣→全空，停在空格接結算
   npc_guildhunter_neutral: { dir:'resources/enemy/anim/npc_guildhunter_neutral_down_v1/' },
   mon_dragon_v1_unsealed_wide: { closeAfter:1000, dir:'resources/enemy/anim/mon_dragon_v1_unsealed_wide_exit_v1/', flyOut:{ from:30, ms:778, scale:0.85, afterSe:'se_brickcrush', afterFx:[{ type:'topSmoke' }, { type:'topRubble' }] }, windupSe:'se_dragon_flapaway', fx:[{ frame:11, type:'groundDust' }, { frame:22, type:'groundDust', n:16 }] },   // 王座徘徊者覺醒態 E＝振翅飛走（12-03，Ray：「E飛走要有塵」）：兩次下拍（第 11、22 格）腳下揚塵，第 30 格起整張往上飛出畫面（12-03 Ray：「戰敗飛走位移慢 30%」340→486ms＝速度 ×0.7；同日「位移再慢 50%」486→972ms、「再快 25%」972→778ms；「上方煙之外還要落碎石」＝afterFx 加 topRubble；「飛出畫面後放碎瓦音 上方特效煙」）
@@ -6156,6 +6166,7 @@ export const ENEMY_DODGE = {
 /* ══ 點錯（M）的動作（ver -2524，Ray 的 IADMR：A 攻擊／D 延時／M 點錯）══ 沒寫的怪點錯照舊播 ENEMY_DELAY 那一支。
    鑰匙同 ENEMY_ATK（立繪檔名）。 */
 export const ENEMY_MISS = {
+  mon_gravekeeper_seal_wide: { dir:'resources/enemy/anim/mon_gravekeeper_seal_wide_r_v1/', hit:12, windupSe:'se_gk_coffin_restore' },   /* 12-05 Ray「m就放R 效果是回血」「10%」：點錯＝只放 R 段（atk_v3 第 36~60 格，石棺歸位），第 12 格（棺歸位）結算＋敵回血（卡上 missHeal）；播放中連點錯累加不重播；不蓋敵窗棺 */
   mon_dragon_v1_ascendant_wide: { dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_atk_v1/', hit:24, fx:[{ frame:14, type:'enemyShake', ms:300, amp:0.006 }, { frame:21, type:'enemyShake', ms:600, amp:0.02 }, { frame:24, type:'holyburst', growMs:900, fadeMs:300 }, { frame:24, type:'boardBlank', delayMs:1200, ms:3000 }] },   /* 12-03 Ray：「m的光遮太久了」放光 2.9 秒→1.2 秒（綻放 900＋淡出 300）；「數字恢復要在光退去以後 淡入恢復」＝光退完（1.2 秒）才開始、3 秒內逐個淡入 */   // 王座徘徊者空戰覺醒態 M＝放光（12-03 Ray：「放光是m」「放光攻擊加入效果 數字面板數字全消失 然後在三秒內逐個隨機恢復」）：Ray 剪的 cut_2（收翅＋外06~16 展翅，25 格）；第 14 格起敵人輕震、第 21 格起強震；最後一格從頭部放光＋數字盤全消失、3 秒內逐個隨機恢復
   mon_dragon_v1_flight_side: { dir:'resources/enemy/anim/mon_dragon_v1_flight_side_miss_v1/', exitDive:{ scale:2.4, ramMs:250, gapMs:300, backMs:1100, fx:'blunt', crash:true, sweepImgs:['enemy_bl_dragon_front_top1','enemy_bl_dragon_front_top2'], sweepSe:'se_enemy_roardeer', sweepMs:500, swapMs:60, sweepSize:2.6 } },   /* 12-03 Ray：衝撞改成俯視圖兩張輪播、隨機角度劃過（劃到一半＝打到）；「top down放大2倍」sweepSize 1.3→2.6 */   // 王座徘徊者空戰一般態 M（12-03，Ray：「一般態的M用dragon_air_front_dive_A_AB_cut 播放同時放大並往左下角位移出畫面 然後用畫面外的衝撞攻擊」）：16 格俯衝邊播邊放大滑出左下；播完 250ms 畫面外撞上來（重震＋鈍擊，打到＝這一刻），再從右側飛回待機。box 對齊遊戲裡的待機（比定稿小 0.79）
   mon_dragon_v1_unsealed_wide: { dir:'resources/enemy/anim/mon_dragon_v1_unsealed_wide_miss_v1/', hit:22, windupSe:'se_dragon_flapgust', fx:[{ frame:8, type:'dustRush' }, { frame:8, type:'rubble' }, { frame:18, type:'dustRush' }, { frame:18, type:'rubble' }, { frame:22, type:'dustRush', n:36, streaks:24 }, { frame:22, type:'rubble' }, { frame:22, type:'shake' }, { frame:22, type:'shatterHalf' }] },   // 王座徘徊者覺醒態 M＝振翅暴風（12-03，Ray：「M加入風暴與碎石朝viewer襲來 並隨機碎掉盤面上一半格子」）：三次拍翅各噴一把碎石＋一陣襲向鏡頭的煙塵（dustRush；12-03 Ray：「振翅應該要風暴特效 現在怎麼是霧」⇒ 拿掉 smokeBurst），第 22 格（最後一拍到底）打到＋震動＋隨機碎掉一半格子
@@ -6196,6 +6207,9 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_flap_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:48, type:'rubble', se:'se_rockimpact' }] },   // M＝大力振翅（81 格），下拍到底噴瓦礫（ver -2525）
 };
 export const ENEMY_DELAY = {
+  /* 守墓者・聖印失效 D（12-06 Ray：「向上噴棺不好畫 讓海螺給他振翅往上衝出畫面」「gk_seal_Dfly_hailuo_v1_cut 交件 48格開始揚塵」）：
+     海螺 124 格 Ray 剪 27 格；第 13 格（原片第 48 格）起揚塵；第 20 格龍已出畫面＝打到（敵窗石棺從上方砸下）。 */
+  mon_gravekeeper_seal_wide: { dir:'resources/enemy/anim/mon_gravekeeper_seal_wide_delay_v1/', hit:14, windupSe:'se_dragon_flapaway', fx:[{frame:13,type:'groundDust',n:26,ms:1500},{frame:16,type:'groundDust',n:18,ms:1400},{frame:19,type:'groundDust',n:12,ms:1300}] },   /* 12-06 Ray「飛上去以後1秒才掉棺」hit 20→14（棺 0.58s 起掉、龍飛出那一刻落地）；「飛要有振翅音」windupSe 借王座徘徊者的振翅飛走 */
   mon_dragon_v1_flight_side: { dir:'resources/enemy/anim/mon_dragon_v1_flight_side_delay_v1/', pinBottom:true, approachMs:600, zoomInMs:300, windupSe:'se_dragon_flapgust', hit:28, fx:[{ frame:28, type:'shake', level:'heavy' }, { frame:28, type:'shipCrash' }], flyBack:{ ms:1100 } },   // 王座徘徊者空戰一般態 D（12-03，Ray：「一般態的D用轉身近距劃過viewer眼前 kling出」）：Ray 剪的 dragon_air_front_swoop_kling40_v1_cut（45 格，從原片第 28 格起）；第 28 格＝最貼近鏡頭（佔畫面 99%）＝打到＋震動；片尾龍已飛出畫面 ⇒ 從右側飛回待機。位置以 Kling 第 0 格（定稿 A）對齊遊戲裡的待機
   mon_dragon_v1_shackled: { dir:'resources/enemy/anim/mon_dragon_v1_shackled_delay_v1/', hit:3, windupSe:'se_dragon_tailswipe' },
   mon_dragon_v1_unsealed_wide: { dir:'resources/enemy/anim/mon_dragon_v1_unsealed_wide_delay_v1/', hit:8, fx:[{ frame:8, type:'shake', wipe:true }, { frame:8, type:'dust', n:3 }] },   // 王座徘徊者覺醒態 D＝強透視下砸爪擊（12-03，Ray：「搭配震動與煙塵 還有格子全清」）：第 8 格砸到底＝打到＋震動＋煙塵＋震掉整盤   // 王座徘徊者追擊型 D＝甩尾（12-02 ver -3168，Ray：「dragon_chase_kling40_tail_cut D接上」）：Kling 4.0 首尾 A，Ray 剪 21 格；第 3 格尾巴橫掃滿畫面＝打到；首尾都是 A，不另做 R

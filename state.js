@@ -121,6 +121,7 @@ export const state = {
   /* ── 3.4 武器/雙槍（擁有者：weapon） ─────────────────────────── */
   /* ── 這一隻怪的「打起來的手感」（ver -423 的敵人卡；擁有者：enemy）──
      ⚠ 每次 `setEnemy` 都要重寫，沒寫的回預設 —— 連戰換敵也會走那一支。 */
+  coffinVeilUp: false,     // 敵窗石棺蓋著（12-05；擁有者 coffinseal；defense.scheduleAssault 讀它＝攻擊圈延後）
   enemyHealOnFault: 0,     // 玩家失誤／受擊時敵人回血的比例（ver -1858，羅賽爾「慈愛殘像」；擁有者 enemy）
   enemyGanymede: 0,        // 主武器（普攻）的增減傷（ver -949，取代 resist/weak）
   enemyParry: 0,           // 劈落機率（ver -2043：0~1；米夏＝1、帝都教廷衛士＝0.5）。原本是布林：       // 劈落：普攻（basic）整發無效、改演刀光擋彈（ver -1957，米夏；卡上 `parryBasic:1`）

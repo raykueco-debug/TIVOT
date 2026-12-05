@@ -303,7 +303,8 @@ function playBuffer(c, buf, vol, voice, handle, src){
          ⚠ 只在 `loop` 那一條做：一次性音效的頭尾靜音是它自己的節奏。 */
       try{ const r=loopRange(buf); if(r){ s.loopStart=r[0]; s.loopEnd=r[1]; } }catch(_){}
     }
-    s.start();
+    if(handle && handle.offset) s.start(0, Math.min(handle.offset, Math.max(0,(buf.duration||0)-0.01)));   // 從中段起播（12-05 棺封：撞擊峰值對齊落地）
+    else s.start();
     /* 閒置休眠的記帳（ver -1817）：這一支響多久就忙多久；循環的另外計數，停了才放。 */
     if(s.loop){ _idleLoops++; s.addEventListener('ended', ()=>{ _idleLoops=Math.max(0,_idleLoops-1); idleBusy(0); }); }
     else idleBusy((buf.duration||0)*1000);
@@ -776,6 +777,8 @@ export const SFX = {
 
   // 播放音檔（src＝已解析路徑）。每次 new source → 可自由重疊、不限制、不打斷前一個。
   play(src, vol){ playSrc(src, vol); },
+  /* 從 offset 秒起播一次（12-05 棺封：se_kerberos_pop 的撞擊峰值在 1.0 秒，落地那一刻從 0.9 秒起播）。 */
+  playFrom(src, vol, offset){ playSrc(src, vol, false, { offset }); },
   /* 變調播一次（rate＞1 高、＜1 低；ver -2453）。 */
   playRate(src, vol, rate){ playSrc(src, vol, false, { rate }); },
   /* 變調＋失真播一次（ver -2765，Ray：心魘的 warpmagig「pitch 壓低一點帶點扭曲」）：

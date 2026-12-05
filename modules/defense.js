@@ -109,6 +109,7 @@ export function scheduleAssault(firstDelayMs){
   state.assaultTimer=setTimeout(()=>{
     // overkill/演出/轉場期間不生成；聖徒化期間照常出攻擊點
     if(state.over||state.enemyHp<=0||state.cutinPlaying||state.transitioning){ scheduleAssault(200); return; }
+    if(state.coffinVeilUp){ scheduleAssault(300); return; }   // 敵窗石棺蓋著（12-05 Ray：「上棺蓋下時不跑攻擊圈 但是 D 值照跑」）＝攻擊圈延後；延時倒數不受影響
     // 教學：暫緩大絕的情境統一問 tutorial.assaultSuppressed（首回合純清盤／劇情殺盤／
     //   場上已有紅點＝一次只出一顆），經 combat 注入轉交
     if(api.assaultSuppressed && api.assaultSuppressed()){ scheduleAssault(250); return; }

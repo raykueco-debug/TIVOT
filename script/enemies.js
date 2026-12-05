@@ -2941,6 +2941,7 @@ export const ENEMIES = {
          `se_enemy_roardeer`（四張龍卡都指它）。要換那一支得先登記，不然是靜靜不播。 */
     gk_seal: {
       name:'守墓者',
+      castShadow:{ floor:0.6 },   // 12-06 Ray「影子不要打到牆上 影子只能在地上」：#top 高 60% 以上（牆）不畫影子
       story:1, counterStagger:1, boss:0,
       Ganymede:0,
       weaponMod:{ '重機槍':[0,0.3], '霰彈槍':[0.3,0], '萊福槍':[1,0] },
@@ -2948,6 +2949,9 @@ export const ENEMIES = {
       ult:{ on:1, hp:50, count:4, atk:25, gap:1, cd:4 },
       assaultEvery:[2,4],   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       assault:{ count:1, gap:0.35 },
+      coffinSeal:{ taps:5 },
+      missHeal:0.10,   // 點錯一下＝敵回最大 HP 10%（12-05 Ray；M 打到那一格結算，連點錯累加）
+      coffinVeil:{ taps:12, sec:3, on:['delay'], rClip:'resources/enemy/anim/mon_gravekeeper_seal_wide_r_v1/', crashClip:{ dir:'resources/enemy/anim/mon_gravekeeper_seal_wide_crash_v3/', hit:6, fx:[{frame:33,type:'shake',level:'heavy'},{frame:33,type:'groundDust'}] } },   /* crashClip（12-06 Ray：「撞破棺跟撞完後撤接上」「R落地時要震動跟煙塵」「破牆用這個 gk_seal_bite_hailuo_v1_cut_dp_cut」）：破牆 10 格（第 6 格咬合＝扣血；D 飛出畫面後直接從鏡頭前衝進來，不接撲擊起手）＋後撤 31（第 33 格落地＝重震＋揚塵）。v1（撲 17＋咬 19＋後撤）留著 */   // 敵窗石棺（12-05 Ray）：D 命中（M 改放 R＋回血 10%，見 config ENEMY_MISS） ⇒ 石棺墜下蓋敵窗，3 秒內連點 12 下打爆；沒打爆＝龍撞破石棺（衝撞傷害＝attack）   // 棺封（12-05 Ray）：大絕命中 ⇒ 石棺蓋一整欄、點 5 下打碎、點棺不扣 D（modules/coffinseal.js）
       kind:'multi',
       /* ⚠⚠⚠ **每一次守墓者戰都要有降臨特效**（ver -1615，Ray 指定）。
          `kind:'multi'` 本來兩張表都不進（不降臨也不淨化）—— 這一格只把**降臨**
@@ -2968,9 +2972,9 @@ export const ENEMIES = {
       atype:'S',
       stageScale:1,
       stack:1,
-      image:'enemy_gk_seal',
+      image:'enemy_gk_seal_wide',   // 12-05 換新 IAR（海螺 1344×768）；舊直式 enemy_gk_seal 留著（追擊／倒地差分還在用）
       bg:'tomb_rotunda',
-      fit:{ mode:'contain', pos:'center bottom', scale:1.65, shiftY:0.22 },   // 巨大感：放大、超出畫面也無妨，頭留在畫面內（ver -1700／-1702）
+      fit:{ mode:'contain', pos:'center bottom', scale:2.2, shiftY:-0.5 },   // 12-05 新 IAR 寬畫布（1344×768，主體約佔中間四成寬）（舊直式那組是 scale:1.65, shiftY:0.22）
       hp:270,   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       attack:17,   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       atkInterval:null,
@@ -2988,7 +2992,8 @@ export const ENEMIES = {
       entranceBlast:true,
       special:[],
       boardGrids:[9,9,9,16,16],   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
-      hitFx:{ delay:'blood', wrong:'slash', assault:'bite' },
+      hitFx:{ delay:'gk_coffin_fly', wrong:'gk_coffin_fly', assault:'gk_coffin_fly', ult:'gk_coffin_fly' },   // 12-05 Ray「不要有受擊特效」「不要模糊 用畫面震動好了」：單 A 敵，四種都是飛棺那一支 ⇒ 只放飛棺音
+      // 震動：射棺動作全程連震（ENEMY_ATK 的 fx quake，12-05）；不再另寫 hitShake —— 命中那一記 heavy 會蓋掉連震
       loot:[],
     },
     /* ⚠ 以下三張與 `gk_seal` **只差 `image`**（與決戰那一張的 `bg`）——

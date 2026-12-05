@@ -253,3 +253,95 @@ Ray：「可交件 colossus_A_AB_cut／saint_inspector_A_AB_cut／stag_rot_A_AB_
   · **傷害是這隻怪四種攻擊裡最高的**（高於 D 下砸爪擊、M 振翅暴風；實際數字程式端照敵人卡定）。
   · **打到時清空玩家的破防值**（`energy` 歸零）。打到格＝第 14 格（Ray 指定震動的第一格；若要兩段傷害，35 再判一次，待 Ray 定）。
 - **王座徘徊者陸戰覺醒態 E（振翅飛走 `mon_dragon_v1_unsealed_wide_exit_v1`）程式效果**（12-03，Ray：「E飛走要有塵」）：起飛振翅那幾格起、**地面揚塵**（腳下往兩側噴開、往鏡頭飄），飛出畫面後漸散。
+
+- **守墓者・聖印失效 清盤爆擊受擊＝往前撲踉蹌＝`mon_gravekeeper_seal_crit_v1`**（12-05，Ray：「gk_seal_stgAD_join_cut 被critical hit時播」）：GPT 四宮格（1 撲出→2 前撲到底→3 收回→4 站穩歸位）→ Wan 三段 1→2→3→4 首尾相接（同一生成空間、接縫去重、無淡化），Ray 剪 19 格、24fps、`loop:false`、不停格。
+  · 鑰匙＝`mon_gravekeeper_seal`（立繪 `enemy_gk_seal`＝`mon_gravekeeper_seal.webp`，1024×1536）；待機＝`mon_gravekeeper_seal_idle_v2/`。
+  · 位置以**最後一格**對齊立繪（第 4 格＝站穩歸位，已照 A 的高度與腳底對過）⇒ 播完切回待機不跳位；第 0 格是撲出的瞬間（非中立，被爆擊打到本來就是一下切換）。box `[-5,144,1005,1289]`，左緣出畫布 5px 是正常的。
+  · **什麼時候播**：被清盤爆擊（PERFECT CRITICAL）打中而**沒死**時播一次，播完回待機。機制同王座徘徊者 ver -3175 的 `critStagger`（`combat` 子彈時間 → `enemy.playCritStagger`）——但那條路讀的是 `ENEMY_DOWN.<鑰匙>.pre`，守墓者沒有倒地片，請程式端擇一：給 `ENEMY_DOWN.mon_gravekeeper_seal` 只掛 `{ critStagger:true, pre:{ dir:'resources/enemy/anim/mon_gravekeeper_seal_crit_v1/' } }`（不改倒地流程），或讓 `playCritStagger` 也讀一個獨立的爆擊片欄位。⚠ 用到這隻的戰鬥：`dm_watchE`、`tomb_gk1`、`tomb_gk2`、`tomb_low_ni`（都是 `gk_seal`）。
+  · 鐵律 13：只由這幾場戰鬥載，不進開機批次。
+
+- **守墓者・聖印失效 擊退＝受擊→倒地＝`mon_gravekeeper_seal_down_v1`**（12-05，Ray：「聖印・受擊→倒地（舊 B，Ray 剪）」「可交」）：Wan 受擊（舊 B）→倒地 49 格，Ray 剪 18 格（kept `[0,5,6,7,10,12,13,14,20,21,27,28,34,40,41,45,47,48]`）、24fps、`loop:false`、不停格。
+  · 鑰匙＝`mon_gravekeeper_seal`。位置以**最後一格**對齊倒地差分 `mon_gravekeeper_seal_down.webp`（`enemy_gk_seal_down`，ver -1701 `chase.downArt`）—— 兩者同一張圖、外框誤差 1px ⇒ **播完直接換成那張倒地靜圖不會跳**。box `[106,614,865,829]`（立繪畫布 1024×1536）。
+  · **什麼時候播**：被擊退的那一刻（現在是直接切到 `downArt` 那一格）—— 先播這 18 格，播完停在 `downArt`，之後照舊。
+  · ⚠ 第 0 格是受擊姿勢（非中立），而且因 Wan 首尾各自縮放，大小約是立繪比例的 77%：從待機切進來會有一下縮小。Ray 若要修，美術端可以把逐格縮放烘進片子（首格放大 1.29 倍漸變到末格 1.0），box 不變。
+
+- **守墓者・聖印失效 待機換 `mon_gravekeeper_seal_idle_v3`**（12-05，Ray：「gk_seal_idle_kling40_cut」）：Kling 4.0 首尾同一張 A 的待機 121 格，Ray 剪 36 格（每 7 格取 2~3 格，不停格）、24fps、`loop:true`；原片碰邊 0 格，循環接縫（末格→首格）的差異比片中相鄰格還小。
+  · 位置以第 0 格（＝立繪 A）對齊 `mon_gravekeeper_seal.webp`，box `[36,175,919,1181]`。
+  · 接法：`ENEMY_IDLE.mon_gravekeeper_seal` 由 `mon_gravekeeper_seal_idle_v2/`（12 格 4fps）改指 `mon_gravekeeper_seal_idle_v3/`。v2 留著別刪（另外兩態還是 v2 那一套）。
+
+- **守墓者・聖印失效 大絕（飛棺）的命中效果＝棺封一排**（12-05，Ray 原話：「攻擊命中會被棺直著擋掉一排數字，要點五次才會打碎露出下面的數字，點棺不扣D」）：✔ **ver -3200 已由敵人動畫副理自己實作**（Ray 12-05：「陸戰敵的事都歸你管」）——`modules/coffinseal.js`（卡上 `coffinSeal:{ taps:5 }`），combat 在門檻波**命中**時叫 `sealOnHit()`。
+  · 12-05 Ray 追加並已做：落下用槍棺撞頂音（`se_kerberos_pop`，峰值 1 秒處對落地）＋揚塵＋重震；被遮的格子整格藏起來（不亮提示框）；點棺＝槍響＋子彈飛行音＋彈殼、重設延時；第 5 下爆碎（36 塊碎片＋碎屑＋揚塵＋重震）＋碎瓦音（`se_brickcrush`）。
+- **守墓者・聖印失效 新 IAR（ver -3200 已接）**（12-05 Ray：「把現有的I A R接上」）：海螺 1344×768 生成空間，卡 `gk_seal` 的 `image` 改指新寬版立繪 `enemy_gk_seal_wide`（＝新待機第 0 格），`fit` scale 2.2／shiftY −0.5。
+  · I＝`mon_gravekeeper_seal_wide_idle_v1/`（Ray 剪的 `gk_seal_idle2_hailuo_h3_cut`，26 格 loop）
+  · A＋R＝`mon_gravekeeper_seal_wide_atk_v1/`（射棺 `gk_seal_ult_lidshot_hailuo_h3_cut` 18 格＋飛棺齊射 `gk_seal_lidvolley_wan_cut` 12 格（Wan 480×272 放大 2.8 倍）＋收回 `gk_seal_lidR_hailuo_h3_bk_cut` 36 格＝66 格），`hit:29`（齊射最後一格）；單 A 敵，D／M 共用。
+  · ⚠ 舊直式那幾支（`idle_v3`／`crit_v1`／`down_v1`，1024×1536 空間）跟新寬版不在同一個生成空間，**沒有接**；追擊的倒地差分照舊用直式。
+  · 命中 ⇒ 一具棺**直立**蓋在盤面上，擋住**一排**數字。
+    ✔ 「直著擋掉一排」＝棺直放、蓋住**一整欄**（column）—— 12-05 Ray 已確認（「對，一整欄」）。
+  · 那具棺要**點 5 次**才碎，碎了露出底下的數字，才能照順序點。
+  · **點棺不扣 D**：點棺不算延時（D）。點棺算不算點錯（M）沒講，預設也不算。
+  · **素材已交件（12-05）**：`resources/fx/gk_coffin/`，27 張 webp，全部同一個畫布 260×455、真 alpha、棺在畫布正中（各張外框位置一致，換張不會跳）。
+    - 完整的棺：`gk_coffin_intact_1~3.webp`（三張幾乎一樣，挑一張或隨機都行）
+    - 裂痕 6 組 × 4 階：`gk_coffin_s{組 1~6}_{階 1~4}.webp`（Ray：「每點一次會增加裂痕」「裂痕用組」）
+  · **點擊對應**：棺出現＝intact；第 1~4 下＝那一組的階 1~4（一具棺開場時**隨機挑一組**，之後四下都用同一組，不要跨組混）；**第 5 下＝打碎**。
+  · ⚠⚠ **打碎由程式演，美術不交碎裂格**（12-05，Ray 定案）：第 5 下把當下那張（階 4）切成十幾塊不規則碎片，飛散、旋轉、下落、淡出，加一小團灰塵粒子，同時露出底下的數字。每次碎法都不一樣，碎塊與裂痕狀態也自然接得上。
+  · 貼片是直式（約 1:1.75）：蓋一整條直排時照盤面那一排的高度拉伸或縮放，由程式決定。
+  · 來源九宮格（不要讀，只是存檔）：`resources/enemy/_neutral_refs/tomb_kf/coffin_fx/gk_coffin_bc1_crack1~3.png`。
+
+
+### 守墓者・聖印失效 —— ver -3201（12-05，已實裝）
+- A＋R 換成 `gk_seal_ult_lid_joinK_cut`（51 格）→ `mon_gravekeeper_seal_wide_atk_v2`（前 15 格 480×272 放大 ×2.8 貼頂）；`hit:3`＝射棺那一格。v1 留著未回收。
+- 一射棺就蓋：命中那一刻直接由上砸下（260ms），撞頂音用 `SFX.playFrom` 從 0.74 秒起播，峰值對齊落地。
+- 三欄都可蓋（拿掉「留一欄」）。
+- 碎片有厚度：每片＝3D 容器疊 6 層、後層壓暗、翻轉時露斷面（`SLAB`）。
+
+### 守墓者・聖印失效 gk_seal — ver -3202～-3210（12-05，陸戰副理自接）
+- -3202～-3207：棺碎片改 canvas 3D 三角柱（`coffinseal.shards3d`）、碎片縮小減量加快、待機殘留靜圖修（`enemy.idleTok`）、
+  11LAB 飛棺音 `se_gk_coffin_fly`／歸位音 `se_gk_coffin_restore`（候選在 `resources/audio/se/_cand_gk_coffin/`，暫用 #1）、
+  攻擊段改 `mon_gravekeeper_seal_wide_atk_v3`（飛棺 LOOP 加長）、`audio.SFX.playFrom`。
+- -3208：Ray「不要模糊 用畫面震動好了」→ HITFX `gk_coffin_fly` 改 `base:'none'`（只放飛棺音），卡上 `hitShake` 四種都 heavy。
+- -3209：Ray 確認「點棺不減 D 值」＝點棺不重設延時倒數（combat `coffin.setHooks.onTap` 拿掉 `resetIntervalDeadline`）。
+- -3210：Ray「畫面要劇烈快速震動到棺落下」→ 命中起 `#app.coffinquake`（60ms 一循環、±16px）連震，棺落地（DROP_MS 260）收掉接 heavy。
+- -3211：Ray「要天崩地裂那種震動」→ 連震改成 ±42px、旋轉 ±2.2°、放大 1.12；落地改接 0.95 秒由大到小的大餘震（`#app.coffinquake-end`，取代一般 heavy）。
+- -3212/-3213：Ray「震動要含動作射棺全程」→ ENEMY_ATK 加 `fx:[{frame:1,type:'quake',on:1},{frame:36,type:'quake',on:0}]`（新 fx 類 `quake`，enemy.clipFx → combat.coffinQuake）；
+  起手第 1 格連震到棺開始歸位（36）接大餘震；卡上 `hitShake` 拿掉（命中那記 heavy 會蓋掉連震）。⚠ fx 的 frame 0 不會觸發（step 先 i++），起手要寫 1。
+- -3214：Ray「點錯會有石棺由上往下墜下遮住敵窗…三秒內快速點爆…裂痕程式跑」「這是 D 觸發動作」「沒點爆＝龍撞破石棺衝撞傷害」→
+  `coffinseal.veilOnHit`（卡上 `coffinVeil:{taps:12, sec:3, on:['delay','wrong']}`）：#top 內 z5（血條／HUD／紅點／角落鈕在上）、cover 鋪滿、
+  每點一下畫彈孔＋隨機裂痕（粗細長短、分岔）、打爆走 shards3d、超時 hooks.crash → enemyAttack(attack,'assault')。
+  素材 `resources/fx/gk_veil/gk_veil_1~9.webp` 是 **GPT 九宮格 v2 的暫切**（GPT 兩次都回白底 RGB；本機用外框多邊形摳的，只供測試，定案後要 GPT 真 alpha 重出）。
+  待辦：D 動作片（仰天射棺 KF `_cand/gk_seal_D_kf_up_v2.png` → Ray 確認 → 海螺）、龍撞破石棺的演出（也是海螺）。
+
+### 聖印失效（gk_seal）-3215～-3219（12-05，陸戰副理自接）
+- -3215 數字盤棺封改用程式彈孔＋隨機裂痕（同敵窗棺的 shotOn），拿掉裂痕貼圖。
+- -3216 敵窗石棺完全蓋住敵窗（HUD／血條／紅點／角落鈕在上）。
+- -3217 敵窗棺打爆那一瞬間播 R 段（`mon_gravekeeper_seal_wide_r_v1`＝atk_v3 第 36~60 格，不含射棺）。
+- -3218 敵窗棺四邊各多出 12%（Ray：「震動會漏邊」，#top 裁掉多的）；**只剩 D 會蓋棺**（`coffinVeil.on:['delay']`）。
+  M（點錯）改成 `ENEMY_MISS` 放 R 段、第 12 格結算＋敵回血（卡上 `missHeal:0.10`）。
+- -3219 M 播放中再點錯不重播：打到前＝併進同一筆（n 下回 n×10%）；打到後還在播＝當場結算＋回 10%（`enemy.missPlaying`，通用）。
+  敵窗棺蓋著時攻擊圈延後（`state.coffinVeilUp`，defense.scheduleAssault 讀；蓋下那一刻清掉場上的圈）；D 倒數照走、點棺不重設。
+- -3220 Ray「上棺出的時候攻擊圈就要撤了」：D 一觸發就 `coffin.veilArm`（撤圈＋state.coffinVeilUp），棺沒蓋成由 veilOnHit 早退／8 秒保險收旗。
+- -3222（12-06，Ray：「為什麼是大絕？我明明設定是 A」）：數字盤棺封改成 **A（主動攻擊圈）命中就封**，不再限門檻波（半血）大絕；`combat.enemyAttack` 拿掉 `fxKind==='ult'` 條件。
+- -3223/-3224（12-06，Ray：「撞破棺跟撞完後撤接上」「gk_seal_biteR_hailuo_v1_cut 交件」「倒地也接上」「CRITICAL也接上」「R落地時要震動跟煙塵」）：
+  · **撞破石棺** `mon_gravekeeper_seal_wide_crash_v1`（67 格 1344×768、24fps）＝撲 `gk_seal_lunge_wan17` 17 格（960×544 ×1.41 置中裁回）＋咬 `gk_seal_bite_hailuo_v1_cut` 19 格（去紫／alpha 版；第 6、7 格嘴裡那兩格是不透明底，原樣）＋後撤 `gk_seal_biteR_hailuo_v1_cut` 31 格。卡上 `coffinVeil.crashClip`：`hit:27`（咬合＝扣血）、第 59 格落地＝`shake heavy`＋`groundDust`。combat 的 `crash` hook 播它、onHit 扣血；撞棺扣血不落數字盤棺封（`_crashHit`）。
+  · **倒地／爆擊**：直式 `crit_v1`／`down_v1` 原格複製成 `mon_gravekeeper_seal_wide_crit_v1`／`_wide_down_v1`，只換 box（腳底對齊待機、身高等比 ×0.491）。`ENEMY_DOWN.mon_gravekeeper_seal_wide`（`critStagger:true`、`crit:{dir}`）；`enemy.playCritStagger` 改讀 `crit || pre`。⚠ 直式與橫式不是同一張圖，切進來會跳一下（Ray 指定照接）。
+  · D 改案（12-06 Ray：「向上噴棺不好畫 讓海螺給他振翅往上衝出畫面」）：海螺首幀＝`in_gk/kling_crash/start_idle0.png`，生成中。
+- -3225（12-06，Ray：「gk_seal_Dfly_hailuo_v1_cut 交件 48格開始揚塵」）：D＝振翅往上衝出畫面 `mon_gravekeeper_seal_wide_delay_v1`（Ray 剪 27 格、24fps、1344×768）。`ENEMY_DELAY.mon_gravekeeper_seal_wide`：`hit:20`（龍出畫面＝敵窗石棺砸下）、第 13 格（原片 48）起揚塵（13／16／19 三波 groundDust）。⚠ 片子停在空畫面，石棺打爆後接 R、沒打爆接撞棺片（撲擊起手），龍從那裡回到畫面。
+- -3226（12-06，Ray：「破牆用這個 gk_seal_bite_hailuo_v1_cut_dp_cut」）：撞破石棺改 `mon_gravekeeper_seal_wide_crash_v2`＝Ray 剪的破牆 10 格＋後撤 31 格＝41 格；`hit:6`（咬合）、第 33 格落地重震＋揚塵。拿掉撲擊起手（D 已飛出畫面，龍直接從鏡頭前衝進來）。v1 留著沒回收。
+
+## -3227 守墓者・聖印失效（12-06 Ray 四點）
+- 「倒地大小沒對上」：`mon_gravekeeper_seal_wide_down_v1/anim.json` box 改 [382,117,621,594]（照直式版倒地寬≈待機寬×0.95 重排，原本照身高對齊縮成 2/3 寬）。
+- 「前撲沒去背」：海螺原片咬下段綠幕漸變成黑底 ⇒ crash_v2 第 3~9 格不透明。用 `tools/si_matting.py` 摳那 7 格另存 `mon_gravekeeper_seal_wide_crash_v3/`（其餘格同 v2）；`gk_seal.coffinVeil.crashClip.dir` 改指 v3。v2 留著沒回收。
+- 「飛上去以後1秒才掉棺」：ENEMY_DELAY hit 20→14（實測棺 0.61s 出現，原 0.84s＋墜落 0.26s）。
+- 「飛要有振翅音」：ENEMY_DELAY 加 windupSe:'se_dragon_flapaway'（借王座徘徊者振翅飛走）。
+
+## -3228～-3229 守墓者・聖印失效（12-06 Ray）
+- 「上棺是不扣血的 破牆才扣 下棺只要被命中就扣血」：combat.enemyAttack —— D／M 若會落敵窗石棺（coffin.veilEnabled）⇒ dmg=0；扣血只在 crash（kind 'assault'）。實測落棺 100→100、破牆 100→83。
+- 「上棺把數字盤清掉也會碎」：buildGrid 的 coffin.clearAll(keepVeil) —— 換盤不收上棺（聖徒化／惡夢化才收）；只剩點 12 下（3 秒內）打爆或時間到撞破。
+- 「影子不要打到牆上 影子只能在地上」：groundShadow.castOnFrame 吃卡上 castShadow.floor（#top 高比例）⇒ 地板線以上 clip-path 裁掉；gk_seal 設 floor:0.6。飛走時影子逐格被裁到全無。
+
+## -3230～-3231 上棺規則（12-06 Ray 連續指示，取代 -3229 的「換盤不收」）
+- 「換盤要碎」：buildGrid ⇒ coffin.veilBreakNow()（照打爆演：碎片＋R 段）；聖徒化／惡夢化照舊直接收。
+- 「點一數字等於點棺3次」：tap 點對 ⇒ 上棺在就 coffin.veilTapBonus(3)，不打敵（12 下 ＝ 點對 4 格）。
+- 「上棺在敵人就不扣血」：enemyDamage 開頭 coffin.veilActive() ⇒ return（同 farPhase）。
+- 「上棺期間BR也是打在棺上…打碎後剩下的BR打在敵身上」：dualShot 上棺在 ⇒ veilTapBonus(1)，否則照常扣敵血。
+- 「回復特效的圖層不要高過上棺」：.fx-heal-col／ring／p z 9/10 → 4（上棺 5）。
+- 背景切地：已轉背景副理（每張戰鬥圖交 `<背景名>_floor.webp` 地面遮罩）；到件前 gk_seal 用 castShadow.floor:0.6。

@@ -247,6 +247,31 @@
   /* 重砲（ver -3007，Ray：「被敵船砲擊畫面要震動」）：空賊船的側舷齊射九門連發約半秒 —— 一般那一下（7px／0.26s）只蓋到第一發，
      讀起來像沒震。幅度加倍、拉到 0.6s 由大到小衰減，蓋過整輪。觸發與一般受擊同一支 screenShake（combat，卡上 hitShake）。 */
   #app.hitshake.heavy{animation:appShakeHeavy .6s;}
+  /* 棺封的落棺震（12-05 Ray「畫面要劇烈快速震動到棺落下」）：命中那一刻起高頻大幅度連震，棺落地那一格拔掉、接一般 heavy。
+     開關只有 combat 的 coffinQuake（coffinseal 經 hooks.quake 叫）。 */
+  #app.coffinquake{animation:appQuake .07s linear infinite;}
+  @keyframes appQuake{
+    0%,100%{transform:translate(0,0) rotate(0) scale(1.12)}
+    20%{transform:translate(-42px,30px) rotate(-2.2deg) scale(1.12)}
+    40%{transform:translate(38px,-34px) rotate(1.8deg) scale(1.12)}
+    60%{transform:translate(-34px,-26px) rotate(-1.6deg) scale(1.12)}
+    80%{transform:translate(40px,28px) rotate(2deg) scale(1.12)}
+  }
+  /* 落地餘震（12-05 Ray「要天崩地裂那種震動」）：棺落地接一段由大到小的大餘震，取代一般 heavy。 */
+  #app.coffinquake-end{animation:appQuakeEnd .95s ease-out;}
+  @keyframes appQuakeEnd{
+    0%{transform:translate(0,46px) rotate(0) scale(1.12)}
+    6%{transform:translate(-44px,-30px) rotate(-2.4deg) scale(1.12)}
+    12%{transform:translate(40px,32px) rotate(2deg) scale(1.11)}
+    19%{transform:translate(-36px,24px) rotate(-1.8deg) scale(1.1)}
+    27%{transform:translate(30px,-26px) rotate(1.4deg) scale(1.09)}
+    36%{transform:translate(-24px,-18px) rotate(-1deg) scale(1.08)}
+    46%{transform:translate(18px,16px) rotate(.8deg) scale(1.06)}
+    58%{transform:translate(-12px,10px) rotate(-.5deg) scale(1.05)}
+    72%{transform:translate(7px,-6px) rotate(.3deg) scale(1.03)}
+    86%{transform:translate(-3px,3px) scale(1.02)}
+    100%{transform:translate(0,0) scale(1)}
+  }
   @keyframes appShakeHeavy{
     0%,100%{transform:translate(0,0) scale(1.04)}
     8%{transform:translate(-15px,10px) scale(1.04)}
@@ -5641,12 +5666,12 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
   .grapple-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:39;}
 
 /* 敵回血特效（ver -2696，enemy.spawnHealFx）：綠光柱＋腳下光環＋上升光點（十字／圓點） */
-.fx-heal-col{position:absolute;pointer-events:none;z-index:9;transform-origin:50% 100%;mix-blend-mode:screen;
+.fx-heal-col{position:absolute;pointer-events:none;z-index:4;transform-origin:50% 100%;mix-blend-mode:screen;   /* 12-06 Ray「回復特效的圖層不要高過上棺」：9/10→4，壓在 .coffin-veil（5）之下，仍在敵立繪之上 */
   background:linear-gradient(to top, rgba(120,255,170,.55), rgba(120,255,170,.18) 60%, rgba(120,255,170,0));
   -webkit-mask:linear-gradient(to right, transparent, #000 25%, #000 75%, transparent);mask:linear-gradient(to right, transparent, #000 25%, #000 75%, transparent);}
-.fx-heal-ring{position:absolute;pointer-events:none;z-index:9;border-radius:50%;mix-blend-mode:screen;
+.fx-heal-ring{position:absolute;pointer-events:none;z-index:4;border-radius:50%;mix-blend-mode:screen;
   border:3px solid rgba(160,255,190,.9);box-shadow:0 0 18px rgba(110,255,160,.8), inset 0 0 14px rgba(110,255,160,.6);}
-.fx-heal-p{position:absolute;pointer-events:none;z-index:10;border-radius:50%;mix-blend-mode:screen;
+.fx-heal-p{position:absolute;pointer-events:none;z-index:4;border-radius:50%;mix-blend-mode:screen;
   background:radial-gradient(circle, #fff 0 25%, rgba(140,255,180,.95) 45%, rgba(80,230,140,0) 72%);}
 .fx-heal-p.x{border-radius:0;background:
   linear-gradient(to right, transparent 38%, rgba(220,255,230,.95) 38% 62%, transparent 62%),
@@ -5677,3 +5702,23 @@ body.battle-loading::after{ content:''; position:fixed; right:18px; bottom:calc(
   width:22px; height:22px; border-radius:50%; border:2px solid rgba(240,208,138,.25); border-top-color:#f0d08a;
   animation:battleLoadSpin .8s linear infinite; z-index:99999; pointer-events:none; }
 @keyframes battleLoadSpin{ to{ transform:rotate(360deg); } }
+
+/* 棺封（守墓者・聖印失效 大絕命中，12-05；modules/coffinseal.js）：
+   一具石棺直立蓋住盤面一整欄。位置與 border-image 九宮切片都由 JS 量那一欄的格子寫進 inline。 */
+#grid .coffin-seal{position:absolute;z-index:6;box-sizing:border-box;pointer-events:auto;cursor:pointer;
+  border-color:transparent;background:none;touch-action:none;-webkit-tap-highlight-color:transparent;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.65));}
+/* 碎片：真 3D 三角柱畫在一張蓋全視窗的 canvas 上（coffinseal.js 的 shards3d；12-05 Ray「改用真 3D」）。只活碎裂那一秒。 */
+.coffin-shard-cv{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:60;pointer-events:none;}
+/* 敵窗石棺（12-05，modules/coffinseal.js 的 veilOnHit）：#top 裡 z5 —— 血條／HUD（6）、紅點（9）、角落鈕都在它上面 */
+#top .coffin-veil{position:absolute;z-index:5;pointer-events:auto;cursor:pointer;touch-action:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55));}
+#top .coffin-veil canvas{position:absolute;inset:0;width:100%;height:100%;}
+#top .coffin-veil-time{position:absolute;left:12%;right:12%;bottom:-7px;height:4px;border-radius:2px;background:#e8d9b0;box-shadow:0 0 6px rgba(255,220,150,.8);transform-origin:left center;}
+#top .coffin-dust{position:absolute;z-index:5;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(150,140,124,.75),rgba(120,112,98,0) 70%);}
+#grid .coffin-crackcv{position:absolute;z-index:7;pointer-events:none;}   /* 盤面棺封的彈孔裂痕（程式畫，12-05） */
+#grid .coffin-dust{position:absolute;z-index:8;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,rgba(176,164,140,.75) 0%,rgba(150,138,116,.45) 40%,rgba(120,110,92,0) 70%);}
+/* 被棺蓋住的格子：整格藏起來（不亮提示框、光暈不從棺邊透出來；12-05 Ray「被遮的字不亮提示框」）。打碎時拿掉。 */
+#grid .cell.coffined{visibility:hidden !important;}
+#grid .coffin-chip{position:absolute;z-index:8;pointer-events:none;background:#8f887a;border-radius:2px;
+  box-shadow:inset -1px -1px 0 rgba(0,0,0,.35);}
