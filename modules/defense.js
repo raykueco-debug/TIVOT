@@ -464,6 +464,9 @@ export function holdAssaultFor(ms){
    ver -2618 起不歸零、只退回 `tuning.counterStaggerClear` 成，走 combat 注入的 `easeIntervalDeadline`（唯一那一支，鐵律 8）；
    `enemyCounterStagger` 由 enemy.setEnemy 從卡上載入（沒寫＝1）。 */
 function staggerOnCounter(grade){
+  /* ver -3198（Ray：「把黃圈反擊改成+0.3秒D值」）：黃圈反過來把延時往前推（tuning.suppress.blockPushSec）。
+     這是懲罰不是硬直，所以排在 counterStagger 的開關之前。 */
+  if(grade==='block'){ const ps=+((T.suppress||{}).blockPushSec)||0; if(ps>0 && api.pushIntervalDeadline) api.pushIntervalDeadline(ps); }
   if(state.enemyCounterStagger===0) return;
   /* ver -2618（Ray：「反擊不應該全清延時 應該清1/2」）：不再歸零，只把已經走掉的那一段退回一部分。
      ver -2702（Ray：「黃圈反擊只減 1/4 delay，橘圈 1/3，紅圈 1/2」）：依帶分；表在 tuning.counterStaggerClear。 */
@@ -472,6 +475,7 @@ function staggerOnCounter(grade){
   /* 依帶的倍率在 tuning.suppress.bandMul：紅圈多退（ver -3043）；黃圈 ×0＝不退（ver -3123，Ray：「黃圈反擊不扣延時」）。
      只動延時 —— 黃圈的開火、傷害、音效、計數照舊（那些不經過這一支）。 */
   const k = prog.subSuppress(state.equippedWeapon, grade);
+  if(!(k>0)) return;   // 黃／橘 ×0（ver -3198）：不退
   if(api.easeIntervalDeadline) api.easeIntervalDeadline(k);
   else if(api.resetIntervalDeadline) api.resetIntervalDeadline();
 }

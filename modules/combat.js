@@ -109,6 +109,7 @@ export function setup(){
                  counterHitForced: partner.counterHitForced,
                  coopCounter: weapon.coopCounter,   // 共鬥：黃圈一出現就打的 3-hit 反擊（ver -822，Ray）
                  resetIntervalDeadline,
+                 pushIntervalDeadline,   // 黃圈反擊把延時往前推（ver -3198）
                  easeIntervalDeadline,   // 反擊硬直：被反擊時延時退回一部分（ver -2618；卡上 counterStagger、成數 tuning.counterStaggerClear）
                  onThreatSpawned: tutorial.onThreatSpawned,
                  /* ⚠ 一次防禦判完 → **固定模式的副武器歸位一順位**（ver -422，Ray 指定）。
@@ -2801,6 +2802,11 @@ function easeIntervalDeadline(frac){
   if(!state.intervalDeadline) return;
   const now=Date.now(), full=effIntervalLimit()*1000, left=Math.max(0, state.intervalDeadline-now);
   state.intervalDeadline = now + Math.min(full, left + Math.max(0, full-left)*Math.min(1, Math.max(0, frac)));
+}
+/* 反過來：把延時計時往前推 `sec` 秒（ver -3198，黃圈反擊 tuning.suppress.blockPushSec）。最多推到現在 —— 到底了就由計時那一支照常觸發延時。 */
+function pushIntervalDeadline(sec){
+  if(!state.intervalDeadline || !(sec>0)) return;
+  state.intervalDeadline = Math.max(Date.now(), state.intervalDeadline - sec*1000);
 }
 /* 普攻減延時（ver -2834，Ray：「1 是全清，0.8 是清當前延時條的 80%」）：點對一格時延時退回
    `state.enemyTapDelayClear` 成（逐隻，由 enemy.setEnemy 寫）。以前這裡是 resetIntervalDeadline 全清。
