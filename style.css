@@ -260,6 +260,8 @@
   #top.coffinquake > :not(#hud):not(#barsBlock), #top.coffinquake-end > :not(#hud):not(#barsBlock){translate:var(--tqx) var(--tqy);}
   #top.coffinquake::before, #top.coffinquake-end::before{content:'';position:absolute;inset:0;background:inherit;
     background-size:cover;background-position:center;border:0;pointer-events:none;translate:var(--tqx) var(--tqy);}
+  #top:has(> video).coffinquake::before, #top:has(> video).coffinquake-end::before{z-index:-2;}
+  /* ↑ z-index:-2（12-06，Ray「破棺以後背景是黑的」）：背景改成影片（z-index:-1）之後，這一層 background:inherit 拿到的是 #top 的黑底 —— 不壓到影片底下就整片黑蓋住影片 */
   @keyframes topQuake{
     0%,100%{--tqx:0px;--tqy:0px}
     20%{--tqx:-12px;--tqy:9px}
@@ -5731,3 +5733,15 @@ body.battle-loading::after{ content:''; position:fixed; right:18px; bottom:calc(
 #grid .cell.coffined{visibility:hidden !important;}
 #grid .coffin-chip{position:absolute;z-index:8;pointer-events:none;background:#8f887a;border-radius:2px;
   box-shadow:inset -1px -1px 0 rgba(0,0,0,.35);}
+
+/* 墓穴突襲（gk_crypt 的主動攻擊，12-07）：片子蓋住整個敵窗；槍火（#fxTop z5）在它上面 */
+#top .crypt-rush{position:absolute;inset:0;z-index:4;background:#000;pointer-events:none;}
+#top .crypt-rush video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+#top .crypt-shards{position:absolute;inset:0;z-index:4;pointer-events:none;perspective:900px;}
+#top .crypt-shard{position:absolute;inset:0;background-size:100% 100%;will-change:transform,opacity;}
+#top .crypt-flash{position:absolute;inset:0;background:#fff;z-index:2;}
+#top.crypt-hide #enemyImg, #top.crypt-hide .en-idle, #top.crypt-hide #enemyCastClip, #top.crypt-hide #enemyGroup, #top.crypt-hide #enemyShadow{visibility:hidden;}
+#top .crypt-rush.keying{background:transparent;}
+#top .crypt-rush.keying video{opacity:0;}
+#top .crypt-rush canvas.crypt-key{position:absolute;inset:0;width:100%;height:100%;}
+#top .crypt-rush canvas.crypt-crack{position:absolute;inset:0;width:100%;height:100%;}

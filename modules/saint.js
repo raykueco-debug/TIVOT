@@ -92,6 +92,7 @@ export function activateSaint(dir){
     activateNightmare();
     return;
   }
+  if(state.cryptRush && state.pickedPartner==='sorana') return;   // 墓穴突襲（12-07 Ray「共鬥不能用 因為沒意義」）
   if(storyMode() && state.pickedPartner==='sorana'){ activateCoop(dir); return; }   // 共鬥（ver -803）
   if(storyMode() && ((GAME_CONFIG.partners||{})[state.pickedPartner]||{}).hunt){ activateHunt(dir); return; }   // 戰犬圍獵（尼莫，ver -2336）
   if(state.over||state.saintMode||state.cutinPlaying||state.saintUsedThisBattle||state.transitioning||state.dualWield||state.enemyHp<=0) return;

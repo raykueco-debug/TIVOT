@@ -134,7 +134,7 @@ function sealOne(){
     if(taken.has(col)) continue;
     if(colCells(col).some(c=>!c.classList.contains('done'))) free.push(col);
   }
-  if(!free.length) return;
+  if(!free.length){ if(veilCfg() && veilEnabled('delay')) veilOnHit('delay'); return; }   // 12-06 Ray「如果數字盤滿棺了　就強制上棺」：沒有空欄可落下棺 ⇒ 改落上棺（已有上棺就不重複）
   const col = free[(Math.random()*free.length)|0];
   const cells = colCells(col);
   const r = colRect(cells); if(!r) return;
@@ -372,7 +372,7 @@ const veilSrc = i => VEIL_DIR + 'gk_veil_' + i + '.webp' + assetVer('gk_veil_' +
 let veil = null;   // { el, cv, ctx, W, H, hits, need, t0, ms, raf, done }
 function veilCfg(){ return card().coffinVeil || null; }
 export function veilEnabled(kind){ const c=veilCfg(); return !!c && (c.on||['delay','wrong']).includes(kind); }
-export function veilWarm(){ if(!veilCfg()) return; if(hooks.warmClip){ hooks.warmClip(veilCfg().rClip); if(veilCfg().crashClip) hooks.warmClip(veilCfg().crashClip.dir); } for(const i of VEIL_POOL){ const im=new Image(); im.decoding='async'; im.src=veilSrc(i); } }
+export function veilWarm(){ if(!veilCfg()) return; if(hooks.warmClip){ { const rc=veilCfg().rClip; hooks.warmClip(rc && typeof rc==='object' ? rc.dir : rc); } if(veilCfg().crashClip) hooks.warmClip(veilCfg().crashClip.dir); } for(const i of VEIL_POOL){ const im=new Image(); im.decoding='async'; im.src=veilSrc(i); } }
 export function veilActive(){ return !!veil; }
 
 /* 棺蓋畫進 W×H：cover（不變形，比敵窗寬的部分左右裁掉 —— 讀起來是一塊巨大石板正好擋在鏡頭前）。 */
@@ -382,7 +382,9 @@ function composeLid(ctx, im, W, H){
 }
 
 /* 彈孔：一圈崩落的淺色碎緣＋不規則的深洞＋右下的受光緣。 */
-function bulletHole(ctx, x, y, r){
+function bulletHole(ctx, x, y, r, lit){
+  if(lit){ const g=ctx.createRadialGradient(x,y,0,x,y,r*3.4); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.35,'rgba(255,252,240,.75)'); g.addColorStop(1,'rgba(255,245,215,0)');   // 發光彈孔（ADM 發動後，12-06）
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r*3.4,0,Math.PI*2); ctx.fill(); return; }
   const poly=(rr,j,n)=>{ ctx.beginPath(); for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+Math.random()*.3, d=rr*(1-j/2+Math.random()*j); i?ctx.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d):ctx.moveTo(x+Math.cos(a)*d,y+Math.sin(a)*d); } ctx.closePath(); };
   poly(r*2.1, .55, 11); ctx.fillStyle='rgba(176,168,150,.55)'; ctx.fill();          // 崩落的碎緣（比石面亮）
   poly(r*1.45, .45, 10); ctx.fillStyle='rgba(70,62,52,.75)'; ctx.fill();            // 坑壁
@@ -390,12 +392,14 @@ function bulletHole(ctx, x, y, r){
   ctx.beginPath(); ctx.arc(x, y, r*1.05, Math.PI*.05, Math.PI*.65); ctx.strokeStyle='rgba(225,215,195,.55)'; ctx.lineWidth=Math.max(1,r*.22); ctx.stroke();   // 受光緣（光從左上來 ⇒ 坑的右下內壁亮）
 }
 /* 裂痕：鋸齒折線，起筆粗、越走越細；途中隨機分岔。長短粗細都抽，不要公整。 */
-function crack(ctx, x, y, ang, len, w, depth){
-  const pts=[[x,y]]; let a=ang, L=0;
+function crack(ctx, x, y, ang, len, w, depth, out, lit){   // out：收集這條裂痕的折線（上棺破棺發光要沿著玩家打出來的裂痕亮，12-06）
+  const pts=[[x,y]]; let a=ang, L=0; if(out) out.push({ pts, w });
   while(L<len){ const seg=4+Math.random()*10; a+= (Math.random()-.5)*0.9; x+=Math.cos(a)*seg; y+=Math.sin(a)*seg; L+=seg; pts.push([x,y]);
-    if(depth<2 && Math.random()<0.16) crack(ctx, x, y, a+(Math.random()<.5?-1:1)*(0.5+Math.random()*0.8), (len-L)*(0.3+Math.random()*0.5), w*(1-L/len)*0.7, depth+1); }
+    if(depth<2 && Math.random()<0.16) crack(ctx, x, y, a+(Math.random()<.5?-1:1)*(0.5+Math.random()*0.8), (len-L)*(0.3+Math.random()*0.5), w*(1-L/len)*0.7, depth+1, out, lit); }
   for(let i=1;i<pts.length;i++){
     const t=i/pts.length, lw=Math.max(.35, w*(1-t*.85));
+    if(lit){ for(const [k,col] of [[7,'rgba(255,248,225,.10)'],[3,'rgba(255,252,240,.45)'],[1,'rgba(255,255,255,.97)']]){   // 發光裂縫（同 veilGlowCrash 的三層）
+        ctx.beginPath(); ctx.moveTo(pts[i-1][0], pts[i-1][1]); ctx.lineTo(pts[i][0], pts[i][1]); ctx.strokeStyle=col; ctx.lineWidth=Math.max(.6, lw*k); ctx.lineCap='round'; ctx.stroke(); } continue; }
     ctx.beginPath(); ctx.moveTo(pts[i-1][0]+.8, pts[i-1][1]+.8); ctx.lineTo(pts[i][0]+.8, pts[i][1]+.8);
     ctx.strokeStyle='rgba(215,205,185,.35)'; ctx.lineWidth=lw*.8; ctx.stroke();   // 裂縫下緣受光
     ctx.beginPath(); ctx.moveTo(pts[i-1][0], pts[i-1][1]); ctx.lineTo(pts[i][0], pts[i][1]);
@@ -404,18 +408,19 @@ function crack(ctx, x, y, ang, len, w, depth){
 }
 /* 一發：彈孔＋2~6 條裂痕。S＝這塊石頭的尺度（裂痕長度跟著它走）、p＝打到第幾成（越後面裂得越長）。
    彈孔大小用固定像素（螢幕上一樣大），敵窗石棺與盤面棺封共用（12-05 Ray「數字盤的也用同一個」）。 */
-function shotOn(ctx, dpr, S, px, py, p){
+function shotOn(ctx, dpr, S, px, py, p, out, lit){
   ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0);
   const n = 2 + ((Math.random()*4)|0) + (p>.5?1:0);
   for(let i=0;i<n;i++){
     const heavy=Math.random()<.35;
     const len = S*(heavy ? .14+Math.random()*.3 : .03+Math.random()*.12)*(0.8+p*.9);
-    crack(ctx, px, py, Math.random()*Math.PI*2, len, heavy ? 2.2+Math.random()*2.4 : .7+Math.random()*1.2, 0);
+    crack(ctx, px, py, Math.random()*Math.PI*2, len, heavy ? 2.2+Math.random()*2.4 : .7+Math.random()*1.2, 0, out, lit);
   }
-  bulletHole(ctx, px, py, 4+Math.random()*3);
+  bulletHole(ctx, px, py, 4+Math.random()*3, lit);
   ctx.restore();
 }
-function veilShot(px, py){ const v=veil; shotOn(v.ctx, v.dpr, v.W, px, py, v.hits/v.need); (v.holes||(v.holes=[])).push([px,py]); }
+/* 12-06 Ray「只要ADM一發動 所有既有的新增的都是有光的裂縫跟彈孔 就這麼簡單 就一個條件」：v.lit＝ADM 發動過（veilLight）⇒ 新打的直接畫成發光的；既有的由 veilLight 那一刻整批重描成發光 */
+function veilShot(px, py){ const v=veil; shotOn(v.ctx, v.dpr, v.W, px, py, v.hits/v.need, v.cracks||(v.cracks=[]), !!v.lit); (v.holes||(v.holes=[])).push([px,py]); }
 
 /* D 一出手（棺還在天上）就先撤攻擊圈、停排程（12-05 Ray：「上棺出的時候攻擊圈就要撤了」）。
    棺真的蓋下來接手同一個旗；萬一沒蓋成（聖徒化／打死／換怪），veilOnHit 的早退與保險計時把旗收回。 */
@@ -440,7 +445,7 @@ export function veilOnHit(kind){
   state.coffinVeilUp=true; if(hooks.veilUp) hooks.veilUp();   // 攻擊圈停（defense.scheduleAssault 讀它）；場上已有的圈由 combat 收掉
   const v = veil = { el, cv, ctx:cv.getContext('2d'), W, H, dpr, hits:0, need:Math.max(1,cfg.taps||12), ms:(cfg.sec||3)*1000, t0:0, raf:0, done:false, bar };
   const im=new Image(); im.decoding='async';
-  im.onload=()=>{ if(veil!==v) return; v.ctx.save(); v.ctx.setTransform(dpr,0,0,dpr,0,0); composeLid(v.ctx, im, W, H); v.ctx.restore(); };
+  im.onload=()=>{ if(veil!==v) return; v.ctx.save(); v.ctx.setTransform(dpr,0,0,dpr,0,0); v.ctx.globalCompositeOperation='destination-over'; composeLid(v.ctx, im, W, H); v.ctx.restore(); };   // 12-06 Ray「碎棺前的裂痕有時會不見或變動」：石板圖晚到時以前是蓋在已打出的裂痕上面（裂痕消失）—— 改墊在底下，已畫上去的裂痕一筆都不動
   im.src=veilSrc(VEIL_POOL[(Math.random()*VEIL_POOL.length)|0]);
   const hit=e=>{ e.preventDefault(); e.stopPropagation(); const r=el.getBoundingClientRect(); veilTap(v, e.clientX-r.left, e.clientY-r.top); };
   el.addEventListener('pointerdown', hit);
@@ -452,6 +457,7 @@ export function veilOnHit(kind){
     if(hooks.quake) hooks.quake(false);
     dust(top, L+W/2, T+H-PAD, 12, W*.35, W*.6, H*.15, 900);
     v.t0=performance.now();
+    if(v.pendBeam){ veilCrash(v); return; }   // 墜落途中就有 A／D／M 來 ⇒ 一落地就光束破棺（veilBeamNow）
     const tick=now=>{ if(veil!==v || v.done) return;
       const left=1-(now-v.t0)/v.ms; v.bar.style.transform=`scaleX(${Math.max(0,left).toFixed(3)})`;
       if(state.over){ veilClear(); return; }
@@ -461,7 +467,9 @@ export function veilOnHit(kind){
   };
 }
 function veilTap(v, x, y){
-  if(veil!==v || v.done || !v.t0 || state.over) return;
+  if(veil!==v || !v.t0 || state.over) return;
+  if(v.done){ if(!v.glowing) return;   // 12-06 Ray「上棺ADM觸發以後還是可以射擊　射出來的裂縫就要是有光的　但是打不碎」：發光中照樣射得到、裂縫照加（發光層每格重讀 v.cracks ⇒ 新的也亮），不計數、不會打碎
+    if(hooks.onTap) hooks.onTap(v.el); veilShot(x, y); dust(v.el.parentNode, v.el.offsetLeft+x, v.el.offsetTop+y, 2, v.W*.07, v.W*.08, v.W*.04, 450); return; }
   if(hooks.onTap) hooks.onTap(v.el);   // 槍響＋子彈飛行音＋彈殼（同棺封）
   v.hits++;
   veilShot(x, y);
@@ -483,16 +491,32 @@ function veilBreak(v, crash){
   if(host) dust(host, el.offsetLeft+v.W/2, el.offsetTop+v.H/2, 10, v.W*.4, v.W*.7, v.H*.2, 1000);
   el.remove(); if(veil===v){ veil=null; state.coffinVeilUp=false; }
   se('se_brickcrush', 1);
+  if(crash && veilCfg() && veilCfg().burstSe) se(veilCfg().burstSe, 1);   // 12-06 Ray「被光束烘碎時加個爆裂音」
   if(hooks.quake) hooks.quake(false);
   if(!crash && hooks.broke) hooks.broke(veilCfg() && veilCfg().rClip);   // 打爆那一瞬間播 R 段（不含射棺，12-05 Ray）
 }
 /* 12-06 Ray「換盤要碎」：換盤那一刻上棺照「打爆」演（碎片＋R 段）；還在墜落也算 */
 export function veilBreakNow(){ const v=veil; if(v && !v.done) veilBreak(v, false); }
 /* 12-06 Ray「點一數字等於點棺3次」：上棺在時盤面點對一格 ＝ 點棺 n 下（棺落地之後才算，同點棺） */
-export function veilTapBonus(n){ const v=veil; if(!v || v.done || !v.t0 || state.over) return;
+export function veilTapBonus(n){ const v=veil; if(!v || !v.t0 || state.over) return;
+  if(v.done){ if(v.glowing) v.el.animate([{ transform:'translate(0,0)' },{ transform:`translate(${((Math.random()-.5)*8).toFixed(1)}px,${(3+Math.random()*3).toFixed(1)}px)` },{ transform:'translate(0,0)' }],{ duration:110 }); return; }   // 發光中：打得到、打不碎
   v.hits+=n;
   v.el.animate([{ transform:'translate(0,0)' },{ transform:`translate(${((Math.random()-.5)*8).toFixed(1)}px,${(3+Math.random()*3).toFixed(1)}px)` },{ transform:'translate(0,0)' }],{ duration:110 });
   if(v.hits>=v.need) veilBreak(v, false); }
+/* 12-06 Ray（數不清）「上棺存在時不論 ADM 都是播光束破棺」：卡上 coffinVeil.adBeam ⇒ 上棺在場時來的 A／D／M 不演自己那一支，
+   直接走光束破棺（同時限到：裂縫發白光→碎→跳 R）。棺還在墜落就記著，落地那一刻破。回 true＝這一下被光束吃掉了。 */
+export function veilBeamNow(){ const v=veil, c=veilCfg(); if(!v || !c || !c.adBeam || state.over) return false;
+  veilLight(v);   // ADM 一發動：既有的全亮、之後打的也亮
+  if(v.done) return true;   // 已經在光束破棺中（發光／碎）：這一下併進那一道光束，不另播片、不另放受擊
+  if(hooks.beamSe && !v.beamSe){ v.beamSe=true; hooks.beamSe(); }   // 12-06 Ray「光束音要從 ADM 觸發時就放」（一塊棺只響一次）
+  if(!v.t0){ v.pendBeam=true; return true; }
+  veilCrash(v); return true; }
+function veilLight(v){ if(v.lit) return; v.lit=true;
+  const g=v.ctx; g.save(); g.setTransform(v.dpr,0,0,v.dpr,0,0); g.lineCap='round'; g.lineJoin='round';
+  for(const c of (v.cracks||[])){ const P=c.pts; for(let i=1;i<P.length;i++){ const lw=Math.max(.35, c.w*(1-(i/P.length)*.85));
+    for(const [k,col] of [[7,'rgba(255,248,225,.10)'],[3,'rgba(255,252,240,.45)'],[1,'rgba(255,255,255,.97)']]){ g.beginPath(); g.moveTo(P[i-1][0],P[i-1][1]); g.lineTo(P[i][0],P[i][1]); g.strokeStyle=col; g.lineWidth=Math.max(.6, lw*k); g.stroke(); } } }
+  for(const h of (v.holes||[])) bulletHole(g, h[0], h[1], 5.5, true);
+  g.restore(); }
 function veilCrash(v){
   if(veilCfg() && veilCfg().crashGlow && hooks.crash){ veilGlowCrash(v); return; }
   veilBreak(v, true);
@@ -502,7 +526,8 @@ function veilCrash(v){
    時限到不立刻碎 —— 棺留著、攻擊片在棺後面照播；裂縫一路長、透出白光，棺越抖越兇，片子打到那一格（crashClip.hit）才碎＋扣血。
    片子沒播成（沒載好）⇒ combat 那邊直接扣，這裡的 pre 立刻碎。 */
 function veilGlowCrash(v){
-  v.done=true; cancelAnimationFrame(v.raf); v.bar.style.opacity='0';
+  v.done=true; v.glowing=true; veilLight(v); cancelAnimationFrame(v.raf); v.bar.style.opacity='0';
+  if(hooks.beamSe && !v.beamSe){ v.beamSe=true; hooks.beamSe(); }   // 12-06 Ray「光束音效為何時有時無」：時限到自己被烘碎這條路以前不響 —— 沒被 ADM 放過就在發光開始這一刻放
   const el=v.el, gl=document.createElement('canvas'); gl.width=v.cv.width; gl.height=v.cv.height; gl.className='coffin-veil-glow'; el.appendChild(gl);
   const g=gl.getContext('2d'), S=Math.max(v.W,v.H);
   /* 12-06 Ray「光要由細變粗外滲　像被光束打穿」：裂縫先一次排好（不是每格亂長新的），之後每一格重畫 ——
@@ -514,10 +539,22 @@ function veilGlowCrash(v){
     while(L<len){ const seg=5+Math.random()*12; a+=(Math.random()-.5)*.8; x+=Math.cos(a)*seg; y+=Math.sin(a)*seg; L+=seg; pts.push([x,y]);
       if(depth<2 && Math.random()<.16) mk(x,y,a+(Math.random()<.5?-1:1)*(.5+Math.random()*.8),(len-L)*(.35+Math.random()*.5),w*.6,depth+1,delay+L/len*.35); }
     paths.push({pts,w,delay}); };
+  /* 12-06 Ray「裂痕發光要包括玩家打出來的裂痕」：玩家打出來的每一條裂痕也一起亮（沿原折線、粗細照原本比例），稍晚一點點跟著亮起 */
+  /* 12-06 Ray「裂痕是用加的　已經畫上去的到碎掉為止都不要改　只能加不能減　玩家打的跟龍轟的在 ADM 觸發時都會發白光」：
+     玩家打出來的裂痕照原樣（同一條折線、同一個粗細漸細）整條一起發白光，不重長、不變形；龍轟的那幾條另外一路往外長（只加）。 */
+  const pcOf=()=>(v.cracks||[]).filter(c=>c.pts.length>=2);   // 每格重讀：發光中射出的新裂縫也一起亮
   seeds.forEach((sd,i)=>{ const n=i? 2+((Math.random()*2)|0) : 7; for(let k=0;k<n;k++) mk(sd[0],sd[1],(k/n)*Math.PI*2+Math.random()*.6, S*(i? .18+Math.random()*.2 : .35+Math.random()*.3), i? 1 : 1.5, 0, i? .15+Math.random()*.2 : 0); });
   const DUR=1050, t0=performance.now(); let raf=0, broke=false;
   const draw=t=>{ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,gl.width,gl.height); g.setTransform(v.dpr,0,0,v.dpr,0,0); g.lineCap='round'; g.lineJoin='round';
     const grow=.12+2.4*Math.pow(t,1.6);   // 髮絲 → 粗
+    const gi=Math.min(1, .45+t*1.2);   // 玩家裂痕：觸發那一刻就亮，越來越亮
+    for(const c of pcOf()){ const P=c.pts;
+      for(let i=1;i<P.length;i++){ const lw=Math.max(.35, c.w*(1-(i/P.length)*.85));   // 同 crack() 的粗細漸細（原樣，不改）
+        for(const [k,col] of [[7,`rgba(255,248,225,${(.10*gi).toFixed(3)})`],[3,`rgba(255,252,240,${(.45*gi).toFixed(3)})`],[1,`rgba(255,255,255,${(.97*gi).toFixed(3)})`]]){
+          g.beginPath(); g.moveTo(P[i-1][0],P[i-1][1]); g.lineTo(P[i][0],P[i][1]); g.strokeStyle=col; g.lineWidth=Math.max(.6, lw*k); g.stroke(); } } }
+    for(const h of (v.holes||[])){ const rr=7*(1+.4*gi), hg=g.createRadialGradient(h[0],h[1],0,h[0],h[1],rr*2.4);   // 12-06 Ray「上棺ADM觸發後再打出來的彈孔跟裂痕也要發光」：彈孔也亮（每格重讀 ⇒ 發光中新打的也亮）
+      hg.addColorStop(0,`rgba(255,255,255,${(.95*gi).toFixed(3)})`); hg.addColorStop(.4,`rgba(255,252,240,${(.5*gi).toFixed(3)})`); hg.addColorStop(1,'rgba(255,245,215,0)');
+      g.fillStyle=hg; g.beginPath(); g.arc(h[0],h[1],rr*2.4,0,Math.PI*2); g.fill(); }
     for(const p of paths){ const r=Math.min(1,Math.max(0,(t-p.delay)/.45)); if(r<=0) continue;
       const n=Math.max(2,Math.ceil(p.pts.length*r)), w=p.w*grow;
       for(const [lw,col] of [[w*9,`rgba(255,248,225,${(.06+.14*t).toFixed(3)})`],[w*3.6,`rgba(255,252,240,${(.25+.3*t).toFixed(3)})`],[w,'rgba(255,255,255,.97)']]){
@@ -525,15 +562,18 @@ function veilGlowCrash(v){
     const rad=S*(.01+.16*Math.pow(t,2.2)), gr=g.createRadialGradient(core[0],core[1],0,core[0],core[1],rad*2.2);   // 打穿點：白光由一點往外滲
     gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.35,`rgba(255,253,240,${(.5+.5*t).toFixed(3)})`); gr.addColorStop(1,'rgba(255,245,215,0)');
     g.fillStyle=gr; g.beginPath(); g.arc(core[0],core[1],rad*2.2,0,Math.PI*2); g.fill(); };
-  const tick=now=>{ if(broke || !el.isConnected) return; const t=Math.min(1,(now-t0)/DUR);
+  const tick=now=>{ if(broke || !el.isConnected) return; const t=Math.min(1,Math.max(0,(now-t0)/DUR));   // rAF 的 now 可能早於 t0 ⇒ 負數會讓 pow 變 NaN、整支 draw 丟例外（12-06 修）
     draw(t);
     const amp=1+t*t*10; el.style.transform=`translate(${((Math.random()-.5)*amp*2).toFixed(1)}px,${((Math.random()-.5)*amp*2).toFixed(1)}px)`;
     raf=requestAnimationFrame(tick); };
   raf=requestAnimationFrame(tick);
   if(hooks.quake) hooks.quake(true);
-  const pre=()=>{ if(broke) return; broke=true; cancelAnimationFrame(raf); if(hooks.quake) hooks.quake(null); el.style.transform=''; if(!el.isConnected) return;
+  const pre=()=>{ if(broke) return; broke=true; v.glowing=false; cancelAnimationFrame(raf); if(hooks.quake) hooks.quake(null); el.style.transform=''; if(!el.isConnected) return;
     v.ctx.save(); v.ctx.setTransform(1,0,0,1,0,0); v.ctx.globalCompositeOperation='screen'; v.ctx.drawImage(gl,0,0); v.ctx.restore();   // 碎片也帶著發光的裂縫
     veilBreak(v, true); };
+  /* 12-06 Ray「上棺存在時 不論 ADM 觸發 都在破的那一瞬間放光束從 53 格開始放」：卡上 crashAfterGlow ⇒ 棺後面不先播片；
+     發光抖動跑完那一刻碎棺，碎的同一瞬間才開播光束片（crashClip.from＝53），扣血在開播那一刻。 */
+  if(veilCfg() && veilCfg().crashAfterGlow){ setTimeout(()=>{ if(broke || !el.isConnected) return; pre(); hooks.crash(null); }, DUR); return; }
   hooks.crash(pre);
   setTimeout(pre, 4000);   // 保險：片子卡住也要碎
 }

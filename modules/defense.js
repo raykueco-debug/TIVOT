@@ -109,7 +109,8 @@ export function scheduleAssault(firstDelayMs){
   state.assaultTimer=setTimeout(()=>{
     // overkill/演出/轉場期間不生成；聖徒化期間照常出攻擊點
     if(state.over||state.enemyHp<=0||state.cutinPlaying||state.transitioning){ scheduleAssault(200); return; }
-    if(state.coffinVeilUp){ scheduleAssault(300); return; }   // 敵窗石棺蓋著（12-05 Ray：「上棺蓋下時不跑攻擊圈 但是 D 值照跑」）＝攻擊圈延後；延時倒數不受影響
+    if(state.coffinVeilUp){ scheduleAssault(300); return; }
+    if(state.cryptRush){ scheduleAssault(300); return; }   // 墓穴突襲進行中（12-07）：期間沒有 ADM   // 敵窗石棺蓋著（12-05 Ray：「上棺蓋下時不跑攻擊圈 但是 D 值照跑」）＝攻擊圈延後；延時倒數不受影響
     // 教學：暫緩大絕的情境統一問 tutorial.assaultSuppressed（首回合純清盤／劇情殺盤／
     //   場上已有紅點＝一次只出一顆），經 combat 注入轉交
     if(api.assaultSuppressed && api.assaultSuppressed()){ scheduleAssault(250); return; }
@@ -126,6 +127,9 @@ export function scheduleAssault(firstDelayMs){
        卡上 `ult:{ hp:30, act:'ring4' }` ＝ hp 掉到 30% 以下起，這一次攻擊改走
        具名行為（ULT_ACTS 那張表）；沒到門檻＝照常出一般圈（startCharge）。
        ⚠ 判在**發動那一刻**：打到門檻下的下一次排程自然切換，不用另掛監聽。 */
+    /* 墓穴突襲（gk_crypt，12-07 Ray「當主動攻擊用」）：卡上有 cryptRush ⇒ 這一次主動攻擊整個換成它，
+       不出攻擊圈；下一次排程由它結束時（破碎回待機）重新起算。變身中先延後。 */
+    { const cr=api.cryptRush && api.cryptRush(); if(cr==='wait'){ scheduleAssault(300); return; } if(cr) return; }
     const ua=state.enemyUltAct;
     const belowHp = ua && state.enemyHp <= state.enemyMax*(ua.hp/100);
     if(belowHp){
@@ -465,9 +469,7 @@ export function holdAssaultFor(ms){
    ver -2618 起不歸零、只退回 `tuning.counterStaggerClear` 成，走 combat 注入的 `easeIntervalDeadline`（唯一那一支，鐵律 8）；
    `enemyCounterStagger` 由 enemy.setEnemy 從卡上載入（沒寫＝1）。 */
 function staggerOnCounter(grade){
-  /* ver -3198（Ray：「把黃圈反擊改成+0.3秒D值」）：黃圈反過來把延時往前推（tuning.suppress.blockPushSec）。
-     這是懲罰不是硬直，所以排在 counterStagger 的開關之前。 */
-  if(grade==='block'){ const ps=+((T.suppress||{}).blockPushSec)||0; if(ps>0 && api.pushIntervalDeadline) api.pushIntervalDeadline(ps); }
+  /* 黃圈反擊懲罰（blockPushSec）不在這一支：12-06 起打不中也罰，移到 resolveThreat 黃圈開火那一段。 */
   if(state.enemyCounterStagger===0) return;
   /* ver -2618（Ray：「反擊不應該全清延時 應該清1/2」）：不再歸零，只把已經走掉的那一段退回一部分。
      ver -2702（Ray：「黃圈反擊只減 1/4 delay，橘圈 1/3，紅圈 1/2」）：依帶分；表在 tuning.counterStaggerClear。 */
@@ -749,6 +751,9 @@ function resolveOne(th, ratio, w){
           const _d0 = state.counterDamage||0;
           api.weaponCounter(fa.scale, fa.hit, fa.roll, 'block', fa.opt);
           if(fa.hit!==0) staggerOnCounter('block');   // ver -2703：MISS 不退延時
+          /* 黃圈反擊懲罰（ver -3198 起 tuning.suppress.blockPushSec）：開了火就罰，**打不中也罰**（12-06 Ray「打不中也要罰」）；
+             安雅的必中（hitForce：明晰之夢／夢魘化）開著的那一發不罰（12-06 Ray「對安雅的必中系技能無效」）。 */
+          if(!hitForce){ const ps=+((T.suppress||{}).blockPushSec)||0; if(ps>0 && api.pushIntervalDeadline) api.pushIntervalDeadline(ps); }
           if(w && w.counterWipe) clearThreat();   // ver -2702：步槍黃圈開火也清圈（見橘圈那一行）
           billForced(_d0);                      // ver -1012／-1024：黃圈靠霸王條款命中 → 依傷害收費
           bbFired = true; firedAny=true;

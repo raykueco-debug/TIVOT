@@ -3070,7 +3070,8 @@ export const ENEMIES = {
       stack:1,
       adSwap:1,   // 12-06 Ray「M一樣會切換」：同聖印失效 —— 開場擲一次模式，點錯 M 結算就翻面（A 下棺／D 上棺 ⇄ 對調；兩支都是舉爪擊地，換的是落哪一種棺）
       coffinSeal:{ taps:5, count:2 },   // 12-06 Ray「下棺一次掉兩個」：A（舉爪擊地）命中 ⇒ 數字盤一次落兩具棺封
-      coffinVeil:{ taps:18, sec:3, on:['delay'], crashGlow:1, crashClip:{ dir:'resources/enemy/anim/mon_gravekeeper_many_beam_v1/', hit:26 } },   // 12-06 Ray「光束算A 用來擊破上棺　播動畫時上棺的裂縫發白光 抖動然後再碎掉」：時限內沒打爆 ⇒ 棺後面放 A（光束），裂縫透白光、越抖越兇，第 26 格碎＋扣血（coffinseal.veilGlowCrash）；12-06 Ray「上棺下棺都用這個」＝D（舉爪擊地）落上棺；「上棺HIT數增加」taps 12→18
+      noHitFx:1,   // 12-06 Ray「把舊的受擊音跟特效拿掉」「為什麼還是有齒痕受擊特效」：所有攻擊都不放舊受擊音／齒痕等受擊圖
+      coffinVeil:{ taps:18, sec:3, on:['delay'], crashGlow:1, crashFx:'none', beamSe:'se_dragon_beam', burstSe:'se_shipcrush', upMiss:1, adBeam:1, rClip:'resources/enemy/anim/mon_gravekeeper_many_stg_v1/', /* 12-06 Ray 剪的 gk_many_stgA_wan_cut 14 格（單 A 踉蹌）＝玩家打爆上棺時播 */ /* rClip：12-06 Ray「玩家打掉上棺是不會放攻擊動畫的 放踉蹌」⇒ 光束拿掉；踉蹌片做好前不放片（待 GPT KF → Wan） */   /* 12-06 Ray「上棺破牆只有兩種可能 玩家擊破或光束擊破」：玩家擊破＝接光束片第 53 格起的 R（不再讓叫棺的爪擊地播完） */ crashAfterGlow:1, /* Ray「從53格開始放」＝chk 原片（海螺 H3）第 53 格 ＝ beam_v1 第 2 格（剪法 kept 從 51 起） */ crashClip:{ dir:'resources/enemy/anim/mon_gravekeeper_many_altar_v1/', from:0, hit:0 }   /* 12-06 Ray「把光束破棺改成這個（gk_many_altar_hailuo_h3_cut）破棺瞬間從33格開始放 r用回放並且去掉0 1 f」：片子＝剪片原片第 33 格起正放到底（14 格）＋倒放回剪片第 2 格（29 格，不含 0、1），共 43 格；破的那一瞬開播、扣血。舊：beam_v1 from:2（光束）。 */ },   // 12-06 Ray「光束算A 用來擊破上棺　播動畫時上棺的裂縫發白光 抖動然後再碎掉」：時限內沒打爆 ⇒ 棺後面放 A（光束），裂縫透白光、越抖越兇，第 26 格碎＋扣血（coffinseal.veilGlowCrash）；12-06 Ray「上棺下棺都用這個」＝D（舉爪擊地）落上棺；「上棺HIT數增加」taps 12→18
       image:'enemy_gk_many',
       bg:'tomb_rotunda',
       fit:{ mode:'contain', pos:'center bottom', scale:1.65, shiftY:0.22 },   // 巨大感：放大、超出畫面也無妨，頭留在畫面內（ver -1700／-1702）
@@ -3118,8 +3119,36 @@ export const ENEMIES = {
       stageScale:1,
       stack:1,
       image:'enemy_gk_crypt',
-      bg:'tomb_crypt',
-      fit:{ mode:'contain', pos:'center bottom', scale:1.65, shiftY:0.22 },   // 巨大感：放大、超出畫面也無妨，頭留在畫面內（ver -1700／-1702）
+      /* 墓穴突襲（12-07 Ray）＝這隻怪的主動攻擊：Ray 剪的 gk_crypt_ribs_br_cut（304 格 24fps 12.67 秒）。
+         boardAt＝cut 第 83 格（海螺開棺原片第 72 格）出 16 宮格；咬下那一格（第 293 格）就是時限。
+         hpPct＝時限到沒點完的基礎大傷（玩家最大 HP 的 30%，Ray），再加點錯傷害。實作 modules/cryptrush.js。 */
+      cryptRush:{ src:'resources/enemy/anim/video/gk_crypt_rush_v1.mp4', boardAt:83/24, fps:24, hpPct:0.3, keyUntil:35, endFrame:293,
+        /* 時間軸音效（12-07 Ray）：[爆點落在第幾格, 鍵或路徑, 音檔裡的爆點秒]。吸入／石棺／crash＝ElevenLabs（付費帳號）；
+           殭屍＝殘巷守夜（QuestZombie）那一批 zombie 音效；龍吼＝現成 se_enemy_dragonroar。 */
+        sfx:[ [40, 'resources/audio/se/se_crypt_suck.m4a', 1.10],   // 被吸進肋骨（金光那一格；Ray 挑 suck_3）
+              [70, 'resources/audio/se/se_crypt_coffin_1.m4a', 0.30],   // 石棺蓋一片片倒下砸地（Ray：「全要 有好幾個棺」）
+              [75, 'resources/audio/se/se_crypt_coffin_2.m4a', 0.20],
+              [81, 'resources/audio/se/se_crypt_coffin_3.m4a', 0.25],
+              [88, 'resources/audio/se/se_crypt_coffin_4.m4a', 0.40],
+              [94, 'resources/audio/se/se_crypt_zombie_breath_2.m4a', 0.90],   // 乾屍從棺裡爬出（Ray：「殭屍全收 看畫面播」）
+              [102, 'resources/audio/se/se_crypt_zombie_breath_3.m4a', 1.30],
+              [110, 'resources/audio/se/se_crypt_zombie_groan_pack3.m4a', 0.05],
+              [118, 'resources/audio/se/se_crypt_zombie_breath_4.m4a', 1.30],
+              [128, 'resources/audio/se/se_crypt_zombie_groan_moan.m4a', 1.45],   // 整排走過來
+              [140, 'resources/audio/se/se_crypt_zombie_groan_pack7.m4a', 0.15],
+              [150, 'resources/audio/se/se_crypt_zombie_breath_1.m4a', 2.65],
+              [160, 'resources/audio/se/se_crypt_zombie_groan_pack4.m4a', 0.05],
+              [172, 'resources/audio/se/se_crypt_zombie_groan_s2c.m4a', 0.15],
+              [184, 'resources/audio/se/se_crypt_zombie_groan_pack6.m4a', 0.60],
+              [196, 'resources/audio/se/se_crypt_zombie_groan_pack1.m4a', 0.45],
+              [214, 'se_enemy_dragonroar', 0.40],   // 龍吼：咬下之前（約 3.3 秒，收在 293 前）
+              [222, 'resources/audio/se/se_crypt_zombie_groan_s2b.m4a', 1.15],   // 最前面那一隻逼近
+              [240, 'resources/audio/se/se_crypt_zombie_groan_pack8.m4a', 0.30],
+              [256, 'resources/audio/se/se_crypt_zombie_groan_s2a.m4a', 1.65],
+              [276, 'resources/audio/se/se_crypt_zombie_attack_short.m4a', 0.30],   // 撲到鏡頭前
+              [293, 'resources/audio/se/se_crypt_crash.m4a', 0.40] ] },   // 咬下那一格＝crash flash（Ray：「不要綁 bite」；11LAB 第 3 支，未定案）   // keyUntil＝片頭綠幕格數（0~34 即時去背）；endFrame＝咬下那一格（Ray「咬的那一幀就碎」）⇒ 射擊窗口 210 格＝8.75 秒
+      bg:'tomb_lowaltar_off',   // 12-06 Ray「這隻只會出現在祭壇那張圖」⇒ 底層祭壇（舊：tomb_crypt）；城鎮裡打時照舊吃那一格的背景
+      fit:{ mode:'contain', pos:'50% 100%', scale:1.26, shiftY:-0.23 },   // 12-06 換展翅橫式新 A ⇒ 重調（舊直式 A 時是 scale:1.65, shiftY:0.22）   // 巨大感：放大、超出畫面也無妨，頭留在畫面內（ver -1700／-1702）
       hp:510,   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       attack:21,   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       atkInterval:null,

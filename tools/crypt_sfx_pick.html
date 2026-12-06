@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>墓穴突襲 音效候選</title>
+<style>
+body{font:15px/1.5 system-ui,"Microsoft JhengHei";background:#15131a;color:#eee;margin:24px;max-width:760px}
+h2{margin:22px 0 6px;font-size:17px;color:#e9c46a}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0}
+.row b{width:130px;font-weight:500}
+audio{height:32px;width:420px}
+small{color:#999}
+</style>
+<h1>墓穴突襲 音效候選（12-07）</h1>
+<small>遊戲裡目前用的是每組 #1。挑好告訴我號碼即可。殭屍聲取自殘巷守夜（QuestZombie）。</small>
+<div id="list"></div>
+<script>
+const G=[
+ ['被吸進去（第 40 格，金光）', ['suck_1.mp3','suck_2.mp3','suck_3.mp3','suck_4.mp3']],
+ ['石棺倒下（第 76 格，塵爆）', ['coffin_1.mp3','coffin_2.mp3','coffin_3.mp3','coffin_4.mp3']],
+ ['咬下（第 293 格，龜裂停格）', ['bite_1.mp3','bite_2.mp3','bite_3.mp3','bite_4.mp3']],
+ ['殭屍（第 124／190／252 格）', ['zombie_groan_moan.wav','zombie_groan_pack1.wav','zombie_groan_s2a.wav','zombie_groan_pack3.wav','zombie_groan_pack4.wav','zombie_breath_2.wav']],
+];
+const L=document.getElementById('list');
+for(const [t,fs] of G){
+  L.insertAdjacentHTML('beforeend',`<h2>${t}</h2>`);
+  fs.forEach((f,i)=>L.insertAdjacentHTML('beforeend',`<div class="row"><b>#${i+1} ${f}</b><audio controls preload="none" src="../resources/audio/se/_cand_crypt/${f}"></audio></div>`));
+}
+L.insertAdjacentHTML('beforeend',`<h2>龍吼（現成，第 214 格起）</h2><div class="row"><b>se_enemy_dragonroar</b><audio controls preload="none" src="../resources/audio/se/se_enemy_dragonroar.mp3"></audio></div>`);
+</script>

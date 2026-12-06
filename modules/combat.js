@@ -28,6 +28,7 @@ import * as saint from './saint.js';
 import * as partner from './partner.js';
 import * as inspector from './inspector.js';
 import * as tutorial from './tutorial.js';
+import * as crypt from './cryptrush.js';   // 墓穴突襲（gk_crypt 的主動攻擊，12-07）
 import * as coffin from './coffinseal.js';   // 棺封（守墓者・聖印失效 大絕命中蓋一整欄，12-05）   // 教學關卡（首次出陣穿插對話；暫停走 pauseForDialog）
 import { playTransition, hideHome } from './transition.js';   // 過渡禎（勝利進結算前的「驅逐完成」）＋收首頁（唯一那一支，ver -1372）
 import * as prog from '../script/progress.js';      // 持久 HP／talkOnce 打贏才記（葉節點，無循環）
@@ -67,7 +68,17 @@ const tutAtkDmg = dmg => (state.tutorialRun && GAME_CONFIG.tutorial && GAME_CONF
 //   結算受擊數扣除（win 內 clamp 0）。逐擊累計而非固定 -3：陣亡該段重來後
 //   若再經歷一次劇情殺，扣除量同步跟上；未演到就死則不誤扣玩家真實受擊。
 let _scriptedHits = 0;
-let _crashHit = false;   // 撞破石棺那一下（D 的後果）不是 A，不落數字盤棺封（12-06）
+let _crashHit = false;
+let _cryptHit = false;   // 墓穴突襲破碎時的結算（12-07 Ray「不要有受擊音跟特效 都拿掉」）：只扣血，受擊音／受擊圖／紅閃／震動／手機震動全部不出
+/* 撞破石棺那一下的受擊圖（12-06，Ray 數不清破上棺：「破棺以後背景是黑的」——那一下套到聖印失效的「撲咬」，整片黑底紅齒痕）：
+   卡上 coffinVeil.crashFx:'none'＝不放圖（只留畫面震動與紅閃）；沒寫照舊走這隻怪的受擊表。 */
+/* 光束破棺的音（卡上 coffinVeil.beamSe，12-06 Ray「光束音效要上」）：碎棺開播光束那一刻響（玩家打破／光束破棺都是） */
+function beamSe(){ const k=(((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).coffinVeil||{}).beamSe; if(k){ try{ SFX.play(asset(k), sfxGain(k)); }catch(_){} } }
+function crashAwareHitFx(k){
+  const cf=_crashHit && (((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).coffinVeil||{}).crashFx;
+  if(cf==='none') return;
+  enemy.showHitFx(k);
+}   // 撞破石棺那一下（D 的後果）不是 A，不落數字盤棺封（12-06）
 let _scriptedAtk  = false;   // 現在這一擊是腳本演出（劇情殺）——不算玩家的失誤（ver -619）
 
 /* ============================================================================
@@ -80,21 +91,43 @@ export function setup(){
     onTap: el=>{ SFX.unlock(); try{ SFX.gunshot(false); }catch(_){} enemy.bulletsFlySe(); enemy.ejectShell(el); },
     shake: screenShake,
     quake: coffinQuake,
-    broke: dir=>{ if(!state.over && state.enemyHp>0) enemy.playClipDir(dir, 'retract'); },   // 敵窗石棺打爆 ⇒ 播 R 段
+    broke: dir=>{ if(!state.over && state.enemyHp>0) enemy.playClipDir(dir, 'retract'); },   // 玩家打爆 ⇒ 播 rClip（數不清＝踉蹌，不放光束、不放光束音）   // 敵窗石棺打爆 ⇒ 播 R 段
     warmClip: dir=>enemy.warmClipDir(dir),
+    beamSe,   // 光束破棺：ADM 觸發那一刻放光束音（玩家打破則在碎的那一刻，見 broke）
     veilUp: ()=>defense.clearThreat(),   // 石棺蓋下 ⇒ 場上的攻擊圈收掉（之後延後到棺破，見 defense.scheduleAssault）
     /* 敵窗石棺沒在時限內打爆 ⇒ 龍撞破石棺：衝撞傷害＝這隻怪的主動攻擊力（卡上 coffinVeil.crashAtk 可另寫） */
     crash: pre=>{ if(state.over || state.enemyHp<=0){ if(pre) pre(); return; } const cv=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).coffinVeil||{};
-                 const hit=()=>{ if(pre) pre(); if(!state.over && state.enemyHp>0){ _crashHit=true; try{ enemyAttack(cv.crashAtk!=null ? cv.crashAtk : state.ASSAULT_DAMAGE, 'assault'); } finally { _crashHit=false; } } };   // 撞棺的扣血走 assault，但不算 A ⇒ 不落數字盤棺封
+                 let qOn=false;   /* 12-06 Ray「噴光破棺播放期間敵窗要持續震動」：片子播多久敵窗就連震多久，播完接大餘震（pre 會關震 ⇒ 扣血那一刻再補開） */
+                 const hit=()=>{ if(pre) pre(); if(qOn) coffinQuake('clip'); if(!state.over && state.enemyHp>0){ _crashHit=true; try{ enemyAttack(cv.crashAtk!=null ? cv.crashAtk : state.ASSAULT_DAMAGE, 'assault'); } finally { _crashHit=false; } } };   // 撞棺的扣血走 assault，但不算 A ⇒ 不落數字盤棺封
                  /* 撞破石棺的演出（卡上 crashClip，12-06）：撲→咬（咬合那一格扣血）→後撤歸位；片子沒載好就直接扣 */
-                 const ms=(cv.crashClip && enemy.warmClipDir(cv.crashClip.dir)) ? enemy.playActionClip('retract', null, { clip:cv.crashClip, onHit:hit }) : 0;
-                 if(!ms) hit(); },
+                 const ms=(cv.crashClip && enemy.warmClipDir(cv.crashClip.dir)) ? enemy.playActionClip('retract', ()=>{ if(qOn && _quakeClip) coffinQuake('clipEnd'); }, { clip:cv.crashClip, onHit:hit }) : 0;
+                 if(!ms){ hit(); return; }
+                 if(cv.crashGlow){ qOn=true; coffinQuake('clip'); } },   // 只限噴光破棺（卡上 crashGlow）；播完（onDone）接大餘震
+  });
+  /* 墓穴突襲（gk_crypt，12-07 Ray）：盤面、延時、傷害、換人都在這裡，演出在 cryptrush.js */
+  crypt.setHooks({
+    clearBoard: ()=>{ defense.resetEnemyTimers(); stopIntervalTimer(); state.intervalDeadline=0;
+                      crPrevBoard={ N:state.N, cols:state.cols }; clearShards(); coffin.clearAll(true);
+                      $('grid').innerHTML=''; state.cells=[]; },
+    reloadOn: ()=>{ const t=$('transition'), txt=$('transText'); txt.textContent=L.battle.reloading;
+                    SFX.play(asset('sfx_reload'), sfxGain('sfx_reload')); t.classList.add('on');
+                    txt.style.animation='none'; void txt.offsetWidth; txt.style.animation=''; },
+    reloadOff: ()=>{ $('transition').classList.remove('on'); },
+    showBoard: ()=>{ state.N=16; state.cols=4; buildGrid(); },
+    markNext,
+    /* 點對＝跟一般盤面同一套：槍聲＋格子碎掉噴玻璃（12-07 Ray「為何點了不碎」） */
+    hitCell: (cell)=>{ SFX.gunshot(false); cell.classList.remove('next'); enemy.shatterCell(cell); glassShards(cell); },
+    settle: cryptSettle,
+    restore: ()=>{ if(state.over) return; const b=crPrevBoard||{N:16,cols:4}; crPrevBoard=null;
+                   if(state.saintMode || state.niMode){ state.saintPrevBoard={ N:b.N, cols:b.cols }; return; }   // 夢魘化中途結束突襲：盤面還是它的，收尾時換回原盤
+                   state.N=b.N; state.cols=b.cols; buildGrid(); resetIntervalDeadline(); startIntervalTimer();
+                   defense.scheduleAssault(); updateStatus(); },
   });
   // combat 把自己擁有的狀態變動原語注入下游模組，切斷反向依賴
   //   onThreatSpawned/onThreatResolved：教學「首紅點/首次防禦成功」節點通知
   //   assaultSuppressed/firstThreatPending：教學暫緩大絕（一次一顆/腳本盤）與首顆固定位
   //   （defense 不 import tutorial，經此轉交）
-  defense.init({ enemyAttack, enemyDamage, floatDmg, triggerAtkBuff,
+  defense.init({ enemyAttack, enemyDamage, floatDmg, triggerAtkBuff, cryptRush: cryptStartForEnemy,
                  /* 重擊那一震（ver -1659）：演出的擁有者是 enemy（`#enemyImg`），
                     「什麼時候該震」的判斷在 defense —— 經此轉交（defense 不 import enemy）。 */
                  slamEnemy: enemy.slamEnemy,
@@ -293,7 +326,7 @@ export function setup(){
   // 敵人：換敵刷血條（updateBars）等注入（Boss 亂入的 startIntruderFight 已隨挑戰撤，ver -3133）。
   /* ⚠ `screenShake` 給「降臨」的著地那一拍用（ver -640）——
      震動的實作只有 combat 這一支（鐵律 8），enemy 不自己加 class。 */
-  enemy.init({ updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
+  enemy.init({ admBeam: ()=>coffin.veilBeamNow(), updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
     /* ══ 放光（光砲）那一段的整套處理（ver -1449 清圈；-1666 補齊）══
        清畫面上的圈 ＋ 取消這一波還沒出的 ＋ 光退了才從頭算下一次攻擊 ——
        **三件事在 defense 那一支裡**（它才擁有 threats 與排程，鐵律 7/8），
@@ -394,6 +427,7 @@ function boardGridFor(idx){
   return { grid, cols };
 }
 export function loadBoard(idx){
+  { const _cr=cryptCfg(); if(_cr) crypt.warm(_cr); }   // 墓穴突襲的片子先抓（冪等）
   state.boardIndex=idx;
   const g=boardGridFor(idx); state.N=g.grid; state.cols=g.cols;
   { const si=boardSeqIdx(idx);
@@ -469,6 +503,7 @@ function hintAlways(){
 }
 function markNext(){
   state.cells.forEach(c=>c.classList.remove('next'));
+  if(state.cryptRush) return;   // 墓穴突襲的 16 宮格不給下一格提示（12-07 Ray）
   if(state.saintMode){   // 聖徒化：只提示第一格（顯示端見 style.css 的 #grid.saint .cell.next，ver -833）
     /* 「端首星」（諾薇兒 Lv2，ver -971）：聖徒化期間**全程**指引 ——
        沒有那顆星就照舊只指第一格。 */
@@ -783,6 +818,8 @@ function tap(num,cell,e){
      ⚠ 擋在這裡是**唯一**那一處（鐵律 8）：CSS 的 `pointer-events` 只是不要讓它
        看起來可以按，真正的判定在這一行。 */
   if(state.dualWield) return;
+  /* 墓穴突襲（12-07）：16 宮格交給 cryptrush 判，點錯只記帳、不出手（期間沒有 ADM） */
+  if(state.cryptRush){ crypt.tap(num, cell); updateStatus(); return; }
 
   // Overkill（敵 HP 已歸零的追加輸出窗口）：不用管數字順序，點到未消格就算命中。
   //   結束只有兩條路：全清（clearBoard→finish）或 3 秒逾時（autoClearOverkill）；
@@ -1228,7 +1265,7 @@ function gunHitOnEnemy(cell, pierce, slowMs){
        而 Ray 現在要的是「子彈射過去、打在哪就炸在哪」。 */
   const sx0=cr.left+cr.width/2 - top.left;
   const sy0=cr.top +cr.height/2 - top.top;
-  const imp=enemy.enemyImpact(sx0, top.width, top.height);
+  const imp=crypt.aim(top.width, top.height) || enemy.enemyImpact(sx0, top.width, top.height);   // 墓穴突襲：落點跟著片子裡的屍體走（12-07）
   enemy.noteImpact(imp.x, imp.y);   // 群體敵人：血量達標時倒的是被這一發打到的那一個（ver -2043）
   /* 劈落（ver -1957，米夏）：子彈打到那一點被銀色刀光擋下 —— 不噴槍火、不冒煙。
      ⚠ 條件與 `enemyDamage` 擋普攻那一條同一組（`parryNow`，鐵律 7）。 */
@@ -1537,6 +1574,7 @@ function coffinQuake(mode){
   else _quakeClip=false;
 }
 function screenShake(level){
+  if(_cryptHit) return;
   const el=$('app'); if(!el) return;
   { const t=$('top'); if(t && (t.classList.contains('coffinquake')||t.classList.contains('coffinquake-end'))) return; }   // 落棺震只限敵窗（12-06）
   const heavy = level==='heavy';
@@ -1677,6 +1715,8 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   const _feather = (kind==='delay'||kind==='wrong') && !!((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).featherBlock;   // 羽蛇 D／M＝羽毛封窗（ver -2792）：同鱗雨，不放受擊特效、延到羽毛貼上那一刻扣血
   const _plain = _farLand || !!((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).hitPlain || _feather
     || ((kind==='assault'||kind==='block') && enemy.takeIssenHit());   // 一閃那一刀（-2643，Ray：「不要有其他的受擊特效」）：同 hitPlain，只留震動
+  let _crashMute=(_crashHit && !!(((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).coffinVeil||{}).beamSe) || !!((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).noHitFx;   // 卡上 noHitFx（12-06 Ray「為什麼還是有齒痕受擊特效」）：這隻怪任何一擊都不出舊受擊音／受擊圖／紅閃（震動、煙塵、片子自己的音照舊）   // 12-06 Ray「光束音效要上啊 原本的受擊特效跟受擊音都拿掉」：光束破棺那一下不出受擊音、受擊特效、紅閃（光束音在開播時已響）
+  if(_cryptHit) _crashMute=true;
   /* -2450（Ray：「噴鱗跟鱗雨要有一點時間差，鱗雨時才受擊」）：先噴、隔一拍鱗雨刮過，這一擊（扣血、計數、畫面抖動）延到鱗雨那一刻 */
   if(_plain && (kind==='delay'||kind==='wrong') && !_rainLanded){
     const wait=_feather ? enemy.featherBurst() : enemy.skyScaleRain();
@@ -1692,8 +1732,10 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   if(_venom){ venomBoard(); dmg=0; }
   /* A／D 互換模式（12-06 守墓者，state.adSwap）：石棺的效果跟著片子走 —— A 放飛起掉棺（上棺、不扣血）、D 放射棺（下棺、扣血）。撞破石棺（_crashHit）不換。 */
   const ck = (state.adSwap && !_crashHit) ? (kind==='assault' ? 'delay' : kind==='delay' ? 'assault' : kind) : kind;
-  if((ck==='delay'||ck==='wrong') && coffin.veilEnabled(ck)) dmg=0;   /* 12-06 Ray「上棺是不扣血的 破牆才扣 下棺只要被命中就扣血」：敵窗石棺（D／M 落棺）本身不扣血，扣血只在 crash（破牆，kind='assault'）；下棺＝A 命中照扣 */   // -2541 Ray：「毒液不扣 hp」—— 懲罰就是盤面被污損；計數、震動、受擊音照走
+  if((ck==='delay'||ck==='wrong') && coffin.veilEnabled(ck)){ dmg=0; if(((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).coffinVeil && GAME_CONFIG.enemies[state.currentEnemyKey].coffinVeil.beamSe) _crashMute=true; }   // 12-06 Ray「把舊的受擊音跟特效拿掉」：數不清落上棺那一下不出受擊音／受擊圖／紅閃   /* 12-06 Ray「上棺是不扣血的 破牆才扣 下棺只要被命中就扣血」：敵窗石棺（D／M 落棺）本身不扣血，扣血只在 crash（破牆，kind='assault'）；下棺＝A 命中照扣 */   // -2541 Ray：「毒液不扣 hp」—— 懲罰就是盤面被污損；計數、震動、受擊音照走
   if(kind==='assault' || kind==='block'){ clearVenom(); enemy.clearFeathers(); }   // -2792 Ray：羽毛「被攻擊才會被吹走」（同毒液）   // -2541 Ray：「毒液被 A 攻擊就會消失」—— 主動攻擊打到（含擋一半）那一刻盤面的毒液全清
+  /* 12-06 Ray（數不清）「上棺存在時不論 ADM 都是播光束破棺」：上棺在場 ⇒ 這一下 D／M 不演自己的片、不扣自己的血，改成光束破棺（扣血在破棺那一格） */
+  if(!_rainLanded && !_scriptedAtk && !_crashHit && (kind==='delay'||kind==='wrong'||kind==='assault'||kind==='block') && coffin.veilBeamNow()) return;
   /* 延時／點錯的動畫（ver -2472，config.ENEMY_DELAY）：先演、劈到那一格才扣血（同上一段的延後法） */
   let _missAbsorbed=false;   // 12-03 第 2 條：這一下點錯被正在播的 A／D 吸收（不排 M）
   if(!_plain && (kind==='delay'||kind==='wrong') && !_rainLanded){
@@ -1750,7 +1792,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   }
   /* 受到敵人主動攻擊 → 震一下（ver -398，Ray 指定）。⚠ 守在這裡就涵蓋了所有扣血路徑
      （大絕／延時／按錯／格擋），與這一支「唯一入口」的定位一致（鐵律 8）。 */
-  hap.hit();
+  if(!_cryptHit) hap.hit();
   /* 受擊＝連擊歸零（ver -522，Ray：「只要受擊就歸0」）。
      ⚠⚠ ver -527 修：-522 的插入錨點「if(state.saintMode){」在檔案裡第一次出現
        是 markNext（**每一次點擊**都跑）—— 連擊每點先歸零再 +1 ＝「計數永遠在 1」
@@ -1812,10 +1854,10 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
       saint.coopShorten((_c.coop&&_c.coop.wrongShortenSec)||1);
     }
     const sk0  = enemy.actHitSe(fxKind) || state.curEnemyHitSe || hitFxSe(state.curEnemyHitFx, fxKind);   // 群戰成員自己的受擊音優先（-2651）   // 卡上 hitSe 優先（ver -1881）
-    if(sk0 && !_plain && !_airCrash) playHitSe(sk0);
+    if(sk0 && !_plain && !_airCrash && !_crashMute) playHitSe(sk0);
     screenShake(_shk);
-    if(!_plain) enemy.showHitFx(fxKind);
-    if(!_plain){ $('redFlash').style.opacity=.35; setTimeout(()=>$('redFlash').style.opacity=0,120); }
+    if(!_plain && !_crashMute) crashAwareHitFx(fxKind);
+    if(!_plain && !_crashMute){ $('redFlash').style.opacity=.35; setTimeout(()=>$('redFlash').style.opacity=0,120); }
     /* ⚠ 反擊已移到**黃圈生成那一刻**（ver -822，Ray：「敵人出黃圈瞬間就反擊」）——
        由 defense.spawnThreat 呼叫 weapon.coopCounter，敵大絕根本發不出來。所以這裡
        只保留**無敵**（不扣血、不記失誤）當保險，不再在攻擊落地時反擊（免得雙重反擊）。 */
@@ -1839,15 +1881,15 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
      （HITFX 那張表：type→{base 視覺, se 音效}）。卡上不再有 `sound` 欄位，改 hitFx
      的 type 就連特效帶音一起換（Ray 定案）。block 讀 ult（fxKind 已折）。 */
   const sk  = enemy.actHitSe(fxKind) || state.curEnemyHitSe || hitFxSe(state.curEnemyHitFx, fxKind);   // 群戰成員自己的受擊音優先（-2651）   // 卡上 hitSe 優先（ver -1881）
-  if(sk && !_plain && !_airCrash) playHitSe(sk);   // 受擊層增益（全域響度階層見 tuning.sfxGain）
+  if(sk && !_plain && !_airCrash && !_crashMute) playHitSe(sk);   // 受擊層增益（全域響度階層見 tuning.sfxGain）
   if(state.saintMode){
     // 聖徒化期間敵攻擊不扣血：改推進倒數槽（推滿＝OBE）。視覺（震動/受擊特效/紅閃）留在 combat，
     //   倒數槽推進交由 saint.saintAdvance（內部走 HP API healPlayer，滿則觸發 OBE）。
     //   推進量：一般受擊＝playerMax/SAINT_ADVANCE_DIVISOR（≈+1s）；格擋由呼叫端傳 saintAmt（≈+0.5s）。
     const amt=(saintAmt!=null)?saintAmt:(state.playerMax/SAINT_ADVANCE_DIVISOR);
     screenShake(_shk);                   // 畫面震一下（ver -593）
-    if(!_plain) enemy.showHitFx(fxKind);
-    if(!_plain){ $('redFlash').style.opacity=.8; setTimeout(()=>$('redFlash').style.opacity=0,120); }
+    if(!_plain && !_crashMute) crashAwareHitFx(fxKind);
+    if(!_plain && !_crashMute){ $('redFlash').style.opacity=.8; setTimeout(()=>$('redFlash').style.opacity=0,120); }
     /* ══ 「終焉星」（諾薇兒 Lv9，ver -971）：**被攻擊不推進倒數槽** ══
        演出（震動／受擊特效／紅閃）與失誤計數照走 —— 只是不推槽。
        ⚠ 只擋**敵人的攻擊**（含格擋那一半，兩者都走這條路）；點錯與反應逾時
@@ -1869,12 +1911,12 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
       ? (saintAmt / (state.playerMax/SAINT_PASSIVE_HEAL_SEC))   // 格擋那一半：換算回秒
       : (SAINT_PASSIVE_HEAL_SEC / SAINT_ADVANCE_DIVISOR);
     screenShake(_shk);
-    if(!_plain) enemy.showHitFx(fxKind);
-    if(!_plain){ $('redFlash').style.opacity=.8; setTimeout(()=>$('redFlash').style.opacity=0,120); }
+    if(!_plain && !_crashMute) crashAwareHitFx(fxKind);
+    if(!_plain && !_crashMute){ $('redFlash').style.opacity=.8; setTimeout(()=>$('redFlash').style.opacity=0,120); }
     saint.nightmareHit(sec);
     return;
   }
-  SFX.hit();                         // 受擊撞擊音
+  if(!_crashMute) SFX.hit();                         // 受擊撞擊音
   if(!_rainLanded){ state.boardClean=false;            // 受擊 → 本盤取消清盤破防獎勵（延後結算的不再取消：入口已判，不能罰到下一盤，12-03）
   state.critCombo=0; }                 // 受擊中斷：暴擊連擊歸零（延時懲罰/按錯重擊/大絕/格擋掉血皆經此路徑）
   state.hitsTaken++;                 // 評價受擊數（此路徑＝真實掉血；=0 即無傷 gate）
@@ -1895,11 +1937,11 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   if(dmg>0){ const _dm=prog.drinkMul('dmgTaken'); if(_dm!==1) dmg=Math.max(1, Math.round(dmg*_dm)); }
   if(!state.hpLock && !immune) state.playerHp=Math.max(0,state.playerHp-dmg);
   /* 敵人卡的 hitVoice（ver -1920，尼莫）。⚠ 點錯（`wrong`）不出聲（ver -1926，Ray：「會跟我方的點錯音混在一起」）。 */
-  if(dmg>0 && !immune && !state.hpLock && kind!=='wrong') enemy.playHitVoice();
+  if(dmg>0 && !immune && !state.hpLock && kind!=='wrong' && !_crashMute) enemy.playHitVoice();
   updateBars();
   tutorial.onHpChange();             // 血量觸發（ver -599）：玩家這一側（`php:N`）
-  if(!_plain) enemy.showHitFx(fxKind);           // 依 kind 播放該怪對應受擊特效（'block' 讀成 'ult'）
-  if(!_plain){ $('redFlash').style.opacity=.8; setTimeout(()=>$('redFlash').style.opacity=0,120); }
+  if(!_plain && !_crashMute) crashAwareHitFx(fxKind);           // 依 kind 播放該怪對應受擊特效（'block' 讀成 'ult'）
+  if(!_plain && !_crashMute){ $('redFlash').style.opacity=.8; setTimeout(()=>$('redFlash').style.opacity=0,120); }
   screenShake(_shk);                     // 畫面震一下（ver -593，取代原本只抖敵人立繪那一版）
   /* 棺封（卡上 coffinSeal）：A（主動攻擊圈）**命中**（不是格擋）⇒ 一具石棺蓋住一整欄。
      12-06 Ray：「我明明設定是 A」—— 不限門檻波，半血前的一般 A 也封（門檻波本來就是 A）。 */
@@ -2780,6 +2822,7 @@ function stopDelayRing(){
 function startIntervalTimer(){
   clearInterval(state.intervalTimer);
   stopDelayRing();
+  if(state.cryptRush) return;   // 墓穴突襲期間沒有延時（12-07）：夢魘化／BR 在突襲中結束時也不准把它開回來
   /* ⚠ 計時挑戰：**沒有延時懲罰**（ver -396，Ray 指定）—— 靶子不會催你，
      唯一的壓力是碼表本身。連計時器都不起，「太慢了」那一格也就不會跳。
      （光靠 `enemyAttack` 守門只擋得住扣血，那行字與 combo 歸零還是會演。）
@@ -2912,8 +2955,44 @@ export function giveUpTimeAttack(){
   return storyBattleEnd(true);
 }
 
+/* ══ 墓穴突襲（gk_crypt 的主動攻擊，12-07 Ray）══ 演出在 cryptrush.js，這裡只管規則。 */
+let crPrevBoard=null;
+function cryptCfg(){ const en=(GAME_CONFIG.enemies||{})[state.currentEnemyKey]; return en && en.cryptRush; }
+/* defense 輪到主動攻擊時問這一支：true＝已發動（取代攻擊圈）、'wait'＝變身中先延後、false＝這隻怪沒有。
+   ⚠ 聖徒化／夢魘化／共鬥／破防期間盤面不歸 combat 管 ⇒ 等它們結束再發動。 */
+function cryptStartForEnemy(){
+  const c=cryptCfg(); if(!c) return false;
+  if(state.saintMode || state.niMode || state.coopMode || state.huntMode || state.dualWield) return 'wait';
+  return crypt.start(c) ? true : false;
+}
+/* 破碎那一刻結算（Ray）：點完＝只結算點錯傷害（沒點錯就不吃傷）；時限到＝玩家最大 HP×hpPct＋點錯傷害，並帶走當前夥伴。 */
+function cryptSettle(r){
+  if(state.over) return;
+  const w = r.wrongs * wrongDamage(DMG_WRONG);
+  const dmg = r.cleared ? w : Math.round(state.playerMax * r.hpPct) + w;
+  if(dmg>0){ _cryptHit=true; try{ enemyAttack(dmg, r.cleared ? 'wrong' : 'assault', undefined, true); } finally { _cryptHit=false; } }   // 第 4 參數 true＝不再排 M／延時動作片（當場結算）
+  if(!r.cleared && !state.over) cryptTakePartner();
+}
+/* 帶走當前夥伴（Ray：「如果是安中招出來就強制換索 反之亦然 兩個都被抓就留空 並且要留紀錄兩人的是否中招」）
+   紀錄＝旗標 `crypt_taken_<搭檔鍵>`（打完之後的劇情對話差分讀它）。
+   換人的名單＝這一場戰鬥卡的 `partners`；名單上沒被帶走的下一位上場，都被帶走＝無夥伴。 */
+function cryptTakePartner(){
+  const cur=state.pickedPartner; if(!cur) return;
+  prog.addFlags(['crypt_taken_'+cur]);
+  const sb=((GAME_CONFIG.battles||{})[state.scriptBattleId])||{};
+  const pool=(sb.partners||[]).filter(k=>k!==cur && !prog.hasFlag('crypt_taken_'+k));
+  const nx=pool[0]||null;
+  state.activeUsedBy = state.activeUsedBy || {};
+  state.activeUsedBy[cur] = !!state.partnerActiveUsed;
+  state.partnerActiveUsed = nx ? !!state.activeUsedBy[nx] : true;
+  setPickedPartner(nx);
+  updateEnergyClasp();
+  const nm=((GAME_CONFIG.partners||{})[cur]||{}).name;
+  if(nm) floatDmg(nm+i18nT(' 被帶走了'),'50%','30%',true);
+}
 function stopAll(){ owedMiss=null;
   coffin.clearAll();
+  crypt.abort(); crPrevBoard=null;
   document.body.classList.remove('timeattack');   // 棄權鈕：所有結束路徑的匯流點（ver -730）
   stopIntervalTimer();   // 含光圈（ver -464 修：raw clearInterval 會把 rAF 留著抱過期 deadline 繼續畫）
   clearTimeout(state.atkBuffTimer);
