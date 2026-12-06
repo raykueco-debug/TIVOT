@@ -121,6 +121,7 @@ export const state = {
   /* ── 3.4 武器/雙槍（擁有者：weapon） ─────────────────────────── */
   /* ── 這一隻怪的「打起來的手感」（ver -423 的敵人卡；擁有者：enemy）──
      ⚠ 每次 `setEnemy` 都要重寫，沒寫的回預設 —— 連戰換敵也會走那一支。 */
+  adSwap: false,           // A／D 互換模式（12-06 守墓者聖印失效，卡上 adSwap:1）：開場由 enemy.setEnemy 擲（各半），場中點錯 M 結算時 combat 翻面；true＝A 放 D 的片與效果、D 放 A 的
   coffinVeilUp: false,     // 敵窗石棺蓋著（12-05；擁有者 coffinseal；defense.scheduleAssault 讀它＝攻擊圈延後）
   enemyHealOnFault: 0,     // 玩家失誤／受擊時敵人回血的比例（ver -1858，羅賽爾「慈愛殘像」；擁有者 enemy）
   enemyGanymede: 0,        // 主武器（普攻）的增減傷（ver -949，取代 resist/weak）

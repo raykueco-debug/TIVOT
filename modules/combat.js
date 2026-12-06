@@ -1505,6 +1505,9 @@ function wipeBoard(){
 }
 /* 點錯回血（卡上 missHeal＝每點錯一下敵回最大 HP 的比例，12-05 聖印失效 Ray「m就放R 效果是回血」「10%」）：
    M 打到那一格一次結算，欠著的幾下累加（n 下＝n 倍）。 */
+/* A／D 互換模式（12-06 Ray「M 也會讓模式切換」「此為場中決定」）：點錯 M 那一支打到結算時翻面（一支 M 翻一次，播放中連點錯累加不再翻）；A／D 正在播時點錯（被吸收、不播 M）當場翻。 */
+let _absorbFlipSeq=-1;
+function adSwapFlip(){ const en=(GAME_CONFIG.enemies||{})[state.currentEnemyKey]; if(en && en.adSwap) state.adSwap=!state.adSwap; }
 function missHealNow(n){ const p=+(((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).missHeal)||0; if(p>0 && n>0) healEnemyPct(p*n); }
 function healEnemyPct(p){
   if(state.over || !(state.enemyHp>0) || state.enemyHp>=state.enemyMax) return;
@@ -1687,7 +1690,9 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
     if(wait>0){ setTimeout(()=>{ if(state.over) return; enemyAttack(dmg, kind, saintAmt, true); }, wait); return; }
   }
   if(_venom){ venomBoard(); dmg=0; }
-  if((kind==='delay'||kind==='wrong') && coffin.veilEnabled(kind)) dmg=0;   /* 12-06 Ray「上棺是不扣血的 破牆才扣 下棺只要被命中就扣血」：敵窗石棺（D／M 落棺）本身不扣血，扣血只在 crash（破牆，kind='assault'）；下棺＝A 命中照扣 */   // -2541 Ray：「毒液不扣 hp」—— 懲罰就是盤面被污損；計數、震動、受擊音照走
+  /* A／D 互換模式（12-06 守墓者，state.adSwap）：石棺的效果跟著片子走 —— A 放飛起掉棺（上棺、不扣血）、D 放射棺（下棺、扣血）。撞破石棺（_crashHit）不換。 */
+  const ck = (state.adSwap && !_crashHit) ? (kind==='assault' ? 'delay' : kind==='delay' ? 'assault' : kind) : kind;
+  if((ck==='delay'||ck==='wrong') && coffin.veilEnabled(ck)) dmg=0;   /* 12-06 Ray「上棺是不扣血的 破牆才扣 下棺只要被命中就扣血」：敵窗石棺（D／M 落棺）本身不扣血，扣血只在 crash（破牆，kind='assault'）；下棺＝A 命中照扣 */   // -2541 Ray：「毒液不扣 hp」—— 懲罰就是盤面被污損；計數、震動、受擊音照走
   if(kind==='assault' || kind==='block'){ clearVenom(); enemy.clearFeathers(); }   // -2792 Ray：羽毛「被攻擊才會被吹走」（同毒液）   // -2541 Ray：「毒液被 A 攻擊就會消失」—— 主動攻擊打到（含擋一半）那一刻盤面的毒液全清
   /* 延時／點錯的動畫（ver -2472，config.ENEMY_DELAY）：先演、劈到那一格才扣血（同上一段的延後法） */
   let _missAbsorbed=false;   // 12-03 第 2 條：這一下點錯被正在播的 A／D 吸收（不排 M）
@@ -1695,7 +1700,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
     /* -2496 Ray「攻擊播放時延時先到的話就消掉攻擊圈，所以不會兩動畫衝突」：有動作動畫的怪，延時先到 ⇒ 場上的攻擊圈全消
        （12-03 定為 A、D 互相取消的一半；另一半「A 先到 ⇒ D 倒數歸零」在 defense.releaseAssault） */
     if(kind==='delay' && enemy.hasActionClips()) defense.clearThreat();
-    if(kind==='delay' && !_scriptedAtk) coffin.veilArm(kind);   // 敵窗石棺：D 一出手就撤圈、停排程到棺破（12-05 Ray）
+    if(ck==='delay' && !_scriptedAtk) coffin.veilArm(ck);   // 敵窗石棺：D 一出手就撤圈、停排程到棺破（12-05 Ray）
     /* ══ 欠著的 M（12-03，Ray：「A 的時候如果 M 了就會欠著 不管 M 幾次就放一次動畫 但是效果與傷害一次結算 此為通用規則」）══
        M 從觸發到真的打到那一格之間（含排在 A 後面等的那一段）再點錯 ⇒ 不另播一支，傷害與聖徒推進累加進同一筆，打到那一刻一次結算（召喚等效果也只一次）。 */
     if(owedMiss && (!enemy.missPending() || performance.now()-owedMiss.t>8000)) owedMiss=null;   // 那一支 M 已經不在了（打死／換怪＝作廢，12-03 Ray：「打死就作廢」）   // 保險：那一支被清掉（換怪／倒地）沒有叫到 onHit ⇒ 過期作廢，不讓之後的點錯永遠併進一筆不會結算的帳
@@ -1703,13 +1708,13 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
     /* 12-05 Ray「動畫播放中連續點錯就累加 不重覆播動畫」：M 已經打到、還在播（後半段）⇒ 不再排一支 M，這一下當場結算（卡上 missHeal 照算） */
     if(kind==='wrong' && !owedMiss && enemy.missPlaying()){ enemy.boardFxNow('miss'); missHealNow(1); enemyAttack(dmg, 'wrong', saintAmt, true); return; }
     /* 12-03 Ray 過的第 2 條：A 或 D 正在播（或排著）時點錯 ⇒ 不排 M 動畫，當下結算（扣血、受擊、碎盤都現在；不跟 A／D 互相取消） */
-    if(kind==='wrong' && enemy.adBusy()){ enemy.boardFxNow('miss'); _missAbsorbed=true; }
+    if(kind==='wrong' && enemy.adBusy()){ enemy.boardFxNow('miss'); _missAbsorbed=true; if(_absorbFlipSeq!==enemy.adSeq()){ _absorbFlipSeq=enemy.adSeq(); adSwapFlip(); } }   // 被 A／D 吸收的 M 也翻面（12-06）；同一支 A／D 片裡連點錯只翻一次
   }
   if(!_plain && (kind==='delay'||kind==='wrong') && !_rainLanded && !_missAbsorbed){
     if(kind==='wrong'){ owedMiss={ t:performance.now(), dmg, saint:(saintAmt!=null ? saintAmt : state.playerMax/SAINT_ADVANCE_DIVISOR), n:1 };
       enemy.boardFxNow('miss'); }   // 第 1 條：盤面效果（碎盤）在點錯當下就發生，動畫只負責演
     const hitNow = kind==='wrong'
-      ? ()=>{ const o=owedMiss; owedMiss=null; if(state.over || !o || state.enemyHp<=0) return; missHealNow(o.n); enemyAttack(o.dmg, 'wrong', o.n>1 ? o.saint : saintAmt, true); }
+      ? ()=>{ const o=owedMiss; owedMiss=null; if(state.over || !o || state.enemyHp<=0) return; missHealNow(o.n); adSwapFlip(); enemyAttack(o.dmg, 'wrong', o.n>1 ? o.saint : saintAmt, true); }
       : ()=>{ if(state.over || state.enemyHp<=0) return; enemyAttack(dmg, kind, saintAmt, true); };
     const wait=enemy.playActionClip(kind==='wrong' ? 'miss' : 'delay', null, { onHit:hitNow, boardDone:kind==='wrong' });   // 點錯播 M（沒有 M 的怪 clipFor 會借延時那一支，ver -2524）；12-03 ADM 排隊：扣血由 enemy 在真的打到那一刻叫 hitNow
     if(wait>0) return;
@@ -1898,9 +1903,9 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   screenShake(_shk);                     // 畫面震一下（ver -593，取代原本只抖敵人立繪那一版）
   /* 棺封（卡上 coffinSeal）：A（主動攻擊圈）**命中**（不是格擋）⇒ 一具石棺蓋住一整欄。
      12-06 Ray：「我明明設定是 A」—— 不限門檻波，半血前的一般 A 也封（門檻波本來就是 A）。 */
-  if(kind==='assault' && !_scriptedAtk && !_crashHit && state.playerHp>0) coffin.sealOnHit();
+  if(ck==='assault' && !_scriptedAtk && !_crashHit && state.playerHp>0) coffin.sealOnHit();
   /* 敵窗石棺（卡上 coffinVeil，12-05 Ray）：D／M 命中 ⇒ 石棺墜下蓋住敵窗，限時連點打爆 */
-  if((kind==='delay' || kind==='wrong') && !_scriptedAtk && state.playerHp>0) coffin.veilOnHit(kind);
+  if((ck==='delay' || ck==='wrong') && !_scriptedAtk && state.playerHp>0) coffin.veilOnHit(ck);
   if(state.playerHp<=0){ handlePlayerLethal(kind); }
 }
 /* ============================================================================
@@ -2920,7 +2925,7 @@ function stopAll(){ owedMiss=null;
   weapon.stopTimers();   // 停雙槍破防計時器（dualTimer）
   clearLucidFlood(false);   // 明晰之夢的金光（ver -746）：任何結束路徑都收掉，不爆散
   enemy.stopAirMotion();   // 戶外空戰的接舷漂移（ver -2499）
-  enemy.stopBattleBgVideo();   // 戰鬥動態背景（ver -2729）
+  enemy.freezeBattleBgVideo();   // 戰鬥動態背景（ver -2729）：12-06 改成凍在當下那一格，淨化／閉棺時上半才不會黑；真的收掉在 killBattleFrame／goHome
   enemy.stopSakura();    // 鹿主的櫻花狂亂（ver -899）：它是全螢幕的層＋一支還在響的音
   enemy.stopHolyBurst(); // 王座徘徊者的放光（ver -1351）：同上
   enemy.stopSkyBattle(); // 空戰的視差背景（ver -2444）：一個 rAF＋四層 DOM
@@ -4280,6 +4285,7 @@ export function killBattleFrame(){
   if(ei){ ei.classList.remove('enemy-rise','enemy-unpurge','enemy-purge','enemy-quake','enemy-enter','enemy-leave','hit','shake');
           ei.removeAttribute('src'); ei.style.objectPosition=''; ei.style.objectFit=''; }
   const top=$('top'); if(top) top.style.backgroundImage='';
+  enemy.stopBattleBgVideo();          // 凍住的動態背景在這裡才真的收（12-06，見 enemy.freezeBattleBgVideo）
   for(const id of ['hitFxLayer','fxTop','redDots','slashFx']){ const el=$(id); if(el) el.innerHTML=''; }
   const nm=$('enemyName'); if(nm) nm.textContent='';
   const rf=$('redFlash'); if(rf) rf.style.opacity=0;
@@ -4288,7 +4294,7 @@ export function killBattleFrame(){
 
 export function goHome(onCovered, opts){
   fadeTransition(()=>{                        // 回主選單：淡出淡入約 3 秒
-    state.over=true; stopAll();
+    state.over=true; stopAll(); enemy.stopBattleBgVideo();   // 回首頁：凍住的動態背景一起收（12-06）
     /* ⚠⚠ **返回首頁＝殺光所有頁面**（ver -494，Ray 指定）：黑幕全蓋的這一刻把
        飛行 iframe／城鎮／劇情層／整備頁／選單全部收掉再回去 —— 藏起來不算，
        背景還活著的頁面（音、計時器、模擬）都要死。

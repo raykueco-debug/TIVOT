@@ -2950,8 +2950,9 @@ export const ENEMIES = {
       assaultEvery:[2,4],   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       assault:{ count:1, gap:0.35 },
       coffinSeal:{ taps:5 },
+      adSwap:1,   // 12-06 Ray：兩種模式 —— 一＝A 射棺／D 飛起掉棺、二＝對調；開場決定（各半），場中點錯 M 結算就翻面（enemy.setEnemy／clipFor、combat 的 ck／adSwapFlip）
       missHeal:0.10,   // 點錯一下＝敵回最大 HP 10%（12-05 Ray；M 打到那一格結算，連點錯累加）
-      coffinVeil:{ taps:12, sec:3, on:['delay'], rClip:'resources/enemy/anim/mon_gravekeeper_seal_wide_r_v1/', crashClip:{ dir:'resources/enemy/anim/mon_gravekeeper_seal_wide_crash_v3/', hit:6, fx:[{frame:33,type:'shake',level:'heavy'},{frame:33,type:'groundDust'}] } },   /* crashClip（12-06 Ray：「撞破棺跟撞完後撤接上」「R落地時要震動跟煙塵」「破牆用這個 gk_seal_bite_hailuo_v1_cut_dp_cut」）：破牆 10 格（第 6 格咬合＝扣血；D 飛出畫面後直接從鏡頭前衝進來，不接撲擊起手）＋後撤 31（第 33 格落地＝重震＋揚塵）。v1（撲 17＋咬 19＋後撤）留著 */   // 敵窗石棺（12-05 Ray）：D 命中（M 改放 R＋回血 10%，見 config ENEMY_MISS） ⇒ 石棺墜下蓋敵窗，3 秒內連點 12 下打爆；沒打爆＝龍撞破石棺（衝撞傷害＝attack）   // 棺封（12-05 Ray）：大絕命中 ⇒ 石棺蓋一整欄、點 5 下打碎、點棺不扣 D（modules/coffinseal.js）
+      coffinVeil:{ taps:12, sec:3, on:['delay'], rClip:'resources/enemy/anim/mon_gravekeeper_seal_wide_r_v1/', crashClip:{ dir:'resources/enemy/anim/mon_gravekeeper_seal_wide_crash_v3/', hit:6, fx:[{frame:1,type:'smokeBurst',col:[190,184,172],n:26,ms:2000},{frame:1,type:'rubble'},{frame:6,type:'smokeBurst',col:[176,170,160],n:18,ms:1800},{frame:33,type:'shake',level:'heavy'},{frame:33,type:'groundDust'}] } },   /* crashClip（12-06 Ray「守墓者破牆攻擊要有煙霧」：第 1 格破牆＝灰石煙霧＋碎石、第 6 格咬合再一團；12-06 Ray：「撞破棺跟撞完後撤接上」「R落地時要震動跟煙塵」「破牆用這個 gk_seal_bite_hailuo_v1_cut_dp_cut」）：破牆 10 格（第 6 格咬合＝扣血；D 飛出畫面後直接從鏡頭前衝進來，不接撲擊起手）＋後撤 31（第 33 格落地＝重震＋揚塵）。v1（撲 17＋咬 19＋後撤）留著 */   // 敵窗石棺（12-05 Ray）：D 命中（M 改放 R＋回血 10%，見 config ENEMY_MISS） ⇒ 石棺墜下蓋敵窗，3 秒內連點 12 下打爆；沒打爆＝龍撞破石棺（衝撞傷害＝attack）   // 棺封（12-05 Ray）：大絕命中 ⇒ 石棺蓋一整欄、點 5 下打碎、點棺不扣 D（modules/coffinseal.js）
       kind:'multi',
       /* ⚠⚠⚠ **每一次守墓者戰都要有降臨特效**（ver -1615，Ray 指定）。
          `kind:'multi'` 本來兩張表都不進（不降臨也不淨化）—— 這一格只把**降臨**
@@ -4460,6 +4461,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'D',
       atype:'D',
@@ -4490,6 +4492,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'D',
       atype:'D',
@@ -4520,6 +4523,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'D',
       atype:'D',
@@ -4550,6 +4554,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'C',
       atype:'D',
@@ -4580,6 +4585,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'C',
       atype:'S',
@@ -4609,6 +4615,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'C',
       atype:'P',
@@ -4698,6 +4705,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'C',
       atype:'D',
@@ -4728,6 +4736,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'B',
       atype:'P',
@@ -4757,6 +4766,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'B',
       atype:'P',
@@ -4787,6 +4797,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:'em_smack',   // ver -2932 Ray：「受擊音選鈍器音」（同 HITFX.blunt 的音）
       tier:'C',
       atype:'P',
@@ -4816,6 +4827,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'D',
       atype:'P',
@@ -4845,6 +4857,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'B',
       atype:'P',
@@ -4904,6 +4917,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'B',
       atype:'P',
@@ -4935,6 +4949,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'D',
       atype:'D',
@@ -4965,6 +4980,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'D',
       atype:'S',
@@ -4994,6 +5010,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'C',
       atype:'S',
@@ -5053,6 +5070,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'B',
       atype:'P',
@@ -5112,6 +5130,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'D',
       atype:'P',
@@ -5141,6 +5160,7 @@ export const ENEMIES = {
       assault:{ count:1, gap:0 },
       kind:'multi',
       riseFx:1,   // ver -1669，Ray：「古墓都用降臨」—— kind:'multi' 兩張表都不進，這一格只開降臨（淨化仍不給，同守墓者 gk_*）
+      purgeFx:1,   // 12-06 Ray「古墓敵除了守墓者之外擊倒都走淨化」：kind:'multi' 不給淨化，這一格明寫例外（守墓者 gk_* 不加）
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
       tier:'D',
       atype:'P',

@@ -99,6 +99,13 @@ function stepSes(sp, fps, alive){ const st=sp && sp.stepSe; if(!st || !st.se) re
    靜態圖照舊墊在底下（影片沒載到也不會黑）。換怪換背景就換片、結束戰鬥（combat.stopAll）就收掉，不在背景偷跑（鐵律 10）。 */
 let battleVid=null, battleVidName='';
 export function resumeBattleBgVideo(){ setBattleBgVideo(battleVidName); }   // startGame 的 stopAll 在換敵之後 ⇒ 開打時再接回來
+/* 戰鬥結束的那一刻只「凍住」不收（12-06 Ray「修正擊倒後背景變黑幕的問題」）：-3144 起會動的戰鬥背景底下不墊靜態圖，
+   stopAll 當場把影片拆掉 ⇒ 淨化／閉棺那幾秒上半整片黑。改成停在當下那一格（暫停影片、停畫布的 rAF，不吃 CPU），
+   真的收掉留給 combat.killBattleFrame／goHome（戰鬥層清空的那一支）與下一場換背景。 */
+export function freezeBattleBgVideo(){
+  if(battleFx){ cancelAnimationFrame(battleFx.raf); battleFx.frozen=true; if(battleFx.v) try{ battleFx.v.pause(); }catch(_){} }
+  if(battleVid){ try{ battleVid.pause(); }catch(_){} }
+}
 export function stopBattleBgVideo(){ stopBattleBgFx(); if(battleVid){ try{ battleVid.pause(); battleVid.removeAttribute('src'); battleVid.load(); battleVid.remove(); }catch(_){} battleVid=null; } }
 /* ══ 戰鬥背景的程式層（ver -2826，索菈娜湖上甲板：Ray「走動水摳雲規則」）══
    背景名查 `BG_FX`（城鎮舞台用的同一張表、同一支 `bgfx.drawFx`，鐵律 8）：有就在 #top 最底層放一張 canvas，
@@ -110,7 +117,9 @@ function stopBattleBgFx(){ const o=battleFx; battleFx=null; if(!o) return; cance
 function startBattleBgFx(stem, url){
   const spec=bgFxOf(stem, prog.hasFlag); const top=$('top');
   if(!spec || !top){ stopBattleBgFx(); return false; }
-  if(battleFx && battleFx.url===url && battleFx.cv.isConnected) return true;
+  if(battleFx && battleFx.url===url && battleFx.cv.isConnected){ const o=battleFx;   // 凍住的（freezeBattleBgVideo）接回來
+    if(o.frozen){ o.frozen=false; if(o.v){ const p=o.v.play(); if(p && p.catch) p.catch(()=>{}); } if(o.loop) o.raf=requestAnimationFrame(o.loop); }
+    return true; }
   stopBattleBgFx();
   const cv=document.createElement('canvas'); cv.className='battle-bgfx';
   cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s';
@@ -143,7 +152,7 @@ function startBattleBgFx(stem, url){
     o.ctx.drawImage(src, (cw-dw)/2, (ch-dh)/2, dw, dh);
     cv.style.opacity='1';
   };
-  o.raf=requestAnimationFrame(loop);
+  o.loop=loop; o.raf=requestAnimationFrame(loop);
   return true;
 }
 function setBattleBgVideo(nm){
@@ -151,7 +160,7 @@ function setBattleBgVideo(nm){
   const stem=String(nm||'').split('?')[0].replace(/^.*\//,'').replace(/\.\w+$/,'').toLowerCase(), src=stem && BG_ANIM[stem];
   if(!src){ stopBattleBgVideo(); if(stem && bgFxOf(stem, prog.hasFlag)) startBattleBgFx(stem, story.bgUrl(nm)); return; }
   const top=$('top'); if(!top) return;
-  if(battleVid && battleVid.dataset.src===src && battleVid.isConnected) return;
+  if(battleVid && battleVid.dataset.src===src && battleVid.isConnected){ if(battleVid.paused){ const p=battleVid.play(); if(p && p.catch) p.catch(()=>{}); } return; }   // 凍住的接回來
   stopBattleBgVideo();
   const v=document.createElement('video'); battleVid=v; v.dataset.src=src;
   v.muted=true; v.defaultMuted=true; v.playsInline=true; v.loop=true; v.preload='auto';
@@ -1588,6 +1597,7 @@ function clipFor(kind, en){ en=en||curCard(); if(!en || en.group) return null; c
   if(kind==='enter') return ENEMY_ENTER[s] || null;
   if(kind==='hurt') return ENEMY_HURT[s] || null;   // 受擊（ver -2895）
   if(kind==='down') return ENEMY_DOWN[s] || null;   // 倒地（ver -2858）   // 點錯：有 M 用 M，沒有就借延時那一支（ver -2524）
+  if(en.adSwap && state.adSwap && (kind==='atk' || kind==='delay')) kind = kind==='atk' ? 'delay' : 'atk';   // A／D 互換模式（12-06）：片子對調
   return ((kind==='atk'?ENEMY_ATK:ENEMY_DELAY)[s])||null; }
 /* ══ 一張卡會用到的動檔資料夾（12-04 效能副理）══ 動作片（A／D／M／出場／倒地／受擊＋前置／出口／掃擊）＋遠影 D 的飛離／飛回片。
    預載（preloadActionClips）與換卡放片（dropCardClips）都讀這一份 —— 清單只在這裡列（鐵律 7）。待機與閃避各有自己的那一支（idleDirsOf／preloadDodge）。 */
@@ -1624,7 +1634,8 @@ export function hasActionClips(){ return groupCard ? (groupHas('atk') || groupHa
    扣血跟著那一支真的播到打到那一格（呼叫端傳 opts.onHit，排隊時由這裡在開播後的 tHit 叫）。
    換怪／倒地／收待機（dropActQ）一律清掉隊伍，還沒播的那幾下不扣血。 */
 const ACT_Q_KINDS={ atk:1, delay:1, miss:1 };
-let clipKind=null, actQ=[], clipEndAt=0;
+let clipKind=null, actQ=[], clipEndAt=0, adClipSeq=0;
+export function adSeq(){ return adClipSeq; }   // 第幾支 A／D 片（12-06：combat 判「同一段 A／D 裡被吸收的 M 只翻一次面」）
 function dropActQ(){ actQ=[]; }
 /* 還有一支 M 在播（還沒播完）或排著嗎 —— combat 的欠帳（owedMiss）只在這時有效；怪被打死／換怪隊伍清掉就作廢（12-03 Ray：「打死就作廢」） */
 export function missPlaying(){ return !!clipT && clipKind==='miss'; }   // M 正在播（12-05：播放中再點錯不重播）
@@ -1893,7 +1904,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     const zi=idleZoom(), k0=(zi && zi.k)||1, kMid=k0+(z.k-k0)*(c.approachShare!=null?c.approachShare:0.5), kk=kMid/k0;   // 位移時待機照播（Ray：「位移時不要停播idle」）
     el.style.transformOrigin=`${(z.px-(er.left-tr.left)).toFixed(1)}px ${(z.py-(er.top-tr.top)).toFixed(1)}px`;
     const ap=el.animate([{transform:'none'},{transform:`scale(${kk.toFixed(4)})`}],{duration:ms,easing:'cubic-bezier(.45,0,.9,.6)',fill:'forwards'});   // 起步柔、尾段不減速，直接交給片子的放大（不停頓）
-    clipKind=kind; clipEndAt=performance.now()+ms+clipHitMs(c,L);
+    clipKind=kind; if(kind==='atk'||kind==='delay') adClipSeq++; clipEndAt=performance.now()+ms+clipHitMs(c,L);
     clipT=setTimeout(()=>{ try{ ap.cancel(); }catch(_){} el.style.transformOrigin=''; clipT=0; playActionClip(kind, onDone, { ...(opts||{}), approached:true, fromRatio:kMid/z.k }); }, ms);
     return (opts && opts.onHit) ? Math.max(1, Math.round(ms+clipHitMs(c,L))) : Math.round(ms+clipHitMs(c,L)); } }
   if(dodgePlaying||dodgeCur) resetShift(); dodgeCur=null; dodgeBusy=false; dodgePend=null; dodgePlaying=null;   // 攻擊片接手：閃避狀態作廢（從待機重新起）
@@ -5082,6 +5093,7 @@ export function setEnemy(key, opts){
   enemySeq++;
   const en = GAME_CONFIG.enemies[key];
   if(!en) return;
+  state.adSwap = !!en.adSwap && Math.random()<0.5;   // 12-06 Ray「守墓者聖印失效狀態有兩種模式 A跟D會互換」「以上兩個開場決定」：開場擲一次（M 翻面在 combat）
   if(!en.group) dropCardClips(curCard(), en);   // 換卡放掉上一張卡的動檔（12-04 效能副理）
   clearFeathers(true);                          // 羽蛇的封窗羽毛不帶到下一隻（ver -2792）
   diveFor=null;                                 // 擊敗演出 deathFx:'dive' 的冪等鎖：每開一場／換一隻就放（ver -3066；同一隻怪重打要再演）

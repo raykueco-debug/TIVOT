@@ -357,3 +357,12 @@ Ray「飛棺震動幅度在手機上太大　縮一點　並只限敵窗」
 - 遮罩路徑 `floorMaskOf(背景網址)`：同目錄、小寫、先試去時段尾巴的基底名、再試原名；查到快取、查不到記 null。
 - 有遮罩時卡上 `castShadow.floor`（gk_seal 0.6）不用，留作沒遮罩的退路。
 - 實測 tomb_rotunda：遮罩＝地面（祭壇、牆、柱不算），對位正確。
+
+- -3237（12-06，Ray：「古墓敵除了守墓者之外擊倒都走淨化」「修正擊倒後背景變黑幕的問題」「守墓者破牆攻擊要有煙霧」）：
+  · 古墓 19 隻（kind:'multi'）卡上加 `purgeFx:1` ⇒ 擊倒走淨化；守墓者 gk_* 四張不加（照舊 deathFx:'quake'）。結算副標仍是 multi 那一句。
+  · 擊倒後背景黑：會動的戰鬥背景（影片／程式層）底下不墊靜態圖，stopAll 當場拆掉 ⇒ 淨化／閉棺那幾秒上半全黑。改成 `enemy.freezeBattleBgVideo()`（停在當下那一格），真的收掉在 `combat.killBattleFrame`／`goHome`；下一場同背景會接回來播。
+  · 守墓者 crashClip（破牆）：第 1 格灰石 smokeBurst＋rubble、第 6 格（咬合）再一團 smokeBurst。
+- -3238/-3239（12-06，Ray：「守墓者聖印失效狀態有兩種模式 A跟D會互換」「以上兩個開場決定」「M 也會讓模式切換。此為場中決定」）：
+  · 卡上 `adSwap:1`（只有 gk_seal）。`state.adSwap`：`enemy.setEnemy` 開場擲（各半）；模式一＝A 射棺（下棺、扣血）／D 飛起掉棺（上棺、不扣血），模式二＝對調。
+  · 片子：`enemy.clipFor` 在 adSwap 時 atk↔delay 對調；石棺效果：`combat.enemyAttack` 的 `ck`（assault↔delay，撞破石棺 `_crashHit` 不換）。
+  · M 翻面：M 片打到結算時翻一次；A／D 正在播時點錯（被吸收、不播 M）當場翻，同一支 A／D 片裡連點錯只翻一次（`enemy.adSeq`）。實測：模式二 A＝上棺、D＝61 格射棺片＋下棺；M 連三次 true→false→true；D 播放中連點錯兩下只翻一次。
