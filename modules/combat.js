@@ -84,8 +84,8 @@ export function setup(){
     warmClip: dir=>enemy.warmClipDir(dir),
     veilUp: ()=>defense.clearThreat(),   // 石棺蓋下 ⇒ 場上的攻擊圈收掉（之後延後到棺破，見 defense.scheduleAssault）
     /* 敵窗石棺沒在時限內打爆 ⇒ 龍撞破石棺：衝撞傷害＝這隻怪的主動攻擊力（卡上 coffinVeil.crashAtk 可另寫） */
-    crash: ()=>{ if(state.over || state.enemyHp<=0) return; const cv=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).coffinVeil||{};
-                 const hit=()=>{ if(!state.over && state.enemyHp>0){ _crashHit=true; try{ enemyAttack(cv.crashAtk!=null ? cv.crashAtk : state.ASSAULT_DAMAGE, 'assault'); } finally { _crashHit=false; } } };   // 撞棺的扣血走 assault，但不算 A ⇒ 不落數字盤棺封
+    crash: pre=>{ if(state.over || state.enemyHp<=0){ if(pre) pre(); return; } const cv=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).coffinVeil||{};
+                 const hit=()=>{ if(pre) pre(); if(!state.over && state.enemyHp>0){ _crashHit=true; try{ enemyAttack(cv.crashAtk!=null ? cv.crashAtk : state.ASSAULT_DAMAGE, 'assault'); } finally { _crashHit=false; } } };   // 撞棺的扣血走 assault，但不算 A ⇒ 不落數字盤棺封
                  /* 撞破石棺的演出（卡上 crashClip，12-06）：撲→咬（咬合那一格扣血）→後撤歸位；片子沒載好就直接扣 */
                  const ms=(cv.crashClip && enemy.warmClipDir(cv.crashClip.dir)) ? enemy.playActionClip('retract', null, { clip:cv.crashClip, onHit:hit }) : 0;
                  if(!ms) hit(); },

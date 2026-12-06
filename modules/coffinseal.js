@@ -120,7 +120,12 @@ function dust(host, x, y, n, size, spread, up, dur){
 
 /* ══ A 命中 ⇒ 蓋一欄 ══ 挑「還沒被蓋、而且還有沒消的格子」的欄；
    12-05 Ray「最多三欄都可蓋」：全部欄位都可以蓋（只挑還有沒消格子的欄）。 */
+/* 12-06 Ray「下棺一次掉兩個」（數不清）：卡上 coffinSeal.count ＝一次落幾具（各挑一欄，第二具晚 0.12 秒，不疊同一欄） */
 export function sealOnHit(){
+  const n=Math.max(1, (card().coffinSeal||{}).count|0 || 1);
+  sealOne(); for(let i=1;i<n;i++) setTimeout(sealOne, i*120);
+}
+function sealOne(){
   if(!enabled() || state.over || state.saintMode || state.niMode || state.enemyHp<=0) return;
   const grid = document.getElementById('grid'); if(!grid || !state.cols) return;
   const taken = new Set(coffins.map(c=>c.col));
@@ -410,7 +415,7 @@ function shotOn(ctx, dpr, S, px, py, p){
   bulletHole(ctx, px, py, 4+Math.random()*3);
   ctx.restore();
 }
-function veilShot(px, py){ const v=veil; shotOn(v.ctx, v.dpr, v.W, px, py, v.hits/v.need); }
+function veilShot(px, py){ const v=veil; shotOn(v.ctx, v.dpr, v.W, px, py, v.hits/v.need); (v.holes||(v.holes=[])).push([px,py]); }
 
 /* D 一出手（棺還在天上）就先撤攻擊圈、停排程（12-05 Ray：「上棺出的時候攻擊圈就要撤了」）。
    棺真的蓋下來接手同一個旗；萬一沒蓋成（聖徒化／打死／換怪），veilOnHit 的早退與保險計時把旗收回。 */
@@ -489,8 +494,48 @@ export function veilTapBonus(n){ const v=veil; if(!v || v.done || !v.t0 || state
   v.el.animate([{ transform:'translate(0,0)' },{ transform:`translate(${((Math.random()-.5)*8).toFixed(1)}px,${(3+Math.random()*3).toFixed(1)}px)` },{ transform:'translate(0,0)' }],{ duration:110 });
   if(v.hits>=v.need) veilBreak(v, false); }
 function veilCrash(v){
+  if(veilCfg() && veilCfg().crashGlow && hooks.crash){ veilGlowCrash(v); return; }
   veilBreak(v, true);
   if(hooks.crash) hooks.crash();   // 龍撞破石棺：衝撞傷害（combat）
+}
+/* 12-06 Ray「光束算A 用來擊破上棺　播動畫時上棺的裂縫發白光 抖動然後再碎掉」（數不清）：卡上 coffinVeil.crashGlow ⇒
+   時限到不立刻碎 —— 棺留著、攻擊片在棺後面照播；裂縫一路長、透出白光，棺越抖越兇，片子打到那一格（crashClip.hit）才碎＋扣血。
+   片子沒播成（沒載好）⇒ combat 那邊直接扣，這裡的 pre 立刻碎。 */
+function veilGlowCrash(v){
+  v.done=true; cancelAnimationFrame(v.raf); v.bar.style.opacity='0';
+  const el=v.el, gl=document.createElement('canvas'); gl.width=v.cv.width; gl.height=v.cv.height; gl.className='coffin-veil-glow'; el.appendChild(gl);
+  const g=gl.getContext('2d'), S=Math.max(v.W,v.H);
+  /* 12-06 Ray「光要由細變粗外滲　像被光束打穿」：裂縫先一次排好（不是每格亂長新的），之後每一格重畫 ——
+     同一批裂縫由髮絲細一路變粗、往外延伸，白光從縫裡往外滲（外圈寬而淡的光暈一起長），中心那一點最後整個被打穿。 */
+  const core=[v.W*(.42+Math.random()*.16), v.H*(.40+Math.random()*.14)];   // 光束打穿的那一點
+  const seeds=[core, ...(v.holes||[]).slice(-5)];
+  const paths=[];
+  const mk=(x,y,ang,len,w,depth,delay)=>{ const pts=[[x,y]]; let a=ang,L=0;
+    while(L<len){ const seg=5+Math.random()*12; a+=(Math.random()-.5)*.8; x+=Math.cos(a)*seg; y+=Math.sin(a)*seg; L+=seg; pts.push([x,y]);
+      if(depth<2 && Math.random()<.16) mk(x,y,a+(Math.random()<.5?-1:1)*(.5+Math.random()*.8),(len-L)*(.35+Math.random()*.5),w*.6,depth+1,delay+L/len*.35); }
+    paths.push({pts,w,delay}); };
+  seeds.forEach((sd,i)=>{ const n=i? 2+((Math.random()*2)|0) : 7; for(let k=0;k<n;k++) mk(sd[0],sd[1],(k/n)*Math.PI*2+Math.random()*.6, S*(i? .18+Math.random()*.2 : .35+Math.random()*.3), i? 1 : 1.5, 0, i? .15+Math.random()*.2 : 0); });
+  const DUR=1050, t0=performance.now(); let raf=0, broke=false;
+  const draw=t=>{ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,gl.width,gl.height); g.setTransform(v.dpr,0,0,v.dpr,0,0); g.lineCap='round'; g.lineJoin='round';
+    const grow=.12+2.4*Math.pow(t,1.6);   // 髮絲 → 粗
+    for(const p of paths){ const r=Math.min(1,Math.max(0,(t-p.delay)/.45)); if(r<=0) continue;
+      const n=Math.max(2,Math.ceil(p.pts.length*r)), w=p.w*grow;
+      for(const [lw,col] of [[w*9,`rgba(255,248,225,${(.06+.14*t).toFixed(3)})`],[w*3.6,`rgba(255,252,240,${(.25+.3*t).toFixed(3)})`],[w,'rgba(255,255,255,.97)']]){
+        g.beginPath(); g.moveTo(p.pts[0][0],p.pts[0][1]); for(let i=1;i<n;i++) g.lineTo(p.pts[i][0],p.pts[i][1]); g.strokeStyle=col; g.lineWidth=Math.max(.5,lw); g.stroke(); } }
+    const rad=S*(.01+.16*Math.pow(t,2.2)), gr=g.createRadialGradient(core[0],core[1],0,core[0],core[1],rad*2.2);   // 打穿點：白光由一點往外滲
+    gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.35,`rgba(255,253,240,${(.5+.5*t).toFixed(3)})`); gr.addColorStop(1,'rgba(255,245,215,0)');
+    g.fillStyle=gr; g.beginPath(); g.arc(core[0],core[1],rad*2.2,0,Math.PI*2); g.fill(); };
+  const tick=now=>{ if(broke || !el.isConnected) return; const t=Math.min(1,(now-t0)/DUR);
+    draw(t);
+    const amp=1+t*t*10; el.style.transform=`translate(${((Math.random()-.5)*amp*2).toFixed(1)}px,${((Math.random()-.5)*amp*2).toFixed(1)}px)`;
+    raf=requestAnimationFrame(tick); };
+  raf=requestAnimationFrame(tick);
+  if(hooks.quake) hooks.quake(true);
+  const pre=()=>{ if(broke) return; broke=true; cancelAnimationFrame(raf); if(hooks.quake) hooks.quake(null); el.style.transform=''; if(!el.isConnected) return;
+    v.ctx.save(); v.ctx.setTransform(1,0,0,1,0,0); v.ctx.globalCompositeOperation='screen'; v.ctx.drawImage(gl,0,0); v.ctx.restore();   // 碎片也帶著發光的裂縫
+    veilBreak(v, true); };
+  hooks.crash(pre);
+  setTimeout(pre, 4000);   // 保險：片子卡住也要碎
 }
 function veilClear(){ clearTimeout(armT); state.coffinVeilUp=false; if(!veil) return; cancelAnimationFrame(veil.raf); try{ veil.el.remove(); }catch(_){} veil=null; }
 

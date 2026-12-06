@@ -3068,6 +3068,9 @@ export const ENEMIES = {
       atype:'P',
       stageScale:1,
       stack:1,
+      adSwap:1,   // 12-06 Ray「M一樣會切換」：同聖印失效 —— 開場擲一次模式，點錯 M 結算就翻面（A 下棺／D 上棺 ⇄ 對調；兩支都是舉爪擊地，換的是落哪一種棺）
+      coffinSeal:{ taps:5, count:2 },   // 12-06 Ray「下棺一次掉兩個」：A（舉爪擊地）命中 ⇒ 數字盤一次落兩具棺封
+      coffinVeil:{ taps:18, sec:3, on:['delay'], crashGlow:1, crashClip:{ dir:'resources/enemy/anim/mon_gravekeeper_many_beam_v1/', hit:26 } },   // 12-06 Ray「光束算A 用來擊破上棺　播動畫時上棺的裂縫發白光 抖動然後再碎掉」：時限內沒打爆 ⇒ 棺後面放 A（光束），裂縫透白光、越抖越兇，第 26 格碎＋扣血（coffinseal.veilGlowCrash）；12-06 Ray「上棺下棺都用這個」＝D（舉爪擊地）落上棺；「上棺HIT數增加」taps 12→18
       image:'enemy_gk_many',
       bg:'tomb_rotunda',
       fit:{ mode:'contain', pos:'center bottom', scale:1.65, shiftY:0.22 },   // 巨大感：放大、超出畫面也無妨，頭留在畫面內（ver -1700／-1702）

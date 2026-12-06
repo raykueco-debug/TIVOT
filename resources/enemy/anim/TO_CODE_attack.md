@@ -366,3 +366,33 @@ Ray「飛棺震動幅度在手機上太大　縮一點　並只限敵窗」
   · 卡上 `adSwap:1`（只有 gk_seal）。`state.adSwap`：`enemy.setEnemy` 開場擲（各半）；模式一＝A 射棺（下棺、扣血）／D 飛起掉棺（上棺、不扣血），模式二＝對調。
   · 片子：`enemy.clipFor` 在 adSwap 時 atk↔delay 對調；石棺效果：`combat.enemyAttack` 的 `ck`（assault↔delay，撞破石棺 `_crashHit` 不換）。
   · M 翻面：M 片打到結算時翻一次；A／D 正在播時點錯（被吸收、不播 M）當場翻，同一支 A／D 片裡連點錯只翻一次（`enemy.adSeq`）。實測：模式二 A＝上棺、D＝61 格射棺片＋下棺；M 連三次 true→false→true；D 播放中連點錯兩下只翻一次。
+
+- **守墓者 聖印失效→數不清 變身＝`mon_gravekeeper_seal_to_many_v1`**（12-06，Ray：「gk_seal_to_many_1x1_kling40_cut 交件」）：Kling 4.0 正方（首＝聖印 A、尾＝數不清 A）121 格，Ray 剪 48 格（kept 42~120 取 48 張，不停格）、24fps、`loop:false`，3.7 MB。
+  · 鑰匙＝`mon_gravekeeper_many`（立繪 `enemy_gk_many`＝`mon_gravekeeper_many.webp`，畫布 1314×1550）。位置以**最後一格**對齊數不清待機 `mon_gravekeeper_many_idle_v2/` 的第 0 格（縮放 1.364、腳底與中線對齊）⇒ 播完接待機不跳。box `[-66,33,1216,1316]`（左右出畫布是正常的）。
+  · 中段（約第 6~26 格）是爆開的煙／骨堆，**刻意碰滿畫框**（Ray 在 chk 看過照交）—— 敵窗會裁到邊。
+  · ⚠ 第 0 格是**舊直式聖印 A**，與現在線上的寬版聖印（海螺 1344×768 空間）不是同一個生成空間：從聖印切進來那一下會換構圖。要接得順，程式端可在變身開始前先淡出聖印、或直接從變身片開始演。
+  · **什麼時候播**：聖印失效 → 數不清 換形態那一刻（現行是直接換卡）。播完停在待機。
+  · 鐵律 13：只由用到數不清的戰鬥載。
+
+- **守墓者・數不清 光束攻擊（A＋R）＝`mon_gravekeeper_many_beam_v1`**（12-06，Ray：「光束是複數頭一起噴…直接用a圖給海羅加PROMPT」「海螺最後一張拿去WAN跑R」；剪好的是 `gk_many_beam_hailuo_h3_cut`＋`gk_many_beamR_wan_cut`）：
+  · 前 47 格＝海螺 H3（A 當首幀，所有頭一起朝鏡頭噴白光束、往上掃），後 13 格＝Wan R（從海螺最後一格收回 A，960×544 換算回海螺 1344×768 同一空間），首尾接成 60 格、24fps、`loop:false`、不停格、無淡化，5.7 MB。
+  · 鑰匙＝`mon_gravekeeper_many`（畫布 1314×1550）。位置以海螺第 0 格（＝A）對齊數不清待機 `mon_gravekeeper_many_idle_v2/` 第 0 格（縮放 1.593、腳底與中線對齊）；**最後一格＝A** ⇒ 播完接待機不跳。box `[-494,64,1647,1288]`（光束橫向出畫布是正常的）。
+  · ⚠ Ray 的剪法從海螺第 51 格起（已經在噴），**第 0 格不是中立**：從待機切進來是一下直接開火。
+  · **打到**：建議 `hit:26`（光束掃過鏡頭、整片白閃那一格）；第 2 格起光束就朝鏡頭打。Ray 未指定，程式端可依手感改。
+  · ⚠ A 或 D 還沒定（數不清的 A／D／M 分配 Ray 未講）。
+  · 鐵律 13：只由用到數不清的戰鬥載。
+
+## 12-06 數不清（gk_many）A／M ＋ 光束破上棺 —— 已接（敵人動畫副理自己接，見 memory ground-enemy-owns-code）
+- A＝`mon_gravekeeper_many_beam_v1`（60 格，hit 26）：`config.ENEMY_ATK.mon_gravekeeper_many`（上面那筆「A/D 未定」作廢，定為 A）。
+- M＝`mon_gravekeeper_many_m_v1`（新交件，47 格＝Ray 剪的 `gk_many_beam_hailuo_h3_cut`，不含 R，hit 26）：`config.ENEMY_MISS.mon_gravekeeper_many`。
+- 破上棺：卡上 `coffinVeil:{…, crashGlow:1, crashClip:{ dir:beam_v1, hit:26 }}` ⇒ 時限沒打爆時棺不立刻碎，棺後面放 A；
+  同一批裂縫由髮絲細一路變粗外滲、中心一點白光擴散（像被光束打穿）、棺越抖越兇，第 26 格才碎＋扣血（`coffinseal.veilGlowCrash`；combat 的 `hooks.crash(pre)` 在打到那一格先叫 pre）。
+- ⚠ 誰落棺（`on`）暫定 D，等 Ray 定。
+
+## 12-06 數不清 舉爪擊地（A＋D）—— 已接
+- `mon_gravekeeper_many_claw_v1`（36 格＝Ray 剪的 `gk_many_claw_join_cut`，Wan 960×544，box 照光束片同一套對位換算；第 14 格爪落地＝打到）。
+- Ray「上棺下棺都用這個」：`ENEMY_ATK`／`ENEMY_DELAY` 的 `mon_gravekeeper_many` 都指它 ⇒ A 命中＝下棺、D＝上棺。光束 `beam_v1` 改成只當破上棺的 crashClip（上面「A＝光束」那筆作廢）。
+- 「加煙塵 震動」：第 14 格 heavy shake＋groundDust＋灰石 smokeBurst，第 16 格再一團 groundDust。
+- 「下棺一次掉兩個」：卡上 `coffinSeal:{ taps:5, count:2 }`（`coffinseal.sealOnHit` 讀 count，第二具晚 0.12 秒、不同欄）。
+- 「上棺HIT數增加」：`coffinVeil.taps` 12→18（數字我訂的，要多少再說）。
+- 12-06「M一樣會切換」：卡上加 `adSwap:1`（同聖印失效：開場擲模式、M 結算翻面，A/D 落棺效果對調）。

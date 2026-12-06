@@ -5721,6 +5721,7 @@ body.battle-loading::after{ content:''; position:fixed; right:18px; bottom:calc(
 /* 敵窗石棺（12-05，modules/coffinseal.js 的 veilOnHit）：#top 裡 z5 —— 血條／HUD（6）、紅點（9）、角落鈕都在它上面 */
 #top .coffin-veil{position:absolute;z-index:5;pointer-events:auto;cursor:pointer;touch-action:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55));}
 #top .coffin-veil canvas{position:absolute;inset:0;width:100%;height:100%;}
+#top .coffin-veil canvas.coffin-veil-glow{mix-blend-mode:screen;pointer-events:none;}   /* 數不清的光束破棺：裂縫透白光（coffinseal.veilGlowCrash） */
 #top .coffin-veil-time{position:absolute;left:12%;right:12%;bottom:-7px;height:4px;border-radius:2px;background:#e8d9b0;box-shadow:0 0 6px rgba(255,220,150,.8);transform-origin:left center;}
 #top .coffin-dust{position:absolute;z-index:5;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(150,140,124,.75),rgba(120,112,98,0) 70%);}
 #grid .coffin-crackcv{position:absolute;z-index:7;pointer-events:none;}   /* 盤面棺封的彈孔裂痕（程式畫，12-05） */

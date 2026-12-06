@@ -38,9 +38,9 @@ const ROWS=[
    [ok('mon_gravekeeper_seal_crit_v1','清盤爆擊打中沒死時播 19 格 24fps（12-05 交件，程式未接）')],
  ]],
  ['數不清<br><span style="color:#999">gk_many・追擊<br>HP 340・墓園圓廳</span>',[
-   [st('mon_gravekeeper_many.webp','A 圖')],
+   [st('mon_gravekeeper_many.webp','A 圖'),ok('mon_gravekeeper_seal_to_many_v1','聖印→數不清 變身 48 格 24fps（12-06 交件，程式未接）')],
    [ok('mon_gravekeeper_many_idle_v2','待機 12 格 4fps')],
-   ['待做'],['待做'],['待做'],['待做'],['待做'],
+   [ok('mon_gravekeeper_many_claw_v1','A 舉爪擊地 36 格 24fps（12-06 交件，下棺×2，已接）'),ok('mon_gravekeeper_many_beam_v1','光束上掃＋R 60 格（破上棺片，已接）')],[ok('mon_gravekeeper_many_claw_v1','D 舉爪擊地（同 A 那支，上棺 18 下，已接）')],[ok('mon_gravekeeper_many_m_v1','M 光束上掃 47 格 24fps（12-06 交件，已接）')],['待做'],['待做'],
  ]],
  ['墓室胸腔<br><span style="color:#999">gk_crypt・決戰<br>HP 510・墓室</span>',[
    [st('mon_gravekeeper_crypt.webp','A 圖')],
@@ -68,6 +68,9 @@ const NEW=[
  raw('enemy_atk/gk_many_idle_kling40',121,'數不清・待機（Kling 4.0）','nw',24,3),
  raw('enemy_atk/gk_crypt_idle_kling40',121,'墓室胸腔・待機（Kling 4.0）','nw',24,3),
 ];
+/* 12-06 Ray「資源頁只開數不清就好 聖印失效已完成了」：預設只列數不清（gk_many）；?all=1 看三態全部 */
+const ALL=new URLSearchParams(location.search).has('all');
+if(!ALL){ ROWS.splice(0, ROWS.length, ...ROWS.filter(r=>r[0].includes('gk_many'))); NEW.splice(0, NEW.length, ...NEW.filter(it=>/many/.test(it.src))); document.title='守墓者 ADMIRE：數不清'; }
 const t=document.getElementById('t'), players=[];
 ROWS.forEach(([lab,cols])=>{ const tr=document.createElement('tr'); tr.innerHTML=`<th class="row">${lab}</th>`;
  cols.forEach(items=>{ const td=document.createElement('td'), c=document.createElement('div'); c.className='cell'; c.style.gridTemplateColumns=`repeat(${items.length>1?Math.min(items.length,3):1},minmax(0,1fr))`; td.appendChild(c);
