@@ -249,28 +249,36 @@
   #app.hitshake.heavy{animation:appShakeHeavy .6s;}
   /* 棺封的落棺震（12-05 Ray「畫面要劇烈快速震動到棺落下」）：命中那一刻起高頻大幅度連震，棺落地那一格拔掉、接一般 heavy。
      開關只有 combat 的 coffinQuake（coffinseal 經 hooks.quake 叫）。 */
-  #app.coffinquake{animation:appQuake .07s linear infinite;}
-  @keyframes appQuake{
-    0%,100%{transform:translate(0,0) rotate(0) scale(1.12)}
-    20%{transform:translate(-42px,30px) rotate(-2.2deg) scale(1.12)}
-    40%{transform:translate(38px,-34px) rotate(1.8deg) scale(1.12)}
-    60%{transform:translate(-34px,-26px) rotate(-1.6deg) scale(1.12)}
-    80%{transform:translate(40px,28px) rotate(2deg) scale(1.12)}
+  /* 12-06 Ray「飛棺震動幅度在手機上太大 縮一點 並只限敵窗」：不再震整個 #app —— 只震 #top 的內容，框（楣線、血條、名字）不動。
+     內容用獨立的 `translate` 屬性讀 #top 上跑動畫的 --tqx/--tqy（與各元素自己的 transform／animation 疊加，不蓋掉）；
+     背景圖在 #top 自己身上，震的時候用 ::before 疊一份同框的（inset:0 才不會換框放大；位移露出的那條邊是底下同一張圖，不是黑）。幅度 42px→12px、不旋轉。 */
+  @property --tqx{syntax:'<length>';inherits:true;initial-value:0px}
+  @property --tqy{syntax:'<length>';inherits:true;initial-value:0px}
+  #top.coffinquake{animation:topQuake .07s linear infinite;}
+  #top.coffinquake-end{animation:topQuakeEnd .95s ease-out;}
+  /* 動畫只跑在 #top 的兩個變數上，子層讀它們 —— 不蓋掉各子層自己的 animation／transform。 */
+  #top.coffinquake > :not(#hud):not(#barsBlock), #top.coffinquake-end > :not(#hud):not(#barsBlock){translate:var(--tqx) var(--tqy);}
+  #top.coffinquake::before, #top.coffinquake-end::before{content:'';position:absolute;inset:0;background:inherit;
+    background-size:cover;background-position:center;border:0;pointer-events:none;translate:var(--tqx) var(--tqy);}
+  @keyframes topQuake{
+    0%,100%{--tqx:0px;--tqy:0px}
+    20%{--tqx:-12px;--tqy:9px}
+    40%{--tqx:11px;--tqy:-10px}
+    60%{--tqx:-10px;--tqy:-8px}
+    80%{--tqx:12px;--tqy:8px}
   }
-  /* 落地餘震（12-05 Ray「要天崩地裂那種震動」）：棺落地接一段由大到小的大餘震，取代一般 heavy。 */
-  #app.coffinquake-end{animation:appQuakeEnd .95s ease-out;}
-  @keyframes appQuakeEnd{
-    0%{transform:translate(0,46px) rotate(0) scale(1.12)}
-    6%{transform:translate(-44px,-30px) rotate(-2.4deg) scale(1.12)}
-    12%{transform:translate(40px,32px) rotate(2deg) scale(1.11)}
-    19%{transform:translate(-36px,24px) rotate(-1.8deg) scale(1.1)}
-    27%{transform:translate(30px,-26px) rotate(1.4deg) scale(1.09)}
-    36%{transform:translate(-24px,-18px) rotate(-1deg) scale(1.08)}
-    46%{transform:translate(18px,16px) rotate(.8deg) scale(1.06)}
-    58%{transform:translate(-12px,10px) rotate(-.5deg) scale(1.05)}
-    72%{transform:translate(7px,-6px) rotate(.3deg) scale(1.03)}
-    86%{transform:translate(-3px,3px) scale(1.02)}
-    100%{transform:translate(0,0) scale(1)}
+  @keyframes topQuakeEnd{
+    0%{--tqx:0px;--tqy:13px}
+    6%{--tqx:-12px;--tqy:-9px}
+    12%{--tqx:11px;--tqy:9px}
+    19%{--tqx:-10px;--tqy:7px}
+    27%{--tqx:8px;--tqy:-7px}
+    36%{--tqx:-7px;--tqy:-5px}
+    46%{--tqx:5px;--tqy:4px}
+    58%{--tqx:-3px;--tqy:3px}
+    72%{--tqx:2px;--tqy:-2px}
+    86%{--tqx:-1px;--tqy:1px}
+    100%{--tqx:0px;--tqy:0px}
   }
   @keyframes appShakeHeavy{
     0%,100%{transform:translate(0,0) scale(1.04)}

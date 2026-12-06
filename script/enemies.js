@@ -2941,7 +2941,7 @@ export const ENEMIES = {
          `se_enemy_roardeer`（四張龍卡都指它）。要換那一支得先登記，不然是靜靜不播。 */
     gk_seal: {
       name:'守墓者',
-      castShadow:{ floor:0.6 },   // 12-06 Ray「影子不要打到牆上 影子只能在地上」：#top 高 60% 以上（牆）不畫影子
+      castShadow:{ floor:0.6 },   // 12-06 Ray「影子不要打到牆上 影子只能在地上」：**退路**——背景有 `_floor.webp` 地面遮罩時改走遮罩（enemy.applyFloorClip），這一格不用；沒有遮罩才以 #top 高 60% 以上（牆）不畫
       story:1, counterStagger:1, boss:0,
       Ganymede:0,
       weaponMod:{ '重機槍':[0,0.3], '霰彈槍':[0.3,0], '萊福槍':[1,0] },

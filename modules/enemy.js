@@ -3763,7 +3763,24 @@ export function floorScreenY(ratio){ const top=$('top'), url=battleBgName(); if(
   const sz=bgSize[url]; if(!sz){ if(sz===undefined){ bgSize[url]=null; const im=new Image(); im.onload=()=>{ bgSize[url]=[im.naturalWidth, im.naturalHeight]; applyFloorClip(); }; im.src=url; } return null; }
   const W=top.clientWidth, H=top.clientHeight, k=Math.max(W/sz[0], H/sz[1]), ih=sz[1]*k;
   return (H-ih)/2 + ratio*ih; }
-export function applyFloorClip(){ const w=$('enemyCastClip'); if(!w) return; const y=floorScreenY(); w.style.clipPath = y==null ? '' : 'inset('+Math.max(0,y).toFixed(1)+'px 0 0 0)'; }
+/* ══ 地面遮罩（12-06 Ray「影子不要打到牆上 影子只能在地上」／背景副理交 312 張 `<背景基底名>_floor.webp`）══
+   遮罩與背景同資料夾、同尺寸，地面 alpha 255、其餘透明；路徑由**當下戰鬥背景網址**推：同目錄、檔名小寫、
+   先試去掉時段尾巴的基底名，再試原名（只有一張夜景的地點，基底名本身就帶 _night）。沒有遮罩（天空背景、新圖還沒切）＝退回 FLOOR_TOP 的水平裁切。
+   遮罩掛在 #enemyCastClip（蓋滿 #top）上、同背景一樣 center/cover —— 在畫面座標裁，投影的斜倒／壓扁不受影響。 */
+const floorMask={};   // 背景網址 → 遮罩網址｜null（沒有）｜undefined（還沒查）｜false（查詢中）
+function floorMaskCands(url){ const q=url.split('?')[0], i=q.lastIndexOf('/'), dir=q.slice(0,i+1), stem=q.slice(i+1).replace(/\.[^.]+$/,'').toLowerCase();
+  const base=stem.replace(/_(day|dawn|dusk|night|midnight|dd)$/,''); return [...new Set([base, stem])].map(b=>dir+b+'_floor.webp'); }
+export function floorMaskOf(url){ if(!url) return null; const m=floorMask[url]; if(m!==undefined) return m || null;
+  floorMask[url]=false; const cands=floorMaskCands(url);
+  const tryAt=k=>{ if(k>=cands.length){ floorMask[url]=null; return; } const im=new Image();
+    im.onload=()=>{ floorMask[url]=cands[k]; applyFloorClip(); shadowFollowSrc=''; }; im.onerror=()=>tryAt(k+1); im.src=cands[k]; };
+  tryAt(0); return null; }
+export function applyFloorClip(){ const w=$('enemyCastClip'); if(!w) return; const mk=floorMaskOf(battleBgName());
+  if(mk){ w.style.clipPath=''; const v='url("'+mk+'")'; if(w.style.maskImage!==v && w.style.webkitMaskImage!==v){
+      w.style.maskImage=v; w.style.webkitMaskImage=v; w.style.maskSize=w.style.webkitMaskSize='cover';
+      w.style.maskPosition=w.style.webkitMaskPosition='center'; w.style.maskRepeat=w.style.webkitMaskRepeat='no-repeat'; } return; }
+  w.style.maskImage=''; w.style.webkitMaskImage='';
+  const y=floorScreenY(); w.style.clipPath = y==null ? '' : 'inset('+Math.max(0,y).toFixed(1)+'px 0 0 0)'; }
 /* 敵圖面板預覽：先改記憶體裡那一格、重套裁切（存檔才寫回 config.js） */
 export function setFloorPreview(ratio){ const url=battleBgName(); if(!url) return; const n=url.split('/').pop().split('?')[0].replace(/\.[^.]+$/,'').toLowerCase();
   if(ratio==null) delete FLOOR_TOP[n]; else FLOOR_TOP[n]=ratio; applyFloorClip(); return n; }
@@ -3783,7 +3800,8 @@ function shadowUpdate(en){
     let ce=$('enemyCast'); if(!ce){ ce=document.createElement('img'); ce.id='enemyCast'; ce.className='enemy-cast'; ce.alt=''; castClipBox(top).appendChild(ce); }
     applyFloorClip();
     groundShadow.hide(sh);
-    if(groundShadow.castOnFrame(im, ce, top, en.castShadow)) shadowFollowSrc=key;
+    const cs0 = floorMaskOf(battleBgName()) && en.castShadow && en.castShadow.floor!=null ? { ...en.castShadow, floor:null } : en.castShadow;   // 有地面遮罩就不用卡上的 floor 暫用值
+    if(groundShadow.castOnFrame(im, ce, top, cs0)) shadowFollowSrc=key;
     return;
   }
   const w=groundShadow.placeOnFrame(im, sh, top, shadowBase || undefined);

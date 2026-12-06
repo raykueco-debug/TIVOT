@@ -1522,10 +1522,11 @@ function healEnemyPct(p){
    保險：連震最長 4 秒自己收。 */
 let _quakeClip=false;
 function coffinQuake(mode){
-  const el=$('app'); if(!el) return;
+  const el=$('top'); if(!el) return;   // 12-06 Ray「飛棺震動幅度在手機上太大 縮一點 並只限敵窗」：只震 #top 裡面（框不動）
   if((mode===true || mode===false) && _quakeClip) return;
   clearTimeout(coffinQuake._t);
-  el.classList.remove('hitshake','heavy','coffinquake','coffinquake-end'); void el.offsetWidth;
+  el.classList.remove('coffinquake','coffinquake-end'); void el.offsetWidth;
+  if(mode!=null){ clearTimeout(screenShake._t); $('app')?.classList.remove('hitshake','heavy'); }   // 落棺震期間全畫面受擊震讓位（以前同掛 #app 時由 CSS 蓋掉）
   if(mode==='clip' || mode===true){ _quakeClip = mode==='clip'; el.classList.add('coffinquake'); hap.burst(600);
           coffinQuake._t=setTimeout(()=>{ _quakeClip=false; el.classList.remove('coffinquake'); }, 4000); }
   else if(mode==='clipEnd' || mode===false){ _quakeClip=false; el.classList.add('coffinquake-end'); hap.burst(500);
@@ -1534,6 +1535,7 @@ function coffinQuake(mode){
 }
 function screenShake(level){
   const el=$('app'); if(!el) return;
+  { const t=$('top'); if(t && (t.classList.contains('coffinquake')||t.classList.contains('coffinquake-end'))) return; }   // 落棺震只限敵窗（12-06）
   const heavy = level==='heavy';
   el.classList.remove('hitshake','heavy'); void el.offsetWidth; el.classList.add('hitshake'); if(heavy) el.classList.add('heavy');
   if(heavy) hap.burst(320);

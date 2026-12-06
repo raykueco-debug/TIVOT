@@ -345,3 +345,15 @@ Ray：「可交件 colossus_A_AB_cut／saint_inspector_A_AB_cut／stag_rot_A_AB_
 - 「上棺期間BR也是打在棺上…打碎後剩下的BR打在敵身上」：dualShot 上棺在 ⇒ veilTapBonus(1)，否則照常扣敵血。
 - 「回復特效的圖層不要高過上棺」：.fx-heal-col／ring／p z 9/10 → 4（上棺 5）。
 - 背景切地：已轉背景副理（每張戰鬥圖交 `<背景名>_floor.webp` 地面遮罩）；到件前 gk_seal 用 castShadow.floor:0.6。
+
+## -3232～-3234（12-06）守墓者・聖印失效：飛棺震動縮小、只限敵窗
+Ray「飛棺震動幅度在手機上太大　縮一點　並只限敵窗」
+- `combat.coffinQuake` 改掛 `#top`（原 `#app`）；落棺震期間 `screenShake`（全畫面受擊震）讓位。
+- `style.css`：`#top.coffinquake/-end` 只跑 `--tqx/--tqy` 兩個變數（@property），子層（除 #hud、#barsBlock）用 `translate` 讀它 —— 不蓋各子層自己的 animation／transform；背景用 `::before`（inset:0、background:inherit）同框一起震。幅度 42px＋旋轉 → 最大 12px、不旋轉。
+
+## -3235（12-06）敵影改讀地面遮罩（全敵通用）
+背景副理交 312 張 `<背景基底名>_floor.webp`（commit 9a8f94b3a）。
+- `enemy.applyFloorClip`：`#enemyCastClip` 有遮罩就掛 CSS mask（center/cover，與 #top 背景同框），沒有才退回 FLOOR_TOP 水平裁切。
+- 遮罩路徑 `floorMaskOf(背景網址)`：同目錄、小寫、先試去時段尾巴的基底名、再試原名；查到快取、查不到記 null。
+- 有遮罩時卡上 `castShadow.floor`（gk_seal 0.6）不用，留作沒遮罩的退路。
+- 實測 tomb_rotunda：遮罩＝地面（祭壇、牆、柱不算），對位正確。
