@@ -490,8 +490,7 @@ function veilBreak(v, crash){
   shards3d(el, polys, Math.max(v.W, v.H)*(crash ? .55 : .4));
   if(host) dust(host, el.offsetLeft+v.W/2, el.offsetTop+v.H/2, 10, v.W*.4, v.W*.7, v.H*.2, 1000);
   el.remove(); if(veil===v){ veil=null; state.coffinVeilUp=false; }
-  se('se_brickcrush', 1);
-  if(crash && veilCfg() && veilCfg().burstSe) se(veilCfg().burstSe, 1);   // 12-06 Ray「被光束烘碎時加個爆裂音」
+  se('se_glasscrack', 1); se('se_crypt_glassbreak', 1);   // 12-08 Ray「碎棺換音效 用墓襲的爆裂音效跟碎」：打爆／被光束烘碎都是墓穴突襲那一套（龜裂＋爆碎），取代 brickcrush 與卡上的 burstSe
   if(hooks.quake) hooks.quake(false);
   if(!crash && hooks.broke) hooks.broke(veilCfg() && veilCfg().rClip);   // 打爆那一瞬間播 R 段（不含射棺，12-05 Ray）
 }

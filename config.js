@@ -118,7 +118,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.08-3341';
+export const VERSION = 'ver 2026.12.08-3342';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -4785,6 +4785,7 @@ export const ASSETS = {
   se_soranacounter:    "resources/audio/se/se_soranacounter.m4a",     // 飛刀射出（ver -839）
   se_soranacounterhit: "resources/audio/se/se_soranacounterhit.m4a",  // 飛刀命中
   se_glasscrack:       "resources/audio/se/se_glasscrack.m4a",        // 破防/ovk 裂紋輻射（ver -839）
+  se_crypt_glassbreak: "resources/audio/se/se_crypt_glassbreak_1.m4a",   // 墓穴突襲的爆碎（12-07 ElevenLabs）；12-08 Ray「碎棺換音效 用墓襲的爆裂音效跟碎」＝上棺碎裂也用它（coffinseal）
   /* 夢境粉碎（ver -674，Ray 交件）：惡夢化期間上滑的那一發。 */
   ci_anya_dreambreaker: "resources/ci/ci_anya_dreambreaker.webp?v=5b660d7e",   // ver -702：Ray 又換了一版（ver -2036 改回：那段動檔是 NI 的，DB 另外做；ci_anya_dreambreaker_start.webp 目前沒人用）
   /* 惡夢化熔斷（ver -692，Ray 交件 `CI_Anya_OBE`）：倒數槽抽乾的那一結局。 */

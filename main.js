@@ -332,7 +332,7 @@ function battleAudioSet(battleId){
   const C = GAME_CONFIG, names = [];
   const B = (C.battles||{})[battleId] || {};
   scanAudioNames(B, names, 0);
-  const en = (C.enemies||{})[B.enemy]; if(en) scanAudioNames(en, names, 0);
+  for(const id of [].concat(B.enemy||[])){ const en=(C.enemies||{})[id]; if(en) scanAudioNames(en, names, 0); }   // enemy 可以是陣列（車輪戰 wheelSeq，12-08：以前整串查不到 ⇒ 卡上的光束音沒預載、播不出來）
   /* 身上的武器與搭檔：它們的音效只有這一場用得到。 */
   /* ⚠ 武器整張表掃（十來把，音效欄位就那幾支）：玩家隨時可以在戰鬥中切換順位，
      只載「現在裝著的」會在切槍那一刻沒聲音。 */
@@ -347,7 +347,7 @@ function battleAudioSet(battleId){
   const clipSe=c=>{ if(!c) return; if(c.windupSe) names.push(c.windupSe); if(c.retractSe) names.push(c.retractSe); if(c.stepSe && c.stepSe.se) names.push(c.stepSe.se); if(c.exits) Object.values(c.exits).forEach(clipSe); };   // 12-03：連撤離片（ENEMY_DOWN 與它的左右 exits）的起手音／腳步音一起收（王座徘徊者振翅飛走、拖鐵鍊走離）
   for(const T of [ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS, ENEMY_ENTER, ENEMY_DOWN]) for(const k of Object.keys(T||{})) clipSe(T[k]);   // ENEMY_ENTER：出場片的起手音（ver -2992，訓練用聖徒出場吼）
   /* 戰鬥共用的那幾支（UI／升級／回復／碎裂）＋ 這一場的曲子。 */
-  names.push('se_general_click','se_lvup','se_healing','se_bulletpiece','se_glasscrack','sfx_saint',
+  names.push('se_general_click','se_lvup','se_healing','se_bulletpiece','se_glasscrack','se_crypt_glassbreak','sfx_saint',
              'se_ginclick');   // 空槍點圈（ver -1807）
   /* PERFECT CRITICAL／五連 MB 的音（ver -3055）：在 tuning 裡，掃描掃不到 —— 照設定收（槍聲、擊中、子彈時間）。 */
   { const P=(C.tuning||{}).perfectCrit||{}; names.push(P.se, P.hitSe, (P.bulletTime||{}).se); }

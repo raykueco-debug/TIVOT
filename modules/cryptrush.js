@@ -28,8 +28,8 @@ export function active(){ return !!state.cryptRush; }
 
 function se(key){ const p=asset(key); if(!p) return; try{ SFX.play(p, sfxGain(key)); }catch(_){} }
 /* 爆碎音：玻璃窗碎裂（12-07 Ray「為什麼會有水聲」—— 原本疊的 se_shipcrush 是船難音、帶水花，拿掉）。
-   這支沒登記在 ASSETS（劇情的破窗是 story.js 的 SE_FILES 在用），直接走路徑；warm() 時先解碼。 */
-const BREAK_SE = 'resources/audio/se/se_crypt_glassbreak_1.m4a';   // 12-07 Ray「玻璃破碎音也太單薄了」⇒ ElevenLabs 新版（舊 se_windowbreak）
+   12-08 起登記在 ASSETS（se_crypt_glassbreak，上棺碎裂共用）；warm() 時先解碼。 */
+const BREAK_SE = asset('se_crypt_glassbreak');   // 登記在 ASSETS（12-08：上棺碎裂共用，coffinseal）   // 12-07 Ray「玻璃破碎音也太單薄了」⇒ ElevenLabs 新版（舊 se_windowbreak）
 function playPath(p){ try{ SFX.play(p, sfxGain(p)); }catch(_){} }
 /* 時間軸音效（12-07 Ray：被吸進去／石棺倒下／殭屍／龍吼／咬下）：卡上 `sfx:[[格, 鍵或路徑, 爆點秒]]`。
    「格」是**爆點**要落的那一格，所以實際起播＝格 − 爆點秒×fps（音檔開頭的空白不吃掉對位）。 */
