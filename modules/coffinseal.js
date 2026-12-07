@@ -367,7 +367,7 @@ function shatter(rec){
    素材：resources/fx/gk_veil/gk_veil_1~9.webp（GPT 九宮格切出來的九種棺蓋，橫躺正面）。
    ⚠ 敵窗比棺蓋方：cover 鋪滿（不變形、左右裁掉）。
    ══════════════════════════════════════════════════════════════════════ */
-const VEIL_DIR = 'resources/fx/gk_veil/', VEIL_POOL = [1,4,5,7,8];   // Ray 12-05：十字架/天使/獅鷲拿掉，十字只留有圈的 7
+const VEIL_DIR = 'resources/fx/gk_veil/', VEIL_POOL = ['r1','r2','r3','r4','r5'];   // 12-08 Ray「上棺有生一批新的 換上」：寫實石板五張（tivot_wan out/enemy_atk/gk_veil_real_v1，暗底照背景色從四邊 flood 去背＋裁邊）。舊的 1~9 留著沒人讀（12-05 池子是 1,4,5,7,8）
 const veilSrc = i => VEIL_DIR + 'gk_veil_' + i + '.webp' + assetVer('gk_veil_' + i);
 let veil = null;   // { el, cv, ctx, W, H, hits, need, t0, ms, raf, done }
 function veilCfg(){ return card().coffinVeil || null; }
@@ -455,7 +455,7 @@ export function veilOnHit(kind){
              { duration:DROP_MS, easing:'cubic-bezier(.55,0,1,.6)' }).onfinish=()=>{
     if(veil!==v) return;
     if(hooks.quake) hooks.quake(false);
-    dust(top, L+W/2, T+H-PAD, 12, W*.35, W*.6, H*.15, 900);
+    /* 落地不揚塵（12-08） */
     v.t0=performance.now();
     if(v.pendBeam){ veilCrash(v); return; }   // 墜落途中就有 A／D／M 來 ⇒ 一落地就光束破棺（veilBeamNow）
     const tick=now=>{ if(veil!==v || v.done) return;
@@ -469,12 +469,12 @@ export function veilOnHit(kind){
 function veilTap(v, x, y){
   if(veil!==v || !v.t0 || state.over) return;
   if(v.done){ if(!v.glowing) return;   // 12-06 Ray「上棺ADM觸發以後還是可以射擊　射出來的裂縫就要是有光的　但是打不碎」：發光中照樣射得到、裂縫照加（發光層每格重讀 v.cracks ⇒ 新的也亮），不計數、不會打碎
-    if(hooks.onTap) hooks.onTap(v.el); veilShot(x, y); dust(v.el.parentNode, v.el.offsetLeft+x, v.el.offsetTop+y, 2, v.W*.07, v.W*.08, v.W*.04, 450); return; }
+    if(hooks.onTap) hooks.onTap(v.el); veilShot(x, y); return; }
   if(hooks.onTap) hooks.onTap(v.el);   // 槍響＋子彈飛行音＋彈殼（同棺封）
   v.hits++;
   veilShot(x, y);
   v.el.animate([{ transform:'translate(0,0)' },{ transform:`translate(${((Math.random()-.5)*6).toFixed(1)}px,${(2+Math.random()*3).toFixed(1)}px)` },{ transform:'translate(0,0)' }],{ duration:90 });
-  dust(v.el.parentNode, v.el.offsetLeft+x, v.el.offsetTop+y, 2, v.W*.07, v.W*.08, v.W*.04, 450);
+  /* 點棺不揚塵（12-08） */
   if(v.hits>=v.need) veilBreak(v, false);
 }
 /* 打爆／被撞破：同一套 3D 碎片（shards3d），撞破那一下碎片往鏡頭噴得更兇。 */
@@ -488,12 +488,13 @@ function veilBreak(v, crash, noDust){
   for(let j=0;j<NY;j++) for(let i=0;i<NX;i++){ const a=pt[j][i],b=pt[j][i+1],c=pt[j+1][i+1],d=pt[j+1][i];
     if(Math.random()<.5){ polys.push([a,b,c],[a,c,d]); } else { polys.push([a,b,d],[b,c,d]); } }
   shards3d(el, polys, Math.max(v.W, v.H)*(crash ? .55 : .4));
-  if(host && !noDust) dust(host, el.offsetLeft+v.W/2, el.offsetTop+v.H/2, 10, v.W*.4, v.W*.7, v.H*.2, 1000);
+  /* 上棺不揚塵（12-08） */
   el.remove(); if(veil===v){ veil=null; state.coffinVeilUp=false; }
   se('se_glasscrack', 1); se('se_crypt_glassbreak', 1);   // 12-08 Ray「碎棺換音效 用墓襲的爆裂音效跟碎」：打爆／被光束烘碎都是墓穴突襲那一套（龜裂＋爆碎），取代 brickcrush 與卡上的 burstSe
   if(hooks.quake) hooks.quake(false);
   if(!crash && hooks.broke) hooks.broke(veilCfg() && veilCfg().rClip);   // 打爆那一瞬間播 R 段（不含射棺，12-05 Ray）
 }
+/* 12-08 Ray「聖印失效上棺還是有煙啊」：上棺（敵窗石棺）整套不揚塵 —— 墜落落地、點棺、打碎都拿掉 coffin-dust；破牆片自己的煙（crashClip.fx）照舊。 */
 /* 12-06 Ray「換盤要碎」：換盤那一刻上棺照「打爆」演（碎片＋R 段）；還在墜落也算 */
 /* 12-08 Ray「上棺落下 清盤時會直接破碎 要播破碎效果 還有踉蹌動畫 且玩家不受傷害 不要有煙霧」：
    清盤＝玩家打碎它 —— 碎片＋R 段（踉蹌），不放煙霧；正在發光等光束的也一樣當場碎、光束作廢（不扣血）。 */
