@@ -4,10 +4,10 @@ export const STRINGS = {
   "title": "聖約第四騎士団",
   "start": "挑戦",
   "storyStart": "物語を始める",
-  "tutorialBtn": "チュートリアル",
+  "tutorialBtn": "手引き",
   "continueBtn": "つづきから",
   "weaponLabel": "副武装",
-  "partnerLabel": "パートナー",
+  "partnerLabel": "相棒",
   "creditBtn": "Credit",
   "originalBtn": "原作",
   "statsBtn": "管理画面",
@@ -18,15 +18,15 @@ export const STRINGS = {
   "loadingMsg": "読　込　中",
   "tapContinue": "タ　ッ　プ　し　て　続　行",
   "hints": [
-   "カウンターの有効時間は武器によって異なります。慌てないように。",
-   "早すぎるカウンターは安全ですが、ほとんどダメージになりません。",
+   "反撃の有効時間は武器によって異なります。慌てないように。",
+   "早すぎる反撃は安全ですが、ほとんどダメージになりません。",
    "死にかけるほど、聖徒化の価値は高まります。もう無理だと思ったら、迷わず使いなさい。",
-   "パートナーとうまく連携すれば、戦いはもっと楽になるでしょう。",
+   "相棒とうまく連携すれば、戦いはもっと楽になるでしょう。",
    "コンボが続くほど、弾丸の威力は増します。",
    "迷っている間も、敵は待ってくれません。手を止めないように。",
    "一マスでも撃ち間違えれば、代償は血です。よく見てから動きなさい。",
-   "連続ヒットがクリティカルを研ぎ澄まします。一度でもミスすれば、最初からやり直しです。",
-   "赤い円が小さいほど、カウンターの価値は高まります。賭けるかどうかは、ご自分で決めなさい。",
+   "連続ヒットが会心を研ぎ澄まします。一度でもミスすれば、最初からやり直しです。",
+   "赤いリングが小さいほど、反撃の価値は高まります。賭けるかどうかは、ご自分で決めなさい。",
    "ガードしたからといって、無傷とは限りません。半減しても、ダメージは残ります。",
    "ゲージが満ちたら、惜しまず使いなさい。その二丁拳銃は、命を守るためのものですから。",
    "鮮やかに決めれば、敵の体勢は崩れやすくなります。",
@@ -41,13 +41,13 @@ export const STRINGS = {
   "skipBtn": "SKIP",
   "testClear": "クリア",
   "reloading": "RELOADING",
-  "perfectClear": "パーフェクトクリア +{n}",
+  "perfectClear": "完全制覇 +{n}",
   "tooSlow": "遅すぎ",
-  "crit": "クリティカル ",
+  "crit": "会心 ",
   "hitByAssault": "被弾",
   "overkill": "OVERKILL！",
   "overkillAdd": "OVERKILL +{n}",
-  "counter": "COUNTER！",
+  "counter": "PERFECT COUNTER",
   "perfect": "PERFECT",
   "block": "BLOCK",
   "blockDmg": "BLOCK −{n}",
@@ -55,24 +55,24 @@ export const STRINGS = {
   "boltCd": "RELOAD",
   "tooSlowEn": "TOO SLOW",
   "saintMode": "SAINT MODE",
-  "lifeReturn": "ライフリターン",
-  "deathGuard": "デスガード",
-  "immune": "免傷"
+  "lifeReturn": "生命帰還",
+  "deathGuard": "即死防御",
+  "immune": "無効"
  },
  "exitConfirm": {
-  "title": "メインメニューに戻りますか？",
+  "title": "メニューに戻りますか？",
   "sub": "現在の進行状況は保存されません",
   "stay": "続ける",
-  "leave": "メインメニューに戻る"
+  "leave": "メニューに戻る"
  },
  "cutins": {
-  "saintInstall": "セイント\nインストール！！",
+  "saintInstall": "聖徒降臨！！",
   "dualBreak": "弾雨の嵐",
   "deathGuard": "即死防御",
   "mbSub": "追加聖裁",
   "nmbSub": "追加聖裁",
   "executeSub": "{name} · 消滅",
-  "lifeReturnSub": "ライフリターン · HP維持",
+  "lifeReturnSub": "生命帰還 · HP維持",
   "obeSub": "O.B.E. · HP 1",
   "newHustle": "NEW HUSTLE INCOMING"
  },
@@ -80,17 +80,17 @@ export const STRINGS = {
   "MG_Squall": {
    "name": "B1901陣地機関銃「ミンチメーカー」",
    "shortName": "ミンチメーカー",
-   "desc": "カウンター効果\n黄リング：ダメージ50%軽減\n橙リング：完全防御\nカウンター：8発×6ダメージ\nクリティカル率：20%\n攻守のバランスに優れた信頼の一挺"
+   "desc": "反撃効果\n黄リング：ダメージ50%軽減\n橙リング：完全防御\n反撃：8発×6ダメージ\n会心率：20%\n攻守のバランスに優れた信頼の一挺"
   },
   "Shotgun_Blast": {
    "name": "二連式散弾銃「鉄拳」",
    "shortName": "鉄拳",
-   "desc": "カウンター効果\n黄リング：ダメージ75%軽減\n橙リング：6発×2ダメージ\nカウンター：6発×4ダメージ\nクリティカル率：20%\n生存力に優れた堅実な選択"
+   "desc": "反撃効果\n黄リング：ダメージ75%軽減\n橙リング：6発×2ダメージ\n反撃：6発×4ダメージ\n会心率：20%\n生存力に優れた堅実な選択"
   },
   "Sniper_Falcon": {
    "name": "八五式ライフル「ハートイーター」",
    "shortName": "ハートイーター",
-   "desc": "カウンター効果\n黄リング：ダメージ軽減なし\n橙リング：ダメージ軽減なし\nカウンター：一発72ダメージ\nクリティカル率：20%\nすべてを賭ける一撃必殺"
+   "desc": "反撃効果\n黄リング：ダメージ軽減なし\n橙リング：ダメージ軽減なし\n反撃：一発72ダメージ\n会心率：20%\nすべてを賭ける一撃必殺"
   },
   "sheetTitle": "副武装を選択",
   "select": "この武器を選択",
@@ -99,26 +99,26 @@ export const STRINGS = {
  "partners": {
   "renee": {
    "name": "レニー",
-   "perk": "即死防御（パッシブ）＋ライフリターン（アクティブ）",
+   "perk": "即死防御（常時）＋生命帰還（能動）",
    "passiveName": "即死防御",
    "passiveDesc": "致死量のダメージを受けた際、HPを1残して生存する。",
-   "activeName": "ライフリターン",
+   "activeName": "生命帰還",
    "activeDesc": "聖徒化中に発動：聖徒化を強制終了し、現在のHPを維持する。"
   },
   "malzeno": {
    "name": "マルゼーノ",
-   "perk": "前線補給（アクティブ）＋高装薬弾（パッシブ）",
+   "perk": "前線補給（能動）＋高装薬弾（常時）",
    "passiveName": "高装薬弾",
    "passiveDesc": "HPが50%以下になると発動：10秒間、通常攻撃のダメージが2倍になる。効果は盤面をまたいで継続する。",
    "activeName": "前線補給",
-   "activeDesc": "即座に二丁拳銃によるガードブレイク状態へ移行する。聖徒化中は発動できない。"
+   "activeDesc": "即座に双銃崩し状態へ移行する。聖徒化中は発動できない。"
   },
-  "sheetTitle": "パートナーを選択",
-  "tagActive": "アクティブ",
-  "tagPassive": "パッシブ",
-  "howtoActive": "アクティブスキル：戦闘中、敵画面を「下から上へスワイプ」して発動",
-  "howtoSaint": "聖徒化：敵画面を「左右いっぱいにスワイプ」すればいつでも発動可能\n——HPが低いほど、持続時間が長くなる",
-  "select": "このパートナーを選択",
+  "sheetTitle": "相棒を選択",
+  "tagActive": "能動",
+  "tagPassive": "常時",
+  "howtoActive": "能動技：戦闘中、敵画面を「下から上へなぞる」と発動",
+  "howtoSaint": "聖徒化：敵画面を「左右いっぱいになぞる」といつでも発動可能\n——HPが低いほど、持続時間が長くなる",
+  "select": "この相棒を選択",
   "back": "戻る"
  },
  "enemies": {
@@ -174,12 +174,12 @@ export const STRINGS = {
   "rowCombo": "コンボ数",
   "rowHits": "被弾数",
   "rowAccuracy": "命中率",
-  "rowPerfectCtr": "パーフェクトカウンター",
-  "rowCtrDamage": "カウンター総ダメージ",
+  "rowPerfectCtr": "完全反撃",
+  "rowCtrDamage": "反撃総ダメージ",
   "rowTime": "戦闘時間",
-  "tagFlawless": "ノーダメージ",
-  "rowCounter": "Counter カウンター",
-  "rowPerfect": "パーフェクトガード",
+  "tagFlawless": "無傷",
+  "rowCounter": "Counter 反撃",
+  "rowPerfect": "完全防御",
   "timesUnit": "{n} 回",
   "dmgUnit": "{n} ダメージ",
   "timeMinSec": "{m}分{s}秒",
@@ -329,7 +329,7 @@ export const STRINGS = {
     },
     {
      "who": "partner",
-     "text": "このラウンドでは敵はまだ攻撃してこないよ――まずは操作に慣れてね。でも、押し間違えたり長く止まったりすると、ちゃんとダメージを受けるからね。"
+     "text": "この巡では敵はまだ攻撃してこないよ――まずは操作に慣れてね。でも、押し間違えたり長く止まったりすると、ちゃんとダメージを受けるからね。"
     }
    ],
    "board1": [
@@ -345,11 +345,11 @@ export const STRINGS = {
    "threat": [
     {
      "who": "partner",
-     "text": "リングはどんどん小さくなる――早すぎても防げるけど、カウンターはほとんど効かないよ！"
+     "text": "リングはどんどん小さくなる――早すぎても防げるけど、反撃はほとんど効かないよ！"
     },
     {
      "who": "partner",
-     "text": "リングが十分に小さくなってから、正しいタイミングで押せば――カウンターがちゃんと刺さる！"
+     "text": "リングが十分に小さくなってから、正しい時機で押せば――反撃がちゃんと刺さる！"
     },
     {
      "who": "inspector",
@@ -359,11 +359,11 @@ export const STRINGS = {
    "defended": [
     {
      "who": "inspector",
-     "text": "いい防ぎ方だ。覚えておきなさい――敵が攻撃する直前にカウンターを決めれば、副武装で大ダメージを与えられる。"
+     "text": "いい防ぎ方だ。覚えておきなさい――敵が攻撃する直前に反撃を決めれば、副武装で大ダメージを与えられる。"
     },
     {
      "who": "partner",
-     "text": "でも、無理にカウンターを狙わないでね。危ないと思ったら、防ぐだけで十分だよ。"
+     "text": "でも、無理に反撃を狙わないでね。危ないと思ったら、防ぐだけで十分だよ。"
     },
     {
      "who": "inspector",
@@ -371,7 +371,7 @@ export const STRINGS = {
     },
     {
      "who": "inspector",
-     "text": "副武装によって効果もカウンターのタイミングも異なる。自分の才能を活かせる武器を選びなさい。"
+     "text": "副武装によって効果も反撃の時機も異なる。自分の才能を活かせる武器を選びなさい。"
     },
     {
      "who": "partner",
@@ -412,7 +412,7 @@ export const STRINGS = {
     },
     {
      "who": "inspector",
-     "text": "ミスは禁止！　このラウンドを耐え切れば、逆転のチャンス！"
+     "text": "ミスは禁止！　この巡を耐え切れば、逆転の好機！"
     }
    ],
    "saintFail": [
@@ -436,7 +436,7 @@ export const STRINGS = {
   },
   "scold": {
    "wrong": [
-    "数字をよく見てから動きなさい。パートナーが代わりにこの一撃を受けてはくれません。",
+    "数字をよく見てから動きなさい。相棒が代わりにこの一撃を受けてはくれません。",
     "焦ったか？　順番を守るのは基本です。"
    ],
    "delay": [
@@ -452,13 +452,13 @@ export const STRINGS = {
   },
   "guideLabels": {
    "click": "CLICK！",
-   "right": "右にスワイプ",
-   "up": "上にスワイプ"
+   "right": "右になぞる",
+   "up": "上になぞる"
   },
   "skipConfirm": {
-   "title": "チュートリアルをスキップしますか？",
-   "sub": "ホームの「チュートリアル」からいつでも見直せます",
-   "yes": "スキップ",
+   "title": "手引きを省略しますか？",
+   "sub": "ホームの「手引き」からいつでも見直せます",
+   "yes": "省略",
    "no": "続ける"
   },
   "result": {
@@ -471,11 +471,11 @@ export const STRINGS = {
   "creditUse": {
    "mainMenu": "Main Menu",
    "missionFail": "Mission Failed",
-   "result": "リザルト画面",
+   "result": "戦果画面",
    "battle": "戦闘画面",
    "boss": "Boss戦",
    "northport": "北方泊地",
-   "harmBoss": "禍魘BOSS戰",
+   "harmBoss": "禍魘ボス戦",
    "flight": "航行画面"
   },
   "originalNote": "（ビジュアルノベルへのリンク。両サイトとも連載完結済み）",

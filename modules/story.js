@@ -7290,7 +7290,7 @@ export function demoFinish(){
   TEL.demoClear();   // 統計：打到結束卡＋累計遊玩時間（同一台只記第一次，遙測那邊自己擋）
   const st=$('storyStage'); if(st) st.classList.add('on'); document.body.classList.add('story-on');
   clearCast();   // 清場：上一句的立繪與對話框不要留在結束卡後面
-  const ok=showTitleCard({ title:i18nT(D.endTitle||'試玩版到此結束'), sub:i18nT(D.endSub||'感謝遊玩'), opaque:true }, ()=>goHomeNow());
+  const ok=showTitleCard({ title:D.endTitle?i18nT(D.endTitle):i18nT('試玩版到此結束'), sub:D.endSub?i18nT(D.endSub):i18nT('感謝遊玩'), opaque:true }, ()=>goHomeNow());
   if(!ok) goHomeNow();
 }
 export function resumeFrom(pos, res){
