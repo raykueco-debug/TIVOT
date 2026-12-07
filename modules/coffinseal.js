@@ -478,7 +478,7 @@ function veilTap(v, x, y){
   if(v.hits>=v.need) veilBreak(v, false);
 }
 /* 打爆／被撞破：同一套 3D 碎片（shards3d），撞破那一下碎片往鏡頭噴得更兇。 */
-function veilBreak(v, crash){
+function veilBreak(v, crash, noDust){
   v.done=true; cancelAnimationFrame(v.raf);
   const el=v.el, host=el.parentNode, NX=5, NY=4, pt=[];
   for(let j=0;j<=NY;j++){ pt[j]=[]; for(let i=0;i<=NX;i++){
@@ -488,14 +488,18 @@ function veilBreak(v, crash){
   for(let j=0;j<NY;j++) for(let i=0;i<NX;i++){ const a=pt[j][i],b=pt[j][i+1],c=pt[j+1][i+1],d=pt[j+1][i];
     if(Math.random()<.5){ polys.push([a,b,c],[a,c,d]); } else { polys.push([a,b,d],[b,c,d]); } }
   shards3d(el, polys, Math.max(v.W, v.H)*(crash ? .55 : .4));
-  if(host) dust(host, el.offsetLeft+v.W/2, el.offsetTop+v.H/2, 10, v.W*.4, v.W*.7, v.H*.2, 1000);
+  if(host && !noDust) dust(host, el.offsetLeft+v.W/2, el.offsetTop+v.H/2, 10, v.W*.4, v.W*.7, v.H*.2, 1000);
   el.remove(); if(veil===v){ veil=null; state.coffinVeilUp=false; }
   se('se_glasscrack', 1); se('se_crypt_glassbreak', 1);   // 12-08 Ray「碎棺換音效 用墓襲的爆裂音效跟碎」：打爆／被光束烘碎都是墓穴突襲那一套（龜裂＋爆碎），取代 brickcrush 與卡上的 burstSe
   if(hooks.quake) hooks.quake(false);
   if(!crash && hooks.broke) hooks.broke(veilCfg() && veilCfg().rClip);   // 打爆那一瞬間播 R 段（不含射棺，12-05 Ray）
 }
 /* 12-06 Ray「換盤要碎」：換盤那一刻上棺照「打爆」演（碎片＋R 段）；還在墜落也算 */
-export function veilBreakNow(){ const v=veil; if(v && !v.done) veilBreak(v, false); }
+/* 12-08 Ray「上棺落下 清盤時會直接破碎 要播破碎效果 還有踉蹌動畫 且玩家不受傷害 不要有煙霧」：
+   清盤＝玩家打碎它 —— 碎片＋R 段（踉蹌），不放煙霧；正在發光等光束的也一樣當場碎、光束作廢（不扣血）。 */
+export function veilBreakNow(){ const v=veil; if(!v) return;
+  if(v.done){ if(!v.glowing || !v.cancelGlow) return; v.cancelGlow(); }
+  veilBreak(v, false, true); }
 /* 12-06 Ray「點一數字等於點棺3次」：上棺在時盤面點對一格 ＝ 點棺 n 下（棺落地之後才算，同點棺） */
 export function veilTapBonus(n){ const v=veil; if(!v || !v.t0 || state.over) return;
   if(v.done){ if(v.glowing) v.el.animate([{ transform:'translate(0,0)' },{ transform:`translate(${((Math.random()-.5)*8).toFixed(1)}px,${(3+Math.random()*3).toFixed(1)}px)` },{ transform:'translate(0,0)' }],{ duration:110 }); return; }   // 發光中：打得到、打不碎
@@ -567,6 +571,7 @@ function veilGlowCrash(v){
     raf=requestAnimationFrame(tick); };
   raf=requestAnimationFrame(tick);
   if(hooks.quake) hooks.quake(true);
+  v.cancelGlow=()=>{ broke=true; v.glowing=false; v.beamDead=true; cancelAnimationFrame(raf); if(hooks.quake) hooks.quake(null); el.style.transform=''; try{ gl.remove(); }catch(_){} };   // 清盤打碎（veilBreakNow）：光束作廢
   const pre=()=>{ if(broke) return; broke=true; v.glowing=false; cancelAnimationFrame(raf); if(hooks.quake) hooks.quake(null); el.style.transform=''; if(!el.isConnected) return;
     v.ctx.save(); v.ctx.setTransform(1,0,0,1,0,0); v.ctx.globalCompositeOperation='screen'; v.ctx.drawImage(gl,0,0); v.ctx.restore();   // 碎片也帶著發光的裂縫
     veilBreak(v, true); };
