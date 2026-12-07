@@ -3,7 +3,7 @@
 規矩見 `tools/floor_masks.py` 檔頭。✔＝遮罩已交；⚠＝欠遮罩（新圖要補）。
 「無地面」＝遮罩全透明（整張沒有可站的地面，影子不畫）。
 
-共 312 張（天空背景不切）：✔ 312／⚠ 0
+共 313 張（天空背景不切）：✔ 313／⚠ 0
 
 | 狀態 | 背景 | 遮罩 | 差分數 | 備註 | 用在 |
 |---|---|---|---|---|---|
@@ -208,6 +208,7 @@
 | ✔ | tomb_landing3 | resources/background/tomb/tomb_landing3_floor.webp | 1 | 直地平線約0.59，左側樓梯不算 | tomb:landing3 |
 | ✔ | tomb_lapidarium | resources/background/tomb/tomb_lapidarium_floor.webp | 1 | 走廊透視，地平線約0.72／右下倒石板挖掉 | tomb:lapidarium |
 | ✔ | tomb_lowaltar | resources/background/tomb/tomb_lowaltar_floor.webp | 1 | 直地平線約0.595，祭壇台階算地面 | tomb:lowaltar |
+| ✔ | tomb_lowaltar_off | resources/background/tomb/tomb_lowaltar_off_floor.webp | 1 | 同 tomb_lowaltar 構圖（_off 實心牆差分），直地平線約0.595，祭壇台階算地面 | card |
 | ✔ | tomb_mason | resources/background/tomb/tomb_mason_floor.webp | 1 | 後牆底約0.60／石作台面挖掉／左下大石塊不算 | tomb:mason |
 | ✔ | tomb_masonhall | resources/background/tomb/tomb_masonhall_floor.webp | 1 | 地平線約0.55／中央石塊列挖掉／兩側近景柱挖掉 | tomb:masonhall |
 | ✔ | tomb_mudpit | resources/background/tomb/tomb_mudpit_floor.webp | 1 | 淺泥水地面，後牆底約0.45 | tomb:mudpit |
