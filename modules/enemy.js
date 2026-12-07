@@ -1552,7 +1552,7 @@ const clipCache={};
 function loadClip(dir){
   if(clipCache[dir]) return clipCache[dir].p; const c={}; clipCache[dir]=c;
   c.blobs=[];   // 這一支自己縮出來的 blob（12-04 換卡放片 dropCardClips 用；閉棺照舊整批 revoke frameBlobs）
-  c.p = fetch(dir+'anim.json').then(r=>r.ok?r.json():null).then(j=>{ if(!j) return c;
+  c.p = fetch(dir+'anim.json', { cache:'no-cache' }).then(r=>r.ok?r.json():null).then(j=>{ if(!j) return c;   // no-cache：anim.json 常被同名覆蓋（重剪、裁透明邊），每次向伺服器驗一次（沒變只回 304），不吃舊快取
     return loadFrames(dir, j, frameScale(j, soloCssPerPx(j)), c.blobs).then(fr=>{ if(fr){ c.j=j; c.fr=fr; } return c; });
   }).catch(()=>c);
   return c.p;
@@ -1574,9 +1574,20 @@ export function frameScale(j, cssPerPx){
   const P=FR(), low=lowSpec() ? P.lowSpec : 1, px=j && j.px, b=j && j.box;
   let s=1;
   if(px && px[0] && b && b[2] && cssPerPx>0){ const dpr=Math.min(3, devicePixelRatio||1); s=Math.min(1, (b[2]/px[0])*cssPerPx*dpr*P.headroom); }
-  if(P.bigPx && px && px[0]*px[1]>P.bigPx) s=Math.min(s, P.bigCap||1);   // 大片封頂（12-04，Ray：「解析度太高的話可以降」）
+  if(P.bigPx && px && px[0]*px[1]>P.bigPx) s=Math.min(s, P.bigCap||1);
+  if(j && j.resCap>0) s=Math.min(s, j.resCap);   // 逐支封頂（12-07 效能副理：守墓者待機 0.8 —— 原檔已壓得很狠、重存只會更大更糊，改成載入時縮）   // 大片封頂（12-04，Ray：「解析度太高的話可以降」）
   s*=low;
+  s=Math.min(1, s/((j && j.res) || 1));   // 檔案已經瘦過（anim.json 的 res，tools/perf/slim_clip.py）：上面算的是相對原圖的倍率，扣掉檔案本身已縮的那一份
   return s>=P.minGain ? 1 : s;
+}
+/* ══ 逐格裁邊的格放回原位（12-07 效能副理，tools/perf/slim_clip.py --crop）══
+   anim.json 的 `rects[k]`＝第 k 格在原圖像素座標裡的 [x,y,w,h]；元素的框照舊是整張原圖的框（r），用 padding 把圖縮進那一塊。
+   框不變 ⇒ 所有掛在元素上的位移／縮放／transform-origin 都不受影響。沒有 rects 的片清掉 padding（共用的待機元素會輪流播兩種片）。 */
+function framePad(el, j, k, r){
+  const q=j && j.rects && j.rects[k];
+  if(!q || !r || !(j.px && j.px[0])){ if(el.style.padding) el.style.padding=''; return; }
+  const sx=r.width/j.px[0], sy=r.height/j.px[1];
+  el.style.padding=`${(q[1]*sy).toFixed(2)}px ${((j.px[0]-q[0]-q[2])*sx).toFixed(2)}px ${((j.px[1]-q[1]-q[3])*sy).toFixed(2)}px ${(q[0]*sx).toFixed(2)}px`;
 }
 function shrinkTo(f, s, own){ return new Promise(res=>{
   const w=Math.max(1, Math.round(f.naturalWidth*s)), h=Math.max(1, Math.round(f.naturalHeight*s));
@@ -1585,7 +1596,7 @@ function shrinkTo(f, s, own){ return new Promise(res=>{
 }); }
 /* 一支動檔的所有格：s≥1 照舊（並行抓＋decode）；s<1 一次兩格：抓原圖 → 縮 → 換成縮好的那一張（原圖立刻放掉）。回傳格陣列或 null。 */
 function loadFrames(dir, j, s, own){
-  const n=j.frames||0, url=i=>dir+'frame_'+String(i).padStart(2,'0')+'.webp';
+  const n=j.frames||0, qv=j.res ? '?r='+j.res+(j.rects ? 'c' : '') : '', url=i=>dir+'frame_'+String(i).padStart(2,'0')+'.webp'+qv;   // 瘦過的格是同名覆蓋：網址換新，不吃手機快取裡的舊整張格（舊格配新 rects 會擺錯位）
   if(!n) return Promise.resolve(null);
   if(s>=1){ const fr=Array.from({length:n},(_,i)=>{ const f=new Image(); f.src=url(i); return f; });
     return Promise.all(fr.map(f=>f.decode ? f.decode().catch(()=>{}) : 0)).then(()=> fr.every(f=>f.naturalWidth) ? fr : null); }
@@ -1934,7 +1945,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   eImg.style.visibility='hidden';
   el.style.left=r.left+'px'; el.style.top=r.top+'px'; el.style.width=r.width+'px'; el.style.height=r.height+'px';
   /* `from`（12-06）：從第 from 格開播（前面那段不播） */
-  const F0=(c.from>0 && c.from<L.fr.length) ? c.from : 0; let i=F0; el.src=L.fr[i].src; if(el===clipEl) applyFar();
+  const F0=(c.from>0 && c.from<L.fr.length) ? c.from : 0; let i=F0; el.src=L.fr[i].src; framePad(el, L.j, i, r); if(el===clipEl) applyFar();
   if(c.pinBottom && opts && opts.fromRatio>0 && opts.fromRatio<1){ const z=pinZoom(); if(z){   // 第二段：從中間倍率放到滿，片框切邊貼到敵窗邊緣
     el.style.transformOrigin=`${(z.px-r.left).toFixed(1)}px ${(z.py-r.top).toFixed(1)}px`;
     const za=el.animate([{transform:`scale(${opts.fromRatio.toFixed(4)})`},{transform:'none'}],{duration:c.zoomInMs||300,easing:'cubic-bezier(.1,.4,.4,1)'});
@@ -1990,7 +2001,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(SK && i===SK.after+1){ t0 -= skMs; i=SK.to; }
     if(c.loopSeg && i===c.loopSeg.to+1 && performance.now()-tHitAbs < c.loopSeg.ms){ t0 += tAt(c.loopSeg.to+1)-tAt(c.loopSeg.from); i=c.loopSeg.from; }   // 撤離：中途那一格就起飛（ver -3159，Ray：「第二下振翅時上飛」）
     if(c.hitFx && c.strikes && i<hitF && c.strikes.indexOf(i)>=0) strikeFx(c.hitFx);   // 前面幾下各補一道特效＋音效（單隻也跟著片子的打擊節奏，ver -2663）
-    if(i<N){ el.src=L.fr[i].src; clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
+    if(i<N){ el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
     if(c.topBurst && !ED && !(opts && opts.hold)){   // `topBurst`（12-03，Ray 王座徘徊者一般態 A：「白光用holyburst接 … 圓心在畫面底部 不要遮到數字盤 僅限敵窗」）
       /* 光長滿 → 撐到 totalMs（Ray：「白光持續久一點 1.5秒」）→ 淡出 → 空畫面 emptyMs → 待機從右側重新飛入（Ray：「光退了以後空畫面 重新idle飛入」） */
       const tb=(typeof c.topBurst==='object') ? c.topBurst : {}, TG=tb.growMs||HOLY_GROW_MS, TF=tb.fadeMs||(HOLY_LIFE_MS-HOLY_GROW_MS), TT=Math.max(TG, tb.totalMs||TG), TE=tb.emptyMs!=null ? tb.emptyMs : 300, TB=tb.backMs||1100;
@@ -2055,7 +2066,7 @@ function playDodgeDir(dir, from, hold, onDone, shift){   // shift：這一段播
   let el=idleEl; if(!el){ if(!clipEl){ clipEl=document.createElement('img'); clipEl.className='en-idle'; clipEl.alt=''; eImg.after(clipEl); } el=clipEl; }
   eImg.style.visibility='hidden';
   el.style.left=r.left+'px'; el.style.top=r.top+'px'; el.style.width=r.width+'px'; el.style.height=r.height+'px';
-  const N=L.fr.length, dt=1000/(L.j.fps||24); let i=Math.min(from|0, N-1); el.src=L.fr[i].src; if(el===clipEl) applyFar();
+  const N=L.fr.length, dt=1000/(L.j.fps||24); let i=Math.min(from|0, N-1); el.src=L.fr[i].src; framePad(el, L.j, i, r); if(el===clipEl) applyFar();
   if(shift && typeof shift==='object'){   // 一段到底的左右閃（ver -2812）：第 peak 格滑到最遠、播完回原位
     const top=$('top'), px=(top ? top.clientWidth : 0)*shift.to, n=Math.max(1,N-i), pk=Math.max(1,Math.min(n-1,(shift.peak|0)-i));
     el.style.transition=''; el.style.translate='';
@@ -2065,7 +2076,7 @@ function playDodgeDir(dir, from, hold, onDone, shift){   // shift：這一段播
     el.style.transition='translate '+Math.round(dur)+'ms cubic-bezier(.2,.8,.3,1)'; el.style.translate=px.toFixed(1)+'px 0'; }
   dodgeBusy=true;
   const step=()=>{ i++;
-    if(i<N){ el.src=L.fr[i].src; clipT=setTimeout(step, dt); return; }
+    if(i<N){ el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, dt); return; }
     clipT=0; dodgeBusy=false;
     if(!hold){ if(idleEl && idleFr){ placeIdle(); runIdle(); } else { if(clipEl){ clipEl.remove(); clipEl=null; } eImg.style.visibility=''; } }
     if(onDone) onDone(); };
@@ -2668,7 +2679,7 @@ function spawnRubble(o, n, speed){
 }
 let idleFr=null;
 let idleRate=1, idleI=0;   // idleRate：子彈時間放慢待機影格（ver -3048，combat.bulletTime 叫 setIdleRate）
-function runIdle(keep){ clearInterval(idleT); if(!idleEl || !idleFr) return; if(!keep) idleI=0; idleEl.src=idleFr[idleI%idleFr.length].src;
+function runIdle(keep){ clearInterval(idleT); if(!idleEl || !idleFr) return; if(!keep) idleI=0; idleEl.src=idleFr[idleI%idleFr.length].src; framePad(idleEl);   // 動作片的裁邊 padding 收掉
   idleT=setInterval(()=>{ idleI=(idleI+1)%idleFr.length; idleEl.src=idleFr[idleI].src; nearTick(); }, 1000/(((idleJ&&idleJ.fps)||8)*idleRate)); }
 export function setIdleRate(r){ idleRate=r>0 ? r : 1; if(idleT && !clipT) runIdle(true); }
 function stopIdleLoop(){ farKill(); downFor=null; downNear=false; if(nearAnim){ try{ nearAnim.cancel(); }catch(_){} nearAnim=null; } clearInterval(idleT); idleT=0; clearTimeout(clipT); clipT=0; clipKind=null; dropActQ(); if(clipEl){ clipEl.remove(); clipEl=null; } idleFr=null; if(idleEl){ idleEl.remove(); idleEl=null; }

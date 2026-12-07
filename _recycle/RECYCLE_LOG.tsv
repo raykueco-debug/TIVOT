@@ -3665,3 +3665,14 @@ when	from	to	reason
 20261207-175640	HANDOFF.md	_recycle/HANDOFF.md.20261207-175640	HANDOFF 改寫到 -3295（12-07 九位副理盤點），舊版停在 11-27 -3083
 20261207-200352	resources/enemy/anim/video/gk_crypt_rush_v5.mp4	_recycle/resources/enemy/anim/video/gk_crypt_rush_v5.mp4	墓穴突襲 v5（祭壇鎖補正版）Ray 退回：越改越跳，換回未補正版 v6
 20261207-204640	resources/audio/vo/vo_anya_taken.m4a	_recycle/resources/audio/vo/vo_anya_taken.m4a	安雅被帶走語音改用第一聲（vo_anya_taken1），整句版退役
+20261207-233455	modules/vclip.js	_recycle/modules/vclip.js	12-07 疊合影片方案撤回（Ray：不支援退回逐格必爆；改逐格無損瘦身＋祭壇延時整支 mp4）
+20261207-233455	tools/perf/clip2mp4.py	_recycle/tools/perf/clip2mp4.py	12-07 疊合影片方案撤回（Ray：不支援退回逐格必爆；改逐格無損瘦身＋祭壇延時整支 mp4）
+20261207-233455	resources/enemy/anim/mon_gravekeeper_crypt_wide_delay_v1/clip.mp4	_recycle/resources/enemy/anim/mon_gravekeeper_crypt_wide_delay_v1/clip.mp4	12-07 疊合影片方案撤回（Ray：不支援退回逐格必爆；改逐格無損瘦身＋祭壇延時整支 mp4）
+20261207-233455	resources/enemy/anim/mon_gravekeeper_crypt_wide_miss_v1/clip.mp4	_recycle/resources/enemy/anim/mon_gravekeeper_crypt_wide_miss_v1/clip.mp4	12-07 疊合影片方案撤回（Ray：不支援退回逐格必爆；改逐格無損瘦身＋祭壇延時整支 mp4）
+20261207-233455	resources/enemy/anim/mon_gravekeeper_many_altar_v1/clip.mp4	_recycle/resources/enemy/anim/mon_gravekeeper_many_altar_v1/clip.mp4	12-07 疊合影片方案撤回（Ray：不支援退回逐格必爆；改逐格無損瘦身＋祭壇延時整支 mp4）
+20261207-233455	resources/enemy/anim/mon_gravekeeper_many_beam_v1/clip.mp4	_recycle/resources/enemy/anim/mon_gravekeeper_many_beam_v1/clip.mp4	12-07 疊合影片方案撤回（Ray：不支援退回逐格必爆；改逐格無損瘦身＋祭壇延時整支 mp4）
+20261207-233455	resources/enemy/anim/mon_gravekeeper_many_claw_v1/clip.mp4	_recycle/resources/enemy/anim/mon_gravekeeper_many_claw_v1/clip.mp4	12-07 疊合影片方案撤回（Ray：不支援退回逐格必爆；改逐格無損瘦身＋祭壇延時整支 mp4）
+20261207-233455	resources/enemy/anim/mon_gravekeeper_seal_wide_atk_v3/clip.mp4	_recycle/resources/enemy/anim/mon_gravekeeper_seal_wide_atk_v3/clip.mp4	12-07 疊合影片方案撤回（Ray：不支援退回逐格必爆；改逐格無損瘦身＋祭壇延時整支 mp4）
+20261207-233455	resources/enemy/anim/mon_gravekeeper_seal_wide_crash_v3/clip.mp4	_recycle/resources/enemy/anim/mon_gravekeeper_seal_wide_crash_v3/clip.mp4	12-07 疊合影片方案撤回（Ray：不支援退回逐格必爆；改逐格無損瘦身＋祭壇延時整支 mp4）
+20261207-233455	resources/enemy/anim/mon_gravekeeper_seal_wide_delay_v1/clip.mp4	_recycle/resources/enemy/anim/mon_gravekeeper_seal_wide_delay_v1/clip.mp4	12-07 疊合影片方案撤回（Ray：不支援退回逐格必爆；改逐格無損瘦身＋祭壇延時整支 mp4）
+20261207-233455	resources/enemy/anim/mon_gravekeeper_seal_wide_r_v1/clip.mp4	_recycle/resources/enemy/anim/mon_gravekeeper_seal_wide_r_v1/clip.mp4	12-07 疊合影片方案撤回（Ray：不支援退回逐格必爆；改逐格無損瘦身＋祭壇延時整支 mp4）

@@ -65,6 +65,17 @@
         "8133"
       ],
       "port": 8133
+    },
+    {
+      "name": "tivot-perf",
+      "runtimeExecutable": "py",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "tools/devserver.py"
+      ],
+      "port": 8202,
+      "autoPort": true
     }
   ]
 }

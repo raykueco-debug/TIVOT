@@ -118,7 +118,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.07-3339';
+export const VERSION = 'ver 2026.12.08-3340';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6578,27 +6578,6 @@ export const ASSET_VER = {
   '_winsmoor_nodes_sheet': 'd9711a83',
   'a27c81d7-5f81-4de8-b0ee-825949729fa6': 'e9e07396',
   'ab40ead1-35b4-4b50-aefa-a04b5d318929': '5066752e',
-  'albert_si_blindeye': 'efe2c9cd',
-  'albert_si_blindeye_closed': '81b301a0',
-  'albert_si_blindeye_half': '0ff1fd07',
-  'albert_si_bow': '669ef381',
-  'albert_si_bow_closed': '7073e10d',
-  'albert_si_bow_half': 'b9bb273b',
-  'albert_si_closedtalk': 'bd9b5517',
-  'albert_si_closedtalk_closed': '9b26a008',
-  'albert_si_closedtalk_half': '9d11bcb6',
-  'albert_si_front': 'a5b9b83e',
-  'albert_si_front_closed': '9384c5de',
-  'albert_si_front_half': '0b5b7c79',
-  'albert_si_sideeye': '3f33ea23',
-  'albert_si_sideeye_closed': 'eed1036b',
-  'albert_si_sideeye_half': '2e52f4fb',
-  'albert_si_surprise': '555372f0',
-  'albert_si_surprise_closed': '59bbcc55',
-  'albert_si_surprise_half': 'a92ef835',
-  'albert_si_talk': '51d9d80d',
-  'albert_si_talk_closed': '4d45274a',
-  'albert_si_talk_half': 'dd0b34ab',
   'anya_a': 'e441af7c',
   'anya_ad_si_front_closed': '4b5278ba',
   'anya_ad_si_front_half': '0c427692',
@@ -7189,19 +7168,6 @@ export const ASSET_VER = {
   'forest_valley_day': '0568f4fc',
   'forest_valley_dusk': '5f1c4cf2',
   'forest_valley_night': '56ddc754',
-  'frame_48': 'be9bbc7d',
-  'frame_49': 'adc57182',
-  'frame_50': '4186961e',
-  'frame_51': '2727e80d',
-  'frame_52': '3779105f',
-  'frame_53': '069e71f4',
-  'frame_54': '6db25c57',
-  'frame_55': '43cd41af',
-  'frame_56': 'd7ba28e0',
-  'frame_57': '975ff4c6',
-  'frame_58': 'a394ead6',
-  'frame_59': 'ec3062b7',
-  'frame_60': 'e7102487',
   'frame_61': 'b948ba0d',
   'frame_62': 'f0dacf16',
   'frame_63': '1e816e27',
