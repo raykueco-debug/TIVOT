@@ -5742,6 +5742,18 @@ body.battle-loading::after{ content:''; position:fixed; right:18px; bottom:calc(
 #top .crypt-flash{position:absolute;inset:0;background:#fff;z-index:2;}
 #top.crypt-hide #enemyImg, #top.crypt-hide .en-idle, #top.crypt-hide #enemyCastClip, #top.crypt-hide #enemyGroup, #top.crypt-hide #enemyShadow{visibility:hidden;}
 #top .crypt-rush.keying{background:transparent;}
+#top .crypt-rush.neg video{filter:invert(1);}
+#top .crypt-rush .crypt-zoomblur{position:absolute;inset:0;pointer-events:none;opacity:0;
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  -webkit-mask-image:radial-gradient(ellipse 70% 65% at 50% 45%,transparent 30%,#000 80%);mask-image:radial-gradient(ellipse 70% 65% at 50% 45%,transparent 30%,#000 80%);}
+#top .crypt-rush .crypt-zoomblur::after{content:'';position:absolute;inset:-25%;
+  background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,236,190,0) 0deg 3.1deg,rgba(255,236,190,.38) 3.5deg,rgba(255,236,190,0) 3.9deg 6.3deg);
+  -webkit-mask-image:radial-gradient(circle at 50% 45%,transparent 22%,#000 62%);mask-image:radial-gradient(circle at 50% 45%,transparent 22%,#000 62%);
+  animation:cryptZoomLines .16s linear infinite;}   /* 吸入的放射速度線：一直往外衝 */
+@keyframes cryptZoomLines{0%{transform:scale(1) rotate(0deg);opacity:.75}50%{opacity:1}100%{transform:scale(1.18) rotate(1.2deg);opacity:.7}}
+#top .crypt-rush .crypt-smoke{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+#top .crypt-rush .crypt-smoke b{position:absolute;border-radius:50%;background:rgba(170,160,150,.85);}
+#top .crypt-rush .crypt-smoke i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(70,64,62,.95) 0%,rgba(50,46,46,.75) 38%,rgba(40,36,38,0) 70%);filter:blur(6px);}   /* 墓穴突襲 v4：播到 negFrame 轉負片（12-07 Ray） */
 #top .crypt-rush.keying video{opacity:0;}
 #top .crypt-rush canvas.crypt-key{position:absolute;inset:0;width:100%;height:100%;}
 #top .crypt-rush canvas.crypt-crack{position:absolute;inset:0;width:100%;height:100%;}

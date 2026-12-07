@@ -3112,6 +3112,7 @@ export const ENEMIES = {
            改在**著地那一刻**發（`LAND_AT`），不是立繪一出現就發。 */
       riseFx:1,
       hitSe:null,   // 受擊音效（ver -1881）：留白＝跟著受擊特效的 type 走
+      noHitFx:1,   // 12-07 Ray「舊的受擊效果跟音效都拿掉」：同數不清，ADM 任何一擊都不出舊受擊音／受擊圖／紅閃（片子自己的音、手印、束帶照舊）
       riseStyle:'unpurge',   // 降臨＝淨化倒放（ver -1704，Ray；見 enemy.riseClass）
       deathFx:'quake',   // 沒死：不淨化，劇烈一震＋brickcrush（ver -1700，見 enemy.purgeEnemy）
       tier:'A',
@@ -3119,17 +3120,24 @@ export const ENEMIES = {
       stageScale:1,
       stack:1,
       image:'enemy_gk_crypt',
-      /* 墓穴突襲（12-07 Ray）＝這隻怪的主動攻擊：Ray 剪的 gk_crypt_ribs_br_cut（304 格 24fps 12.67 秒）。
-         boardAt＝cut 第 83 格（海螺開棺原片第 72 格）出 16 宮格；咬下那一格（第 293 格）就是時限。
-         hpPct＝時限到沒點完的基礎大傷（玩家最大 HP 的 30%，Ray），再加點錯傷害。實作 modules/cryptrush.js。 */
-      cryptRush:{ src:'resources/enemy/anim/video/gk_crypt_rush_v2.mp4', boardAt:57/24, fps:24, hpPct:0.3, keyUntil:9, endFrame:290,   // 12-07 v2：Ray 剪短開頭綠幕＋外045→046 補 Wan 過渡（舊 v1：83／35／293）
+      /* 墓穴突襲（12-07 Ray）＝A 圈命中之後發動：Ray 剪的 gk_crypt_ribs_br_cut_3（301 格 24fps，v2）。
+         boardAt＝第 57 格出 16 宮格；keyUntil＝片頭綠幕 9 格。
+         v4（12-07）：limitFrame 時限到沒點完 ⇒ 剩下的格子碎掉；negFrame 轉負片；endFrame（最後一格）破碎＋結算
+         （每剩一格 perCell HP＋點錯傷害＋帶走夥伴）。105/106、123/124 兩處跳格不補正（補了越補越跳，Ray 退回），改用 cover：那兩格震畫面＋塵煙灰屑從上方落下遮住（v6）；201＝龍破牆而出那一格也加一次（Ray）。實作 modules/cryptrush.js。 */
+      cryptRush:{ partners:['anya','sorana'],   /* 被帶走就換下一位的名單（戰鬥卡有寫 partners 以戰鬥卡為準） */ src:'resources/enemy/anim/video/gk_crypt_rush_v6.mp4', boardAt:57/24, fps:24, keyUntil:9, zoomBlur:[6,24], cover:[106,124,201], limitFrame:251, negFrame:249, endFrame:290, perCell:10,   // 12-07 v4：Ray 剪的 gk_dash_join_kling_blood_cut（201 起換 Kling 龍從祭壇衝出咬下＋黑血）；原片 323＝時限→cut 251、負片＝249（12-07 Ray「咬下那一個結算幀就轉負片」「再往前移2幀」，原 253→251）、最後一格 290 破碎結算；每剩一格扣 10 HP（舊 v2/v3：時限＝咬下 290、hpPct 0.3）
         /* 時間軸音效（12-07 Ray）：[爆點落在第幾格, 鍵或路徑, 音檔裡的爆點秒]。吸入／石棺／crash＝ElevenLabs（付費帳號）；
            殭屍＝殘巷守夜（QuestZombie）那一批 zombie 音效；龍吼＝現成 se_enemy_dragonroar。 */
         sfx:[ [14, 'resources/audio/se/se_crypt_suck.m4a', 1.10],   // 被吸進肋骨（金光那一格；Ray 挑 suck_3）
-              [44, 'resources/audio/se/se_crypt_coffin_1.m4a', 0.30],   // 石棺蓋一片片倒下砸地（Ray：「全要 有好幾個棺」）
-              [49, 'resources/audio/se/se_crypt_coffin_2.m4a', 0.20],
-              [55, 'resources/audio/se/se_crypt_coffin_3.m4a', 0.25],
-              [62, 'resources/audio/se/se_crypt_coffin_4.m4a', 0.40],
+              /* 棺門墜地（12-07 Ray「棺有那麼多個 讓棺門墜地時全播 依畫面以墜地那一f播」）：整排棺門在第 51 格一起砸地 ⇒ 八支爆點全對 51
+                 （coffinland＝ElevenLabs coffinfall 從爆點前 0.3 秒剪出的版本，原檔前面是長段刮擦） */
+              [51, 'resources/audio/se/se_crypt_coffin_1.m4a', 0.30],
+              [51, 'resources/audio/se/se_crypt_coffin_2.m4a', 0.20],
+              [51, 'resources/audio/se/se_crypt_coffin_3.m4a', 0.25],
+              [51, 'resources/audio/se/se_crypt_coffin_4.m4a', 0.40],
+              [51, 'resources/audio/se/se_crypt_coffinland_1.m4a', 0.30],
+              [51, 'resources/audio/se/se_crypt_coffinland_2.m4a', 0.30],
+              [51, 'resources/audio/se/se_crypt_coffinland_3.m4a', 0.30],
+              [51, 'resources/audio/se/se_crypt_coffinland_4.m4a', 0.30],
               [68, 'resources/audio/se/se_crypt_zombie_breath_2.m4a', 0.90],   // 乾屍從棺裡爬出（Ray：「殭屍全收 看畫面播」）
               [76, 'resources/audio/se/se_crypt_zombie_breath_3.m4a', 1.30],
               [107, 'resources/audio/se/se_crypt_zombie_groan_pack3.m4a', 0.05],
@@ -3141,12 +3149,16 @@ export const ENEMIES = {
               [169, 'resources/audio/se/se_crypt_zombie_groan_s2c.m4a', 0.15],
               [181, 'resources/audio/se/se_crypt_zombie_groan_pack6.m4a', 0.60],
               [193, 'resources/audio/se/se_crypt_zombie_groan_pack1.m4a', 0.45],
-              [211, 'se_enemy_dragonroar', 0.40],   // 龍吼：咬下之前（約 3.3 秒，收在 290 前）
-              [219, 'resources/audio/se/se_crypt_zombie_groan_s2b.m4a', 1.15],   // 最前面那一隻逼近
-              [237, 'resources/audio/se/se_crypt_zombie_groan_pack8.m4a', 0.30],
-              [253, 'resources/audio/se/se_crypt_zombie_groan_s2a.m4a', 1.65],
-              [273, 'resources/audio/se/se_crypt_zombie_attack_short.m4a', 0.30],   // 撲到鏡頭前
-              [290, 'resources/audio/se/se_crypt_crash.m4a', 0.40] ] },   // 咬下那一格＝crash flash（Ray：「不要綁 bite」；11LAB 第 3 支，未定案）   // keyUntil＝片頭綠幕格數（0~34 即時去背）；endFrame＝咬下那一格（Ray「咬的那一幀就碎」）⇒ 射擊窗口 233 格≈9.7 秒（v2）
+              [207, 'se_enemy_dragonroar', 0.40, { shake:'heavy' }],   // 龍吼：龍從後方祭壇衝出（v4 第 205 格起看得到）
+              [216, 'resources/audio/se/se_crypt_zombie_groan_s2b.m4a', 1.15],   // 最前面那一隻逼近
+              [228, 'resources/audio/se/se_crypt_zombie_groan_pack8.m4a', 0.30],
+              [239, 'resources/audio/se/se_crypt_zombie_attack_short.m4a', 0.30],   // 撲到鏡頭前（v4 第 240 格）
+              /* 每噴一次煙就一次撞擊音（12-07 Ray）：cover 的三格各一支 impact，爆點對在煙最濃那一格 */
+              [106, 'resources/audio/se/se_crypt_impact_2.m4a', 0.54],
+              [124, 'resources/audio/se/se_crypt_impact_1.m4a', 0.62],
+              [201, 'resources/audio/se/se_crypt_impact_3.m4a', 1.52],
+              [201, 'resources/audio/se/se_crypt_breakwall_3.m4a', 0.70],    // 龍破牆而出：撞破（疊在撞擊上）
+              [246, 'resources/audio/se/se_crypt_jawslam_3.m4a', 0.52] ] },   // 咬下那一瞬間：巨顎閉合的震撼音（12-07 Ray「要有迫力震憾的音效 不要用 bite 這個提詞」；取代舊 se_crypt_crash）   // keyUntil＝片頭綠幕格數；v4：咬下＝第 246 格（crash）、射擊窗口＝57→251 共 194 格≈8.1 秒
       bg:'tomb_lowaltar_off',   // 12-06 Ray「這隻只會出現在祭壇那張圖」⇒ 底層祭壇（舊：tomb_crypt）；城鎮裡打時照舊吃那一格的背景
       fit:{ mode:'contain', pos:'50% 100%', scale:1.26, shiftY:-0.23 },   // 12-06 換展翅橫式新 A ⇒ 重調（舊直式 A 時是 scale:1.65, shiftY:0.22）   // 巨大感：放大、超出畫面也無妨，頭留在畫面內（ver -1700／-1702）
       hp:510,   // ver -1878 基準（E＝100/10 往上連乘 × 類型）

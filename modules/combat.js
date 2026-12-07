@@ -113,11 +113,16 @@ export function setup(){
                     SFX.play(asset('sfx_reload'), sfxGain('sfx_reload')); t.classList.add('on');
                     txt.style.animation='none'; void txt.offsetWidth; txt.style.animation=''; },
     reloadOff: ()=>{ $('transition').classList.remove('on'); },
+    suckIn: ()=>{ enemy.clearFeathers(); },   // 被吸進肋骨那一刻：血手印（M 留下的）快速依序淡出（12-07 Ray「血手印在被吸進去的時候就要撤」）
     showBoard: ()=>{ state.N=16; state.cols=4; buildGrid(); },
     markNext,
     /* 點對＝跟一般盤面同一套：槍聲＋格子碎掉噴玻璃（12-07 Ray「為何點了不碎」） */
     hitCell: (cell)=>{ SFX.gunshot(false); cell.classList.remove('next'); enemy.shatterCell(cell); glassShards(cell); },
     settle: cryptSettle,
+    /* 時限到（v4 limitFrame）：還沒點的格子當場碎掉，回傳剩幾格（結算用） */
+    breakRest: ()=>{ let n=0; (state.cells||[]).forEach(c=>{ if(c && !c.classList.contains('done')){ n++; c.classList.add('done'); enemy.shatterCell(c); glassShards(c); } });
+                     if(n) SFX.play(asset('se_glasscrack'), sfxGain('se_glasscrack')); return n; },
+    shake: (lv)=>screenShake(lv||'heavy'),   // 時間軸上帶 {shake} 的那一支音效起播時（龍吟，12-07 Ray）
     restore: ()=>{ if(state.over) return; const b=crPrevBoard||{N:16,cols:4}; crPrevBoard=null;
                    if(state.saintMode || state.niMode){ state.saintPrevBoard={ N:b.N, cols:b.cols }; return; }   // 夢魘化中途結束突襲：盤面還是它的，收尾時換回原盤
                    state.N=b.N; state.cols=b.cols; buildGrid(); resetIntervalDeadline(); startIntervalTimer();
@@ -127,7 +132,7 @@ export function setup(){
   //   onThreatSpawned/onThreatResolved：教學「首紅點/首次防禦成功」節點通知
   //   assaultSuppressed/firstThreatPending：教學暫緩大絕（一次一顆/腳本盤）與首顆固定位
   //   （defense 不 import tutorial，經此轉交）
-  defense.init({ enemyAttack, enemyDamage, floatDmg, triggerAtkBuff, cryptRush: cryptStartForEnemy,
+  defense.init({ enemyAttack, enemyDamage, floatDmg, triggerAtkBuff,
                  /* 重擊那一震（ver -1659）：演出的擁有者是 enemy（`#enemyImg`），
                     「什麼時候該震」的判斷在 defense —— 經此轉交（defense 不 import enemy）。 */
                  slamEnemy: enemy.slamEnemy,
@@ -1691,6 +1696,8 @@ function breakCombo(){
 }
 let owedMiss=null;   // 欠著的 M（見 enemyAttack 的延時／點錯動畫那一段）；stopAll 清，另有 8 秒過期保險
 function enemyAttack(dmg, kind, saintAmt, _rainLanded){
+  /* ADM 輪換（12-07 Ray 守墓者墓穴突襲型：「已中m的話 如果再m就d」）：血手印還在畫面上（M 已打到、還沒清）⇒ 這一下點錯當延時 D 演、照 D 的傷害 */
+  if(kind==='wrong' && !_rainLanded && !_cryptHit && enemy.handsOn()){ kind='delay'; dmg=delayDamage(); }
   coffin.veilWarm();   coffin.warm();   // 有棺封的怪：第一次挨打就預熱 27 張棺圖（冪等）
   /* ══ 遠影 D（卡上 farD，12-03 Ray 王座徘徊者空戰覺醒態）══
      延時倒數跑完 ⇒ 不當場扣血：龍振翅飛出畫面、在極遠方化成黑影帶飛機雲（state.farPhase）——
@@ -1717,6 +1724,8 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
     || ((kind==='assault'||kind==='block') && enemy.takeIssenHit());   // 一閃那一刀（-2643，Ray：「不要有其他的受擊特效」）：同 hitPlain，只留震動
   let _crashMute=(_crashHit && !!(((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).coffinVeil||{}).beamSe) || !!((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).noHitFx;   // 卡上 noHitFx（12-06 Ray「為什麼還是有齒痕受擊特效」）：這隻怪任何一擊都不出舊受擊音／受擊圖／紅閃（震動、煙塵、片子自己的音照舊）   // 12-06 Ray「光束音效要上啊 原本的受擊特效跟受擊音都拿掉」：光束破棺那一下不出受擊音、受擊特效、紅閃（光束音在開播時已響）
   if(_cryptHit) _crashMute=true;
+  if((kind==='assault' || kind==='block') && !_cryptHit && cryptCfg()) _crashMute=true;   // 12-07 Ray「A不要再有受擊音跟受擊特效」：墓穴突襲型的 A 命中只留震動，緊接著就是突襲片
+  if(kind==='wrong' && !_cryptHit && enemy.missNoDmg()){ dmg=0; _crashMute=true; }   // 12-07 Ray「鬼魂撲擊沒有傷害」：守墓者墓穴突襲型的 M 不扣血、不出受擊特效（懲罰＝血手印擋反擊）
   /* -2450（Ray：「噴鱗跟鱗雨要有一點時間差，鱗雨時才受擊」）：先噴、隔一拍鱗雨刮過，這一擊（扣血、計數、畫面抖動）延到鱗雨那一刻 */
   if(_plain && (kind==='delay'||kind==='wrong') && !_rainLanded){
     const wait=_feather ? enemy.featherBurst() : enemy.skyScaleRain();
@@ -1946,6 +1955,12 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   /* 棺封（卡上 coffinSeal）：A（主動攻擊圈）**命中**（不是格擋）⇒ 一具石棺蓋住一整欄。
      12-06 Ray：「我明明設定是 A」—— 不限門檻波，半血前的一般 A 也封（門檻波本來就是 A）。 */
   if(ck==='assault' && !_scriptedAtk && !_crashHit && state.playerHp>0) coffin.sealOnHit();
+  /* 墓穴突襲（gk_crypt，12-07 Ray「這個動畫是 a 命中以後才發生的」）：A 圈**命中**（不是格擋）之後才發動，
+     受擊演出先走完一拍再蓋片子。聖徒化／夢魘化／共鬥／破防期間不發動（盤面不歸 combat 管）。 */
+  if(kind==='assault' && !_cryptHit && !_scriptedAtk && !_crashHit && state.playerHp>0 && cryptCfg() && !state.cryptRush){
+    clearTimeout(enemyAttack._crT);
+    enemyAttack._crT = setTimeout(()=>{ if(!state.over && state.enemyHp>0 && state.playerHp>0) cryptStartForEnemy(); }, CRYPT_AFTER_HIT_MS);
+  }
   /* 敵窗石棺（卡上 coffinVeil，12-05 Ray）：D／M 命中 ⇒ 石棺墜下蓋住敵窗，限時連點打爆 */
   if((ck==='delay' || ck==='wrong') && !_scriptedAtk && state.playerHp>0) coffin.veilOnHit(ck);
   if(state.playerHp<=0){ handlePlayerLethal(kind); }
@@ -2635,7 +2650,12 @@ export function cyclePartner(step){
   if(state.saintMode || state.niMode || state.coopMode || state.huntMode || state.dualWield) return false;
   const keys=((GAME_CONFIG.tuning||{}).partnerSwap||{}).keys||[];
   const i=keys.indexOf(state.pickedPartner);
-  const nx=keys[((i<0?0:i) + (step||1) + keys.length) % keys.length];
+  const taken=state.cryptTaken||{};          // 被墓穴吞掉的不在輪轉裡（12-07）
+  let nx=null;
+  for(let n=1;n<=keys.length;n++){
+    const k=keys[((i<0?0:i) + (step||1)*n + keys.length*n) % keys.length];
+    if(k && !taken[k]){ nx=k; break; }
+  }
   if(!nx || nx===state.pickedPartner) return false;
   /* 主動技的「用過了」逐位搭檔各記一格（ver -1844，見 state.activeUsedBy）。 */
   state.activeUsedBy = state.activeUsedBy || {};
@@ -2958,18 +2978,20 @@ export function giveUpTimeAttack(){
 /* ══ 墓穴突襲（gk_crypt 的主動攻擊，12-07 Ray）══ 演出在 cryptrush.js，這裡只管規則。 */
 let crPrevBoard=null;
 function cryptCfg(){ const en=(GAME_CONFIG.enemies||{})[state.currentEnemyKey]; return en && en.cryptRush; }
-/* defense 輪到主動攻擊時問這一支：true＝已發動（取代攻擊圈）、'wait'＝變身中先延後、false＝這隻怪沒有。
-   ⚠ 聖徒化／夢魘化／共鬥／破防期間盤面不歸 combat 管 ⇒ 等它們結束再發動。 */
+/* A 圈命中（enemyAttack）之後隔這麼久才發動突襲：受擊特效與震動先演完一拍（12-07 Ray「a 命中以後才發生」）。 */
+const CRYPT_AFTER_HIT_MS = 450;
+/* A 圈命中之後叫這一支：true＝已發動、'wait'＝盤面不歸 combat 管（這一次不發動）、false＝這隻怪沒有。
+   ⚠ 聖徒化／夢魘化／共鬥／破防期間盤面不歸 combat 管 ⇒ 那一次命中就不發動。 */
 function cryptStartForEnemy(){
-  const c=cryptCfg(); if(!c) return false;
+  const c=cryptCfg(); if(!c || state.cryptRush) return false;
   if(state.saintMode || state.niMode || state.coopMode || state.huntMode || state.dualWield) return 'wait';
   return crypt.start(c) ? true : false;
 }
-/* 破碎那一刻結算（Ray）：點完＝只結算點錯傷害（沒點錯就不吃傷）；時限到＝玩家最大 HP×hpPct＋點錯傷害，並帶走當前夥伴。 */
+/* 破碎那一刻結算（Ray）：點完＝只結算點錯傷害（沒點錯就不吃傷）；時限到＝每剩一格 perCell HP（v4，12-07 Ray「每剩一格結算扣10hp」）＋點錯傷害，並帶走當前夥伴。 */
 function cryptSettle(r){
   if(state.over) return;
   const w = r.wrongs * wrongDamage(DMG_WRONG);
-  const dmg = r.cleared ? w : Math.round(state.playerMax * r.hpPct) + w;
+  const dmg = r.cleared ? w : (r.remain||0) * (r.perCell ?? 10) + w;
   if(dmg>0){ _cryptHit=true; try{ enemyAttack(dmg, r.cleared ? 'wrong' : 'assault', undefined, true); } finally { _cryptHit=false; } }   // 第 4 參數 true＝不再排 M／延時動作片（當場結算）
   if(!r.cleared && !state.over) cryptTakePartner();
 }
@@ -2978,9 +3000,15 @@ function cryptSettle(r){
    換人的名單＝這一場戰鬥卡的 `partners`；名單上沒被帶走的下一位上場，都被帶走＝無夥伴。 */
 function cryptTakePartner(){
   const cur=state.pickedPartner; if(!cur) return;
+  cryptTakenFx(cur);
   prog.addFlags(['crypt_taken_'+cur]);
   const sb=((GAME_CONFIG.battles||{})[state.scriptBattleId])||{};
-  const pool=(sb.partners||[]).filter(k=>k!==cur && !prog.hasFlag('crypt_taken_'+k));
+  /* 換人看**這一場**被吞過誰（state.cryptTaken，開場歸零、同一局帶過場），不看旗標 ——
+     旗標是給戰後劇情讀的紀錄，會跟著存檔留下來；拿它判的話重打一次就可能兩個都不在（12-07 Ray：
+     「安雅被吞了就換剩下的索，索被吞了就換剩下的安，兩個都被吞了就留空」）。 */
+  state.cryptTaken = state.cryptTaken || {};
+  state.cryptTaken[cur] = true;
+  const pool=(sb.partners||(cryptCfg()||{}).partners||[]).filter(k=>k!==cur && !state.cryptTaken[k]);   // 戰鬥卡沒列 partners 就用敵人卡 cryptRush.partners（12-07 Ray「夥伴被帶走要換下一個」：每一場墓穴突襲都換，不只 tomb_low_final）
   const nx=pool[0]||null;
   state.activeUsedBy = state.activeUsedBy || {};
   state.activeUsedBy[cur] = !!state.partnerActiveUsed;
@@ -2990,9 +3018,27 @@ function cryptTakePartner(){
   const nm=((GAME_CONFIG.partners||{})[cur]||{}).name;
   if(nm) floatDmg(nm+i18nT(' 被帶走了'),'50%','30%',true);
 }
+/* 被帶走的那一刻（12-07 Ray「被帶走的夥伴頭像切成熔斷然後透明放大 播vo」）：
+   在月彎頭像的位置疊一張**熔斷臉**（卡上 faceSpent，同「沒招了」那一張），一邊放大一邊淡掉；同時播卡上 takenVoice。
+   ⚠ 疊的是複本：底下真正的頭像照舊由 updateEnergyClasp 換成下一位（或收掉）。 */
+function cryptTakenFx(who){
+  const p=(GAME_CONFIG.partners||{})[who]||{};
+  const vk=p.takenVoice; if(vk && asset(vk)){ try{ SFX.playVoice(asset(vk), sfxGain(vk)); }catch(_){} }
+  const face=$('claspFace'); if(!face) return;
+  const r=face.getBoundingClientRect(); if(!r.width) return;
+  const css=withThumb(faceStyle(String(who).toUpperCase(), FACE_ZOOM, p.faceSpent||'') || claspFaceCss(who)); if(!css) return;
+  const el=document.createElement('div');
+  el.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;border-radius:50%;overflow:hidden;pointer-events:none;z-index:9500;background-repeat:no-repeat;'+css;
+  document.body.appendChild(el);
+  el.animate([{ transform:'scale(1)', opacity:1, filter:'brightness(1)' },
+              { transform:'scale(1.25)', opacity:1, filter:'brightness(1.3)', offset:0.18 },
+              { transform:'scale(3.2)', opacity:0, filter:'brightness(1.6) blur(2px)' }],
+             { duration:1200, easing:'cubic-bezier(.3,.1,.4,1)', fill:'forwards' });
+  setTimeout(()=>el.remove(), 1300);
+}
 function stopAll(){ owedMiss=null;
   coffin.clearAll();
-  crypt.abort(); crPrevBoard=null;
+  crypt.abort(); crPrevBoard=null; clearTimeout(enemyAttack._crT);
   document.body.classList.remove('timeattack');   // 棄權鈕：所有結束路徑的匯流點（ver -730）
   stopIntervalTimer();   // 含光圈（ver -464 修：raw clearInterval 會把 rAF 留著抱過期 deadline 繼續畫）
   clearTimeout(state.atkBuffTimer);
@@ -3578,6 +3624,7 @@ let pendingPick=null;   // { sb, key }
      而不是「這一格永遠出這一隻」（後者就不是隨機了）。
    ⚠ 隨 `endSession()` 一起清（見那裡）—— 下一次城鎮戰重新洗牌。 */
 let sessionUsedKeys = [];
+const wheelTurn = new WeakMap();   // `wheelSeq` 測試戰輪到第幾隻（12-07）
 function pickBattleEnemy(sb){
   if(!sb) return null;
   /* ══ `enemyTier:'C'` ＝**這一場隨機抽一隻那個等級的怪**（ver -1584，rush 用）══
@@ -3601,7 +3648,8 @@ function pickBattleEnemy(sb){
   /* 抽**還沒出過的**；全部出過了就重新洗（怪比格子少時不至於卡住）。 */
   let pool = e.filter(k => sessionUsedKeys.indexOf(k) < 0);
   if(!pool.length){ sessionUsedKeys = []; pool = e; }
-  const key = pool[(Math.random()*pool.length)|0];
+  if(sb.wheelSeq){ const t=(wheelTurn.get(sb)||0); wheelTurn.set(sb,t+1); pendingPick={ sb, key:e[t%e.length] }; return pendingPick.key; }   // 輪轉計數不跟 sessionUsedKeys（沒 session 的測試戰每場打完都會清它）
+  const key = pool[(Math.random()*pool.length)|0];   // `wheelSeq:1` ＝照名單順序輪（12-07 Ray「數不清怎麼沒上」：隨機抽、每開新頁又重抽，三隻測不齊）
   pendingPick = { sb, key };
   return key;
 }
@@ -3667,6 +3715,7 @@ function sessionSave(){
   sessionCarry={ saintUsed:!!state.saintUsedThisBattle,
                  partnerUsed:!!state.partnerActiveUsed,
                  activeUsedBy:Object.assign({}, state.activeUsedBy||{}, { [state.pickedPartner]:!!state.partnerActiveUsed }),
+                 cryptTaken:Object.assign({}, state.cryptTaken||{}),
                  energy:state.energy||0,
                  /* 三個連段**跨場（怪）累積**（ver -891/-892，Ray）——
                     同一局之內換一隻怪不歸零，換局才歸零。（ver -893 用詞） */
@@ -3994,7 +4043,7 @@ export function startGame(){
   warmBattleFx();
   state.over=false; state.defeated=false; state.combo=0; state.energy=0; state.expect=1; state.boardIndex=0;
   state.atkBuff=false; state.lowHpBuff=false;
-  state.partnerActiveUsed=false; state.activeUsedBy={}; state.enemySlowUntil=0;   // 搭檔主動技每場次數重置（逐位，ver -1844）
+  state.partnerActiveUsed=false; state.activeUsedBy={}; state.cryptTaken={}; state.enemySlowUntil=0;   // 搭檔主動技每場次數重置（逐位，ver -1844）
   /* ⚠ 三個連段（獵手的戰吼／明晰之夢／連續無傷擊殺）在這裡歸零，但**同一局的下一場
      會被 sessionCarry 搬回來**（ver -891/-892，Ray：「可跨場（怪）累積」）——
      同 saintUsed／energy 的作法：在開頭乾淨歸零，接得上同一局的那一場再放回去
@@ -4224,6 +4273,11 @@ export function startGame(){
     if(sess && state.battleSession===sess && sessionCarry){
       state.saintUsedThisBattle = sessionCarry.saintUsed;
       state.activeUsedBy        = Object.assign({}, sessionCarry.activeUsedBy||{});   // 逐位（ver -1844）
+      state.cryptTaken          = Object.assign({}, sessionCarry.cryptTaken||{});    // 被墓穴吞掉的誰（12-07）
+      if(state.pickedPartner && state.cryptTaken[state.pickedPartner]){   // 同一局裡被吞掉的不會回來：換剩下的，沒有就留空
+        const left=(sb.partners||[]).filter(k=>!state.cryptTaken[k]);
+        setPickedPartner(left[0]||null);
+      }
       state.partnerActiveUsed   = sessionCarry.activeUsedBy
                                   ? !!state.activeUsedBy[state.pickedPartner]   // 沒記過＝這一位還沒用過
                                   : sessionCarry.partnerUsed;                    // 舊版的 carry（沒有逐位表）

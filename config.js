@@ -118,7 +118,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.07-3295';
+export const VERSION = 'ver 2026.12.07-3337';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -581,6 +581,7 @@ export const GAME_CONFIG = {
          ⚠ 三種變身共用同一個槽（`state.saintUsedThisBattle`，§0.5「局」）——
            聖徒化／夢魘化／共鬥發動即鎖，所以「用掉了」對三個人是同一件事。
          ⚠ 沒寫＝一直用基本立繪（蕾妮／馬季諾就是這樣）。 */
+      takenVoice:'vo_anya_taken',   // 墓穴突襲時限到被帶走那一刻（12-07 Ray）
       faceSpent:'desperate',
       /* 失誤語音（12-03，Ray：「itai5 machigai2 miss4 yudan1 aseri3 就這五個輪就好 有些問音不夠」）：
          ElevenLabs Suzu／v4 五句（いたい？／まちがい？／ミス？／油断？／あせり？），每句只留問句語調夠的那一支。
@@ -714,6 +715,7 @@ export const GAME_CONFIG = {
          ⚠ 三種變身共用同一個槽（`state.saintUsedThisBattle`，§0.5「局」）——
            聖徒化／夢魘化／共鬥發動即鎖，所以「用掉了」對三個人是同一件事。
          ⚠ 沒寫＝一直用基本立繪（蕾妮／馬季諾就是這樣）。 */
+      takenVoice:'vo_sorana_taken',   // 墓穴突襲時限到被帶走那一刻（12-07 Ray）
       faceSpent:'panic',
       levelUpVoice:'vo_sorana_lvup',
       cheerVoice:['vo_sorana_cheer1','vo_sorana_cheer1b','vo_sorana_cheer2','vo_sorana_cheer3','vo_sorana_cheer4','vo_sorana_cheer5','vo_sorana_cheer6','vo_sorana_cheerB1','vo_sorana_cheerB2','vo_sorana_cheerB3','vo_sorana_cheerB4','vo_sorana_cheerB5','vo_sorana_cheerB6'],   // 讚聲（ver -3055）
@@ -2882,6 +2884,7 @@ export const GAME_CONFIG = {
     tomb_test_iron_maiden: { enemy:'iron_maiden' },
     /* 夏爾三區重做車輪戰測試（ver -2957 交件那 12 隻，Ray 11-24：「開目前接上的車輪戰給我測」） */
     shinier_test_wheel: { enemy:['sf_bear_husk','sv_beast_organ','sv_bear','sv_reliquary','sv_beast_shackle','ruins_halo_ring','ruins_bellreacher','ruins_bellwalker','ruins_heartripper','ruins_saint_temperance','ruins_temperance_spawn','ruins_saint_inspector','ruins_saint_thug','sv_stag'] },
+    gk_test_wheel: { wheelSeq:1, enemy:['gk_many','gk_crypt','gk_seal'], partner:'anya', partners:['anya','sorana'] },   // 守墓者三態車輪戰（12-07 Ray：「開三態車輪給我測」）
     tomb_test_pallid_stag: { enemy:'pallid_stag' },
     tomb_test_bellfounder: { enemy:'bellfounder' },
     tomb_test_choir_organ: { enemy:'choir_organ' },
@@ -3968,6 +3971,7 @@ export const GAME_CONFIG = {
       /* ver -1967：米夏第二批十六支，同一套換算（damage3／attack3／hp20 原檔很小聲，增益偏高是那樣來的）。 */
       vo_misha_attack2:6.18, vo_misha_attack3:9.59, vo_misha_attack4:3.53, vo_misha_attack5:3.39, vo_misha_attack6:3.62, vo_misha_attack7:3.62, vo_misha_damage1:4.30, vo_misha_damage2:3.63, vo_misha_damage3:11.34, vo_misha_damage4:5.38, vo_misha_finish:4.68, vo_misha_guard3:3.84, vo_misha_guard4:4.63, vo_misha_guard5:4.04, vo_misha_hp20:8.98, vo_misha_hp50:6.22,
       vo_cecilie_saintinstall:2.42, vo_cecilie_obe:4.10, vo_cecilie_deathguard:3.30, vo_cecilie_lifereturn:2.39,
+      vo_anya_taken1:1.41, vo_sorana_taken:1.25,   // 墓穴突襲被帶走（ElevenLabs 12-07，−16.6／−15.7 LUFS）
       vo_anya_nightmareinstall:4.14, vo_anya_obe:0.653,   // obe ver -3028：換成付費期重生版 cut3「これ以上！！」（未過 RVC），同 -3027 換算重量
       vo_anya_dreambreaker1:5.15,    vo_anya_dreambreaker2:2.63,
       /* ver -881：Ray 重錄。瀏覽器內 BS.1770＋voiceChain 實測 —— 耳機 −14.88／
@@ -4169,7 +4173,7 @@ export const GAME_CONFIG = {
       se_wind_blizzard:1.92,   // 甲板俯衝的風聲（ver -3073；flight/index.html FILE_GAIN 同值，兩邊互指）
 
       /* ── 音樂 ── */
-      bgm_mainmenu:1.735, bgm_battle:0.849, bgm_boss:0.665, bgm_result:0.855,
+      bgm_title_elysium:1.23, bgm_mainmenu:1.735, bgm_battle:0.849, bgm_boss:0.665, bgm_result:0.855,
       /* ══⚠⚠⚠ 索菈娜的戰鬥曲（`Peritune_Whirlwind`）—— ver -1105 修**重複鑰匙**══
          Ray：「角色戰鬥曲音量現在太低了」。這一支在這張表裡**被寫了兩次**：
          -847 量出 0.80（索菈娜戰鬥曲），-744 的「湖上甲板三首」又寫了一次 0.588
@@ -4184,6 +4188,52 @@ export const GAME_CONFIG = {
       peritune_deep_frost_calling:0.562, peritunematerial_retroroman_battle:0.754 /* ver -2152／-2161 Ray：「賽西莉 bgm 響度提高 10%」兩次（原 0.623 → 0.685 → 0.754） */, peritunematerial_retroroman_battle2:0.586 /* ver -2119：audio_scan 比 Battle 大 0.53 dB ⇒ 照它的 0.623 等比換算 */, peritunematerial_world_op2:0.628 /* ver -2152／-2161 同上（原 0.519 → 0.571 → 0.628） */,   // ver -1888 ebur128（−8.8／−9.7／−8.1 LUFS）
       se_soranacounter:1.47, se_soranacounterhit:1.04,   // 飛刀射出/命中（ver -839 實測；hit 峰值夾）
       se_glasscrack:1.94,   // 裂紋輻射（ver -839 實測 −19.5 LUFS）
+      /* 墓穴突襲 ElevenLabs 12-07（Ray「全收」）：撞擊／撞破／石棺倒下／玻璃破碎／咬合，gain＝10^((−20−LUFS)/20)÷0.49，峰值夾 +2 dBFS */
+      se_crypt_shroudheavy_1:2.19,   // ElevenLabs 12-07 射布（厚重版）（-20.6 LUFS，峰 -6.4 dBFS）
+      se_crypt_shroudheavy_2:2.27,   // ElevenLabs 12-07 射布（厚重版）（-20.9 LUFS，峰 -7.1 dBFS）
+      se_crypt_shroudheavy_3:2.95,   // ElevenLabs 12-07 射布（厚重版）（-23.2 LUFS，峰 -8.7 dBFS）
+      se_crypt_shroudheavy_4:1.91,   // ElevenLabs 12-07 射布（厚重版）（-19.4 LUFS，峰 -3.4 dBFS）
+      se_crypt_shroudshot_1:1.57,   // ElevenLabs 12-07 射布（緊繃）（-21.3 LUFS，峰 -1.3 dBFS）
+      se_crypt_shroudshot_2:2.46,   // ElevenLabs 12-07 射布（緊繃）（-25.6 LUFS，峰 -5.2 dBFS）
+      se_crypt_shroudshot_3:1.76,   // ElevenLabs 12-07 射布（緊繃）（-20.3 LUFS，峰 -2.3 dBFS）
+      se_crypt_shroudshot_4:1.48,   // ElevenLabs 12-07 射布（緊繃）（-18.4 LUFS，峰 -0.8 dBFS）
+      se_crypt_shroudbind_1:1.53,   // ElevenLabs 12-07 綁布勒緊（-18.1 LUFS，峰 -1.1 dBFS）
+      se_crypt_shroudbind_2:1.86,   // ElevenLabs 12-07 綁布勒緊（-28.8 LUFS，峰 -2.8 dBFS）
+      se_crypt_shroudbind_3:1.41,   // ElevenLabs 12-07 綁布勒緊（-21.9 LUFS，峰 -0.4 dBFS）
+      se_crypt_shroudbind_4:1.66,   // ElevenLabs 12-07 綁布勒緊（-23.0 LUFS，峰 -1.8 dBFS）
+      se_sail_cloth_1:1.88,   // ElevenLabs 12-07 帆音（-19.3 LUFS，峰 -0.7 dBFS）
+      se_sail_cloth_2:1.27,   // ElevenLabs 12-07 帆音（-15.9 LUFS，峰 -0.5 dBFS）
+      se_sail_cloth_3:1.50,   // ElevenLabs 12-07 帆音（-17.3 LUFS，峰 0.7 dBFS）
+      se_sail_cloth_4:2.07,   // ElevenLabs 12-07 帆音（-20.1 LUFS，峰 -1.6 dBFS）
+      se_crypt_ghostshriek_1:0.73,   // ElevenLabs 12-07（-11.1 LUFS，峰 -0.7 dBFS）
+      se_crypt_ghostshriek_2:0.78,   // ElevenLabs 12-07（-11.6 LUFS，峰 -0.7 dBFS）
+      se_crypt_ghostshriek_3:0.79,   // ElevenLabs 12-07（-11.7 LUFS，峰 -1.1 dBFS）
+      se_crypt_ghostshriek_4:0.68,   // ElevenLabs 12-07（-10.5 LUFS，峰 -0.7 dBFS）
+      se_crypt_breakwall_1:2.69,   // ElevenLabs 12-07（-22.4 LUFS，峰 -5.6 dBFS）
+      se_crypt_breakwall_2:1.95,   // ElevenLabs 12-07（-19.6 LUFS，峰 -5.6 dBFS）
+      se_crypt_breakwall_3:1.68,   // ElevenLabs 12-07（-18.3 LUFS，峰 -1.9 dBFS）
+      se_crypt_breakwall_4:2.37,   // ElevenLabs 12-07（-21.3 LUFS，峰 -3.3 dBFS）
+      se_crypt_breakwall_5:1.68,   // ElevenLabs 12-07（-18.3 LUFS，峰 -1.7 dBFS）
+      se_crypt_breakwall_6:2.98,   // ElevenLabs 12-07（-23.3 LUFS，峰 -4.9 dBFS）
+      se_crypt_breakwall_7:1.97,   // ElevenLabs 12-07（-19.7 LUFS，峰 -2.4 dBFS）
+      se_crypt_breakwall_8:1.46,   // ElevenLabs 12-07（-17.1 LUFS，峰 -2.2 dBFS）
+      se_crypt_coffinland_1:2.92, se_crypt_coffinland_2:2.85, se_crypt_coffinland_3:2.45, se_crypt_coffinland_4:2.95,   // 同 coffinfall_N（從爆點前 0.3 秒剪出）
+      se_crypt_coffinfall_1:2.92,   // ElevenLabs 12-07（-23.1 LUFS，峰 -4.9 dBFS）
+      se_crypt_coffinfall_2:2.85,   // ElevenLabs 12-07（-23.3 LUFS，峰 -0.9 dBFS）
+      se_crypt_coffinfall_3:2.45,   // ElevenLabs 12-07（-21.6 LUFS，峰 -0.5 dBFS）
+      se_crypt_coffinfall_4:2.95,   // ElevenLabs 12-07（-23.2 LUFS，峰 -4.2 dBFS）
+      se_crypt_glassbreak_1:0.95,   // ElevenLabs 12-07（-13.4 LUFS，峰 -0.1 dBFS）
+      se_crypt_glassbreak_2:1.32,   // ElevenLabs 12-07（-16.2 LUFS，峰 -1.1 dBFS）
+      se_crypt_glassbreak_3:1.29,   // ElevenLabs 12-07（-16.0 LUFS，峰 -0.3 dBFS）
+      se_crypt_glassbreak_4:1.06,   // ElevenLabs 12-07（-14.3 LUFS，峰 -0.1 dBFS）
+      se_crypt_impact_1:1.88,   // ElevenLabs 12-07（-19.3 LUFS，峰 -5.6 dBFS）
+      se_crypt_impact_2:1.97,   // ElevenLabs 12-07（-19.7 LUFS，峰 -4.5 dBFS）
+      se_crypt_impact_3:1.82,   // ElevenLabs 12-07（-19.0 LUFS，峰 -3.0 dBFS）
+      se_crypt_impact_4:2.24,   // ElevenLabs 12-07（-20.8 LUFS，峰 -5.6 dBFS）
+      se_crypt_jawslam_1:1.07,   // ElevenLabs 12-07（-14.4 LUFS，峰 -0.8 dBFS）
+      se_crypt_jawslam_2:1.29,   // ElevenLabs 12-07（-16.0 LUFS，峰 -1.5 dBFS）
+      se_crypt_jawslam_3:1.07,   // ElevenLabs 12-07（-14.4 LUFS，峰 -0.3 dBFS）
+      se_crypt_jawslam_4:1.08,   // ElevenLabs 12-07（-14.5 LUFS，峰 -0.3 dBFS）
       bgm_missionfailed:1.995, bgm_capital_day:1.213, bgm_lunaria:1.230,
       peritunematerial_crisis_loop:1.077,
       /* 北方泊地那兩首（ver -624 補量，audio_scan 實測 −16.7／−12.7 LUFS）。 */
@@ -5172,6 +5222,26 @@ export const ASSETS = {
   se_enemy_bite:      "resources/audio/se/se_enemy_bite.m4a",   // 喪鐘蠕蟲咬下（ver -2677）
   se_chain_heavy:     "resources/audio/se/se_chain_heavy.m4a",       // 鐵衣苦修者出手／收回的鐵鏈聲（ver -2680）
   se_dragon_beam:      "resources/audio/se/se_dragon_beam.mp3",
+  se_crypt_shroudheavy_1: "resources/audio/se/se_crypt_shroudheavy_1.m4a",   // 守墓者墓穴突襲型 D 射布第三版（12-07 ElevenLabs 可商用；Ray「新的音效太爛了 聽起來像鞭子」→ 厚重、低沉、無鞭響）
+  se_crypt_shroudheavy_2: "resources/audio/se/se_crypt_shroudheavy_2.m4a",
+  se_crypt_shroudheavy_3: "resources/audio/se/se_crypt_shroudheavy_3.m4a",
+  se_crypt_shroudheavy_4: "resources/audio/se/se_crypt_shroudheavy_4.m4a",
+  se_crypt_shroudshot_1: "resources/audio/se/se_crypt_shroudshot_1.m4a",   // 守墓者墓穴突襲型 D 射布（12-07 ElevenLabs 可商用；Ray「太飄了沒有緊張感」重生的緊繃版；Ray「聽起來像鞭子」＝不用，D 已撤下）
+  se_crypt_shroudshot_2: "resources/audio/se/se_crypt_shroudshot_2.m4a",
+  se_crypt_shroudshot_3: "resources/audio/se/se_crypt_shroudshot_3.m4a",
+  se_crypt_shroudshot_4: "resources/audio/se/se_crypt_shroudshot_4.m4a",
+  se_crypt_shroudbind_1: "resources/audio/se/se_crypt_shroudbind_1.m4a",   // 守墓者墓穴突襲型 D 綁布勒緊（12-07 ElevenLabs 可商用；Ray「音效也沒有綁的感覺」）
+  se_crypt_shroudbind_2: "resources/audio/se/se_crypt_shroudbind_2.m4a",
+  se_crypt_shroudbind_3: "resources/audio/se/se_crypt_shroudbind_3.m4a",
+  se_crypt_shroudbind_4: "resources/audio/se/se_crypt_shroudbind_4.m4a",
+  se_sail_cloth_1: "resources/audio/se/se_sail_cloth_1.m4a",   // 帆音（12-07 ElevenLabs 付費帳號＝可商用；原為射布，Ray「太飄了沒有緊張感」「可以留著當帆音」）
+  se_sail_cloth_2: "resources/audio/se/se_sail_cloth_2.m4a",
+  se_sail_cloth_3: "resources/audio/se/se_sail_cloth_3.m4a",
+  se_sail_cloth_4: "resources/audio/se/se_sail_cloth_4.m4a",
+  se_crypt_ghostshriek_1: "resources/audio/se/se_crypt_ghostshriek_1.m4a",   // 守墓者墓穴突襲型 M 鬼魂尖嘯（12-07 ElevenLabs 付費帳號＝可商用；Ray 收 1、3 輪用）
+  se_crypt_ghostshriek_2: "resources/audio/se/se_crypt_ghostshriek_2.m4a",
+  se_crypt_ghostshriek_3: "resources/audio/se/se_crypt_ghostshriek_3.m4a",
+  se_crypt_ghostshriek_4: "resources/audio/se/se_crypt_ghostshriek_4.m4a",
   se_ship_crash_1: "resources/audio/se/se_ship_crash_1.mp3",   // 空戰撞擊組：船被撞（12-03 Ray：「4個全收 船被撞時隨機輪播 空戰撞擊系都用這一組」；ElevenLabs 第二輪，原檔 resources/audio/_raw/dragon_air_11labs_1203/）
   se_ship_crash_2: "resources/audio/se/se_ship_crash_2.mp3",
   se_ship_crash_3: "resources/audio/se/se_ship_crash_3.mp3",
@@ -5315,6 +5385,8 @@ export const ASSETS = {
   vo_anya_ni:        "resources/audio/vo/vo_anya_nightmareinstall.m4a",// 惡夢化降臨
   vo_anya_burst:     "resources/audio/vo/vo_anya_dreambreaker1.m4a",   // 夢境粉碎（預設）
   vo_anya_burst2:    "resources/audio/vo/vo_anya_dreambreaker2.m4a",   // 夢境粉碎（娜塔莉戰，見戰鬥卡）
+  vo_anya_taken:     "resources/audio/vo/vo_anya_taken1.m4a",     // 墓穴突襲被帶走：尖叫版只留第一聲「いやっ！」（12-07 Ray「安雅換成第一聲就好」，Suzu v4）
+  vo_sorana_taken:   "resources/audio/vo/vo_sorana_taken.m4a",    // 墓穴突襲被帶走：うわっ！なんだここ！？（12-07 Ray，itsuki v4）
   vo_anya_melt:      "resources/audio/vo/vo_anya_obe.m4a?v=30d84ac4",             // 熔斷 MELTDOWN（?v=2 同上）
   /* 明晰之夢語音（ver -759 ×4 輪播 → ver -837 收成單支新錄音）。 */
   /* ?v=2：Ray 重錄後同名覆蓋（ver -881）——同名換檔一定要掛 cache-buster（§5）。 */
@@ -5470,7 +5542,7 @@ export const ASSETS = {
   // BGM（loop、不可交疊，切歌時前一首淡出）。
   //  BGM 一律 .m4a（AAC-LC 96k，自 128k MP3 轉檔，體積 −24%）：全平台原生支援；
   //  .mp3 母帶在 resources/audio/bgm/_master/，需要重轉時用 ffmpeg -c:a aac -b:a 96k。
-  bgm_home:      "resources/audio/bgm/bgm_mainmenu.m4a",       // 主選單（含次要選單）
+  bgm_home:      "resources/audio/bgm/bgm_title_elysium.m4a",  // 主選單（含次要選單）—— 12-07 Ray 換 Peritune「Elysium」（原 bgm_mainmenu，ogg 源轉 AAC 96k，7.0→3.5 MB）
   bgm_crisis:     "resources/audio/bgm/peritunematerial_crisis_loop.m4a?v=c8dffe27",   // 劇情/教學的緊張曲；教學結算也用它（ver -361，Ray：結算不要 result BGM）
   /* ══ 北方泊地那一段的三首（ver -614，Ray 交辦）══
        抵達／城鎮戰打完到 BOSS 登場前 → `bgm_suspense`（Suspense6）
@@ -6170,6 +6242,7 @@ export const ENEMY_DODGE = {
 /* ══ 點錯（M）的動作（ver -2524，Ray 的 IADMR：A 攻擊／D 延時／M 點錯）══ 沒寫的怪點錯照舊播 ENEMY_DELAY 那一支。
    鑰匙同 ENEMY_ATK（立繪檔名）。 */
 export const ENEMY_MISS = {
+  mon_gravekeeper_crypt_wide: { dir:'resources/enemy/anim/mon_gravekeeper_crypt_wide_miss_v1/', hit:23, noDmg:1, stepSe:{ se:['se_crypt_ghostshriek_1','se_crypt_ghostshriek_3'], at:[5] }, fx:[13,15,17,19,21,23].map(frame=>({ frame, type:'bloodHand' })) },   /* 12-07 Ray「gk_crypt_ghost_kling40_v1_cut 這個給m 用特效把龍本體變成石質」（整段石質、淡入淡出，純視覺：stone_m_crypt.py 烘進片裡）；「鬼魂撲擊沒有傷害 按F有多段判定 每一個判定留下大小不一的血手印 遮擋畫面點不了反擊」⇒ 鬼撲到鏡頭那幾格（13/15/17/19/21/23）各拍一張血手印；清盤或被下一個攻擊打中才清（快速依序淡出） */
   mon_gravekeeper_many: { dir:'resources/enemy/anim/mon_gravekeeper_many_beam_v1/', hit:26, stepSe:{ se:'se_dragon_beam', at:[1] } },   // 12-06 Ray「M的光束沒音效」⇒ 光束出來那一格（第 1 格）放 se_dragon_beam（同上棺光束音）；數不清 M：12-06 Ray「M也要接R」⇒ 改用光束＋R 那支 60 格（m_v1 只有光束 47 格，已不接）；原註：（12-06 Ray「gk_many_beam_hailuo_h3_cut 這是M」）：光束上掃 47 格（不含 R，停在噴射姿勢、接回待機）；第 26 格打到
   mon_gravekeeper_seal_wide: { dir:'resources/enemy/anim/mon_gravekeeper_seal_wide_r_v1/', hit:12, windupSe:'se_gk_coffin_restore' },   /* 12-05 Ray「m就放R 效果是回血」「10%」：點錯＝只放 R 段（atk_v3 第 36~60 格，石棺歸位），第 12 格（棺歸位）結算＋敵回血（卡上 missHeal）；播放中連點錯累加不重播；不蓋敵窗棺 */
   mon_dragon_v1_ascendant_wide: { dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_atk_v1/', hit:24, fx:[{ frame:14, type:'enemyShake', ms:300, amp:0.006 }, { frame:21, type:'enemyShake', ms:600, amp:0.02 }, { frame:24, type:'holyburst', growMs:900, fadeMs:300 }, { frame:24, type:'boardBlank', delayMs:1200, ms:3000 }] },   /* 12-03 Ray：「m的光遮太久了」放光 2.9 秒→1.2 秒（綻放 900＋淡出 300）；「數字恢復要在光退去以後 淡入恢復」＝光退完（1.2 秒）才開始、3 秒內逐個淡入 */   // 王座徘徊者空戰覺醒態 M＝放光（12-03 Ray：「放光是m」「放光攻擊加入效果 數字面板數字全消失 然後在三秒內逐個隨機恢復」）：Ray 剪的 cut_2（收翅＋外06~16 展翅，25 格）；第 14 格起敵人輕震、第 21 格起強震；最後一格從頭部放光＋數字盤全消失、3 秒內逐個隨機恢復
@@ -6212,6 +6285,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_flap_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:48, type:'rubble', se:'se_rockimpact' }] },   // M＝大力振翅（81 格），下拍到底噴瓦礫（ver -2525）
 };
 export const ENEMY_DELAY = {
+  mon_gravekeeper_crypt_wide: { dir:'resources/enemy/anim/mon_gravekeeper_crypt_wide_delay_v1/', hit:21, stepSe:{ se:['se_crypt_shroudheavy_1','se_crypt_shroudheavy_2','se_crypt_shroudheavy_3','se_crypt_shroudheavy_4'], at:[7,18] }, fx:[{frame:10,type:'groundDust',n:8,ms:900,size:0.8,rise:0.6},{frame:22,type:'groundDust',n:10,ms:1000,size:0.8,rise:0.6},{frame:21,type:'shroudBind',taps:10,se:['se_crypt_shroudbind_1','se_crypt_shroudbind_2','se_crypt_shroudbind_3','se_crypt_shroudbind_4']}] },   /* 守墓者墓穴突襲型 D＝翅膀射出裹屍布（12-07 Ray 剪的 gk_crypt_shroud_fire_loopR_v1_cut 54 格：射出兩輪＋Kling 前跳滑步 R）。「擊中特效跟裹屍寡婦一樣 但是是好幾條把數字盤全覆蓋 要點10下才散開 子彈打在布上要有相應特效」⇒（12-07 Ray「不要跑射出特效 射出已經用動畫做了」）第 8～18 格噴布、20～28 格後撤，地上揚起少量煙塵（12-07 Ray 先要刮地火花、後改「火花拿掉改煙塵吧 不用太多」）；第 21 格打到＋綑盤（shroudBind：10 條布交叉綁滿、吃點擊、每點一下彈孔＋布屑，10 下散開） */
   /* 守墓者・聖印失效 D（12-06 Ray：「向上噴棺不好畫 讓海螺給他振翅往上衝出畫面」「gk_seal_Dfly_hailuo_v1_cut 交件 48格開始揚塵」）：
      海螺 124 格 Ray 剪 27 格；第 13 格（原片第 48 格）起揚塵；第 20 格龍已出畫面＝打到（敵窗石棺從上方砸下）。 */
   mon_gravekeeper_many: { dir:'resources/enemy/anim/mon_gravekeeper_many_claw_v1/', hit:14, stepSe:{ se:'se_rockimpact', at:[14] }, fx:[{frame:14,type:'shake',level:'heavy'},{frame:14,type:'groundDust',n:18,ms:650,size:0.5,rise:0.4,spread:0.6},{frame:16,type:'groundDust',n:10,ms:550,size:0.45,rise:0.3,spread:0.5}] },   // 數不清 D（12-06 Ray「上棺下棺都用這個」）：同 A 那支舉爪擊地；D＝上棺（卡上 coffinVeil.on）

@@ -92,8 +92,11 @@ function sonicHit(im){
 /* 腳步音（ENEMY_ATK／DELAY／MISS 的 `stepSe:{ se, at:[格…] }`，ver -2724，Ray：「配合腳部給他爪在地上走的聲音」）：
    片子播到那幾格各放一聲；`skip:[a,b]` 跳掉的那一段會照實扣掉時間。單隻與群戰成員共用（鐵律 8）。 */
 function clipFrameMs(sp, f, fps){ const sk=sp.skip; const g=(sk && f>sk[0]) ? (f>=sk[1] ? f-(sk[1]-sk[0]) : sk[0]) : f; return g*1000/fps; }
+let stepSeTurn=0;   // se 寫成陣列＝每播一次輪下一支（12-07 Ray 墓穴突襲型 M 鬼魂尖嘯「1 跟 3 都收 輪用」）
 function stepSes(sp, fps, alive){ const st=sp && sp.stepSe; if(!st || !st.se) return;
-  for(const f of (st.at||[])) setTimeout(()=>{ if(!alive || alive()) SFX.play(asset(st.se), sfxGain(st.se)); }, clipFrameMs(sp, f, fps)); }
+  /* layer:true＝陣列裡每一支同時疊著播（12-07 Ray 射布「四個疊一起播看看」），每支乘 1/√n 免得疊起來爆音 */
+  const ses=Array.isArray(st.se) ? (st.layer ? st.se : [st.se[(stepSeTurn++)%st.se.length]]) : [st.se], k=st.layer ? 1/Math.sqrt(ses.length) : 1;
+  for(const f of (st.at||[])) setTimeout(()=>{ if(!alive || alive()) for(const se of ses) SFX.play(asset(se), sfxGain(se)*k); }, clipFrameMs(sp, f, fps)); }
 /* ══ 戰鬥的動態背景（ver -2729，Ray：「戰鬥時要用動態背景」）══
    背景名（例 canyon_bones_day）查 `BG_ANIM`（城鎮舞台用的同一張表），有就在 #top 最底層放一支靜音循環影片，
    靜態圖照舊墊在底下（影片沒載到也不會黑）。換怪換背景就換片、結束戰鬥（combat.stopAll）就收掉，不在背景偷跑（鐵律 10）。 */
@@ -2155,6 +2158,107 @@ export function coverBoardShroud(o){
   }, 200);
 }
 const BIND_N=9;
+/* ══ 綑盤（12-07 守墓者墓穴突襲型 D，Ray：「擊中特效跟裹屍寡婦一樣 但是是好幾條把數字盤全覆蓋 要點10下才散開
+   子彈打在布上要有相應特效」）══ D 片 fx `shroudBind`：先由袖口那套射布（shroudShot），打到那一格好幾條繃緊布交叉綁滿整個數字盤 ——
+   布在格子之上、**吃掉點擊**（點不到數字），每點一下＝一槍打在布上（槍聲、彈孔、布屑噴出、布被打得一震），打滿 `taps`（預設 10）下布才散開。
+   布掛在 #grid 裡：換盤（buildGrid 清空）自然清掉。 */
+let bindSeTurn=0;
+export function bindBoardShroud(fx){
+  const grid=$('grid'); if(!grid) return; const gr=grid.getBoundingClientRect(); if(!gr.width) return;
+  const need=(fx && fx.taps) || 10;
+  let wrap=grid.querySelector('.shroud-bind');
+  if(fx && fx.se){ const list=Array.isArray(fx.se) ? fx.se : [fx.se], k=list[(bindSeTurn++)%list.length]; try{ SFX.play(asset(k), sfxGain(k)); }catch(_){} }   // 綁布勒緊音（12-07 Ray「音效也沒有綁的感覺」），名單輪著用
+  if(wrap){ wrap.dataset.left=String(need); return; }   // 已經綁著：再中一次＝重新算 10 下
+  wrap=document.createElement('div'); wrap.className='shroud-bind'; wrap.dataset.left=String(need);
+  wrap.style.cssText='position:absolute;inset:0;overflow:hidden;z-index:7;pointer-events:auto;touch-action:none;';
+  grid.appendChild(wrap);
+  const W=gr.width, H=gr.height, a0=(Math.random()<0.5?-1:1)*(18+Math.random()*14), strips=[], binds=[];
+  [a0, -a0*0.85].forEach((ang,set)=>{   // 兩組交叉，每組 5 條平行布，間距算到蓋滿整盤
+    const r=Math.abs(ang)*Math.PI/180, D=W*Math.sin(r)+H*Math.cos(r), n=5, gap=D/n, T=gap*1.8, L=Math.hypot(W,H)*1.3;
+    for(let i=0;i<n;i++){
+      const off=(i+0.5-n/2)*gap, nx=-Math.sin(ang*Math.PI/180), ny=Math.cos(ang*Math.PI/180);
+      const cx=W/2+nx*off+(Math.random()-0.5)*gap*0.15, cy=H/2+ny*off+(Math.random()-0.5)*gap*0.15, a=ang+(Math.random()-0.5)*6;
+      const key='vfx_bind_'+String(Math.floor(Math.random()*BIND_N)).padStart(2,'0'), src=asset(key) || asset('vfx_shroud_strip');
+      const b=document.createElement('div'); b.className='shroud-strip';
+      b.style.cssText=`position:absolute;left:${cx-L/2}px;top:${cy-T/2}px;width:${L}px;height:${T}px;background:url("${src}") no-repeat 0 0/100% 100%;transform:rotate(${a}deg);filter:drop-shadow(0 4px 5px rgba(0,0,0,.55));`;
+      wrap.appendChild(b); strips.push(b);
+      /* 12-07 Ray「布只有飄的感覺 沒有綁起來的感覺」：① 從上方（敵人那一側）甩下來壓到盤上 ② 壓上去那一刻被勒緊——
+         布變細、拉直（scaleY 收、scaleX 撐），再回到原寬；大小終點＝原本那一條（不再有尺寸對不上的跳）。 */
+      const d=set*70+i*28, R=(x,y,sx,sy)=>`translate(${x}px,${y}px) rotate(${a}deg) scale(${sx},${sy})`;
+      try{ b.animate([{transform:R(0,-H*0.9,1,1.15),opacity:0},
+                      {transform:R(0,0,1,1.15),opacity:1,offset:0.45},
+                      {transform:R(0,0,1.04,0.72),offset:0.7},
+                      {transform:R(0,0,1,1)}],
+                     {duration:300, delay:d, easing:'cubic-bezier(.5,0,.3,1)', fill:'backwards'}); }catch(_){}
+      binds.push(d+300);
+    }
+  });
+  /* 全部綁上那一刻：整個數字盤被勒得往內一縮、震一下（格子跟著被壓） */
+  const tAll=Math.max(...binds);
+  setTimeout(()=>{ if(!wrap.isConnected) return;
+    try{ grid.animate([{transform:'scale(1)'},{transform:'scale(.95,.93)',offset:0.35},{transform:'scale(1.01)',offset:0.7},{transform:'scale(1)'}],{duration:260,easing:'ease-out',composite:'add'}); }catch(_){}
+    for(const b of strips){ try{ b.animate([{scale:'1 1'},{scale:'1.02 .85'},{scale:'1 1'}],{duration:220,easing:'ease-out'}); }catch(_){} }
+  }, tAll-40);
+  const shoot=e=>{ e.preventDefault(); e.stopPropagation();
+    const left=(+wrap.dataset.left||0)-1; wrap.dataset.left=String(left);
+    const wr=wrap.getBoundingClientRect(), x=e.clientX-wr.left, y=e.clientY-wr.top;
+    try{ SFX.gunshot(); }catch(_){}
+    shotOnCloth(wrap, x, y, strips);
+    if(left<=0){ wrap.style.pointerEvents='none'; tearBind(wrap, strips); }
+  };
+  wrap.addEventListener('pointerdown', shoot);
+  for(const t of ['click','touchstart','mousedown']) wrap.addEventListener(t, e=>{ e.stopPropagation(); if(e.cancelable) e.preventDefault(); }, { passive:false });
+}
+/* 一槍打在布上：彈孔（留著）＋布屑往外噴＋整片布一震 */
+function shotOnCloth(wrap, x, y, strips){
+  const hole=document.createElement('div'); hole.className='bind-hole'; const sz=14+Math.random()*8;
+  hole.style.cssText=`position:absolute;left:${x-sz/2}px;top:${y-sz/2}px;width:${sz}px;height:${sz}px;border-radius:46% 54% 50% 50%;pointer-events:none;z-index:2;`
+    +`background:radial-gradient(circle,#0d0907 0 34%,#3a2a1c 46%,rgba(120,96,70,.85) 58%,rgba(216,203,176,0) 72%);transform:rotate(${Math.random()*360}deg);`;
+  wrap.appendChild(hole);
+  try{ hole.animate([{transform:'scale(.2)'},{transform:'scale(1.15)',offset:.5},{transform:'scale(1)'}],{duration:120}); }catch(_){}
+  const fl=document.createElement('div'); fl.style.cssText=`position:absolute;left:${x-24}px;top:${y-24}px;width:48px;height:48px;border-radius:50%;pointer-events:none;z-index:3;background:radial-gradient(circle,rgba(255,240,200,.95),rgba(255,200,120,.4) 40%,rgba(255,200,120,0) 70%);`;
+  wrap.appendChild(fl); try{ fl.animate([{opacity:1,transform:'scale(.4)'},{opacity:0,transform:'scale(1.3)'}],{duration:110,fill:'forwards'}).onfinish=()=>fl.remove(); }catch(_){ fl.remove(); }
+  for(let k=0;k<9;k++){   // 布屑：細長的亞麻色碎片，邊轉邊往外噴、往下掉
+    const p=document.createElement('div'), w=2+Math.random()*3, h=6+Math.random()*12, a=Math.random()*Math.PI*2, d=26+Math.random()*46;
+    p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${Math.random()<0.7?'#d8cbb0':'#9c8768'};pointer-events:none;z-index:3;border-radius:1px;`;
+    wrap.appendChild(p);
+    try{ p.animate([{transform:`translate(-50%,-50%) rotate(0deg)`,opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+30}px) rotate(${(Math.random()-0.5)*540}deg)`,opacity:0}],{duration:360+Math.random()*220,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'}).onfinish=()=>p.remove(); }catch(_){ p.remove(); }
+  }
+  for(const b of strips){ try{ b.animate([{translate:'0 0'},{translate:`${(Math.random()-0.5)*6}px ${(Math.random()-0.5)*6}px`},{translate:'0 0'}],{duration:120,composite:'add'}); }catch(_){} }
+}
+/* 第 10 槍：布被風掀起、一條條飄開（12-07 Ray「布散開的效果不好」「要飄開」）：CSS 3D（perspective＋rotateX 翻飛）——
+   只動 transform／opacity，交給 GPU 合成，十條布跟原本的 2D 動畫一樣便宜（真 3D 布料模擬要多一張 WebGL 畫布＋每幀算頂點，反而貴）。
+   每條往它離盤心那一側（垂直布的方向）飄出去、略往上揚、邊飄邊翻、淡出（0.28～0.37 秒）；依序 14ms 一條，像一陣風從一邊掃過。 */
+function tearBind(wrap, strips){
+  wrap.style.perspective='600px';
+  wrap.querySelectorAll('.bind-hole').forEach(h=>{ try{ h.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}); }catch(_){} });
+  const wr=wrap.getBoundingClientRect(), W=wr.width, H=wr.height;
+  let last=0;
+  strips.forEach((b,i)=>{
+    const m=/rotate\((-?[\d.]+)deg\)/.exec(b.style.transform), deg=m ? +m[1] : 0, a=deg*Math.PI/180;
+    const r=b.getBoundingClientRect(), ox=r.left+r.width/2-wr.left-W/2, oy=r.top+r.height/2-wr.top-H/2;
+    const side=(-ox*Math.sin(a)+oy*Math.cos(a))>=0 ? 1 : -1;   // 布離盤心在法線哪一側，就往那一側飄
+    const dy=side*H*(0.55+Math.random()*0.35), dx=(Math.random()-0.5)*W*0.4, z=60+Math.random()*120, lift=-H*0.12;
+    const fx=(Math.random()<0.5?-1:1), D=280+Math.random()*90, delay=i*14;   // 12-07 Ray「布飄開不要飄太慢」「布應該是撤太慢所以效果不好」
+    const T=(k,x,y,zz,rx,rz)=>`rotate(${deg}deg) translate3d(${(x*k).toFixed(0)}px,${(y*k).toFixed(0)}px,${(zz*k).toFixed(0)}px) rotateX(${rx}deg) rotateZ(${rz}deg)`;
+    try{ b.animate([{transform:T(0,dx,dy,z,0,0),opacity:1},
+                    {transform:T(0.25,dx,dy+lift,z,fx*35,fx*3),opacity:1,offset:0.2},
+                    {transform:T(0.55,dx,dy+lift,z,-fx*20,fx*7),opacity:0.85,offset:0.5},
+                    {transform:T(0.8,dx,dy+lift*0.5,z,fx*55,fx*11),opacity:0.45,offset:0.78},
+                    {transform:T(1,dx,dy,z,fx*30,fx*14),opacity:0}],
+                   {duration:D,delay,easing:'cubic-bezier(.25,.6,.4,1)',fill:'forwards'}); }catch(_){}
+    last=Math.max(last, delay+D);
+  });
+  for(let k=0;k<3;k++) shredBurst(wrap, W*(0.3+Math.random()*0.4), H*(0.3+Math.random()*0.4));
+  setTimeout(()=>wrap.remove(), last+80);
+}
+function shredBurst(wrap, x, y){
+  for(let k=0;k<6;k++){ const p=document.createElement('div'), w=2+Math.random()*3, h=8+Math.random()*14, a=Math.random()*Math.PI*2, d=30+Math.random()*60;
+    p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${Math.random()<0.7?'#d8cbb0':'#9c8768'};pointer-events:none;z-index:3;border-radius:1px;`;
+    wrap.appendChild(p);
+    try{ p.animate([{transform:'translate(-50%,-50%) rotate(0deg)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+50}px) rotate(${(Math.random()-0.5)*540}deg)`,opacity:0}],{duration:420+Math.random()*200,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'}).onfinish=()=>p.remove(); }catch(_){ p.remove(); } }
+}
+
 /* 袖口射布（ver -2919，Ray 裹屍寡婦：「攻擊效果是從袖子射出兩束布」）。
    -2921 Ray：「不要像子彈射出 要像雷射射不完的樣子」→ 一道從袖口接出去的**連續布流**：袖口那端一直接著，
    一瞬間伸到畫面外（近鏡頭那端較寬＝透視），布面不停往鏡頭流（背景捲動），射完由粗收細消失 —— 尾端從頭到尾都在畫面外。 */
@@ -2232,6 +2336,38 @@ function spawnBones(o, n){
                     {duration:dur, delay, easing:'cubic-bezier(.5,0,1,1)', fill:'both'}); }catch(_){}
     setTimeout(()=>el.remove(), dur+delay+30);
   }
+}
+/* ══ 刮地火花（12-07 Ray 守墓者墓穴突襲型 D：「噴完布往後撤的時候地上要刮出火花」「噴布時也要」）══
+   fx `sparks`：`at`＝這一格爪子碰地的位置（片子框的比例座標，可多點），每一把噴 `n` 顆：
+   亮白黃的拖尾火花，貼地往兩側＋往鏡頭（畫面下方）噴出，受重力落下、0.25～0.45 秒燒完。
+   一張共用的畫布（#top 裡、攻擊圈之下），火花燒完就拆，不常駐（鐵律 10）。 */
+let sparkCv=null, sparkP=[], sparkRaf=0;
+function groundSparks(pts, n){
+  const top=$('top'); if(!top || !pts.length) return;
+  const W=top.clientWidth, H=top.clientHeight;
+  if(!sparkCv){ sparkCv=document.createElement('canvas'); sparkCv.className='ground-sparks';
+    sparkCv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;mix-blend-mode:screen;'; top.appendChild(sparkCv); }
+  const dpr=Math.min(2, window.devicePixelRatio||1); if(sparkCv.width!==Math.round(W*dpr)){ sparkCv.width=Math.round(W*dpr); sparkCv.height=Math.round(H*dpr); }
+  const now=performance.now();
+  for(const o of pts) for(let i=0;i<n;i++){
+    const side=Math.random()<0.5?-1:1, sp=W*(0.6+Math.random()*1.4)/1000;   // 每毫秒移動
+    sparkP.push({ x:o.x+(Math.random()-0.5)*W*0.03, y:o.y, vx:side*sp*(0.5+Math.random()*0.8), vy:sp*(0.1+Math.random()*0.6)*(Math.random()<0.7?1:-0.6),
+                  t0:now+Math.random()*60, life:250+Math.random()*200, w:1+Math.random()*1.6 });
+  }
+  if(sparkRaf) return;
+  const g=sparkCv.getContext('2d');
+  const draw=t=>{
+    if(!sparkCv || !sparkCv.isConnected){ sparkP=[]; sparkRaf=0; sparkCv=null; return; }
+    g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H); g.lineCap='round';
+    sparkP=sparkP.filter(p=>t-p.t0<p.life);
+    for(const p of sparkP){ const u=t-p.t0; if(u<0) continue; const k=u/p.life;
+      const x=p.x+p.vx*u, y=p.y+p.vy*u+0.0009*H*u*u/1000*1.2, tx=x-p.vx*28, ty=y-(p.vy+0.0018*H*u/1000)*28;
+      g.strokeStyle=k<0.2 ? `rgba(255,245,200,${1-k})` : `rgba(255,${Math.round(200-160*k)},${Math.round(90-80*k)},${1-k})`;
+      g.shadowColor='rgba(255,150,40,.9)'; g.shadowBlur=6;   // 橘色光暈（白線太冷）
+      g.lineWidth=p.w*(1-k*0.5); g.beginPath(); g.moveTo(tx,ty); g.lineTo(x,y); g.stroke(); }
+    if(sparkP.length){ sparkRaf=requestAnimationFrame(draw); } else { sparkRaf=0; sparkCv.remove(); sparkCv=null; }
+  };
+  sparkRaf=requestAnimationFrame(draw);
 }
 /* ══ 動作段掛的程式特效（ver -2524）══ `fx:[{frame,type}]`，播到那一格觸發。
    · `rubble` ＝ 瓦礫噴襲（Ray：「振翅下拍到底，碎石從瓦礫堆往鏡頭噴」）：畫面下方中央（瓦礫堆）噴出一把碎石，
@@ -2346,6 +2482,10 @@ function clipFx(f, el){
   if(f.type==='enemyShake'){ if(!el) return; const top=$('top'), W=top ? top.clientWidth : 300, A=W*(f.amp||0.01), ms=f.ms||400, n=Math.max(4, Math.round(ms/40)), kf=[];   // 敵人自己快速震動（12-03 Ray：「最後一格敵人快速震動」）
     for(let k=0;k<n;k++){ kf.push({ translate:`${((Math.random()*2-1)*A).toFixed(1)}px ${((Math.random()*2-1)*A).toFixed(1)}px` }); } kf.push({ translate:'0 0' });
     el.animate(kf, { duration:ms, easing:'linear', composite:'add' }); return; }   // 船被撞（12-03 空戰撞擊組，隨機一支）
+  if(f.type==='sparks'){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el && el.getBoundingClientRect();   // 刮地火花（12-07）
+    const pts=(f.at||[]).map(a=> (hr && r && r.width) ? { x:r.left-hr.left+a[0]*r.width, y:r.top-hr.top+a[1]*r.height } : null).filter(Boolean);
+    return groundSparks(pts, f.n||10); }
+  if(f.type==='bloodHand') return stickHand();   // 血手印（12-07 守墓者墓穴突襲型 M）
   if(f.type==='bloodVeil') return bloodVeil();   // 鐵處女血濺（ver -2939）
   if(f.type==='bones'){ let o=null;   // 散骨（ver -2917）
     if(f.at && el){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect();
@@ -2355,6 +2495,7 @@ function clipFx(f, el){
     if(f.at && el){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect();
       if(hr && r.width) o={ x:r.left-hr.left+f.at[0]*r.width, y:r.top-hr.top+f.at[1]*r.height }; }
     return coverBoardShroud(o); }
+  if(f.type==='shroudBind') return bindBoardShroud(f);   // 綑盤：好幾條布綁滿數字盤、點 10 下才散（12-07 守墓者墓穴突襲型 D）
   if(f.type==='shroudShot'){   // 袖口射布（ver -2919）：`at`＝[[u,v],…] 每個袖口一條
     const top=$('top'), hr=top && top.getBoundingClientRect(), r=el && el.getBoundingClientRect();
     const pts=(f.at||[]).map(a=> (hr && r && r.width) ? { x:r.left-hr.left+a[0]*r.width, y:r.top-hr.top+a[1]*r.height } : null);
@@ -3553,12 +3694,48 @@ function bindFeatherGuard(top){
     if(featherAt(t.clientX, t.clientY)){ e.stopPropagation(); if(e.cancelable) e.preventDefault(); } };   // 點到羽毛＝什麼都沒點到（不穿透給攻擊圈）
   for(const t of ['pointerdown','pointerup','click','touchstart','touchend','mousedown','mouseup']) top.addEventListener(t, eat, { capture:true, passive:false });
 }
+/* ══ 血手印（12-07 守墓者・墓穴突襲型 M，Ray：「鬼魂撲擊沒有傷害 但是按F有多段判定每一個判定會留下大小不一的血手印,
+   遮擋畫面點不了反擊 要清除血手印只有兩個方式: 清盤 或者被下一個攻擊打中 清除方式是快速依序淡出」）══
+   M 片的 fx `bloodHand`（每個判定格一個）：拍一張大小不一的血手印到敵窗。借羽毛封窗那一套（featherEls）：
+   擋點擊（featherAt 照圖的 alpha）、清盤／被 A 打到才清（clearFeathers 裡 hand 那一支＝依序淡出）。
+   素材＝GPT 九宮格裁 9 張＋鏡射＝18 張（resources/fx/blood_hand/hand_00..17.webp）。 */
+const HAND_DIR='resources/fx/blood_hand/', HAND_N=18, HAND_MAX=12;
+let handSet=null;
+export function loadHands(){
+  if(handSet) return handSet; handSet=[];
+  for(let i=0;i<HAND_N;i++){ const im=new Image(); const o={ im, a:null };
+    im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.drawImage(im,0,0); o.a=x.getImageData(0,0,c.width,c.height).data; }catch(_){} };
+    { const u=HAND_DIR+'hand_'+String(i).padStart(2,'0')+'.webp'; im.src=u+assetVer(u); } handSet.push(o); }
+  return handSet;
+}
+function stickHand(){
+  if(state.cryptRush) return;   // 12-07 Ray「血手印在被吸進去以後一定要清掉」：突襲期間（含 M 還沒播完）不再拍新的
+  const top=$('top'); if(!top) return;
+  const S=loadHands().filter(o=>o.im.complete && o.im.naturalWidth); if(!S.length) return;
+  const W=top.clientWidth, H=top.clientHeight, rnd=(a,b)=>a+Math.random()*(b-a);
+  let hands=featherEls.filter(o=>o.hand);
+  while(hands.length>=HAND_MAX){ const o=hands.shift(); featherEls.splice(featherEls.indexOf(o),1); o.el.remove(); }
+  const F=S[(Math.random()*S.length)|0], iw=F.im.naturalWidth, ih=F.im.naturalHeight;
+  const d=Math.min(W,H)*rnd(0.5,0.95), sc=d/Math.max(iw,ih), w=iw*sc, h=ih*sc;   // 大小不一（12-07 Ray「血手印大一點」「超出畫面也沒關係」）
+  const cxp=W*rnd(0.02,0.98), cyp=H*rnd(0.05,0.95), rot=rnd(-35,35);
+  const im=document.createElement('img'); im.className='feather-block blood-hand'; im.alt=''; im.src=F.im.src; im.draggable=false;
+  im.style.cssText=`left:${(cxp-w/2).toFixed(1)}px;top:${(cyp-h/2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;--fr:${rot.toFixed(1)}deg;opacity:.75;`;   // 透明度 75%（12-07 Ray）
+  top.appendChild(im); featherEls.push({ el:im, F, cx:cxp, cy:cyp, w, h, rot, hand:true });
+  im.animate([{ transform:`rotate(${rot}deg) scale(1.35)`, opacity:0 },{ transform:`rotate(${rot}deg) scale(.96)`, opacity:.75, offset:.6 },{ transform:`rotate(${rot}deg) scale(1)`, opacity:.75 }],
+    { duration:110, easing:'ease-out', fill:'backwards' });   // 「啪」地拍上去
+  bindFeatherGuard(top);
+}
+/* 這隻怪的 M 不扣血（ENEMY_MISS 的 noDmg，12-07 守墓者墓穴突襲型） */
+export function handsOn(){ return featherEls.some(o=>o.hand); }   // 畫面上有血手印＝M 已打到（ADM 輪換：再 M 就 D）
+export function missNoDmg(){ const c=ENEMY_MISS[imgStem(curCard()||{})]; return !!(c && c.noDmg); }
 /* 吹走（清盤／被主動攻擊打到）；instant＝換怪／收場直接拆 */
 export function clearFeathers(instant){
   if(instant){ featherTok++; if(featherCv){ featherCv.remove(); featherCv=null; } }
-  const list=featherEls.splice(0);
+  const list=featherEls.splice(0); let hk=0;
   for(const o of list){ const im=o.el;
     if(instant){ im.remove(); continue; }
+    if(o.hand){ const an=im.animate([{ opacity:.75 },{ opacity:0 }], { duration:150, delay:(hk++)*55, easing:'ease-in', fill:'forwards' });   // 血手印：快速依序淡出（12-07 Ray）
+      an.onfinish=()=>im.remove(); setTimeout(()=>im.remove(), 160+hk*55+300); continue; }
     const rot=o.rot, a=Math.random()*Math.PI*2, d=(im.parentNode ? im.parentNode.clientWidth : 400)*1.2;
     const an=im.animate([{ transform:`rotate(${rot}deg)`, opacity:1 },{ transform:`translate(${(Math.cos(a)*d).toFixed(0)}px, ${(Math.sin(a)*d-80).toFixed(0)}px) rotate(${(rot+(Math.random()<0.5?-1:1)*(180+Math.random()*200)).toFixed(0)}deg)`, opacity:0 }],
       { duration:420+Math.random()*160, easing:'cubic-bezier(.5,0,.8,.6)', fill:'forwards' });
@@ -5116,7 +5293,8 @@ export function setEnemy(key, opts){
   if(!en.group) dropCardClips(curCard(), en);   // 換卡放掉上一張卡的動檔（12-04 效能副理）
   clearFeathers(true);                          // 羽蛇的封窗羽毛不帶到下一隻（ver -2792）
   diveFor=null;                                 // 擊敗演出 deathFx:'dive' 的冪等鎖：每開一場／換一隻就放（ver -3066；同一隻怪重打要再演）
-  if(en && en.featherBlock) loadFeathers(en);    // 羽毛圖在這一場開打時就抓（16 張小圖）
+  if(en && en.featherBlock) loadFeathers(en);
+  { const mc=ENEMY_MISS[imgStem(en)]; if(mc && (mc.fx||[]).some(f=>f.type==='bloodHand')) loadHands(); }   // 血手印圖（12-07）    // 羽毛圖在這一場開打時就抓（16 張小圖）
   portraitOverride=null;                        // 換了一隻（或重開一場）→ NI 鎖住的立繪放掉（ver -1965）
   loadSingleFall(en);                           // 單人的倒地動畫（ver -2065）：有寫 `fall` 就先抓
   stopSakura();                                 // 換了一隻怪 → 上一隻的櫻花與 Sturm 一起收（ver -899）

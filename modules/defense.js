@@ -127,9 +127,7 @@ export function scheduleAssault(firstDelayMs){
        卡上 `ult:{ hp:30, act:'ring4' }` ＝ hp 掉到 30% 以下起，這一次攻擊改走
        具名行為（ULT_ACTS 那張表）；沒到門檻＝照常出一般圈（startCharge）。
        ⚠ 判在**發動那一刻**：打到門檻下的下一次排程自然切換，不用另掛監聽。 */
-    /* 墓穴突襲（gk_crypt，12-07 Ray「當主動攻擊用」）：卡上有 cryptRush ⇒ 這一次主動攻擊整個換成它，
-       不出攻擊圈；下一次排程由它結束時（破碎回待機）重新起算。變身中先延後。 */
-    { const cr=api.cryptRush && api.cryptRush(); if(cr==='wait'){ scheduleAssault(300); return; } if(cr) return; }
+    /* 墓穴突襲（gk_crypt）不在這裡發動：12-07 Ray「這個動畫是 a 命中以後才發生的」⇒ 照常出圈，命中由 combat.enemyAttack 接。 */
     const ua=state.enemyUltAct;
     const belowHp = ua && state.enemyHp <= state.enemyMax*(ua.hp/100);
     if(belowHp){
