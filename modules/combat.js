@@ -3744,6 +3744,12 @@ function storyBattleEnd(lost){
 
 function win(){
   if(state.over || state.defeated) return;   // 戰敗優先：已判定戰敗則勝利結算一律讓位
+  /* 車輪戰（`wheelSeq`，12-08 Ray「為什麼每次打完一個就結束」）：一隻倒下就直接開下一隻，名單輪完一圈才結算。 */
+  if(wheelLeft>0 && ((GAME_CONFIG.battles||{})[state.scriptBattleId]||{}).wheelSeq){
+    wheelLeft--; const id=state.scriptBattleId; state.over=true;
+    setTimeout(()=>{ wheelNext=true; try{ startScriptBattle(id); } finally { wheelNext=false; } }, 700);
+    return;
+  }
   /* ⚠⚠ 持久 HP 寫回（ver -489（-893 前用詞） 修）：-481 誤掛在 storyBattleEnd —— 正常勝利走的是
      **這一支**（win → 結算頁 → 繼續交還），storyBattleEnd 只有 devSkip 與
      allowLose 在用，於是血量從來沒繼承過（Ray：「血量沒有繼承上一場的傷害」）。
@@ -4346,8 +4352,10 @@ let pendingScriptStory = null;
 let pendingScriptShip = false;
 let pendingLook = null;
 let pendingBand = null;   // 飛行交棒那一刻的時段（ver -2951，見 state.battleBand）   // 飛行交棒的外觀款（ver -2950，見 startGame 的 sbKey）
+let wheelLeft=0, wheelNext=false;   // 車輪戰這一圈還剩幾隻要接（win 讀）／這一次開場是不是接下一隻
 export function startScriptBattle(id, opts){
   pendingScript = id;
+  if(!wheelNext){ const _w=(GAME_CONFIG.battles||{})[id]; wheelLeft = (_w && _w.wheelSeq && Array.isArray(_w.enemy)) ? _w.enemy.length-1 : 0; }
   /* 只有**明確的布林**才算宣告（ver -495）—— undefined/null 一律交給敵人卡。 */
   pendingScriptStory = (opts && typeof opts.story==='boolean') ? opts.story : null;
   pendingScriptShip  = !!(opts && opts.ship);
