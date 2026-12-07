@@ -1065,6 +1065,7 @@ function clearBoard(opts){
   const wasAlive = state.enemyHp>0;   // overkill 那一盤不算進五連完美清盤（ver -3045）
   SFX.clear();                      // 清盤：神聖鈴響
   enemy.clearFeathers();            // 羽蛇封窗的羽毛：清盤吹走（ver -2792）
+  if(!state.saintMode && !state.niMode) coffin.veilBreakNow();   // 12-08 Ray「上棺落下 清盤時會直接破碎」：清盤**那一刻**就碎（-3345 掛在 buildGrid＝RELOADING 900ms／MB cut-in 之後，這段空檔裡時限條照走、發光破棺照樣扣血）
   /* 六角護罩（ver -2120～-2122）：清盤那一刻護罩碎掉，把**這一盤擋下的傷害（`shieldBank`）全部**打進去
      （Ray -2122：「25% 拿掉，清盤就給全傷」；卡上 `shieldClearPct` 可以打折，沒寫＝1）。
      ⚠ 先放下護罩再結算 —— 那一下要真的打進血條、而且擊殺照常走下面的 enemyHp<=0。 */
