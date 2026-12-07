@@ -118,7 +118,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.08-3342';
+export const VERSION = 'ver 2026.12.08-3343';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2884,7 +2884,7 @@ export const GAME_CONFIG = {
     tomb_test_iron_maiden: { enemy:'iron_maiden' },
     /* 夏爾三區重做車輪戰測試（ver -2957 交件那 12 隻，Ray 11-24：「開目前接上的車輪戰給我測」） */
     shinier_test_wheel: { enemy:['sf_bear_husk','sv_beast_organ','sv_bear','sv_reliquary','sv_beast_shackle','ruins_halo_ring','ruins_bellreacher','ruins_bellwalker','ruins_heartripper','ruins_saint_temperance','ruins_temperance_spawn','ruins_saint_inspector','ruins_saint_thug','sv_stag'] },
-    gk_test_wheel: { wheelSeq:1, enemy:['gk_many','gk_crypt','gk_seal'], partner:'anya', partners:['anya','sorana'] },   // 守墓者三態車輪戰（12-07 Ray：「開三態車輪給我測」）
+    gk_test_wheel: { wheelSeq:1, hpLock:1, enemy:['gk_many','gk_crypt','gk_seal'], partner:'anya', partners:['anya','sorana'] },   // 守墓者三態車輪戰（12-07 Ray：「開三態車輪給我測」）
     tomb_test_pallid_stag: { enemy:'pallid_stag' },
     tomb_test_bellfounder: { enemy:'bellfounder' },
     tomb_test_choir_organ: { enemy:'choir_organ' },

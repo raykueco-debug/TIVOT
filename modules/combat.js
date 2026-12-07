@@ -4083,6 +4083,7 @@ export function startGame(){
      「上一場結束時記得歸零」是會漏的（漏了就換成一般戰鬥變單敵、還不能聖徒化）。
      開場一律先歸零、再看這一次有沒有指定，才是不會漏的寫法。 */
   state.scriptRun=!!pendingScript; state.scriptBattleId=pendingScript; pendingScript=null;
+  state.hpLock = !!(((GAME_CONFIG.battles||{})[state.scriptBattleId]||{}).hpLock);   // 戰鬥卡 hpLock:1＝測試戰鎖血（12-08 Ray「車輪鎖血啊」：守墓者三態車輪戰）
   state.tutorialRun=false; state.tutorialStoryRun=false;   // 教學場旗標歸零（tutorial 擁有；開場統一歸零、maybeStart 啟動時設回）
   /* 副武器切換鈕（ver -410）：排隊中的切換不可以跨場留著。
      ⚠⚠ ver -1881 由上面挪到**這裡**：它要問 `storyMode()`（本篇 → 歸位編成的一順位、
