@@ -3662,3 +3662,4 @@ when	from	to	reason
 20261206-190649	gk_many_altar_hailuo_h3	_recycle/gk_many_altar_hailuo_h3	海螺變身片的浮水印版拆格，換無浮水印版重拆
 20261206-210809	f_001.webp	_recycle/f_001.webp	
 20261207-172405	tools/release/demo_size.json	_recycle/tools/release/demo_size.json	git pull 前讓位：遠端 2b8c3a885 已有新版 demo_size.json（11-27 本機量測舊版）
+20261207-175640	HANDOFF.md	_recycle/HANDOFF.md.20261207-175640	HANDOFF 改寫到 -3295（12-07 九位副理盤點），舊版停在 11-27 -3083
