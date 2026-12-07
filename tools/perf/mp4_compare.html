@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>守墓者 長片 逐格 vs mp4 對照（效能副理 12-07）</title>
+<style>
+body{margin:0;background:#111;color:#ddd;font:14px system-ui,sans-serif;}
+header{padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+select,button,input{font:inherit;}
+.row{display:flex;gap:10px;padding:0 14px 14px;flex-wrap:wrap;}
+.pan{flex:1 1 420px;}
+.pan h3{margin:4px 0;font-size:14px;color:#e8c77a;}
+.box{position:relative;aspect-ratio:1344/768;background:url(../../resources/background/tomb/tomb_crypt.webp) center/cover, #2a2622;overflow:hidden;border:1px solid #444;}
+.box img,.box canvas{position:absolute;inset:0;width:100%;height:100%;transform-origin:var(--ox,50%) var(--oy,50%);transform:scale(var(--z,1));image-rendering:auto;}
+#info{color:#9c9;}
+small{color:#888;}
+</style></head><body>
+<header>
+  <b>守墓者長片：左＝原本逐格 webp　右＝打包 mp4（遊戲裡同一支 WebGL 合成）</b>
+  <select id="clip"></select>
+  <button id="play">▶ 播放</button>
+  格 <input id="f" type="range" min="0" value="0" style="width:260px"><span id="fn">0</span>
+  放大 <select id="zoom"><option>1</option><option>2</option><option>4</option></select>
+  <small>放大時點畫面選放大中心</small>
+  <span id="info"></span>
+</header>
+<div class="row">
+  <div class="pan"><h3>逐格（原本）</h3><div class="box" id="bA"><img id="img"></div></div>
+  <div class="pan"><h3>mp4（新）</h3><div class="box" id="bB"><canvas id="cv"></canvas></div></div>
+</div>
+<script>
+const CLIPS=['seal_wide_atk_v3','seal_wide_crash_v3','seal_wide_delay_v1','seal_wide_r_v1','many_beam_v1','many_altar_v1','many_claw_v1'];
+const BASE='../../resources/enemy/anim/mon_gravekeeper_';
+const $=id=>document.getElementById(id), sel=$('clip');
+for(const c of CLIPS){ const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); }
+/* 底圖：找不到古墓背景就用深色底（只是襯底，不影響對照） */
+fetch('../../resources/background/tomb/tomb_crypt.webp',{method:'HEAD'}).then(r=>{ if(!r.ok) document.querySelectorAll('.box').forEach(b=>b.style.background='repeating-conic-gradient(#3a3530 0 25%,#2a2622 0 50%) 0 0/32px 32px'); });
+/* ⚠ 與 modules/enemy.js 的 VS／FS 同一份 —— 改一邊要改另一邊 */
+const VS='attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+const FS='precision mediump float;varying vec2 u;uniform sampler2D t;void main(){vec3 c=texture2D(t,vec2(u.x,u.y*.5)).rgb;float a=texture2D(t,vec2(u.x,.5+u.y*.5)).r;a=clamp((a-.02)/.96,0.,1.);gl_FragColor=vec4(min(c,vec3(a)),a);}';
+const cv=$('cv'), gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true});
+const sh=(t,s)=>{ const x=gl.createShader(t); gl.shaderSource(x,s); gl.compileShader(x); return x; };
+const pg=gl.createProgram(); gl.attachShader(pg,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(pg); gl.useProgram(pg);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(pg,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,k,v);
+let J=null, vid=null, frames=[], playing=0;
+function draw(){ const w=vid.videoWidth, h=vid.videoHeight>>1; if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; } gl.viewport(0,0,w,h); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,vid); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
+function show(i){ $('f').value=i; $('fn').textContent=i+' / '+(J.frames-1); $('img').src=frames[i].src;
+  return new Promise(r=>{ vid.addEventListener('seeked',()=>{ draw(); r(); },{once:true}); vid.currentTime=(i+.5)/J.fps; }); }
+async function load(name){
+  playing=0; $('play').textContent='▶ 播放';
+  const d=BASE+name+'/'; J=await (await fetch(d+'anim.json',{cache:'reload'})).json();
+  frames=Array.from({length:J.frames},(_,i)=>{ const m=new Image(); m.src=d+'frame_'+String(i).padStart(2,'0')+'.webp'; return m; });
+  await Promise.all(frames.map(m=>m.decode().catch(()=>{})));
+  vid=document.createElement('video'); vid.muted=true; vid.playsInline=true; vid.preload='auto'; vid.src=d+(J.video||'pack.mp4');
+  await new Promise(r=>vid.addEventListener('loadeddata',r,{once:true})); await vid.play().catch(()=>{}); vid.pause();
+  const [a,b]=await Promise.all([fetch(d+(J.video||'pack.mp4')).then(r=>r.blob()), Promise.all(frames.map(m=>fetch(m.src).then(r=>r.blob())))]);
+  $('info').textContent=`${J.frames} 格 ${J.px[0]}×${J.px[1]}　檔案：逐格 ${(b.reduce((s,x)=>s+x.size,0)/1e6).toFixed(2)} MB → mp4 ${(a.size/1e6).toFixed(2)} MB　解碼常駐：逐格 ${Math.round(J.px[0]*J.px[1]*4*J.frames/1048576)} MB → mp4 只有解碼器手上幾格`;
+  $('f').max=J.frames-1; await show(0); }
+sel.onchange=()=>load(sel.value);
+$('f').oninput=e=>{ playing=0; $('play').textContent='▶ 播放'; show(+e.target.value); };
+$('play').onclick=async()=>{ if(playing){ playing=0; $('play').textContent='▶ 播放'; return; } const my=++playing; $('play').textContent='❚❚ 暫停';
+  let i=+$('f').value; const dt=1000/J.fps;
+  while(playing===my){ const t=performance.now(); i=(i+1)%J.frames; await show(i); await new Promise(r=>setTimeout(r,Math.max(0,dt-(performance.now()-t)))); } };
+$('zoom').onchange=e=>document.querySelectorAll('.box').forEach(b=>b.style.setProperty('--z',e.target.value));
+document.querySelectorAll('.box').forEach(b=>b.onclick=e=>{ const r=b.getBoundingClientRect(), ox=((e.clientX-r.left)/r.width*100).toFixed(1)+'%', oy=((e.clientY-r.top)/r.height*100).toFixed(1)+'%';
+  document.querySelectorAll('.box').forEach(x=>{ x.style.setProperty('--ox',ox); x.style.setProperty('--oy',oy); }); });
+load(CLIPS[0]);
+</script></body></html>

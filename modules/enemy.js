@@ -1550,10 +1550,83 @@ function loadClip(dir){
   if(clipCache[dir]) return clipCache[dir].p; const c={}; clipCache[dir]=c;
   c.blobs=[];   // 這一支自己縮出來的 blob（12-04 換卡放片 dropCardClips 用；閉棺照舊整批 revoke frameBlobs）
   c.p = fetch(dir+'anim.json').then(r=>r.ok?r.json():null).then(j=>{ if(!j) return c;
-    return loadFrames(dir, j, frameScale(j, soloCssPerPx(j)), c.blobs).then(fr=>{ if(fr){ c.j=j; c.fr=fr; } return c; });
+    const frames=()=>loadFrames(dir, j, frameScale(j, soloCssPerPx(j)), c.blobs).then(fr=>{ if(fr){ c.j=j; c.fr=fr; } return c; });
+    if(j.video && !window.__noVid) return loadVidClip(dir, j).then(V=>{ if(!V) return frames(); c.j=j; c.vid=V; c.fr=V.fr; return c; });   // 打包 mp4（12-07）：載不到／沒有 WebGL 就退回逐格
+    return frames();
   }).catch(()=>c);
   return c.p;
 }
+/* ══ 打包 mp4 的動作片（12-07 效能副理，Ray：「守墓者效能優化 … 長的用 mp4」）══
+   長片逐格解碼常駐太貴（1344×768 一支 61 格 ≈250 MB 點陣）。anim.json 寫了 `video`（tools/perf/pack_alpha_mp4.py 產的）就改用影片：
+   一格疊成上下兩半 —— 上半＝預乘過的 RGB、下半＝alpha。記憶體只剩解碼器手上那幾格。
+   · 播放端完全不改：L.fr 換成 N 個佔位格，`el.src=L.fr[i].src` 的地方改叫 showFrame(el, L, i)。
+     影片片的那一格：el 換成透明 1px（盒子、位移、縮放、受擊閃縮那些動畫照樣跑在 el 上），
+     緊貼在 el 後面一張 WebGL 畫布（el.__vc）每一幀抄 el 的計算後樣式，畫影片的第 i 格。
+   · 跳格（from／skipTo／loopSeg／收回加速）靠 seek：影片是全 I 格，每一格都能直接跳。
+     seek 還沒回來又要下一格 ⇒ 只記最新那一格，回來再跳（不排隊、不積延遲）。
+   · el 被別人換回圖片（回待機）或拔掉 ⇒ 畫布自己拆（mirror 迴圈看 el.src 是不是透明格），WebGL 環境一併放掉。
+   · 放片走 freeClip：影片拔 src＋load()，解碼器才真的放。 */
+const VBLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+let glProbe=null;
+function glOk(){ if(glProbe===null){ try{ glProbe=!!document.createElement('canvas').getContext('webgl'); }catch(_){ glProbe=false; } } return glProbe; }
+function loadVidClip(dir, j){
+  if(!glOk()) return Promise.resolve(null);
+  return new Promise(res=>{
+    const v=document.createElement('video'); v.muted=true; v.defaultMuted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.preload='auto';
+    let done=false; const fin=ok=>{ if(done) return; done=true; clearTimeout(to); if(!ok){ v.removeAttribute('src'); v.load(); } res(ok ? v : null); };
+    const to=setTimeout(()=>fin(false), 15000);
+    v.addEventListener('error', ()=>fin(false), { once:true });
+    /* iOS：一支從沒 play 過的影片 seek 之後不出畫面 ⇒ 先 play→pause 一次（靜音，自動播放規則放行） */
+    v.addEventListener('loadeddata', ()=>{ const p=v.play(); Promise.resolve(p).catch(()=>{}).then(()=>{ v.pause(); fin(v.videoWidth>0); }); }, { once:true });
+    const u=dir+j.video; v.src=u+assetVer(u);
+  }).then(v=>{ if(!v) return null; const N=j.frames||Math.round(v.duration*(j.fps||24));
+    return { v, fps:j.fps||24, N, want:-1, at:-1, seeking:false, cv:null, fr:Array.from({length:N},()=>({ src:VBLANK, vid:true })) }; });
+}
+function freeClip(c){ if(c && c.vid){ const v=c.vid.v; v.pause(); v.removeAttribute('src'); v.load(); c.vid=null; } }
+function showFrame(el, L, i){ if(!L.vid){ el.src=L.fr[i].src; return; }
+  const V=L.vid, cv=vidCanvas(el); V.cv=cv; V.el=el;
+  if(el.src!==VBLANK){ cv.__pend=el.src; cv.style.display='none'; }   // 第一格還沒 seek 回來：el 先留著上一張（不閃空），畫好那一刻才換透明格
+  mirrorOn(el, cv);   // ⚠ 要在 __pend 設好之後才起：迴圈第一下是同步跑的，看到 el 還是圖片就會把畫布拆掉
+  V.want=i; vidSeek(V); }
+function vidSeek(V){
+  if(V.seeking) return; const i=V.want; if(i===V.at){ vidDraw(V); return; }
+  V.seeking=true; let ok=false;
+  const back=e=>{ if(ok) return; ok=true; clearTimeout(st); V.seeking=false; V.at=i; if(window.__vidDbg) window.__vidDbg(e ? 'seeked' : 'timeout', i, V.want); vidDraw(V); if(V.want!==i) vidSeek(V); };
+  const st=setTimeout(back, 400);   // seeked 沒回來（同一個時間點、或瀏覽器吞掉）也不卡死
+  V.v.addEventListener('seeked', back, { once:true });
+  V.v.currentTime=Math.min(V.v.duration||1e9, (i+0.5)/V.fps); }
+const VS='attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+const FS='precision mediump float;varying vec2 u;uniform sampler2D t;void main(){vec3 c=texture2D(t,vec2(u.x,u.y*.5)).rgb;float a=texture2D(t,vec2(u.x,.5+u.y*.5)).r;a=clamp((a-.02)/.96,0.,1.);gl_FragColor=vec4(min(c,vec3(a)),a);}';
+function vidCanvas(el){
+  let cv=el.__vc; if(cv && cv.isConnected && cv.previousSibling===el) return cv;
+  if(cv) killVidCanvas(el);
+  cv=document.createElement('canvas'); cv.className='en-vid'; cv.style.cssText='position:absolute;pointer-events:none;'; el.after(cv); el.__vc=cv;   // ⚠ 不掛 en-idle：那幾條 `~ .en-idle` 的 CSS 動畫會在畫布上再跑一份（時間軸對不上），樣式一律從 el 抄
+  const gl=cv.getContext('webgl', { premultipliedAlpha:true, alpha:true, antialias:false, depth:false, stencil:false });
+  if(!gl) return cv;
+  const sh=(t,src)=>{ const s=gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s); return s; };
+  const pg=gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER,VS)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(pg); gl.useProgram(pg);
+  const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pg,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const tx=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tx);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,k,v);
+  cv.__gl=gl; return cv; }
+function killVidCanvas(el){ const cv=el.__vc; el.__vc=null; if(!cv) return; cv.__on=false;
+  try{ const x=cv.__gl && cv.__gl.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); }catch(_){} cv.remove(); }
+function vidDraw(V){ const cv=V.cv, gl=cv && cv.__gl, v=V.v, el=V.el; if(window.__vidDbg) window.__vidDbg('draw', V.at, !!gl, v.videoWidth, !!el, el && el.__vc===cv, cv && cv.__pend ? 'pend' : ''); if(!gl || !v.videoWidth || !el || el.__vc!==cv) return;
+  if(cv.__pend){ if(el.src!==cv.__pend) return; cv.__pend=null; el.src=VBLANK; }   // 等的那段期間 el 被別人換掉了（回待機）⇒ 這一格不畫
+  const w=v.videoWidth, h=v.videoHeight>>1; if(cv.width!==w || cv.height!==h){ cv.width=w; cv.height=h; }
+  gl.viewport(0,0,w,h); try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v); }catch(_){ return; }
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4); cv.style.display=''; }
+/* 畫布跟著 el：位置、大小、transform（含 WAAPI／CSS 動畫的當下值）、透明度、可見、層次、濾鏡。el 不再是透明格就收起來。 */
+const VMIRROR=['left','top','width','height','transform','translate','scale','rotate','transformOrigin','opacity','visibility','zIndex','filter'];
+function mirrorOn(el, cv){ if(cv.__on) return; cv.__on=true;
+  const tick=()=>{ if(!cv.__on) return;
+    if(!el.isConnected){ killVidCanvas(el); return; }
+    if(cv.__pend && el.src!==cv.__pend) cv.__pend=null;   // 等第一格的時候 el 被換掉了
+    if(el.src!==VBLANK && !cv.__pend){ killVidCanvas(el); return; }   // 回到圖片（待機／逐格片）：畫布整張拆掉、放掉 WebGL（留著藏起來的話 el 之後被拔，畫布就變孤兒）
+    const cs=getComputedStyle(el), st=cv.style; for(const k of VMIRROR){ const v=cs[k]; if(st[k]!==v) st[k]=v; }
+    requestAnimationFrame(tick); };
+  tick(); }
 /* ══ 動畫格只解到螢幕上看得到的解析度（ver -3127 效能副理；係數 config.tuning.frameRes）══
    以前每一格一律原圖解碼、整支常駐（卡耶爾群戰一組 240～550 MB 點陣）。現在載入時先算「這一支在螢幕上一格像素佔幾個裝置像素」，
    比 1 小就把每一格重取樣成那個大小再放（blob 網址換掉 `f.src`）—— 播放端照舊只換 `src`，位置大小全由 anim.json 的 box 決定，一行都不必改。
@@ -1623,7 +1696,7 @@ function dropCardClips(prev, en){ if(!prev || prev===en || prev.group) return;
   const keep=new Set([...actionClipDirs(en), ...dodgeDirs(en), ...idleDirsOf(en)]);
   for(const d of [...actionClipDirs(prev), ...dodgeDirs(prev), ...idleDirsOf(prev)]){ if(keep.has(d)) continue; const c=clipCache[d]; if(!c) continue;
     for(const u of (c.blobs||[])){ URL.revokeObjectURL(u); const i=frameBlobs.indexOf(u); if(i>=0) frameBlobs.splice(i,1); }
-    delete clipCache[d]; } }
+    freeClip(c); delete clipCache[d]; } }
 /* 這隻怪有沒有 M（點錯）動作：點錯播的是延時那一支（ENEMY_DELAY），有它就算有 M（ver -2523）。 */
 /* ══ 只有一支攻擊動畫的怪：延時／點錯一律照攻擊的受擊特效與音效（ver -2678，Ray：「蠕蟲全攻擊受擊跟音效都一樣」「都要一樣」「只有單一攻擊動畫的怪一體適用」）══
    單隻：有 ENEMY_ATK、沒有延時片（點錯沒有自己的片時借的也是延時片）⇒ combat 的 fxKind 把 delay／wrong 讀成 assault（判定只有這一支）。
@@ -1931,7 +2004,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   eImg.style.visibility='hidden';
   el.style.left=r.left+'px'; el.style.top=r.top+'px'; el.style.width=r.width+'px'; el.style.height=r.height+'px';
   /* `from`（12-06）：從第 from 格開播（前面那段不播） */
-  const F0=(c.from>0 && c.from<L.fr.length) ? c.from : 0; let i=F0; el.src=L.fr[i].src; if(el===clipEl) applyFar();
+  const F0=(c.from>0 && c.from<L.fr.length) ? c.from : 0; let i=F0; showFrame(el, L, i); if(el===clipEl) applyFar();
   if(c.pinBottom && opts && opts.fromRatio>0 && opts.fromRatio<1){ const z=pinZoom(); if(z){   // 第二段：從中間倍率放到滿，片框切邊貼到敵窗邊緣
     el.style.transformOrigin=`${(z.px-r.left).toFixed(1)}px ${(z.py-r.top).toFixed(1)}px`;
     const za=el.animate([{transform:`scale(${opts.fromRatio.toFixed(4)})`},{transform:'none'}],{duration:c.zoomInMs||300,easing:'cubic-bezier(.1,.4,.4,1)'});
@@ -1987,7 +2060,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(SK && i===SK.after+1){ t0 -= skMs; i=SK.to; }
     if(c.loopSeg && i===c.loopSeg.to+1 && performance.now()-tHitAbs < c.loopSeg.ms){ t0 += tAt(c.loopSeg.to+1)-tAt(c.loopSeg.from); i=c.loopSeg.from; }   // 撤離：中途那一格就起飛（ver -3159，Ray：「第二下振翅時上飛」）
     if(c.hitFx && c.strikes && i<hitF && c.strikes.indexOf(i)>=0) strikeFx(c.hitFx);   // 前面幾下各補一道特效＋音效（單隻也跟著片子的打擊節奏，ver -2663）
-    if(i<N){ el.src=L.fr[i].src; clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
+    if(i<N){ showFrame(el, L, i); clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
     if(c.topBurst && !ED && !(opts && opts.hold)){   // `topBurst`（12-03，Ray 王座徘徊者一般態 A：「白光用holyburst接 … 圓心在畫面底部 不要遮到數字盤 僅限敵窗」）
       /* 光長滿 → 撐到 totalMs（Ray：「白光持續久一點 1.5秒」）→ 淡出 → 空畫面 emptyMs → 待機從右側重新飛入（Ray：「光退了以後空畫面 重新idle飛入」） */
       const tb=(typeof c.topBurst==='object') ? c.topBurst : {}, TG=tb.growMs||HOLY_GROW_MS, TF=tb.fadeMs||(HOLY_LIFE_MS-HOLY_GROW_MS), TT=Math.max(TG, tb.totalMs||TG), TE=tb.emptyMs!=null ? tb.emptyMs : 300, TB=tb.backMs||1100;
@@ -2052,7 +2125,7 @@ function playDodgeDir(dir, from, hold, onDone, shift){   // shift：這一段播
   let el=idleEl; if(!el){ if(!clipEl){ clipEl=document.createElement('img'); clipEl.className='en-idle'; clipEl.alt=''; eImg.after(clipEl); } el=clipEl; }
   eImg.style.visibility='hidden';
   el.style.left=r.left+'px'; el.style.top=r.top+'px'; el.style.width=r.width+'px'; el.style.height=r.height+'px';
-  const N=L.fr.length, dt=1000/(L.j.fps||24); let i=Math.min(from|0, N-1); el.src=L.fr[i].src; if(el===clipEl) applyFar();
+  const N=L.fr.length, dt=1000/(L.j.fps||24); let i=Math.min(from|0, N-1); showFrame(el, L, i); if(el===clipEl) applyFar();
   if(shift && typeof shift==='object'){   // 一段到底的左右閃（ver -2812）：第 peak 格滑到最遠、播完回原位
     const top=$('top'), px=(top ? top.clientWidth : 0)*shift.to, n=Math.max(1,N-i), pk=Math.max(1,Math.min(n-1,(shift.peak|0)-i));
     el.style.transition=''; el.style.translate='';
@@ -2062,7 +2135,7 @@ function playDodgeDir(dir, from, hold, onDone, shift){   // shift：這一段播
     el.style.transition='translate '+Math.round(dur)+'ms cubic-bezier(.2,.8,.3,1)'; el.style.translate=px.toFixed(1)+'px 0'; }
   dodgeBusy=true;
   const step=()=>{ i++;
-    if(i<N){ el.src=L.fr[i].src; clipT=setTimeout(step, dt); return; }
+    if(i<N){ showFrame(el, L, i); clipT=setTimeout(step, dt); return; }
     clipT=0; dodgeBusy=false;
     if(!hold){ if(idleEl && idleFr){ placeIdle(); runIdle(); } else { if(clipEl){ clipEl.remove(); clipEl=null; } eImg.style.visibility=''; } }
     if(onDone) onDone(); };
@@ -3857,7 +3930,7 @@ let groupCard=null, groupMasks={}, lastImpact=null, groupWaitT=0;
    待機格、單人倒地格、群戰分層與疊在上面的動畫層。參照一斷，瀏覽器就能回收；下一場 setEnemy 會照需要重新載。
    ⚠ 只在門關上之後叫：門還開著時底下的戰鬥畫面還看得到。 */
 export function releaseBattleMemory(){
-  for(const k of Object.keys(clipCache)) delete clipCache[k];
+  for(const k of Object.keys(clipCache)){ freeClip(clipCache[k]); delete clipCache[k]; }
   memberClips.clear(); memberHeld.clear();
   for(const u of frameBlobs) URL.revokeObjectURL(u); frameBlobs=[];   // 縮過的動畫格（frameScale）
   warmImgs=[];   // 戰前預載的參照（ver -3064）
@@ -3870,7 +3943,7 @@ export function releaseBattleMemory(){
 }
 /* 現在握著幾支動畫格（ver -2945，效能副理）：過門／閉棺之後應該是 0。驗鐵律 13 用（量出來，不是讀程式推論）。 */
 export function heldStats(){ let n=0, fr=0, mb=0;
-  for(const k of Object.keys(clipCache)){ const c=clipCache[k]; n++; for(const f of (c.fr||[])){ fr++; mb+=(f.naturalWidth*f.naturalHeight*4)/1048576; } }
+  for(const k of Object.keys(clipCache)){ const c=clipCache[k]; n++; if(c.vid){ fr++; continue; } for(const f of (c.fr||[])){ fr++; mb+=(f.naturalWidth*f.naturalHeight*4)/1048576; } }
   let mmb=0; for(const c of memberHeld.values()) for(const f of c.fr) mmb+=(f.naturalWidth*f.naturalHeight*4)/1048576;
   return { clips:n, frames:fr, mb:Math.round(mb), members:memberClips.size, memberMb:Math.round(mmb), idle:(idleFr||[]).length, lowSpec:lowSpec() }; }
 const MASK_W=192;
