@@ -1288,8 +1288,8 @@ const CAP_RETURN_WINDMILL = [
    差分照 Ray 改過的那一份表（表上寫檔名的那幾格換成 expr 鍵）。
    ⚠ 暫代（等 Ray）：莊園大廳沒有室內背景 → 借里朋莊園大廳 `sofiaout_hall`；關門音沒有檔 → 借 `se_dooropen`；
      夜談的兩張拉門插圖（眼眶泛紅／偷笑）還沒有圖 → 先不放插圖，蕾娜那句用 `smile`。 */
-const mol = N('MOLLY'), molQ = N('MOLLY_Q'), rob = N('ROBERT'), aar = N('AARON');
-const VF_SIDES = { RENNA:'L', NOUVELLE:'L', SORANA:'L', ANYA:'L', AARON:'R', ROBERT:'R', MOLLY:'R', MOLLY_Q:'R' };
+const mol = N('MOLLY'), molQ = N('MOLLY_Q'), rob = N('ALBERT'), aar = N('AARON');
+const VF_SIDES = { RENNA:'L', NOUVELLE:'L', SORANA:'L', ANYA:'L', AARON:'R', ALBERT:'R', MOLLY:'R', MOLLY_Q:'R' };
 const VF_ARRIVE = [
   /* ver -2209（Ray）：之前來過（`vf_visited_early`）開頭兩句換掉，其餘相同。 */
   Object.assign(nou('happy','這就是……薇拉馮德！'), { checkpoint:true, skipIf:'vf_visited_early' }),
@@ -1349,7 +1349,7 @@ const VF_MANOR = [
   rob('blindeye','要做『生意』，那就沒有不談的道理。'),
   aar('confuse','……知道了。'),
   /* ── 莊園大廳（暫借 `sofiaout_hall`，見檔頭）── */
-  { speaker:'NARRATION', text:'', fadeOut:900, auto:1000, hide:['RENNA','NOUVELLE','SORANA','ANYA','AARON','ROBERT'] },
+  { speaker:'NARRATION', text:'', fadeOut:900, auto:1000, hide:['RENNA','NOUVELLE','SORANA','ANYA','AARON','ALBERT'] },
   { speaker:'NARRATION', text:'', bg:'sofiaout_hall', fadeIn:900, auto:1000 },
   sor('amaze','好誇張的房子……'),
   nou('surprise','跟聖王廳截然不同的氣派呢。'),

@@ -72,7 +72,7 @@ def resolver():
 
 # 還沒接進 speakers.js 的 NPC（2026-10-15，薇拉馮德稿）：直接用 `resources/si/npc/<前綴>_si_<差分>.webp`，
 # 沒量過取景 ⇒ thumb() 走 alpha 找頭（unmeasured）。名字欄寫「茉莉」或「？？？（茉莉）」都認得。
-NPC_FILE = {'茉莉': 'molly', '羅伯特': 'robert', '亞隆': 'aaron'}
+NPC_FILE = {'茉莉': 'molly', '阿爾伯特': 'albert', '亞隆': 'aaron'}
 
 
 def npc_frame(who, ex):

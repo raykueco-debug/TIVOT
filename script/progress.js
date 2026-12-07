@@ -1651,7 +1651,7 @@ const BA_CHAPTERS = [
     enter:'flight', flight:{ town:'capital' } },
   /* ══ Stage 20 薇拉馮德（ver -2208 接上；-2209 Ray：「薇拉馮德是 stage20」）══ 跳過飛行段，直接進圓環廣場演抵達
      （那一段插 stage 20）→ 莊園（大門＋大廳）→ 旅店 → 敲蕾娜的門（T2 以下一句／T3 以上夜談）。旗＝Stage 19 那一份。 */
-  { id:'stage20', name:'Stage 20', sub:i18nT('薇拉馮德：抵達 → 莊園（亞隆／羅伯特／茉莉）'),
+  { id:'stage20', name:'Stage 20', sub:i18nT('薇拉馮德：抵達 → 莊園（亞隆／阿爾伯特／茉莉）'),
     stage:19, clockHour:10, named:true, aff:A_AFF,
     flags:[ ...BA_M1_EXIT, 'tomb_exit_done','tomb_misha_met','tomb_done','vn_after_tomb',
             's14_flight_talk','ss_arrive','ss_cityhall','ss_4pm','ss_inn_merge',

@@ -63,7 +63,7 @@ export const SPEAKERS = {
   /* ver -2208：薇拉馮德莊園（Ray 的稿＋差分表 `薇拉馮德_台詞差分.xlsx`）。茉莉第一次出場是「？？？」（同 CORVIN_Q）。 */
   MOLLY:     { name:'茉莉',   art:'molly' },
   MOLLY_Q:   { name:'？？？', art:'molly' },
-  ROBERT:    { name:'羅伯特', art:'robert' },
+  ALBERT:    { name:'阿爾伯特', art:'albert' },
   AARON:     { name:'亞隆',   art:'aaron' },
   /* ver -2317：溫斯摩爾港（西方泊地）。阿什弗德爵士＝埃爾王國防務次官；報上名字之前是「？？？」（同 MOLLY_Q）。
      front 已接（ver -2318）；其餘差分交件後補 ART 的 expr。
@@ -1746,7 +1746,7 @@ export const ART = {
               hurtcommand: { src:'resources/si/npc/corvin_si_hurtcommand.webp', top:6,  bot:1522, fx:0.469 },
             } },
   /* ══ 薇拉馮德莊園三人（ver -2208）══ 取景值全部 `tools/measure_si.py` 量；身高 cm **暫填**（Ray 未定：
-     羅伯特 175／亞隆 178／茉莉 166 —— 不准超過 CAST_TALL 現行最高 178，§6.5）。本位右（對手戲是蕾娜，本位左）。 */
+     阿爾伯特 175／亞隆 178／茉莉 166 —— 不准超過 CAST_TALL 現行最高 178，§6.5）。本位右（對手戲是蕾娜，本位左）。 */
   molly: { fxShift:0, yShift:7, cm:166, eye:32, fx:0.454, top:30, bot:1496,
             side:'R', alt:null, base:'resources/si/npc/molly_si_front.webp?v=6d2f15f2',
             expr:{
@@ -1765,15 +1765,15 @@ export const ART = {
               think:      { fxShift:0, yShift:7, cm:166, src:'resources/si/npc/molly_si_think.webp?v=0ceca598', top:22, bot:1503, fx:0.455 },
               whisper:    { fxShift:0, yShift:7, cm:166, src:'resources/si/npc/molly_si_whisper.webp?v=54e5d7b3', top:30, bot:1502, fx:0.343 },
             } },
-  robert: { cm:175, eye:32, fx:0.501, top:17, bot:1517,
-            side:'R', alt:null, base:'resources/si/npc/robert_si_front.webp',
+  albert: { cm:175, eye:32, fx:0.501, top:17, bot:1517,
+            side:'R', alt:null, base:'resources/si/npc/albert_si_front.webp?v=a5b9b83e',
             expr:{
-              blindeye:   { src:'resources/si/npc/robert_si_blindeye.webp', top:16, bot:1518, fx:0.502 },
-              bow:        { src:'resources/si/npc/robert_si_bow.webp', top:19, bot:1518, fx:0.570 },
-              closedtalk: { src:'resources/si/npc/robert_si_closedtalk.webp', top:15, bot:1519, fx:0.502 },
-              sideeye:    { src:'resources/si/npc/robert_si_sideeye.webp', top:16, bot:1516, fx:0.502 },
-              surprise:   { src:'resources/si/npc/robert_si_surprise.webp', top:16, bot:1519, fx:0.501 },
-              talk:       { src:'resources/si/npc/robert_si_talk.webp', top:17, bot:1517, fx:0.502 },
+              blindeye:   { src:'resources/si/npc/albert_si_blindeye.webp?v=efe2c9cd', top:16, bot:1518, fx:0.502 },
+              bow:        { src:'resources/si/npc/albert_si_bow.webp?v=669ef381', top:19, bot:1518, fx:0.570 },
+              closedtalk: { src:'resources/si/npc/albert_si_closedtalk.webp?v=bd9b5517', top:15, bot:1519, fx:0.502 },
+              sideeye:    { src:'resources/si/npc/albert_si_sideeye.webp?v=3f33ea23', top:16, bot:1516, fx:0.502 },
+              surprise:   { src:'resources/si/npc/albert_si_surprise.webp?v=555372f0', top:16, bot:1519, fx:0.501 },
+              talk:       { src:'resources/si/npc/albert_si_talk.webp?v=51d9d80d', top:17, bot:1517, fx:0.502 },
             } },
   /* ver -2296：孤舟島另一個船匠（只出一句）。美術量 top:7 是肩上木板的上緣 —— 照 §5「道具超出頭頂會污染 top」改量頭頂 30。 */
   shipwright_li: { fxShift:-0.14, cm:178, fx:0.422, top:30, bot:1517, side:'R', alt:null, flip:true,   /* ver -2304 Ray：「船匠要水平翻轉」 */ base:'resources/si/shipwright_si_front.webp', expr:{} },
