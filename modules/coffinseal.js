@@ -555,8 +555,8 @@ function veilGlowCrash(v){
     for(const h of (v.holes||[])){ const rr=7*(1+.4*gi), hg=g.createRadialGradient(h[0],h[1],0,h[0],h[1],rr*2.4);   // 12-06 Ray「上棺ADM觸發後再打出來的彈孔跟裂痕也要發光」：彈孔也亮（每格重讀 ⇒ 發光中新打的也亮）
       hg.addColorStop(0,`rgba(255,255,255,${(.95*gi).toFixed(3)})`); hg.addColorStop(.4,`rgba(255,252,240,${(.5*gi).toFixed(3)})`); hg.addColorStop(1,'rgba(255,245,215,0)');
       g.fillStyle=hg; g.beginPath(); g.arc(h[0],h[1],rr*2.4,0,Math.PI*2); g.fill(); }
-    for(const p of paths){ const r=Math.min(1,Math.max(0,(t-p.delay)/.45)); if(r<=0) continue;
-      const n=Math.max(2,Math.ceil(p.pts.length*r)), w=p.w*grow;
+    for(const p of paths){ const r=Math.min(1,Math.max(0,(t-p.delay)/.45)); if(r<=0 || p.pts.length<2) continue;   // 12-08：分岔在主幹超長後才長出 ⇒ len 負、只剩一點，跳過
+      const n=Math.min(p.pts.length, Math.max(2,Math.ceil(p.pts.length*r))), w=p.w*grow;
       for(const [lw,col] of [[w*9,`rgba(255,248,225,${(.06+.14*t).toFixed(3)})`],[w*3.6,`rgba(255,252,240,${(.25+.3*t).toFixed(3)})`],[w,'rgba(255,255,255,.97)']]){
         g.beginPath(); g.moveTo(p.pts[0][0],p.pts[0][1]); for(let i=1;i<n;i++) g.lineTo(p.pts[i][0],p.pts[i][1]); g.strokeStyle=col; g.lineWidth=Math.max(.5,lw); g.stroke(); } }
     const rad=S*(.01+.16*Math.pow(t,2.2)), gr=g.createRadialGradient(core[0],core[1],0,core[0],core[1],rad*2.2);   // 打穿點：白光由一點往外滲
