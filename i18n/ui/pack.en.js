@@ -60,7 +60,7 @@ export const STRINGS = {
   "immune": "免傷"
  },
  "exitConfirm": {
-  "title": "Return to Main Menu?",
+  "title": "Return to Main Menu",
   "sub": "Your current progress will not be saved",
   "stay": "Continue",
   "leave": "Main Menu"
