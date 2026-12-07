@@ -38,7 +38,7 @@ small{color:#888}
 </div>
 <div id=main><div id=list></div>
  <div id=view><div id=vw><img id=gh><img id=im></div><div id=info></div>
-  <div id=xfbar><label><input type=checkbox id=bmode> 底圖參照（選中幀半透明）</label> 底圖＝第 <b id=refv>第一幀</b> <button id=refset title="B">目前格當底圖</button><button id=refclr>回到第一幀</button>　<label><input type=checkbox id=ghon> 疊參考格</label> 第 <input id=ghk type=number value=0 style="width:48px"> 格　<span id=xfv></span><br><small>調大小位置（以腳底中心為支點）：預覽框拖曳＝移動、滾輪＝縮放（Shift 細調）・W A S D＝上左下右 1px（Shift 10px）・Q／E＝縮小／放大・R＝這一格歸零・C＝套用前一個調過的格・B＝目前格當底圖・Ctrl+Z 復原／Ctrl+Y 重做・輸出時會照調好的值輸出</small></div>
+  <div id=xfbar><label style="color:#fc6"><input type=checkbox id=xfon> 編輯圖（勾了才能拖曳／滾輪縮放／WASDQERC）</label>　<label><input type=checkbox id=bmode> 底圖參照（選中幀半透明）</label> 底圖＝第 <b id=refv>第一幀</b> <button id=refset title="B">目前格當底圖</button><button id=refclr>回到第一幀</button>　<label><input type=checkbox id=ghon> 疊參考格</label> 第 <input id=ghk type=number value=0 style="width:48px"> 格　<span id=xfv></span><br><small>調大小位置（以腳底中心為支點）：預覽框拖曳＝移動、滾輪＝縮放（Shift 細調）・W A S D＝上左下右 1px（Shift 10px）・Q／E＝縮小／放大・R＝這一格歸零・C＝套用前一個調過的格・B＝目前格當底圖・Ctrl+Z 復原／Ctrl+Y 重做・輸出時會照調好的值輸出</small></div>
   <div style="width:420px"><small>保留的格（給程式用）：</small><textarea id=kept rows=4 readonly></textarea></div></div>
  <div id=strip></div>
 </div>
@@ -66,7 +66,7 @@ function list(){const q=$('q').value.trim().toLowerCase(),L=$('list');L.innerHTM
 $('q').oninput=list;
 let CAT='全部';try{CAT=localStorage.getItem('tivot_player_cat')||'全部'}catch(e){}
 const QCAT=new URLSearchParams(location.search).get('cat');if(QCAT)CAT=QCAT;const QQ=new URLSearchParams(location.search).get('q');if(QQ){$('q').value=QQ;CAT='全部'}
-(function(){const C=$('cats');['全部','新作','倒放R','KF第二輪','空賊之後','空賊A','背景','敵','CI','插畫','其他'].forEach(c=>{const b=document.createElement('button');const n=c==='全部'?ANIMS.length:c==='新作'?ANIMS.filter(a=>a.new).length:c==='空賊之後'?ANIMS.filter(a=>a.after).length:ANIMS.filter(a=>(a.cat||'其他')===c).length;b.textContent=c+'（'+n+'）';b.dataset.c=c;if(c===CAT)b.classList.add('on');
+(function(){const C=$('cats');['全部','新作','效能剪幀','倒放R','KF第二輪','空賊之後','空賊A','背景','敵','CI','插畫','其他'].forEach(c=>{const b=document.createElement('button');const n=c==='全部'?ANIMS.length:c==='新作'?ANIMS.filter(a=>a.new).length:c==='空賊之後'?ANIMS.filter(a=>a.after).length:ANIMS.filter(a=>(a.cat||'其他')===c).length;b.textContent=c+'（'+n+'）';b.dataset.c=c;if(c===CAT)b.classList.add('on');
  b.onclick=()=>{CAT=c;try{localStorage.setItem('tivot_player_cat',c)}catch(e){}C.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.c===c));list()};C.appendChild(b)})})();
 function open(k){stop();refK=null;A=ANIMS[k];if(A.fps){const sel=$('base');const v=String(Math.round(A.fps));if(![...sel.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;sel.appendChild(o)}sel.value=v}load();i=first();build();show();document.querySelectorAll('.c.cur').forEach(x=>x.classList.remove('cur'));const cc=$('c'+k);if(cc){cc.classList.add('cur');cc.scrollIntoView({block:'nearest'})}try{localStorage.setItem('tivot_player_last',A.dir)}catch(e){}}
 function kept(){return seq.map((_,k)=>k).filter(k=>!off.has(k))}
@@ -129,7 +129,7 @@ document.addEventListener('keydown',e=>{if(A&&(e.ctrlKey||e.metaKey)&&e.target.t
  else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}
  else if(/^[1-9]$/.test(e.key)){setHold(i,+e.key);show()}
  else if(e.key==='b'||e.key==='B'){refK=i;$('bmode').checked=true;show()}
- else if('wasdqerc'.includes(e.key.toLowerCase())&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const st=e.shiftKey?10:1,t={...XF(i)},c=e.key.toLowerCase();
+ else if($('xfon').checked&&'wasdqerc'.includes(e.key.toLowerCase())&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const st=e.shiftKey?10:1,t={...XF(i)},c=e.key.toLowerCase();
   if(c==='w')t.dy-=st;else if(c==='s')t.dy+=st;else if(c==='a')t.dx-=st;else if(c==='d')t.dx+=st;else if(c==='q')t.s=+(t.s/(1+0.004*st)).toFixed(4);else if(c==='e')t.s=+(t.s*(1+0.004*st)).toFixed(4);
   else if(c==='r'){delete xf[i];save();drawXf();return}else if(c==='c'){const p=Object.keys(xf).map(Number).filter(k=>k<i).sort((a,b)=>b-a)[0];if(p===undefined)return;Object.assign(t,xf[p])}
   xf[i]=t;save();drawXf()}});
@@ -151,10 +151,10 @@ function clipOp(c){stop();const ps=[...sel].sort((a,b)=>a-b);const all=ents(seq.
 $('ghon').onchange=()=>show();
 /* 滑鼠：在預覽框拖曳＝移動這一格、滾輪＝縮放（以腳底中心為支點）；Shift＋滾輪＝細調 */
 let vd=null;
-$('vw').addEventListener('pointerdown',e=>{if(!A)return;stop();e.preventDefault();$('vw').setPointerCapture(e.pointerId);const t=XF(i);vd={x:e.clientX,y:e.clientY,dx:t.dx,dy:t.dy,s:t.s}});
+$('vw').addEventListener('pointerdown',e=>{if(!A||!$('xfon').checked)return;stop();e.preventDefault();$('vw').setPointerCapture(e.pointerId);const t=XF(i);vd={x:e.clientX,y:e.clientY,dx:t.dx,dy:t.dy,s:t.s}});
 $('vw').addEventListener('pointermove',e=>{if(!vd)return;const r=+$('im').dataset.r||1;xf[i]={s:vd.s,dx:Math.round(vd.dx+(e.clientX-vd.x)/r),dy:Math.round(vd.dy+(e.clientY-vd.y)/r)};drawXf()});
 $('vw').addEventListener('pointerup',()=>{if(vd){vd=null;save()}});
-$('vw').addEventListener('wheel',e=>{if(!A)return;e.preventDefault();const t={...XF(i)},k=e.shiftKey?0.002:0.01;t.s=+(t.s*(e.deltaY<0?1+k:1/(1+k))).toFixed(4);xf[i]=t;save();drawXf()},{passive:false});$('refset').onclick=()=>{refK=i;$('bmode').checked=true;show()};$('refclr').onclick=()=>{refK=null;show()};$('bmode').onchange=()=>{try{localStorage.setItem('tivot_player_bmode',$('bmode').checked?'1':'')}catch(e){}show()};try{$('bmode').checked=!!localStorage.getItem('tivot_player_bmode')}catch(e){}$('ghk').onchange=()=>show();
+$('vw').addEventListener('wheel',e=>{if(!A||!$('xfon').checked)return;e.preventDefault();const t={...XF(i)},k=e.shiftKey?0.002:0.01;t.s=+(t.s*(e.deltaY<0?1+k:1/(1+k))).toFixed(4);xf[i]=t;save();drawXf()},{passive:false});$('refset').onclick=()=>{refK=i;$('bmode').checked=true;show()};$('refclr').onclick=()=>{refK=null;show()};$('bmode').onchange=()=>{try{localStorage.setItem('tivot_player_bmode',$('bmode').checked?'1':'')}catch(e){}show()};try{$('bmode').checked=!!localStorage.getItem('tivot_player_bmode')}catch(e){}$('ghk').onchange=()=>show();
 document.querySelectorAll('.ha').forEach(b=>b.onclick=()=>{const v=+b.dataset.h;hold={};if(v>1)kept().forEach(k=>hold[k]=v);save();mark();keptText()});
 // ⚡ 一鍵快剪（Ray 的剪法，2026-10-18，照 out/export/cecilienemo_s7_mouthlock2_cut 歸納）：
 //   原片隔一抽一（0,2,4…，留最後一格），每 4 張裡第 3 張停 ×2（停格 1,1,2,1 循環），基準切到 24fps。

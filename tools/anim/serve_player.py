@@ -31,7 +31,12 @@ class H(SimpleHTTPRequestHandler):
             d = req['dir']
             src = (os.path.join(RES, d[len('gameres/'):]) if d.startswith('gameres/') else
                    os.path.join(GAME, d[len('gameanim/'):]) if d.startswith('gameanim/') else os.path.normpath(os.path.join(OUT, d)))
-            miss = [f for f in req['frames'] if not os.path.exists(os.path.join(src, f))]
+            def resolve(d):   # 播放器的網址資料夾 → 磁碟路徑（gameres／gameanim／out）
+                return (os.path.join(RES, d[len('gameres/'):]) if d.startswith('gameres/') else
+                        os.path.join(GAME, d[len('gameanim/'):]) if d.startswith('gameanim/') else os.path.normpath(os.path.join(OUT, d)))
+            # 跨檔剪貼（11-26）：每一格可以來自不同的片 —— 有 paths 就照每一格自己的路徑取（'資料夾/檔名'）
+            srcs = [resolve(x) for x in req['paths']] if req.get('paths') else [os.path.join(src, f) for f in req['frames']]
+            miss = [x for x in srcs if not os.path.exists(x)]
             if miss: raise FileNotFoundError(f'來源資料夾已不存在或被移走（{req["dir"]}，缺 {len(miss)} 格）—— 請重新整理播放器')
             name = ''.join(c for c in req['name'] if c.isalnum() or c in '_-.') or 'export'
             dst = os.path.join(OUT, 'export', name)
@@ -41,19 +46,19 @@ class H(SimpleHTTPRequestHandler):
                 dst = f'{dst}_{n}'
             os.makedirs(dst)
             xfs = req.get('xf') or []
-            for j, f in enumerate(req['frames']):
+            for j, sp in enumerate(srcs):
                 t = xfs[j] if j < len(xfs) else None
                 if t and (t.get('s', 1) != 1 or t.get('dx') or t.get('dy')):   # chk 裡調的大小位置（以腳底中心為支點），輸出時烘進格子
                     from PIL import Image
-                    im = Image.open(os.path.join(src, f)).convert('RGBA'); W, Hh = im.size; sc = float(t.get('s', 1))
+                    im = Image.open(sp).convert('RGBA'); W, Hh = im.size; sc = float(t.get('s', 1))
                     cx, cy = W / 2, Hh; ox, oy = cx + t.get('dx', 0) - sc * cx, cy + t.get('dy', 0) - sc * cy
                     im.transform((W, Hh), Image.AFFINE, (1 / sc, 0, -ox / sc, 0, 1 / sc, -oy / sc), resample=Image.BICUBIC).save(os.path.join(dst, f'frame_{j:02d}.webp'), 'WEBP', quality=88)
                 else:
-                    shutil.copy(os.path.join(src, f), os.path.join(dst, f'frame_{j:02d}.webp'))
+                    shutil.copy(sp, os.path.join(dst, f'frame_{j:02d}.webp'))
             json.dump({'from': req['dir'], 'kept_index': req['keep'], 'holds': req.get('holds'), 'fps': req.get('fps'), 'xf': req.get('xf')},
                       open(os.path.join(dst, 'export.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             sys.path.insert(0, HERE); import export_preview; export_preview.write(dst, req.get('fps') or 16)
-            body = json.dumps({'ok': True, 'path': dst, 'count': len(req['frames'])}, ensure_ascii=False).encode()
+            body = json.dumps({'ok': True, 'path': dst, 'count': len(srcs)}, ensure_ascii=False).encode()
         except Exception as e:
             body = json.dumps({'ok': False, 'error': str(e)}, ensure_ascii=False).encode()
         self.send_response(200); self.send_header('Content-Type', 'application/json; charset=utf-8')

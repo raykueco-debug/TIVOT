@@ -20,6 +20,11 @@ COMFY = os.path.dirname(HERE)
 URL = 'http://127.0.0.1:8188'
 W, H = map(int, os.environ.get('TIVOT_GEN', '480x720').split('x'))   # 生成解析度；CI 要運鏡拉近時設 TIVOT_GEN=720x1080
 GREEN = (0, 255, 0)
+# TIVOT_BG=cyan：改用青色幕（11-19 敵人線：禍魘祭司一身金色，綠幕會把金色照綠、去綠後變慘白）—— 底色、提示詞、去背一起換
+BG_CYAN = os.environ.get('TIVOT_BG', '') == 'cyan'
+BG_MAG = os.environ.get('TIVOT_BG', '') == 'magenta'   # 洋紅幕：一身金色＋紫紅的禍魘祭司（染到也偏暖，不會變青綠）
+if BG_CYAN: GREEN = (0, 255, 255)
+if BG_MAG: GREEN = (255, 0, 255)
 # 4 步加速 LoRA：預設原版；TIVOT_LX2V=motionfix 換成 rzgar 的 Slow-Mo Fix（原版會把動作壓成慢動作、頭髮飄不起來，10-13 下載）
 _LX2V = {'': ('wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors', 'wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors'),
          'motionfix': ('wan2.2_i2v_lightx2v_motion_fix_high.safetensors', 'wan2.2_i2v_lightx2v_motion_fix_low.safetensors'),
@@ -179,6 +184,8 @@ def to_green(src, mode):
     return bg.convert('RGB')
 
 def fg_mask(a):
+    if BG_CYAN: return (np.minimum(a[..., 1], a[..., 2]) - a[..., 0]) < 40
+    if BG_MAG: return (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) < 60
     return (a[..., 1] - np.maximum(a[..., 0], a[..., 2])) < 40
 
 def deflicker(arrs):
@@ -197,6 +204,16 @@ def deflicker(arrs):
 
 def key(a):
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    if BG_MAG:    # 洋紅幕：min(r,b) 明顯高過 g 才算背景；去溢色＝把 r、b 超出 g 的那一截壓回來
+        m = np.minimum(r, b)
+        al = 1 - np.clip((m - g - 40) / 70, 0, 1)
+        ex = np.clip(m - g - 30, 0, None)
+        return Image.fromarray(np.dstack([r - ex, g, b - ex, al * 255]).clip(0, 255).astype(np.uint8))
+    if BG_CYAN:   # 青幕：min(g,b) 明顯高過 r 才算背景；去溢色＝把 g、b 超出 r 的那一截壓回來
+        m = np.minimum(g, b)
+        al = 1 - np.clip((m - r - 25) / 70, 0, 1)
+        ex = np.clip(m - r - 6, 0, None)
+        return Image.fromarray(np.dstack([r, g - ex, b - ex, al * 255]).clip(0, 255).astype(np.uint8))
     al = 1 - np.clip((g - np.maximum(r, b) - 25) / 70, 0, 1)
     g2 = np.minimum(g, (r + b) / 2 + 6)
     return Image.fromarray(np.dstack([r, g2, b, al * 255]).clip(0, 255).astype(np.uint8))
@@ -236,6 +253,8 @@ def process(src, args, out_root):
     desc = cfg.get('desc', DESC_DEFAULT[mode])
     tpl = IDLE_STYLE[args.style] if (mode == 'idle' and args.style in IDLE_STYLE) else (HIT_STYLE[args.style] if (mode == 'hit' and args.style in HIT_STYLE) else PROMPT[mode])
     pos = args.prompt or tpl.format(desc=desc.rstrip('。') + '，')
+    if BG_CYAN: pos = pos.replace('純綠色', '純青色')
+    if BG_MAG: pos = pos.replace('純綠色', '純洋紅色')
     od = os.path.join(out_root, name); os.makedirs(od, exist_ok=True)
 
     print(f'▶ {name}  mode={mode} seed={seed}', flush=True)

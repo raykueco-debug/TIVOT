@@ -85,8 +85,12 @@ for d in (IVID, os.path.join(RES, 'illustration')):
 ENEMY_ROOTS = ('pirate_', 'enemy_atk/', 'gameres/enemy/', 'monsters/', 'hit/', 'guards/', 'squad/', 'purple_hit/', 'purple_idle/', 'idle_group/', 'test_guard')
 CI_ROOTS = ('_gameci/', 'gameres/ci/', 'gameanim/', 'ci/', 'ci5s/', 'br/', 'vace/', 'nr_layers/', 'cecilie/', 'cecilie_lora/', 'toon/')
 BG_ROOTS = ('bg/', 'bg_test/', 'bg_sample/', 'bg_tree/', 'bg_layer/', 'gameres/background/')
+PERF_CUT = {'gameres/enemy/anim/mon_canyon_%s' % n for n in (
+    'bellmite_dark_atk_v1', 'houndbeast_atk_v1', 'chainhound_dark_atk_v1', 'crawler_dark_atk_v1',
+    'lanternimp_dark_atk_v1', 'coffinbeetle_dark_atk_v2', 'bellwyrm_dark_atk_v1', 'censer_dark_atk_v1')}
 def cat_of(it):
     d, n = it['dir'], it['name'].lower()
+    if d in PERF_CUT: return '效能剪幀'   # 11-24 Ray（效能副理）：卡耶爾長片減幀獨立一頁（player.html?cat=效能剪幀）
     if d.startswith('canyon_R/'): return '倒放R'   # 11-16 Ray（3060）：倒放 R 段獨立一頁剪（player.html?cat=倒放R）
     if d.startswith('kf2/'): return 'KF第二輪'   # 11-09 Ray Excel 標注的 8 隻
     if n.endswith('_l17_cut'): return '空賊A'   # 11-09 Ray：空賊攻擊獨立一頁
