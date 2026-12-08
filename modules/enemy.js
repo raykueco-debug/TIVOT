@@ -2016,7 +2016,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
       }, Math.max(0, TG-pre));
       return; }
     if(c.flyBack && !ED && !(opts && opts.hold)){   // `flyBack:{ms}`（12-03 一般態 D：片尾龍已飛出畫面）：回待機時從右側畫面外飛回定位，演完才算結束
-      if(idleEl && idleFr){ placeIdle(); runIdle(); } else { if(clipEl){ clipEl.remove(); clipEl=null; } eImg.style.visibility=''; }
+      if(idleEl && idleFr){ idleTakeover(); placeIdle(); runIdle(); } else { if(clipEl){ clipEl.remove(); clipEl=null; } eImg.style.visibility=''; }
       const fbMs=flyBackIn(idleEl || eImg, c.flyBack.ms||1100);   // 從任意方向、由近到遠飛回（12-03 Ray）
       clipT=setTimeout(()=>{ clipT=0; clipKind=null; if(onDone) onDone(); nextActQ(); }, fbMs);
       return; }
@@ -2024,7 +2024,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
       if(ED.sweepImgs && ED.sweepImgs.length) topRamSweep(ED);   // 畫面外撞回來：俯視圖兩張輪播、隨機角度劃過敵窗（12-03 Ray：「把他做成輪播 然後衝撞時用那個 角度隨機」）；劃到一半＝ramMs＝打到
       clipT=setTimeout(()=>{ if(api.screenShake) api.screenShake('heavy'); if(ED.fx) [].concat(ED.fx).forEach(k=> ED.crash ? spawnFxNamed(k, Object.assign({}, HITFX[k]||{})) : strikeFx(k)); if(ED.crash) playShipCrash();   // crash：特效照放、音改用空戰撞擊組（不疊鈍擊原本的音）
         clipT=setTimeout(()=>{ if(exitA){ try{ exitA.cancel(); }catch(_){} } el.style.transformOrigin='';
-          if(idleEl && idleFr){ placeIdle(); runIdle(); } else { if(clipEl){ clipEl.remove(); clipEl=null; } eImg.style.visibility=''; }
+          if(idleEl && idleFr){ idleTakeover(); placeIdle(); runIdle(); } else { if(clipEl){ clipEl.remove(); clipEl=null; } eImg.style.visibility=''; }
           const fbMs=flyBackIn(idleEl || eImg, ED.backMs||1100);   // 從任意方向、由近到遠飛回（12-03 Ray）
           clipT=setTimeout(()=>{ clipT=0; clipKind=null; if(onDone) onDone(); nextActQ(); }, fbMs);
         }, ED.gapMs||200);
@@ -2038,7 +2038,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(opts && opts.hold){ if(onDone) onDone(el); return; }
     if(onDone) onDone();
     if(nextActQ()) return;                                          // 隊伍裡還有 A／D／M：直接接下一支，不先回待機
-    if(idleEl && idleFr){ placeIdle(); runIdle(); }                 // 回待機 loop
+    if(idleEl && idleFr){ idleTakeover(); placeIdle(); runIdle(); }   // 回待機 loop
     else { if(clipEl){ clipEl.remove(); clipEl=null; } eImg.style.visibility=''; }
   };
   clipT=setTimeout(step, tAt(1));
@@ -2049,6 +2049,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
    攻擊片接手時 playActionClip 自己會蓋掉受擊。閃避型（索菈娜）有自己那一套，不吃。 */
 /* 指定資料夾的一支動作片（12-05 守墓者敵窗石棺：打爆那一刻播 R 段）。warm＝先載、play＝載好就播（沒載好不等，回 0）。 */
 export function warmClipDir(dir){ return dir ? loadClip(dir) : null; }
+export function warmCardIdle(key){ const d=idleDirFor((GAME_CONFIG.enemies||{})[key]); return d ? loadClip(d) : null; }   // 換卡前先把下一張卡的待機動檔載好（12-08 變身：片子播完就接得上）
 export function playClipDir(dir, kind){ if(!dir) return 0; const clip=(typeof dir==='object') ? dir : { dir }; const L=clipCache[clip.dir]; if(!L || !L.fr){ loadClip(clip.dir); return 0; } return playActionClip(kind||'retract', null, { clip }); }   // dir 可以是 {dir, from}（12-06 數不清：玩家擊破上棺接光束片第 53 格起的 R）
 export function playHurt(){ if(clipT || state.enemyHp<=0 || dodgeSpec() || !clipFor('hurt')) return; playActionClip('hurt'); }
 /* ══ 閃避／格擋（ver -2805，Ray 11-19 索菈娜：「閃避圖是玩家開槍時播放 打中時則是用刀防禦」
@@ -2684,6 +2685,8 @@ function runIdle(keep){ clearInterval(idleT); if(!idleEl || !idleFr) return; if(
 export function setIdleRate(r){ idleRate=r>0 ? r : 1; if(idleT && !clipT) runIdle(true); }
 function stopIdleLoop(){ farKill(); downFor=null; downNear=false; if(nearAnim){ try{ nearAnim.cancel(); }catch(_){} nearAnim=null; } clearInterval(idleT); idleT=0; clearTimeout(clipT); clipT=0; clipKind=null; dropActQ(); if(clipEl){ clipEl.remove(); clipEl=null; } idleFr=null; if(idleEl){ idleEl.remove(); idleEl=null; }
   const e=$('enemyImg'); if(e && e.style.visibility==='hidden' && !document.querySelector('#top .en-fall')) e.style.visibility=''; }
+/* 片子播完回待機（12-08）：片子若是播在 clipEl 上（開播時待機層還沒建好），回待機那一刻收掉它，並把藏著等的待機層亮出來 —— 不收的話 clipEl 停在最後一格＝靜態殘圖。 */
+function idleTakeover(){ if(clipEl && clipEl!==idleEl){ clipEl.remove(); clipEl=null; } if(idleEl && idleEl.dataset.waitClip){ delete idleEl.dataset.waitClip; idleEl.style.visibility=''; } }
 let idleTok=0;   // 12-05：startIdleLoop 連叫兩次時，兩個 loadClip 都會回來各生一張 .en-idle ⇒ 舊的那張沒人收、停在畫面上（守墓者・聖印失效 實測）。只認最後一次。
 function startIdleLoop(dir){
   stopIdleLoop();
@@ -2698,6 +2701,7 @@ function startIdleLoop(dir){
       const el=document.createElement('img'); el.className='en-idle'; el.alt='';
       el.style.left=r.left+'px'; el.style.top=r.top+'px'; el.style.width=r.width+'px'; el.style.height=r.height+'px';
       el.src=fr[0].src; eImg.after(el); idleEl=el; idleJ=j; idleFr=fr; eImg.style.visibility='hidden'; applyFar();
+      if(clipT && clipEl && clipEl!==el){ el.style.visibility='hidden'; el.dataset.waitClip='1'; }   // 12-08 Ray「變身以後靜態殘圖留在畫面」：片子先開了自己的 clipEl 在播（待機層那時還沒建好）⇒ 新待機層先藏著，片子播完由 idleTakeover 接手並收掉 clipEl
       if(!clipT) runIdle();   // 攻擊動畫正在演就等它演完再接（它收尾會叫 runIdle）
     }
   }).catch(()=>{});

@@ -2109,7 +2109,7 @@ function chaseActDue(n){
      `l3mark`（`chaseAfterAct` 記的）。成立就把牠**擺到腳下**再往下走一般的判定 ——
      這一格是 `rest`（安全點），所以要排在下面那道 `noWild`／`rest` 的門之前。
      打完 `chaseAfterAct` 照舊 `hits+1`，第二次走進來就不會再逼一場；結算由 `restActDue` 接手。 */
-  if(spec.mustAt && spec.mustAt===nodeId && c0 && c0.l3mark!=null && (c0.hits|0)<=(c0.l3mark|0) && !c0.mustDone){
+  if(spec.mustAt && spec.mustAt===nodeId && c0 && c0.l3mark!=null && !c0.mustDone){   // 12-08 Ray「第三層的骨穴必遇一次數不清」：不再看這一層有沒有被追上過
     c0.node=nodeId; c0.stun=0; c0.down=false; c0.mustDone=true; chaseSet(c0);
   }else if(n.noWild){
     /* `catchAll`（第三層）：不出怪的格子也追得上，**安全點（`rest`）除外**（ver -1715）。 */

@@ -3423,9 +3423,11 @@ function maybeMorph(){
      然後聖印失效就可以全部釋放掉了」）══ 先換卡（setEnemy 會放掉舊卡的動檔＝聖印失效全放）、立刻播變身片蓋住新卡待機，播完才開盤。
      ⚠ 變身片畫在新卡的畫布座標上（TO_CODE：最後一格對齊數不清待機）⇒ 一定要先換卡再播。 */
   if(m.clip){
-    enemy.setEnemy(m.to);
+    /* 12-08 Ray「變身以後靜態殘圖留在畫面」：先等變身片與新卡的待機都載好才換卡；換卡不演降臨（變身片本身就是登場）。 */
     const done=()=>{ if(state.over) return; morphSwapping=false; state.transitioning=false; state.killTime=0; loadBoard(0); updateBars(); };
-    Promise.resolve(enemy.warmClipDir(m.clip)).then(()=>{ if(state.over) return; const ms=enemy.playClipDir(m.clip, 'retract')||0; setTimeout(done, ms+80); });
+    Promise.all([enemy.warmClipDir(m.clip), enemy.warmCardIdle(m.to)]).catch(()=>{}).then(()=>{ if(state.over) return;
+      enemy.suppressRiseOnce(true); enemy.setEnemy(m.to);
+      if(!enemy.playActionClip('retract', done, { clip:{ dir:m.clip } })) done(); });   // 整支播完才開盤（回傳值只是打到那一格的時間）
     return true;
   }
   if(m.fx) enemy.playFx(m.fx);
@@ -4107,7 +4109,7 @@ export function startGame(){
      「上一場結束時記得歸零」是會漏的（漏了就換成一般戰鬥變單敵、還不能聖徒化）。
      開場一律先歸零、再看這一次有沒有指定，才是不會漏的寫法。 */
   state.scriptRun=!!pendingScript; state.scriptBattleId=pendingScript; pendingScript=null;
-  { const b=state.scriptBattleId && (GAME_CONFIG.battles||{})[state.scriptBattleId], bm=b && b.morph; if(bm && bm.clip) enemy.warmClipDir(bm.clip); }   // 這一場的變身片先載（鐵律 13：只由用到它的戰鬥載）
+  { const b=state.scriptBattleId && (GAME_CONFIG.battles||{})[state.scriptBattleId], bm=b && b.morph; if(bm && bm.clip){ enemy.warmClipDir(bm.clip); if(bm.to) enemy.warmCardIdle(bm.to); } }   // 這一場的變身片先載（鐵律 13：只由用到它的戰鬥載）
   state.hpLock = !!(((GAME_CONFIG.battles||{})[state.scriptBattleId]||{}).hpLock);   // 戰鬥卡 hpLock:1＝測試戰鎖血（12-08 Ray「車輪鎖血啊」：守墓者三態車輪戰）
   state.tutorialRun=false; state.tutorialStoryRun=false;   // 教學場旗標歸零（tutorial 擁有；開場統一歸零、maybeStart 啟動時設回）
   /* 副武器切換鈕（ver -410）：排隊中的切換不可以跨場留著。

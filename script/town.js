@@ -9831,8 +9831,11 @@ export const TOWNS = {
          · `catchAll:true` ＝這一層 `noWild` 的格子也追得上（**`rest` 的安全點仍然安全**）。
          · `mustAt:'bonepit'` ＝這一層**一次都沒被追上**就在骨坑必遭遇（打完照舊走骨坑的 `rest` 結算）。
          判定全在 `modules/town.js`（`chaseSpec`／`chaseActDue`／`chaseAfterAct`），這裡只有數字。 */
+      /* 12-08 Ray「變身以後到祭壇之前再遭遇都是用數不清型態出現」：聖印失效在底層梯廳那一場（tomb_low_solo）變成數不清，
+         而這一層的追擊從那一段演完才開始 ⇒ 這一層追上一律 `tomb_gk3`（gk_many）。數不清沒有倒地差分 ⇒ 不擺 seal_down。
+         「第三層的骨穴必遇一次數不清」⇒ `mustAt` 不再看之前有沒有被追上，第一次走進骨坑一定遭遇一次（modules/town.js chaseActDue）。 */
       l3: { afterFlag:'tomb_low_arrive', behind:'stair2', speed:1, onEncounter:0, stun:1,
-            catchAll:true, mustAt:'bonepit' },
+            catchAll:true, mustAt:'bonepit', battles:['tomb_gk3'], downArt:null },
     },
     /* ══⚠⚠ **遇敵率 50%**（ver -1614，Ray：「改成 50% 吧，遇敵率實在太低，
          我亂逛都能在三戰前走到柱廳」；-1596 曾是 33%、更早是全域的 0.25）══
@@ -10614,7 +10617,7 @@ export const TOWNS = {
           /* ⚠⚠ `cgBackAs:'gk_seal'` ＝**與開打之後同一個大小**（ver -1703，Ray：「墓主劇情中
              降臨時還是小尺寸的，調成跟戰鬥畫面一樣大」）—— 取代 `cgBackFit`／`cgBackScale:0.9`。 */
           { speaker:'NARRATION', text:'', hide:'*',
-            cgBack:'resources/enemy/mon_gravekeeper_seal.webp?v=a94669c5',
+            cgBack:'resources/enemy/mon_gravekeeper_seal_wide.webp',   // 12-08 Ray「劇情中的降臨都位移了」：卡的 fit 已換成新 IAR 寬畫布（1344×768）那一組，舊直式圖套上去整隻往上偏 ⇒ 改用同一張寬畫布（＝待機第 0 格），與開打之後同位同大
             cgBackRise:true, cgBackAs:'gk_seal', shake:true,   // ver -1881：降臨時畫面震動（Ray）
             se:'se_enemy_roardeer', auto:1800 },
           /* ⚠⚠ **只有這一拍推棺**（ver -1622，Ray 指定）：`kerbRise:true`。
