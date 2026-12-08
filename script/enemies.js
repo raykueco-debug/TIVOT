@@ -2940,6 +2940,7 @@ export const ENEMIES = {
          **那支還沒進 `ASSETS`／`tuning.fileGain`** ⇒ 這一版沿用既有的
          `se_enemy_roardeer`（四張龍卡都指它）。要換那一支得先登記，不然是靜靜不播。 */
     gk_seal: {
+      formPurge:1,   // 12-08 Ray「手機越跑越慢」「三態只要其中一態出了 前一態就全清掉」：這張卡上場 ⇒ 快取裡別張卡的動畫格全放（enemy.purgeOtherForms）
       name:'守墓者',
       castShadow:{ floor:0.6 },   // 12-06 Ray「影子不要打到牆上 影子只能在地上」：**退路**——背景有 `_floor.webp` 地面遮罩時改走遮罩（enemy.applyFloorClip），這一格不用；沒有遮罩才以 #top 高 60% 以上（牆）不畫
       story:1, counterStagger:1, boss:0,
@@ -3001,6 +3002,7 @@ export const ENEMIES = {
        刻意逐張寫完整，不用 `Object.assign` 展開：這一族的卡是**資料**，
        攤開來才看得出「哪一格被改過」（同既有 26 張怪的寫法）。 */
     gk_offset: {
+      formPurge:1,   // 12-08 Ray「手機越跑越慢」「三態只要其中一態出了 前一態就全清掉」：這張卡上場 ⇒ 快取裡別張卡的動畫格全放（enemy.purgeOtherForms）
       name:'守墓者',
       story:1, counterStagger:1, boss:0,
       Ganymede:0,
@@ -3045,6 +3047,7 @@ export const ENEMIES = {
       loot:[],
     },
     gk_many: {
+      formPurge:1,   // 12-08 Ray「手機越跑越慢」「三態只要其中一態出了 前一態就全清掉」：這張卡上場 ⇒ 快取裡別張卡的動畫格全放（enemy.purgeOtherForms）
       name:'守墓者',
       story:1, counterStagger:1, boss:0,
       Ganymede:0,
@@ -3095,6 +3098,7 @@ export const ENEMIES = {
        ⚠ 「哪一張當決戰」是**美術交接裡填的判斷，不是 Ray 指定的**
          （`_tomb_mon_spec.md` §九寫著「要換一張跟 Ray 確認一句就好」）。 */
     gk_crypt: {
+      formPurge:1,   // 12-08 Ray「手機越跑越慢」「三態只要其中一態出了 前一態就全清掉」：這張卡上場 ⇒ 快取裡別張卡的動畫格全放（enemy.purgeOtherForms）
       name:'守墓者',
       story:1, counterStagger:1, boss:0,
       Ganymede:0,

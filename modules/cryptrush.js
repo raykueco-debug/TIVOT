@@ -258,12 +258,16 @@ function smoke(w){
   setTimeout(()=>box.remove(), 1900);
 }
 
+/* 影片元素整個放掉（12-08 效能：手機越跑越慢）：只 remove 不清 src 的話解碼器要等 GC 才還。 */
+function killVideo(v){ if(!v) return; try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(_){} }
+/* 換態（守墓者三態，12-08 Ray「三態只要其中一態出了 前一態就全清掉」）：祭壇以外的態上場 ⇒ 預熱的片子也放掉。 */
+export function purge(){ abort(); killVideo(warmEl); warmEl=null; warmedSrc=''; }
 /* 戰鬥中途結束（勝負／退出）：不演，直接收。 */
 export function abort(){
   cancelAnimationFrame(rafId);
   if(holdTimer){ clearTimeout(holdTimer); holdTimer = 0; }
   cracking = false; crackGeo = null;
-  if(video){ try{ video.pause(); }catch(_){} }
+  killVideo(video);
   if(wrap) wrap.remove();
   wrap = null; video = null; keyCv = null;
   { const t=document.getElementById('top'); if(t) t.classList.remove('crypt-hide'); }
@@ -340,7 +344,7 @@ function shatter(w, v, geo){
     if(geo && geo.cv) g.drawImage(geo.cv, 0, 0, W, H);
     url = cv.toDataURL('image/jpeg', 0.85);
   }catch(_){}
-  w.remove();
+  w.remove(); killVideo(v);   // 停格已拍成圖：片子當場放掉（12-08）
   if(!url) return;
   playPath(BREAK_SE);
   if(!geo || geo.W!==W || geo.H!==H) geo = crackGrid(W, H);

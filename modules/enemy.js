@@ -1638,6 +1638,16 @@ function dropCardClips(prev, en){ if(!prev || prev===en || prev.group) return;
   for(const d of [...actionClipDirs(prev), ...dodgeDirs(prev), ...idleDirsOf(prev)]){ if(keep.has(d)) continue; const c=clipCache[d]; if(!c) continue;
     for(const u of (c.blobs||[])){ URL.revokeObjectURL(u); const i=frameBlobs.indexOf(u); if(i>=0) frameBlobs.splice(i,1); }
     delete clipCache[d]; } }
+/* ══ 守墓者三態換態全清（12-08 Ray：「在手機上越跑效能越差」「進入祭壇就全清 三態只要其中一態出了 前一態就全清掉」）══
+   dropCardClips 只放「上一張」；這一支放**快取裡所有這張卡用不到的**（車輪戰／劇情連著三態，前兩態都還掛著），
+   連群戰逐人片與戰前預載的參照一起。卡上 formPurge:1。 */
+function purgeOtherForms(en){
+  const keep=new Set([...actionClipDirs(en), ...dodgeDirs(en), ...idleDirsOf(en)]);
+  for(const d of Object.keys(clipCache)){ if(keep.has(d)) continue; const c=clipCache[d];
+    for(const u of ((c && c.blobs)||[])){ URL.revokeObjectURL(u); const i=frameBlobs.indexOf(u); if(i>=0) frameBlobs.splice(i,1); }
+    delete clipCache[d]; }
+  memberClips.clear(); memberHeld.clear(); warmImgs=[];
+}
 /* 這隻怪有沒有 M（點錯）動作：點錯播的是延時那一支（ENEMY_DELAY），有它就算有 M（ver -2523）。 */
 /* ══ 只有一支攻擊動畫的怪：延時／點錯一律照攻擊的受擊特效與音效（ver -2678，Ray：「蠕蟲全攻擊受擊跟音效都一樣」「都要一樣」「只有單一攻擊動畫的怪一體適用」）══
    單隻：有 ENEMY_ATK、沒有延時片（點錯沒有自己的片時借的也是延時片）⇒ combat 的 fxKind 把 delay／wrong 讀成 assault（判定只有這一支）。
@@ -5306,6 +5316,7 @@ export function setEnemy(key, opts){
   if(!en) return;
   state.adSwap = !!en.adSwap && Math.random()<0.5;   // 12-06 Ray「守墓者聖印失效狀態有兩種模式 A跟D會互換」「以上兩個開場決定」：開場擲一次（M 翻面在 combat）
   if(!en.group) dropCardClips(curCard(), en);   // 換卡放掉上一張卡的動檔（12-04 效能副理）
+  if(en.formPurge) purgeOtherForms(en);          // 守墓者三態：一態上場，前面所有態的動檔全放（12-08）
   clearFeathers(true);                          // 羽蛇的封窗羽毛不帶到下一隻（ver -2792）
   diveFor=null;                                 // 擊敗演出 deathFx:'dive' 的冪等鎖：每開一場／換一隻就放（ver -3066；同一隻怪重打要再演）
   if(en && en.featherBlock) loadFeathers(en);

@@ -436,7 +436,7 @@ function boardGridFor(idx){
   return { grid, cols };
 }
 export function loadBoard(idx){
-  { const _cr=cryptCfg(); if(_cr) crypt.warm(_cr); }   // 墓穴突襲的片子先抓（冪等）
+  { const _cr=cryptCfg(); if(_cr) crypt.warm(_cr); else if(((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).formPurge) crypt.purge(); }   // 墓穴突襲的片子先抓（冪等）；守墓者換到別態 ⇒ 祭壇的片子放掉（12-08）
   state.boardIndex=idx;
   const g=boardGridFor(idx); state.N=g.grid; state.cols=g.cols;
   { const si=boardSeqIdx(idx);
