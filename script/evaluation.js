@@ -119,6 +119,9 @@ export const BY_BATTLE = {
      不印等第（戰鬥卡的 `evalNoGrade`）。 */
   dm_kingsbarrow: (()=>{ const L={ text:'……', expr:'lookaway' };
                         return { S:L, A:L, B:L, C:L, D:L, E:L }; })(),
+  /* 古墓・祭壇終戰（12-08 Ray「祭壇打完也要結算 蕾娜的結算台詞跟立繪就是下一拍的『趁現在!』改成『倒下了! 趁現在!』」）：不論 RANK 同一句。 */
+  tomb_low_final: (()=>{ const L={ text:'倒下了！趁現在！', expr:'command' };
+                         return { S:L, A:L, B:L, C:L, D:L, E:L }; })(),
   lk_nemo: (()=>{ const L={ text:'那制服……是第四騎士團的人……？', expr:'shockopen' };
                   return { S:L, A:L, B:L, C:L, D:L, E:L }; })(),
   /* ══ 夏爾村・村戰收尾（sv_wild＝sessionEnd，整段圍城在這裡結算）（ver -838（-893 前用詞），Ray 交稿）══

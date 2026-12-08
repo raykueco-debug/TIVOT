@@ -2453,7 +2453,7 @@ export const GAME_CONFIG = {
     tomb_low_ni: { enemy:'gk_many',   // 12-04 由 gk_offset 改成 gk_seal；12-08 Ray 改成數不清（聖印失效變身之後就不再出場）
       session:'tomb_wild',
       partner:'anya', niStart:true, noSaint:true, noPartner:true,
-      fullHp:true, niBonusSec:5 },
+      fullHp:true, niBonusSec:5, allStars:'anya' },   // 12-08 Ray「只限該場安雅是九星全開的狀態」
     /* ③ 祭壇終戰 —— **最終型態**（稿：「怪名從守墓者換成『伊甸古墓』」「夥伴限安雅」）。
        ⚠⚠ `enemyName` 是**戰鬥卡**的覆寫（實作在 `enemy.setEnemy`）：那一場用的就是
          `gk_crypt`，而「牠其實是古墓本身」是**這一場的揭露**、不是那隻怪的屬性 ——
@@ -2464,7 +2464,7 @@ export const GAME_CONFIG = {
        這一場強配安雅，而右滑的唯一入口 `saint.activateSaint` **第一行**就擋 `noSaint`，
        擋在「搭檔是安雅 → 惡夢化」那個分流之前 ⇒ 寫了 `noSaint` 就等於**連 NI 一起禁**。
        ⚠ 諾薇兒已熔斷出局、夥伴強配安雅，這一場本來就不可能聖徒化，這一格是多寫的。 */
-    tomb_low_final: { enemy:'gk_crypt', session:'tomb_wild',
+    tomb_low_final: { enemy:'gk_crypt', session:'tomb_wild', sessionEnd:true,   // 12-08 Ray「祭壇打完也要結算」（評價台詞在 evaluation.js 的 BY_BATTLE）
       partner:'anya', partners:['anya','sorana'], enemyName:i18nT('伊甸古墓') },   // 12-07 Ray「這一場只有安雅＋索拉娜」：墓穴突襲帶走一位就換另一位（combat.cryptTakePartner），開場仍派安雅
     /* ══⚠⚠ 貝利薩爾・祭壇的那一場（ver -1353，Ray 的稿：「進入戰鬥，雖是 boss
        但只是**略弱的中 boss 水準**」）══
@@ -6287,7 +6287,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_flap_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:48, type:'rubble', se:'se_rockimpact' }] },   // M＝大力振翅（81 格），下拍到底噴瓦礫（ver -2525）
 };
 export const ENEMY_DELAY = {
-  mon_gravekeeper_crypt_wide: { dir:'resources/enemy/anim/mon_gravekeeper_crypt_wide_delay_v1/', hit:21, stepSe:{ se:['se_crypt_shroudheavy_1','se_crypt_shroudheavy_2','se_crypt_shroudheavy_3','se_crypt_shroudheavy_4'], at:[7,18] }, fx:[{frame:10,type:'groundDust',n:8,ms:900,size:0.8,rise:0.6},{frame:22,type:'groundDust',n:10,ms:1000,size:0.8,rise:0.6},{frame:21,type:'shroudBind',taps:10,se:['se_crypt_shroudbind_1','se_crypt_shroudbind_2','se_crypt_shroudbind_3','se_crypt_shroudbind_4']}] },   /* 守墓者墓穴突襲型 D＝翅膀射出裹屍布（12-07 Ray 剪的 gk_crypt_shroud_fire_loopR_v1_cut 54 格：射出兩輪＋Kling 前跳滑步 R）。「擊中特效跟裹屍寡婦一樣 但是是好幾條把數字盤全覆蓋 要點10下才散開 子彈打在布上要有相應特效」⇒（12-07 Ray「不要跑射出特效 射出已經用動畫做了」）第 8～18 格噴布、20～28 格後撤，地上揚起少量煙塵（12-07 Ray 先要刮地火花、後改「火花拿掉改煙塵吧 不用太多」）；第 21 格打到＋綑盤（shroudBind：10 條布交叉綁滿、吃點擊、每點一下彈孔＋布屑，10 下散開） */
+  mon_gravekeeper_crypt_wide: { dir:'resources/enemy/anim/mon_gravekeeper_crypt_wide_delay_v1/', hit:21, stepSe:{ se:['se_crypt_shroudheavy_1','se_crypt_shroudheavy_2','se_crypt_shroudheavy_3','se_crypt_shroudheavy_4'], at:[7,18] }, fx:[{frame:10,type:'groundDust',n:8,ms:900,size:0.8,rise:0.6},{frame:22,type:'groundDust',n:10,ms:1000,size:0.8,rise:0.6},{frame:21,type:'shroudBind',taps:5,se:['se_crypt_shroudbind_1','se_crypt_shroudbind_2','se_crypt_shroudbind_3','se_crypt_shroudbind_4']}] },   /* 守墓者墓穴突襲型 D＝翅膀射出裹屍布（12-07 Ray 剪的 gk_crypt_shroud_fire_loopR_v1_cut 54 格：射出兩輪＋Kling 前跳滑步 R）。「擊中特效跟裹屍寡婦一樣 但是是好幾條把數字盤全覆蓋 要點10下才散開 子彈打在布上要有相應特效」⇒（12-07 Ray「不要跑射出特效 射出已經用動畫做了」）第 8～18 格噴布、20～28 格後撤，地上揚起少量煙塵（12-07 Ray 先要刮地火花、後改「火花拿掉改煙塵吧 不用太多」）；第 21 格打到＋綑盤（shroudBind：10 條布交叉綁滿、吃點擊、每點一下彈孔＋布屑，10 下散開） */
   /* 守墓者・聖印失效 D（12-06 Ray：「向上噴棺不好畫 讓海螺給他振翅往上衝出畫面」「gk_seal_Dfly_hailuo_v1_cut 交件 48格開始揚塵」）：
      海螺 124 格 Ray 剪 27 格；第 13 格（原片第 48 格）起揚塵；第 20 格龍已出畫面＝打到（敵窗石棺從上方砸下）。 */
   mon_gravekeeper_many: { dir:'resources/enemy/anim/mon_gravekeeper_many_claw_v1/', hit:14, stepSe:{ se:'se_rockimpact', at:[14] }, fx:[{frame:14,type:'shake',level:'heavy'},{frame:14,type:'groundDust',n:18,ms:650,size:0.5,rise:0.4,spread:0.6},{frame:16,type:'groundDust',n:10,ms:550,size:0.45,rise:0.3,spread:0.5}] },   // 數不清 D（12-06 Ray「上棺下棺都用這個」）：同 A 那支舉爪擊地；D＝上棺（卡上 coffinVeil.on）

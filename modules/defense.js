@@ -96,7 +96,7 @@ export function scheduleOpeningAssault(){
   scheduleAssault(lo + Math.random()*Math.max(0, hi-lo));
 }
 
-export function scheduleAssault(firstDelayMs){
+export function scheduleAssault(firstDelayMs, spanMs){
   clearTimeout(state.assaultTimer);
   /* ⚠ 計時挑戰：靶子**不攻擊**（ver -396）—— 連排程都不要開，不然紅點與蓄力槽
      還是會演一遍（`enemyAttack` 只擋得住扣血，擋不住畫面）。
@@ -104,8 +104,10 @@ export function scheduleAssault(firstDelayMs){
        一次攻擊，被擊中的話時間加3秒」）＝照常排程，被打中的帳走 enemyAttack
        的加秒分支（hitPenaltySec）。 */
   if(state.timeAttack && !state.timeAttack.assaultOn) return;
+  /* `spanMs`（12-08 卡上 everyFromLast）＝這一波從第一顆到最後一顆要多久：頻率改從**最後一顆**起算
+     （Ray：「前波最後一個跟後波第一個最少隔三秒最多四秒」）。只有剛發完一波、立刻排下一波的那一處會給。 */
   const delay = (firstDelayMs!=null) ? firstDelayMs
-                                     : state.ASSAULT_MIN+Math.random()*(state.ASSAULT_MAX-state.ASSAULT_MIN);
+                                     : state.ASSAULT_MIN+Math.random()*(state.ASSAULT_MAX-state.ASSAULT_MIN) + (spanMs||0);
   state.assaultTimer=setTimeout(()=>{
     // overkill/演出/轉場期間不生成；聖徒化期間照常出攻擊點
     if(state.over||state.enemyHp<=0||state.cutinPlaying||state.transitioning){ scheduleAssault(200); return; }
@@ -138,6 +140,8 @@ export function scheduleAssault(firstDelayMs){
        沒寫＝照常規頻率（ASSAULT_MIN~MAX）。⚠ 不疊圈仍在排程層擋著：場上有圈就重排，
        所以 CD 是「最快多久一波」，不是保證。 */
     if(belowHp && ua.cdMs!=null) scheduleAssault(ua.cdMs);
+    else if(!belowHp && ((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).everyFromLast)
+      scheduleAssault(null, Math.max(0,(state.ASSAULT_SHOTS||1)-1)*(state.ASSAULT_GAP_MS||0));
     else scheduleAssault();     // 立即排下一個 → 錯開生成、可累積多個
   }, delay);
 }
@@ -303,12 +307,13 @@ export function releaseAssault(th){
      A 先到 ⇒ D 倒數當下歸零重算（這裡）；D 先到 ⇒ 攻擊圈全清（combat.enemyAttack 的 delay 分支）。
      只對有動作動畫的怪（同 -2496 的範圍）。取代同日早先的「A 跟 D 分開、A 不動 D」。 */
   if(hasClips && api.resetIntervalDeadline) api.resetIntervalDeadline();
-  const aStart=()=>{ if(state.over) return; if(hasClips) clearThreat(); };
+  /* ⚠⚠ 12-08 Ray「攻擊圈只要命中就會被清空 此為全域規則」：清圈不再限有動作動畫的怪（取代 -2455 的 resetRingsOnAssault 卡上開關，那一格留著無害） */
+  const aStart=()=>{ if(state.over) return; clearThreat(); };
   const wait = api.onAssaultLand ? (api.onAssaultLand(hitNow, aStart)||0) : (aStart(), 0);   // 12-03 ADM 排隊：wait>0 ＝ enemy 已經在真的打到那一刻排好 hitNow
   /* 卡上 resetRingsOnAssault（ver -2455，樹寄生石龍；Ray：「只要發動一次攻擊就重置攻擊圈」）：
      一發攻擊落下 ⇒ 其餘亮著的圈與這一波還沒出的全部作廢，攻擊演出跑完才重新開始算下一次攻擊（holdAssaultFor 那一套） */
   /* 12-03 通用規則（Ray：「兩 A 不會重疊 1A 發動就會清圈 清 D」）：有動作動畫的怪，A 一發動 ⇒ 其餘的圈全清、這一波還沒出的作廢、演完才重新排下一發（同 resetRingsOnAssault 那一套）；D 倒數在上面已經歸零重算（A、D 互相取消） */
-  if(((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).resetRingsOnAssault || hasClips) holdAssaultFor(wait+600);
+  holdAssaultFor(wait+600);   // 全域（12-08）：命中 ⇒ 其餘亮著的圈與這一波還沒出的全部作廢，攻擊演完才重新排下一波
   if(wait>0) return;
   landAssault(th);
 }

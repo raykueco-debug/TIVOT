@@ -2196,13 +2196,13 @@ export function bindBoardShroud(fx){
   grid.appendChild(wrap);
   const W=gr.width, H=gr.height, a0=(Math.random()<0.5?-1:1)*(18+Math.random()*14), strips=[], binds=[];
   [a0, -a0*0.85].forEach((ang,set)=>{   // 兩組交叉，每組 5 條平行布，間距算到蓋滿整盤
-    const r=Math.abs(ang)*Math.PI/180, D=W*Math.sin(r)+H*Math.cos(r), n=5, gap=D/n, T=gap*1.8, L=Math.hypot(W,H)*1.3;
+    const r=Math.abs(ang)*Math.PI/180, D=W*Math.sin(r)+H*Math.cos(r), n=4, gap=D/n, T=gap*1.8, L=Math.hypot(W,H)*1.3;
     for(let i=0;i<n;i++){
       const off=(i+0.5-n/2)*gap, nx=-Math.sin(ang*Math.PI/180), ny=Math.cos(ang*Math.PI/180);
       const cx=W/2+nx*off+(Math.random()-0.5)*gap*0.15, cy=H/2+ny*off+(Math.random()-0.5)*gap*0.15, a=ang+(Math.random()-0.5)*6;
       const key='vfx_bind_'+String(Math.floor(Math.random()*BIND_N)).padStart(2,'0'), src=asset(key) || asset('vfx_shroud_strip');
       const b=document.createElement('div'); b.className='shroud-strip';
-      b.style.cssText=`position:absolute;left:${cx-L/2}px;top:${cy-T/2}px;width:${L}px;height:${T}px;background:url("${src}") no-repeat 0 0/100% 100%;transform:rotate(${a}deg);filter:drop-shadow(0 4px 5px rgba(0,0,0,.55));`;
+      b.style.cssText=`position:absolute;left:${cx-L/2}px;top:${cy-T/2}px;width:${L}px;height:${T}px;background:url("${src}") no-repeat 0 0/100% 100%;transform:rotate(${a}deg);`;   /* 12-08 Ray「布的負載有點高」：拿掉 drop-shadow —— 斜放的長條每一格動畫都要重算整條的濾鏡 */
       wrap.appendChild(b); strips.push(b);
       /* 12-07 Ray「布只有飄的感覺 沒有綁起來的感覺」：① 從上方（敵人那一側）甩下來壓到盤上 ② 壓上去那一刻被勒緊——
          布變細、拉直（scaleY 收、scaleX 撐），再回到原寬；大小終點＝原本那一條（不再有尺寸對不上的跳）。 */
@@ -2240,13 +2240,13 @@ function shotOnCloth(wrap, x, y, strips){
   try{ hole.animate([{transform:'scale(.2)'},{transform:'scale(1.15)',offset:.5},{transform:'scale(1)'}],{duration:120}); }catch(_){}
   const fl=document.createElement('div'); fl.style.cssText=`position:absolute;left:${x-24}px;top:${y-24}px;width:48px;height:48px;border-radius:50%;pointer-events:none;z-index:3;background:radial-gradient(circle,rgba(255,240,200,.95),rgba(255,200,120,.4) 40%,rgba(255,200,120,0) 70%);`;
   wrap.appendChild(fl); try{ fl.animate([{opacity:1,transform:'scale(.4)'},{opacity:0,transform:'scale(1.3)'}],{duration:110,fill:'forwards'}).onfinish=()=>fl.remove(); }catch(_){ fl.remove(); }
-  for(let k=0;k<9;k++){   // 布屑：細長的亞麻色碎片，邊轉邊往外噴、往下掉
+  for(let k=0;k<5;k++){   // 布屑：細長的亞麻色碎片（12-08 減負載 9→5），邊轉邊往外噴、往下掉
     const p=document.createElement('div'), w=2+Math.random()*3, h=6+Math.random()*12, a=Math.random()*Math.PI*2, d=26+Math.random()*46;
     p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${Math.random()<0.7?'#d8cbb0':'#9c8768'};pointer-events:none;z-index:3;border-radius:1px;`;
     wrap.appendChild(p);
     try{ p.animate([{transform:`translate(-50%,-50%) rotate(0deg)`,opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+30}px) rotate(${(Math.random()-0.5)*540}deg)`,opacity:0}],{duration:360+Math.random()*220,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'}).onfinish=()=>p.remove(); }catch(_){ p.remove(); }
   }
-  for(const b of strips){ try{ b.animate([{translate:'0 0'},{translate:`${(Math.random()-0.5)*6}px ${(Math.random()-0.5)*6}px`},{translate:'0 0'}],{duration:120,composite:'add'}); }catch(_){} }
+  try{ wrap.animate([{translate:'0 0'},{translate:`${(Math.random()-0.5)*5}px ${(Math.random()-0.5)*5}px`},{translate:'0 0'}],{duration:120}); }catch(_){}   // 12-08 減負載：整片一起震，不再逐條各跑一支動畫
 }
 /* 第 10 槍：布被風掀起、一條條飄開（12-07 Ray「布散開的效果不好」「要飄開」）：CSS 3D（perspective＋rotateX 翻飛）——
    只動 transform／opacity，交給 GPU 合成，十條布跟原本的 2D 動畫一樣便宜（真 3D 布料模擬要多一張 WebGL 畫布＋每幀算頂點，反而貴）。
@@ -2271,11 +2271,11 @@ function tearBind(wrap, strips){
                    {duration:D,delay,easing:'cubic-bezier(.25,.6,.4,1)',fill:'forwards'}); }catch(_){}
     last=Math.max(last, delay+D);
   });
-  for(let k=0;k<3;k++) shredBurst(wrap, W*(0.3+Math.random()*0.4), H*(0.3+Math.random()*0.4));
+  for(let k=0;k<2;k++) shredBurst(wrap, W*(0.3+Math.random()*0.4), H*(0.3+Math.random()*0.4));
   setTimeout(()=>wrap.remove(), last+80);
 }
 function shredBurst(wrap, x, y){
-  for(let k=0;k<6;k++){ const p=document.createElement('div'), w=2+Math.random()*3, h=8+Math.random()*14, a=Math.random()*Math.PI*2, d=30+Math.random()*60;
+  for(let k=0;k<5;k++){ const p=document.createElement('div'), w=2+Math.random()*3, h=8+Math.random()*14, a=Math.random()*Math.PI*2, d=30+Math.random()*60;
     p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${Math.random()<0.7?'#d8cbb0':'#9c8768'};pointer-events:none;z-index:3;border-radius:1px;`;
     wrap.appendChild(p);
     try{ p.animate([{transform:'translate(-50%,-50%) rotate(0deg)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+50}px) rotate(${(Math.random()-0.5)*540}deg)`,opacity:0}],{duration:420+Math.random()*200,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'}).onfinish=()=>p.remove(); }catch(_){ p.remove(); } }
@@ -3925,7 +3925,7 @@ let riseT = 0;
    ⚠ release 沒來的保險：hold 起 10 秒自動放行（圖照樣出，只是降臨晚了）。 */
 let riseHeld=false, risePending=null, riseHoldT=0;
 export function holdRise(){
-  riseHeld=true; risePending=null;
+  riseHeld=true; risePending=null; gateWait=[];
   /* 押住那一刻把場上的圖清空（ver -875 實測：門開瞬間殘著開機預設的舊敵圖）——
      「開門瞬間不存在」是這一整套的目的，殘影等於沒押。 */
   const eImg=$('enemyImg');
@@ -3937,7 +3937,12 @@ export function holdRise(){
 export function releaseRise(){
   riseHeld=false; clearTimeout(riseHoldT); riseHoldT=0;
   if(risePending){ const f=risePending; risePending=null; f(); }
+  if(gateWait.length){ const q=gateWait; gateWait=[]; q.forEach(f=>{ try{ f(); }catch(_){} }); }
 }
+/* 等門全開才做（12-08 Ray「第二場數不清安雅劇情 NI 介入時沒跑 CI」：niStart 在 startGame 當下就發動，
+   那時門還蓋著、#app 還藏在劇情層底下 ⇒ CI 演完了沒人看得到）。沒被押住＝當場做。 */
+let gateWait=[];
+export function afterGateOpen(fn){ if(riseHeld) gateWait.push(fn); else fn(); }
 /* ══ 接地陰影（ver -1702，Ray：「怪跟背景間加入適當陰影，所有怪都要」）══
    量腳、換算、擺位全在 `groundShadow.place`；這裡只決定**這一隻要不要**：
    · 飛在天上的（`aerial`）與船（`ship`）沒有地面可以投影 ⇒ 不畫

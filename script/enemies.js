@@ -3053,9 +3053,9 @@ export const ENEMIES = {
       Ganymede:0,
       weaponMod:{ '重機槍':[0,0.3], '霰彈槍':[0.3,0], '萊福槍':[1,0] },
       openAssault:[1,2],
-      ult:{ on:1, hp:50, count:4, atk:25, gap:1, cd:4 },
-      assaultEvery:[3,5],   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
-      assault:{ count:1, gap:0.35 },
+      ult:{ on:0, hp:50, count:4, atk:25, gap:1, cd:4 },   // 12-08 Ray「數不清的攻擊圈固定一次出三個」⇒ 半血門檻波關掉（不然半血以下變一波四顆）
+      assaultEvery:[3,4], everyFromLast:1,   // 12-08 Ray「前波最後一個跟後波第一個最少隔三秒最多四秒」：everyFromLast＝從這一波最後一顆起算（A 落下清圈重排那條路本來就沒有波在跑）
+      assault:{ count:3, gap:0.35 },   // 12-08 Ray：一次三個
       kind:'multi',
       /* ⚠⚠⚠ **每一次守墓者戰都要有降臨特效**（ver -1615，Ray 指定）。
          `kind:'multi'` 本來兩張表都不進（不降臨也不淨化）—— 這一格只把**降臨**

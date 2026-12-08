@@ -11203,13 +11203,13 @@ export const TOWNS = {
           /* 最終型態：怪名顯示成「伊甸古墓」、夥伴限安雅（都在戰鬥卡上，見 config）。 */
           { battle:'tomb_low_final' },
           /* 打完了、牠倒在祭壇前 ⇒ 中景掛倒地差分（ver -1704，Ray：「蕾娜趁現在！那一拍背景加入墓主 down」）。 */
-          Object.assign(ren('command','趁現在！'), { cgBackDown:'gk_seal' }),
-          any('steady','好！'),
+          /* 12-08 Ray：「趁現在！」移到結算頁（蕾娜的評價台詞改成「倒下了！趁現在！」，見 evaluation.js 的 BY_BATTLE）；
+             「回劇情播放器以後直接播安雅感應」⇒ 安雅「好！」那一拍拿掉，倒地差分掛到感應那一拍。 */
           /* ══ 感應動畫 ══ 走既有的 `fx:'sense'`（安雅啟動木雅克祭壇那一拍同一支，鐵律 8）。
              ⚠ `auto:4400` 是**讀**心跳音的拍子表算出來的（`story.js` 的 `SENSE_BEATS`）——
                不要在這裡另外湊一組整數；第四拍白光蓋滿畫面正好落在 4.4 秒。
              ⚠ 清場**不寫在這裡**：`senseFx()` 自己會把台上清空（`senseClearCast`）。 */
-          { speaker:'ANYA', text:'', portrait:{ char:'ANYA', show:false },
+          { speaker:'ANYA', text:'', portrait:{ char:'ANYA', show:false }, cgBackDown:'gk_seal',
             fx:'sense', auto:4400 },
           /* ══ 遺蹟啟動 ══ 在**全白之下**換圖（同木雅克那一段：換圖要落在白的中間，
              不然玩家會看到背景先跳一格再變白）。

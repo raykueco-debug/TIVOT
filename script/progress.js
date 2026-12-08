@@ -436,7 +436,12 @@ export function girlStarsAll(){
   wr(K.girlStars, JSON.stringify(out));
   return out;
 }
+/* 這一場戰鬥某一位九星全開（12-08 Ray「第二場數不清安雅…只限該場安雅是九星全開的狀態」）：戰鬥卡 `allStars:'<誰>'`，
+   combat 開場設、stopAll 清 —— 不寫進存檔，打完就回到她自己點亮的那幾顆。 */
+let battleAllStars=null;
+export function setBattleAllStars(who){ battleAllStars = who || null; }
 export function girlStarOn(who, i){
+  if(battleAllStars && who===battleAllStars) return true;
   if(isGirl(who) && (girlCfg().freeStars||[]).includes(+i)) return true;   // ver -1776：出場就亮（不花紀錄）
   return !!((girlStarsAll()[who]||{})[i]);
 }

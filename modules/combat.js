@@ -3043,7 +3043,7 @@ function cryptTakenFx(who){
              { duration:1200, easing:'cubic-bezier(.3,.1,.4,1)', fill:'forwards' });
   setTimeout(()=>el.remove(), 1300);
 }
-function stopAll(){ owedMiss=null;
+function stopAll(){ owedMiss=null; prog.setBattleAllStars(null);
   coffin.clearAll();
   crypt.abort(); crPrevBoard=null; clearTimeout(enemyAttack._crT);
   document.body.classList.remove('timeattack');   // 棄權鈕：所有結束路徑的匯流點（ver -730）
@@ -4236,6 +4236,7 @@ export function startGame(){
     state.counterGapMs = sb.counterGapMs || null;// 這一場的機槍連射間隔（ver -476，船艦戰）
   }
   stopAll();
+  prog.setBattleAllStars(((GAME_CONFIG.battles||{})[state.scriptBattleId]||{}).allStars || null);   // 戰鬥卡 allStars：這一場那一位九星全開（12-08；stopAll 會清，所以設在它之後）
   enemy.restoreSkyBattle();   // 空戰的視差背景（ver -2444）：setEnemy 在 stopAll 之前就建好了，stopAll 會把它收掉 ⇒ 照這一隻的卡重鋪一次
   enemy.restoreAirMotion();   // 接舷漂移／飄浮（ver -2532）：同上，stopAll 收掉了 ⇒ 重起
   enemy.resumeBattleBgVideo();   // 戰鬥動態背景（ver -2729）：同上，stopAll 收掉了 ⇒ 照這一場的背景重放
@@ -4340,7 +4341,7 @@ export function startGame(){
        劇情層目前**沒有**播 CI 的拍子（`line.cutin` 不存在），為了早 0.8 秒而在
        story 那邊長出第二套 cut-in，就是鐵律 8 要擋的那件事。真的要照稿上的順序，
        要做的是**給劇情層一個 CI 拍**，不是在這裡複製一份。 */
-  if(sb && sb.niStart) saint.activateNightmare();
+  if(sb && sb.niStart){ const sid=state.scriptBattleId; enemy.afterGateOpen(()=>{ if(!state.over && state.scriptBattleId===sid) saint.activateNightmare(); }); }   // 門全開才發動（12-08：CI 才看得到）
   if(state.scriptRun){ updateBars(); return; }   // 劇情插入戰不進教學
   tutorial.maybeStart();   // 首次出陣 → 進教學（穿插式；看過/跳過後恆 no-op）
   if(state.tutorialActive && GAME_CONFIG.tutorial){

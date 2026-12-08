@@ -2168,7 +2168,8 @@ function chaseActDue(n){
      才會停 `stun`。**白名單而不是排除法**（鐵律 13 與 -1446 龍那一課：
      排除法漏寫會亂動，白名單漏寫只是少動一次）。 */
   eatMustWild();
-  return { __chase:true, lines:[ { battle:id } ] };
+  /* 12-08 Ray「骨坑打完必結算」：在安全點（`rest`）被追上 ⇒ 打完直接接結算（安全點的結算 restActDue 只在沒有追兵戰時才輪得到）。 */
+  return { __chase:true, lines: n.rest ? [ { battle:id }, { settle:true } ] : [ { battle:id } ] };
 }
 /* ══ 段落演完（`enter()` 的收尾）══ 三件事，順序不可換：
      ① 這一趟打過幾場（`startFights` 的門檻）
