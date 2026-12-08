@@ -267,6 +267,21 @@ function endCoop(){
   }
 }
 export function coopActive(){ return !!state.coopMode; }
+/* 夥伴被帶走（墓穴突襲，12-08 Ray「夥伴被帶走仍會播 OBE」）：她的 NI／共鬥當場收掉，**不演**熔斷／飛刀耗盡（人已經不在了）。
+   盤面照各自的收尾換回（NI 走 finishNightmare、共鬥只關窗），血量不動。回 true＝有收掉東西。 */
+export function abortForPartnerLoss(){
+  if(state.niMode){
+    exitNightmare(); clearInterval(state.niTimer); state.niTimer=null;
+    clearSaintReactTimer(); setReturnSwipe(false); restoreAssaultRate();
+    finishNightmare(null); return true;
+  }
+  if(state.coopMode){
+    clearInterval(coopTimer); coopTimer=null; exitCoop(); state.coopUntil=0;
+    if(api.setEnergy) api.setEnergy(0); if(api.coopImmune) api.coopImmune(0);
+    const g=$('grid'); if(g) g.classList.remove('coop'); return true;
+  }
+  return false;
+}
 
 /* ══ 戰犬圍獵（尼莫的變身，ver -2336，Ray：「自動逐格打掉數字格，0.2 到 0.4 打一格，消耗破防計，
    全滿 15 秒，隨時可用，彈盡以後再累積破防同場也可再用」）══════════════════════════════

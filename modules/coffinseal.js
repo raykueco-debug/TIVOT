@@ -372,7 +372,8 @@ const veilSrc = i => VEIL_DIR + 'gk_veil_' + i + '.webp' + assetVer('gk_veil_' +
 let veil = null;   // { el, cv, ctx, W, H, hits, need, t0, ms, raf, done }
 function veilCfg(){ return card().coffinVeil || null; }
 export function veilEnabled(kind){ const c=veilCfg(); return !!c && (c.on||['delay','wrong']).includes(kind); }
-export function veilWarm(){ if(!veilCfg()) return; if(hooks.warmClip){ { const rc=veilCfg().rClip; hooks.warmClip(rc && typeof rc==='object' ? rc.dir : rc); } if(veilCfg().crashClip) hooks.warmClip(veilCfg().crashClip.dir); } for(const i of VEIL_POOL){ const im=new Image(); im.decoding='async'; im.src=veilSrc(i); } }
+export function veilWarm(){ if(!veilCfg()) return; if(hooks.warmClip){ { const rc=veilCfg().rClip; hooks.warmClip(rc && typeof rc==='object' ? rc.dir : rc); } if(veilCfg().crashClip) hooks.warmClip(veilCfg().crashClip.dir); } for(const i of VEIL_POOL){ if(veilImgs[i]) continue; const im=new Image(); im.decoding='async'; im.src=veilSrc(i); veilImgs[i]=im; if(im.decode) im.decode().catch(()=>{}); } }   // 12-08：留住參照並先解碼，落下那一刻直接畫（不再等 onload）
+const veilImgs={};
 export function veilActive(){ return !!veil; }
 
 /* 棺蓋畫進 W×H：cover（不變形，比敵窗寬的部分左右裁掉 —— 讀起來是一塊巨大石板正好擋在鏡頭前）。 */
@@ -437,16 +438,18 @@ export function veilOnHit(kind){
   const cfg=veilCfg(), PAD=Math.round(Math.max(top.clientWidth, top.clientHeight)*.12), L=-PAD, T=-PAD, W=top.clientWidth+PAD*2, H=top.clientHeight+PAD*2;   // 完全蓋滿敵窗、四邊再多出 12%（12-05 Ray：「棺要大一點 不然震動會漏邊」）；#top 會裁掉多的；HUD／血條／紅點／角落鈕的 z 在它之上
   const el=document.createElement('div'); el.className='coffin-veil';
   Object.assign(el.style,{ left:L+'px', top:T+'px', width:W+'px', height:H+'px' });
-  const dpr=Math.min(2, window.devicePixelRatio||1), cv=document.createElement('canvas');
+  const dpr=Math.min(1.5, window.devicePixelRatio||1), cv=document.createElement('canvas');   // 12-08：2→1.5（棺比敵窗大 24%，2 倍時畫布近 2600²）
   cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); el.appendChild(cv);
   const bar=document.createElement('i'); bar.className='coffin-veil-time'; bar.style.bottom=(PAD+6)+'px'; el.appendChild(bar);   // 時間條放回看得見的那一段（棺多出的邊被 #top 裁掉）
   const fx=document.getElementById('fxTop'); top.insertBefore(el, fx ? fx.nextSibling : null);
   el._tex=cv;
   state.coffinVeilUp=true; if(hooks.veilUp) hooks.veilUp();   // 攻擊圈停（defense.scheduleAssault 讀它）；場上已有的圈由 combat 收掉
   const v = veil = { el, cv, ctx:cv.getContext('2d'), W, H, dpr, hits:0, need:Math.max(1,cfg.taps||12), ms:(cfg.sec||3)*1000, t0:0, raf:0, done:false, bar };
-  const im=new Image(); im.decoding='async';
-  im.onload=()=>{ if(veil!==v) return; v.ctx.save(); v.ctx.setTransform(dpr,0,0,dpr,0,0); v.ctx.globalCompositeOperation='destination-over'; composeLid(v.ctx, im, W, H); v.ctx.restore(); };   // 12-06 Ray「碎棺前的裂痕有時會不見或變動」：石板圖晚到時以前是蓋在已打出的裂痕上面（裂痕消失）—— 改墊在底下，已畫上去的裂痕一筆都不動
-  im.src=veilSrc(VEIL_POOL[(Math.random()*VEIL_POOL.length)|0]);
+  const pick=VEIL_POOL[(Math.random()*VEIL_POOL.length)|0], cached=veilImgs[pick];
+  const im=(cached && cached.complete && cached.naturalWidth) ? cached : new Image(); if(im!==cached){ im.decoding='async'; veilImgs[pick]=im; }
+  const paintLid=()=>{ if(veil!==v) return; v.ctx.save(); v.ctx.setTransform(dpr,0,0,dpr,0,0); v.ctx.globalCompositeOperation='destination-over'; composeLid(v.ctx, im, W, H); v.ctx.restore(); };
+  if(im===cached) paintLid(); else im.onload=paintLid;   // 12-06 Ray「碎棺前的裂痕有時會不見或變動」：石板圖晚到時以前是蓋在已打出的裂痕上面（裂痕消失）—— 改墊在底下，已畫上去的裂痕一筆都不動
+  if(im!==cached) im.src=veilSrc(pick);
   const hit=e=>{ e.preventDefault(); e.stopPropagation(); const r=el.getBoundingClientRect(); veilTap(v, e.clientX-r.left, e.clientY-r.top); };
   el.addEventListener('pointerdown', hit);
   /* 墜落：從敵窗上方砸下來，落地接大餘震＋揚塵，然後才開始計時 */

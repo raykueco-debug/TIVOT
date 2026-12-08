@@ -4695,7 +4695,7 @@ export const ENEMIES = {
       tier:'D',
       atype:'S',
       stageScale:1,
-      spawnAt:'tomb',
+      spawnAt:'tomb_reserve',   // 12-08 Ray「從怪池中移除 放在備選」：改回 'tomb' 就回到古墓遇敵池
       stack:0,
       image:'enemy_ossuary_rats',
       bg:'',
@@ -5089,7 +5089,7 @@ export const ENEMIES = {
       tier:'D',
       atype:'S',
       stageScale:1,
-      spawnAt:'tomb',
+      spawnAt:'tomb_reserve',   // 12-08 Ray「從怪池中移除 放在備選」：改回 'tomb' 就回到古墓遇敵池
       stack:0,
       image:'enemy_vault_bat',
       bg:'',
@@ -5267,7 +5267,7 @@ export const ENEMIES = {
       tier:'D',
       atype:'P',
       stageScale:1,
-      spawnAt:'tomb',
+      spawnAt:'tomb_reserve',   // 12-08 Ray「從怪池中移除 放在備選」：改回 'tomb' 就回到古墓遇敵池
       stack:0,
       image:'enemy_stone_adder',
       bg:'',

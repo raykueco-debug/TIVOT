@@ -21,7 +21,7 @@ let hooks = { clearBoard:null, showBoard:null, restore:null, settle:null, shake:
 let wrap = null, video = null, rafId = 0, boardShown = false, cfg = null, warmedSrc = '';
 let wrongs = 0, timedOut = false, remain = 0, coverFired = null, zbEl = null;
 let keyCv = null;
-let sfxFired = null, suckDone = false;   // 這一次突襲已經放過的時間軸音效（索引）
+let sfxFired = null, suckDone = false, cutHeld = false;   // 這一次突襲已經放過的時間軸音效（索引）
 
 export function setHooks(h){ hooks = { ...hooks, ...h }; }
 export function active(){ return !!state.cryptRush; }
@@ -59,7 +59,7 @@ export function warm(c){
 export function start(c){
   if(state.cryptRush) return false;
   const top = document.getElementById('top'); if(!top || !c || !c.src) return false;
-  cfg = c; wrongs = 0; boardShown = false; suckDone = false; sfxFired = []; timedOut = false; remain = 0; coverFired = []; zbEl = null;
+  cfg = c; wrongs = 0; boardShown = false; suckDone = false; cutHeld = false; sfxFired = []; timedOut = false; remain = 0; coverFired = []; zbEl = null;
   state.cryptRush = true;
   if(hooks.clearBoard) hooks.clearBoard();          // 清盤＋停延時＋收攻擊圈
   if(hooks.reloadOn) hooks.reloadOn();               // RELOADING 一直亮到出盤
@@ -109,6 +109,9 @@ function tick(){
     if(!state.cryptRush || !video) return;
     if(state.over){ abort(); return; }
     if(state.enemyHp<=0){ finish(null); return; }   // BR 中把敵人打死：直接破碎收掉，不結算傷害
+    /* 12-08 Ray「NI ci 播放中沒有暫停」：cut-in／對白真暫停期間片子停住、時間軸不走，演完接著播 */
+    if(state.cutinPlaying || state.tutorialDialog){ if(!video.paused){ cutHeld=true; try{ video.pause(); }catch(_){} } tick(); return; }
+    if(cutHeld){ cutHeld=false; const p=video.play(); if(p && p.catch) p.catch(()=>{}); }
     const fps = cfg.fps || 24, f = video.currentTime*fps;
     sfxTick(f);
     if(!suckDone && f >= ((cfg.zoomBlur && cfg.zoomBlur[0]) || 6)){ suckDone=true; if(hooks.suckIn) hooks.suckIn(); }   // 被吸進去（吸入速度模糊起點）

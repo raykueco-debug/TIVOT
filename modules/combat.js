@@ -120,8 +120,12 @@ export function setup(){
     hitCell: (cell)=>{ SFX.gunshot(false); cell.classList.remove('next'); enemy.shatterCell(cell); glassShards(cell); },
     settle: cryptSettle,
     /* 時限到（v4 limitFrame）：還沒點的格子當場碎掉，回傳剩幾格（結算用） */
-    breakRest: ()=>{ let n=0; (state.cells||[]).forEach(c=>{ if(c && !c.classList.contains('done')){ n++; c.classList.add('done'); enemy.shatterCell(c); glassShards(c); } });
-                     if(n) SFX.play(asset('se_glasscrack'), sfxGain('se_glasscrack')); return n; },
+    /* 12-08 Ray「咬下那一瞬間卡機」：時限＝咬下那幾格，16 格同時各噴一把玻璃屑太重 ⇒ 只翻 class（CSS 碎掉），玻璃屑只噴最多 4 格、下一幀才噴 */
+    breakRest: ()=>{ const left=(state.cells||[]).filter(c=>c && !c.classList.contains('done'));
+                     left.forEach(c=>{ c.classList.add('done'); enemy.shatterCell(c); });
+                     if(left.length){ SFX.play(asset('se_glasscrack'), sfxGain('se_glasscrack'));
+                                      requestAnimationFrame(()=>{ left.filter((_,i)=>i%Math.ceil(left.length/4)===0).forEach(glassShards); }); }
+                     return left.length; },
     shake: (lv)=>screenShake(lv||'heavy'),   // 時間軸上帶 {shake} 的那一支音效起播時（龍吟，12-07 Ray）
     restore: ()=>{ if(state.over) return; const b=crPrevBoard||{N:16,cols:4}; crPrevBoard=null;
                    if(state.saintMode || state.niMode){ state.saintPrevBoard={ N:b.N, cols:b.cols }; return; }   // 夢魘化中途結束突襲：盤面還是它的，收尾時換回原盤
@@ -1726,6 +1730,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   let _crashMute=(_crashHit && !!(((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).coffinVeil||{}).beamSe) || !!((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).noHitFx;   // 卡上 noHitFx（12-06 Ray「為什麼還是有齒痕受擊特效」）：這隻怪任何一擊都不出舊受擊音／受擊圖／紅閃（震動、煙塵、片子自己的音照舊）   // 12-06 Ray「光束音效要上啊 原本的受擊特效跟受擊音都拿掉」：光束破棺那一下不出受擊音、受擊特效、紅閃（光束音在開播時已響）
   if(_cryptHit) _crashMute=true;
   if((kind==='assault' || kind==='block') && !_cryptHit && cryptCfg()) _crashMute=true;   // 12-07 Ray「A不要再有受擊音跟受擊特效」：墓穴突襲型的 A 命中只留震動，緊接著就是突襲片
+  if(kind==='assault' && !_cryptHit && !_crashHit && cryptCfg() && !state.cryptRush) dmg=0;   // 12-08 Ray「墓襲命中不應該扣血」：A 命中只發動墓穴突襲，血只在破碎那一刻照殘格扣
   if(kind==='wrong' && !_cryptHit && enemy.missNoDmg()){ dmg=0; _crashMute=true; }   // 12-07 Ray「鬼魂撲擊沒有傷害」：守墓者墓穴突襲型的 M 不扣血、不出受擊特效（懲罰＝血手印擋反擊）
   /* -2450（Ray：「噴鱗跟鱗雨要有一點時間差，鱗雨時才受擊」）：先噴、隔一拍鱗雨刮過，這一擊（扣血、計數、畫面抖動）延到鱗雨那一刻 */
   if(_plain && (kind==='delay'||kind==='wrong') && !_rainLanded){
@@ -2991,8 +2996,8 @@ function cryptStartForEnemy(){
 /* 破碎那一刻結算（Ray）：點完＝只結算點錯傷害（沒點錯就不吃傷）；時限到＝每剩一格 perCell HP（v4，12-07 Ray「每剩一格結算扣10hp」）＋點錯傷害，並帶走當前夥伴。 */
 function cryptSettle(r){
   if(state.over) return;
-  const w = r.wrongs * wrongDamage(DMG_WRONG);
-  const dmg = r.cleared ? w : (r.remain||0) * (r.perCell ?? 10) + w;
+  /* 12-08 Ray「墓襲的扣血機制是清盤失敗殘格每一格結算時扣10 在畫面碎的那一瞬結算」⇒ 點錯不另算、點完不扣 */
+  const dmg = r.cleared ? 0 : (r.remain||0) * (r.perCell ?? 10);
   if(dmg>0){ _cryptHit=true; try{ enemyAttack(dmg, r.cleared ? 'wrong' : 'assault', undefined, true); } finally { _cryptHit=false; } }   // 第 4 參數 true＝不再排 M／延時動作片（當場結算）
   if(!r.cleared && !state.over) cryptTakePartner();
 }
@@ -3001,6 +3006,7 @@ function cryptSettle(r){
    換人的名單＝這一場戰鬥卡的 `partners`；名單上沒被帶走的下一位上場，都被帶走＝無夥伴。 */
 function cryptTakePartner(){
   const cur=state.pickedPartner; if(!cur) return;
+  saint.abortForPartnerLoss();   // 12-08 Ray「墓襲播放中發動 NI／共鬥，夥伴被帶走仍會播 OBE」：人都被帶走了，她的 NI／共鬥當場靜默收掉（不演熔斷／飛刀耗盡）
   cryptTakenFx(cur);
   prog.addFlags(['crypt_taken_'+cur]);
   const sb=((GAME_CONFIG.battles||{})[state.scriptBattleId])||{};
@@ -3368,6 +3374,8 @@ function boardShip(g, key){
     ()=>{ if(state.over) return; morphSwapping=false; state.transitioning=false; loadBoard(0); updateBars(); });
 }
 let morphed=false;
+/* 戰鬥卡上的 morph（12-08）：`morph:{ from:'<卡>', hp:<百分比>, to:'<卡>', clip:'<變身片資料夾>' }` ＝只有**這一場**會變（同一張敵人卡在別場照舊不變）。 */
+function battleMorph(){ const b=state.scriptBattleId && (GAME_CONFIG.battles||{})[state.scriptBattleId], m=b && b.morph; return (m && (!m.from || m.from===state.currentEnemyKey)) ? m : null; }
 /* ⚠⚠⚠ **「正在換型態」與「換過了」是兩件事**（ver -1486）：
    `morphed` ＝這一場換過了（一場只換一次）；`morphSwapping` ＝**換卡的那 2.5 秒空窗**
    （血已經是 0、新卡還沒掛上）。少了後者，空窗裡任何一條「看到血是 0 就收場」的路
@@ -3385,7 +3393,7 @@ export function resetMorph(){ morphed=false; morphSwapping=false; }
 function maybeMorph(){
   if(morphed || state.over) return false;
   const card=(GAME_CONFIG.enemies||{})[state.currentEnemyKey];
-  const m=card && card.morph;
+  const m=battleMorph() || (card && card.morph);
   if(!m || !m.to || !(GAME_CONFIG.enemies||{})[m.to]) return false;
   if(m.onDeath){
     if(state.enemyHp>0) return false;                // 還有血＝還沒到那一刻
@@ -3411,6 +3419,15 @@ function maybeMorph(){
      `m.fx` 是**特效的名字**（`'holyburst'`）；餵給 `showHitFx` 會被當成受擊種類
      去查敵人卡的 `hitFx`，查不到就靜靜退回三爪（Ray：「為什麼三轉四型態我會看到
      爪擊特效？」）。⚠ 只放特效，不走 `enemyAttack` ⇒ 不扣玩家血、不記失誤。 */
+  /* ══ 戰鬥卡的 morph 帶變身片（12-08 Ray 守墓者：「數不清第一次出場時是聖印失效 hp被打到80以後播變身動畫 變成數不清
+     然後聖印失效就可以全部釋放掉了」）══ 先換卡（setEnemy 會放掉舊卡的動檔＝聖印失效全放）、立刻播變身片蓋住新卡待機，播完才開盤。
+     ⚠ 變身片畫在新卡的畫布座標上（TO_CODE：最後一格對齊數不清待機）⇒ 一定要先換卡再播。 */
+  if(m.clip){
+    enemy.setEnemy(m.to);
+    const done=()=>{ if(state.over) return; morphSwapping=false; state.transitioning=false; state.killTime=0; loadBoard(0); updateBars(); };
+    Promise.resolve(enemy.warmClipDir(m.clip)).then(()=>{ if(state.over) return; const ms=enemy.playClipDir(m.clip, 'retract')||0; setTimeout(done, ms+80); });
+    return true;
+  }
   if(m.fx) enemy.playFx(m.fx);
   setTimeout(()=>{
     if(state.over) return;
@@ -4090,6 +4107,7 @@ export function startGame(){
      「上一場結束時記得歸零」是會漏的（漏了就換成一般戰鬥變單敵、還不能聖徒化）。
      開場一律先歸零、再看這一次有沒有指定，才是不會漏的寫法。 */
   state.scriptRun=!!pendingScript; state.scriptBattleId=pendingScript; pendingScript=null;
+  { const b=state.scriptBattleId && (GAME_CONFIG.battles||{})[state.scriptBattleId], bm=b && b.morph; if(bm && bm.clip) enemy.warmClipDir(bm.clip); }   // 這一場的變身片先載（鐵律 13：只由用到它的戰鬥載）
   state.hpLock = !!(((GAME_CONFIG.battles||{})[state.scriptBattleId]||{}).hpLock);   // 戰鬥卡 hpLock:1＝測試戰鎖血（12-08 Ray「車輪鎖血啊」：守墓者三態車輪戰）
   state.tutorialRun=false; state.tutorialStoryRun=false;   // 教學場旗標歸零（tutorial 擁有；開場統一歸零、maybeStart 啟動時設回）
   /* 副武器切換鈕（ver -410）：排隊中的切換不可以跨場留著。
