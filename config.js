@@ -118,7 +118,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.08-3357';
+export const VERSION = 'ver 2026.12.08-3358';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2438,8 +2438,8 @@ export const GAME_CONFIG = {
        人回來了就沒有理由留）。`partners` ＝這一場**准帶**的名單、`partner` ＝**預設**：
        玩家先前在整備頁選的是名單裡的人就照他的（安雅），否則落回預設（索菈娜）。
        判定只在 `combat.startGame` 一處（鐵律 8）。諾薇兒此時已熔斷出局，名單本來就不含她。 */
-    tomb_low_solo: { enemy:'gk_seal', session:'tomb_wild', partner:'sorana', partners:['sorana','anya'],
-      morph:{ from:'gk_seal', hp:80, to:'gk_many', clip:'resources/enemy/anim/mon_gravekeeper_seal_to_many_v1/' } },   // 12-08 Ray「數不清第一次出場時是聖印失效 hp被打到80以後播變身動畫 變成數不清」（80＝80%）；換卡那一刻放掉聖印失效的動檔
+    tomb_low_solo: { enemy:'gk_many', session:'tomb_wild', partner:'sorana', partners:['sorana','anya'],
+      enterClip:'resources/enemy/anim/mon_gravekeeper_seal_to_many_v1/' },   // 12-08 Ray「底層第一戰改成出場播放變身動畫就好 一進底層就把聖印失效清掉」：直接是數不清，出場片＝變身片（聖印失效的動檔一張都不載）；取代同日的 morph hp80   // 12-08 Ray「數不清第一次出場時是聖印失效 hp被打到80以後播變身動畫 變成數不清」（80＝80%）；換卡那一刻放掉聖印失效的動檔
     /* ② 安雅介入 —— **一開打就是惡夢化**（稿：「主角一開戰就是夢魘化的強化狀態」）。
        ⚠ `niStart` 的實作在 `combat.startGame` 尾端（走 `saint.activateNightmare`
          那個唯一入口，鐵律 8）；CI（`ci_anya_ni`）與 vo 由它播，**腳本那一拍不要再播一次**。

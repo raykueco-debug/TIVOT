@@ -4109,6 +4109,7 @@ export function startGame(){
      「上一場結束時記得歸零」是會漏的（漏了就換成一般戰鬥變單敵、還不能聖徒化）。
      開場一律先歸零、再看這一次有沒有指定，才是不會漏的寫法。 */
   state.scriptRun=!!pendingScript; state.scriptBattleId=pendingScript; pendingScript=null;
+  { const ec=(((GAME_CONFIG.battles||{})[state.scriptBattleId]||{}).enterClip)||null; state.enterClipOverride=ec; if(ec) enemy.warmClipDir(ec); }   // 戰鬥卡 enterClip：這一場的出場片（12-08 守墓者底層第一戰＝變身片）
   { const b=state.scriptBattleId && (GAME_CONFIG.battles||{})[state.scriptBattleId], bm=b && b.morph; if(bm && bm.clip){ enemy.warmClipDir(bm.clip); if(bm.to) enemy.warmCardIdle(bm.to); } }   // 這一場的變身片先載（鐵律 13：只由用到它的戰鬥載）
   state.hpLock = !!(((GAME_CONFIG.battles||{})[state.scriptBattleId]||{}).hpLock);   // 戰鬥卡 hpLock:1＝測試戰鎖血（12-08 Ray「車輪鎖血啊」：守墓者三態車輪戰）
   state.tutorialRun=false; state.tutorialStoryRun=false;   // 教學場旗標歸零（tutorial 擁有；開場統一歸零、maybeStart 啟動時設回）

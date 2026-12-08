@@ -1608,7 +1608,7 @@ function loadFrames(dir, j, s, own){
 }
 function clipFor(kind, en){ en=en||curCard(); if(!en || en.group) return null; const s=imgStem(en);
   if(kind==='miss'){ if(ENEMY_MISS[s]) return ENEMY_MISS[s]; const d=ENEMY_DELAY[s]; return (d && !d.noMiss) ? d : null; }   // 延時片寫 noMiss＝點錯不借它（只扣秒，ver -2801）
-  if(kind==='enter') return ENEMY_ENTER[s] || null;
+  if(kind==='enter') return (state.enterClipOverride && { dir:state.enterClipOverride }) || ENEMY_ENTER[s] || null;   // 戰鬥卡 enterClip（12-08）：這一場的出場片蓋過卡上的
   if(kind==='hurt') return ENEMY_HURT[s] || null;   // 受擊（ver -2895）
   if(kind==='down') return ENEMY_DOWN[s] || null;   // 倒地（ver -2858）   // 點錯：有 M 用 M，沒有就借延時那一支（ver -2524）
   if(en.adSwap && state.adSwap && (kind==='atk' || kind==='delay')) kind = kind==='atk' ? 'delay' : 'atk';   // A／D 互換模式（12-06）：片子對調
@@ -1642,7 +1642,7 @@ function dropCardClips(prev, en){ if(!prev || prev===en || prev.group) return;
    dropCardClips 只放「上一張」；這一支放**快取裡所有這張卡用不到的**（車輪戰／劇情連著三態，前兩態都還掛著），
    連群戰逐人片與戰前預載的參照一起。卡上 formPurge:1。 */
 function purgeOtherForms(en){
-  const keep=new Set([...actionClipDirs(en), ...dodgeDirs(en), ...idleDirsOf(en)]);
+  const keep=new Set([...actionClipDirs(en), ...dodgeDirs(en), ...idleDirsOf(en), state.enterClipOverride]);   // 戰鬥卡 enterClip 已先抓好，別放掉
   for(const d of Object.keys(clipCache)){ if(keep.has(d)) continue; const c=clipCache[d];
     for(const u of ((c && c.blobs)||[])){ URL.revokeObjectURL(u); const i=frameBlobs.indexOf(u); if(i>=0) frameBlobs.splice(i,1); }
     delete clipCache[d]; }
@@ -3887,7 +3887,7 @@ function isRise(en){
   riseSuppressedNow = false;
   if(riseOff){ riseOff=false; riseSuppressedNow=riseOffMute; return false; }
   if(en && (en.kind==='aerial' || en.kind==='ship')) return false;   // 空中怪都不走降臨（ver -2499，Ray）
-  if(en && !en.group && ENEMY_ENTER[imgStem(en)]) return false;   // 有出場動畫的怪：出場取代降臨（ver -2527）
+  if(en && !en.group && (ENEMY_ENTER[imgStem(en)] || state.enterClipOverride)) return false;   // 有出場動畫的怪：出場取代降臨（ver -2527）；戰鬥卡 enterClip 同（12-08）
   return !!(en && (ENTRANCE_KINDS[en.kind] || en.riseFx));
 }
 function isPurify(){
