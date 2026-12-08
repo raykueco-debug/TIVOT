@@ -35,7 +35,7 @@ TAIL = ['出處', '備註', '狀態', '缺譯']
 # 程式裡也有、但不是 module 的介面檔（開機前就跑的 classic script）：掃，但 wrap 不碰（手包 T()）
 CLASSIC = [os.path.join(ROOT, p) for p in ('offline.js', 'orientation.js')]
 # 劇本資料裡「不是台詞」的欄位：地名／人名／標籤／打烊說明 → 進 Excel
-NAME_KEYS = {'name', 'label', 'closed'}
+NAME_KEYS = {'name', 'label', 'closed', 'card', 'dayBreak', 'dayPlace'}   # card／dayBreak／dayPlace＝換景的地點卡（ver -3354）
 # 檔案 → 類別（讀 Excel 的人好分段）
 CAT_OF_FILE = [
     ('index.html', '首頁・靜態'), ('main.js', '主程式'), ('config.js', '資料卡'),
