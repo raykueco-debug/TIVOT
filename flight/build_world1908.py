@@ -632,7 +632,7 @@ SPECIAL_WALLS = [   # (折線, 稜高, 半寬, 山口 [(x,y,半徑)])
     ([(720, 800), (840, 768), (960, 790), (1005, 730), (1100, 712), (1180, 732), (1240, 758), (1300, 772), (1420, 830)], 508, 13, [(1240, 758, 14)]),
     ([(260, 640), (380, 660), (420, 655), (510, 620), (575, 590)], 500, 12, [(420, 655, 13)]),
 ]
-SPECIAL_GORGE = (1570, 770, 55)                                 # T4 鐵門峽：這個範圍內的河，兩岸抬成直壁（沿真的河道，不用折線）
+SPECIAL_GORGE = [(1500, 800), (1545, 785), (1580, 768), (1640, 745)]   # T4 鐵門峽：一道橫過河的山脊，河從中間切一道窄縫穿過去
 SPECIAL_RIFT = [(700, 640), (722, 700), (740, 760), (760, 830), (766, 860)]   # S1 天塹：內陸 → 南岸
 SPECIAL_KARST = (1735, 705, 46)                                 # S3 喀斯特雲井：台地中心、半徑
 
@@ -671,22 +671,26 @@ def special_terrain(g, t, land):
     # 天險：連續的牆，只留指定的山口
     for pts, top, hw, gaps in SPECIAL_WALLS:
         d, tt = _poly_dist(xx, yy, pts)
-        crest = top * (0.86 + 0.14 * np.sin(tt * 61.0) * np.sin(tt * 23.0 + 1.3))      # 稜線不齊（但不斷）
-        prof = np.clip(1 - (d / hw) ** 1.6, 0, 1)
+        crest = top * (0.93 + 0.07 * np.sin(tt * 61.0) * np.sin(tt * 23.0 + 1.3))      # 稜線略有起伏（但不斷）
+        prof = np.clip(1 - (d / hw) ** 3.5, 0, 1)                                       # 平頂、兩側陡：讀起來是牆不是丘
         for gx, gy, gr in gaps:
             gd = np.hypot(xx - gx, yy - gy)
             prof = prof * (1 - 0.62 * np.clip(1 - gd / gr, 0, 1) ** 0.8)                # V 形山口：降到四成上下
         wall = crest * prof
-        foot = np.clip((d - hw) / hw, 0, 1) * np.clip((hw * 2.4 - d) / (hw * 0.8), 0, 1)   # 牆腳兩側壓低：周圍本來就是三角法則的高山，不壓的話牆讀不出來
-        h = np.where(land, h * (1 - 0.38 * foot * keep), h)
+        cap = 170 + np.clip(d - hw * 1.1, 0, None) * 2.6                                # 牆兩側的山壓成低丘、往外慢慢回到原高：牆要比周圍高一大截才讀得出來
+        h = np.where(land & (d > hw * 0.9), np.minimum(h, h * (1 - keep) + cap * keep), h)
         h = np.where(land, np.maximum(h, h + (wall - h).clip(0) * keep), h)
     # 鐵門峽：河道本身不動，兩岸 4~15 格抬成直壁
     rv = river_mask(t.astype(np.uint8) if t.dtype != np.uint8 else t)
-    gx0, gy0, gr0 = SPECIAL_GORGE
-    rvb = (rv | (h <= 44)) & (np.hypot(xx - gx0, yy - gy0) < gr0)                  # 這一段河是深水（灰階在海平面以下），river_mask 認不到
-    d = ndimage.distance_transform_edt(~rvb).astype(np.float32)
-    bank = np.clip((d - 3.0) / 2.0, 0, 1) * np.clip((34 - d) / 18.0, 0, 1) ** 0.7   # 河邊直壁，往外慢慢收成山肩（窄帶會變成一圈圈的框）
-    h = np.where(land & ~rvb, np.maximum(h, h + (360 * bank - h).clip(0) * keep), h)
+    gd, gt = _poly_dist(xx, yy, SPECIAL_GORGE)
+    rvb = (rv | (h <= 44)) & (np.hypot(xx - 1597, yy - 772) < 90)                                                # 這一段河是深水（灰階在海平面以下），river_mask 認不到
+    rd = ndimage.distance_transform_edt(~rvb).astype(np.float32)
+    gcx, gcy = 1597, 772                                                              # 峽谷中心（河穿過的地方）
+    span = np.clip((60 - np.hypot(xx - gcx, yy - gcy)) / 20.0, 0, 1)                  # 沿河上下游各約 60 格
+    wob = 0.86 + 0.14 * np.sin(xx * 0.21 + yy * 0.13) * np.sin(yy * 0.17 - xx * 0.05)
+    ridge = 430 * wob * np.clip(1 - (rd - 4.0) / 28.0, 0, 1) ** 1.2 * span           # 河岸直立，往外收成山坡（V 形大峽谷）
+    ridge = ridge * np.clip((rd - 2.5) / 1.5, 0, 1)                                    # 河道兩側 2.5 格之內不抬：兩壁直落
+    h = np.where(land & ~rvb, np.maximum(h, h + (ridge - h).clip(0) * keep), h)
     # 天塹：一路裂到雲海（高度 0＝看得到下方的雲海），口寬 2 格 → 南岸 7 格；兩側崖緣略抬
     d, tt = _poly_dist(xx, yy, SPECIAL_RIFT)
     wr = (1.5 + 5.5 * tt) * (0.75 + 0.25 * np.sin(tt * 47.0) + 0.18 * np.sin(tt * 131.0 + 2.0))   # 裂口寬窄不一
@@ -699,13 +703,15 @@ def special_terrain(g, t, land):
     kx, ky, kr = SPECIAL_KARST
     kd = np.hypot(xx - kx, yy - ky)
     plat = np.clip((kr - kd) / 12.0, 0, 1)
-    h = np.where(land, h * (1 - plat * keep) + 235 * plat * keep, h)                   # 台地頂壓平
+    h = np.where(land, h * (1 - plat * keep) + 300 * plat * keep, h)                   # 台地頂壓平
     for i in range(7):
-        a = i / 7 * 2 * np.pi + rng.uniform(-0.3, 0.3); rr = kr * rng.uniform(0.25, 0.62); r = rng.uniform(4.5, 7.5)   # 平均散開，不要擠成一團
+        a = i / 7 * 2 * np.pi + rng.uniform(-0.3, 0.3); rr = kr * rng.uniform(0.25, 0.62); r = rng.uniform(2.5, 4.0)   # 平均散開，不要擠成一團
+        R = r + rng.uniform(5.0, 7.0)
         sx, sy = kx + rr * np.cos(a), ky + rr * np.sin(a)
         sd = np.hypot(xx - sx, yy - sy)
-        h = np.where((sd < r) & land, 2.0, h)
-        h = np.where((sd >= r) & (sd < r + 2.5) & land, np.minimum(h + 10, 520), h)
+        fun = 300 * np.clip((sd - r) / (R - r), 0, 1) ** 0.55                         # 漏斗：直壁從上面看不到，斜壁才讀得出「深」
+        h = np.where((sd < R) & land, np.minimum(h, fun), h)
+        h = np.where((sd < r) & land, 0.0, h)
     print('  特殊地形：天險 %d 道、鐵門峽、天塹、喀斯特雲井' % len(SPECIAL_WALLS))
     return np.clip(h / S, 0, 255)
 
