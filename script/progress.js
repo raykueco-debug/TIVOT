@@ -1571,7 +1571,7 @@ const BA_CHAPTERS = [
      起點＝**救回蘿法那一幕**（ver -1850 定的 Stage 15 開頭）：聖索菲亞整段＋里朋莊園都演完、
      被帶回旅店的那一刻 —— 一跳進來旅店就演 `ss_raid_home`（演完插 `ss_depart`，出航往羅賽爾）。
      ⚠ 旗只列「會擋路／會重播」的那幾支：約會（`ss_date_*`）不給，那是自由探索的事。 */
-  { id:'stage15', name:'Stage 15', sub:i18nT('聖索菲亞：救回蘿法 → 出航往羅賽爾廢城'),
+  { id:'stage15', name:'Stage 15', sub:i18nT('聖索菲亞：救回蘿法 → 出航往深淵樹海'),
     stage:15, clockHour:22, named:true, aff:A_AFF,
     flags:[ ...BA_M1_EXIT, 'tomb_exit_done','tomb_misha_met','tomb_done','vn_after_tomb',
             's14_flight_talk','ss_arrive','ss_cityhall','ss_4pm','ss_inn_merge',
@@ -1580,10 +1580,10 @@ const BA_CHAPTERS = [
             'ss_forecourt_done','ss_hall_done','ss_raid_done' ],
     enter:'town', town:'santasofia', node:'inn' },
   /* ══ Stage 16（ver -2004，Ray：「stage 16 章加入章節選擇」）══
-     起點＝**羅賽爾廢城・主祭壇**（`DM_ALTAR_MAIN` 第一拍 `stage:16`，-2001 定的）：
+     起點＝**深淵樹海・主祭壇**（`DM_ALTAR_MAIN` 第一拍 `stage:16`，-2001 定的）：
      進圖／南壘門（娜塔莉幻影）／積石塚的呼喚／四座小祭壇全部演完 —— 一跳進主祭壇那一格就開演。
      ⚠ `dm_altar_done` **不給**（那就是這一章的內容）；`dm_altar_first`（還沒點滿就先撞進來那一段）給，免得撞到。 */
-  { id:'stage16', name:'Stage 16', sub:i18nT('羅賽爾廢城：四座小祭壇點滿 → 主祭壇'),
+  { id:'stage16', name:'Stage 16', sub:i18nT('深淵樹海：四座小祭壇點滿 → 主祭壇'),
     stage:16, clockHour:10, named:true, aff:A_AFF,
     flags:[ ...BA_M1_EXIT, 'tomb_exit_done','tomb_misha_met','tomb_done','vn_after_tomb',
             's14_flight_talk','ss_arrive','ss_cityhall','ss_4pm','ss_inn_merge',
@@ -1595,10 +1595,10 @@ const BA_CHAPTERS = [
             'dunmor_lit_ossuary','dunmor_lit_cairn','dunmor_lit_kingsbarrow','dunmor_lit_brochtop' ],
     enter:'town', town:'dunmor', node:'altar' },
   /* ══ Stage 17（ver -2107，Ray：「加入 stage17，從米夏戰後從廢城升空開始」「加入章節列表」）══
-     起點＝**主祭壇（米夏戰）演完、從羅賽爾廢城起飛** —— 一進飛行畫面升空完就演返回帝都的飛行對白
+     起點＝**主祭壇（米夏戰）演完、從深淵樹海起飛** —— 一進飛行畫面升空完就演返回帝都的飛行對白
      （flight 的 `crFlightMaybe`）→ 開大地圖標帝都 → 降落帝都廣場演 `cr_return`（script/town.js 的 CAP_RETURN）。
      ⚠ 旗＝Stage 16 那一份＋`dm_altar_done`（主祭壇那一段本身）。 */
-  { id:'stage17', name:'Stage 17', sub:i18nT('廢城升空 → 返回帝都（米夏戰之後）'),
+  { id:'stage17', name:'Stage 17', sub:i18nT('深淵樹海升空 → 返回帝都（米夏戰之後）'),
     stage:17, clockHour:14, named:true, aff:A_AFF,
     flags:[ ...BA_M1_EXIT, 'tomb_exit_done','tomb_misha_met','tomb_done','vn_after_tomb',
             's14_flight_talk','ss_arrive','ss_cityhall','ss_4pm','ss_inn_merge',
