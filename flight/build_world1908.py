@@ -377,6 +377,7 @@ def main():
         wf = np.clip((r + 15 - dd) / 15.0, 0, 1)
         h = h * (1 - wf) + base * wf
         t = t * (1 - wf[..., None]) + t_pre * wf[..., None]
+    t = taiga(h, t, h > SEA_GREY)
     write_regions(cut, own, h > SEA_GREY)
     Image.fromarray(np.clip(np.round(h), 0, 255).astype(np.uint8)).save(OUT_H)
     Image.fromarray(np.clip(t, 0, 255).astype(np.uint8)).save(OUT_T)
@@ -581,6 +582,53 @@ def write_regions(cut, own, land=None):
     Image.fromarray(R.astype(np.uint8)).save(rp)
     json.dump(J, open(jp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('  國界：%d 格改歸屬' % int((R != R0).sum()))
+
+
+# ══ 高緯樹海（ver -3386，Ray：「某些地方也可以放高緯樹海」）══
+# 北方三國（瓦爾士、諾爾維亞、埃爾比斯）往北成片的針葉林帶：地表色換成深藍綠，引擎看到這個顏色就固定鋪深林貼圖
+# （index.html 的 TAIGA_RGB 判定，兩邊互指；改色要兩邊一起改）。越往北越密、樹線以上與河、城、筆畫不鋪。
+TAIGA = [(2, 300), (4, 290), (5, 330)]      # (國 id, 從這個 y 往北開始有)
+TAIGA_RGB = (58, 78, 60)
+
+
+def strokes_xy():
+    """map_edits.json 的筆畫點（唯讀）：[(x, y, r), …]"""
+    p = os.path.join(HERE, 'map_edits.json')
+    if not os.path.exists(p): return []
+    out = []
+    for e in json.load(open(p, encoding='utf-8')):
+        r = float(e.get('r', 4))
+        for x, y in (e.get('pts') or []): out.append((x, y, r))
+    return out
+
+
+def taiga(h, t, land):
+    H, W = h.shape
+    hw = h * 520 / 255
+    yy, xx = np.mgrid[0:H, 0:W]
+    R = np.asarray(Image.open(os.path.join(HERE, 'region_map.png')).resize((W, H), Image.NEAREST))
+    rng = np.random.default_rng(31)
+    def noise(sc):
+        g = rng.standard_normal((int(H / sc) + 3, int(W / sc) + 3)).astype(np.float32)
+        return ndimage.zoom(g, sc, order=3)[:H, :W]
+    nz = noise(45) * 0.8 + noise(14) * 0.35
+    excl = river_mask(t) | (hw > 250)
+    for _, n, x, y in load_pins():
+        excl |= np.hypot(xx - x, yy - y) < 12
+    for x, y, r, *_ in strokes_xy():
+        excl |= np.hypot(xx - x, yy - y) < r + 12
+    m = np.zeros((H, W), bool)
+    for rid, ylim in TAIGA:
+        lat = np.clip((ylim - yy) / 160.0, 0, 1)                 # 0（南界）→ 1（往北 160 格）
+        m |= (R == rid) & (nz + lat * 1.6 > 0.9)
+    m &= land & ~excl
+    m = ndimage.binary_opening(m, iterations=2)
+    k = ndimage.gaussian_filter(m.astype(np.float32), 2.0)[..., None]
+    tone = np.array(TAIGA_RGB, np.float32) * (1 + noise(9)[..., None] * 0.06)
+    t = t * (1 - k) + tone * k
+    t[m] = np.clip(tone[m], 0, 255)
+    print('  高緯樹海：%d px' % int(m.sum()))
+    return t
 
 
 if __name__ == '__main__':
