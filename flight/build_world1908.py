@@ -381,6 +381,12 @@ def main():
         t = t * (1 - wf[..., None]) + t_pre * wf[..., None]
     t = taiga(h, t, h > SEA_GREY)
     h, t = inland_lakes(h, t, h > SEA_GREY)
+    if KARST_CLOUD is not None:                                   # 雲井坑底：一層薄雲（地表色，零成本）
+        ky_, kx_ = np.mgrid[0:h.shape[0], 0:h.shape[1]].astype(np.float32)
+        nz = 0.5 + 0.25 * np.sin(kx_ * 0.9) * np.sin(ky_ * 0.7) + 0.25 * np.sin(kx_ * 0.37 + ky_ * 0.53)
+        cw = np.stack([226 + 14 * nz, 230 + 12 * nz, 236 + 10 * nz], -1)
+        a = (KARST_CLOUD * (0.78 + 0.22 * nz))[..., None]
+        t = t * (1 - a) + cw * a
     write_regions(cut, own, h > SEA_GREY)
     Image.fromarray(np.clip(np.round(h), 0, 255).astype(np.uint8)).save(OUT_H)
     Image.fromarray(np.clip(t, 0, 255).astype(np.uint8)).save(OUT_T)
@@ -652,8 +658,13 @@ def _poly_dist(xx, yy, pts):
     return d, tt
 
 
+KARST_CLOUD = None                                               # 雲井坑底的薄雲（0..1），special_terrain 算、存檔前塗色
+
+
 def special_terrain(g, t, land):
+    global KARST_CLOUD
     H, W = g.shape
+    KARST_CLOUD = np.zeros((H, W), np.float32)
     S = 520 / 255
     h = g.astype(np.float32) * S
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -705,13 +716,13 @@ def special_terrain(g, t, land):
     plat = np.clip((kr - kd) / 12.0, 0, 1)
     h = np.where(land, h * (1 - plat * keep) + 300 * plat * keep, h)                   # 台地頂壓平
     for i in range(7):
-        a = i / 7 * 2 * np.pi + rng.uniform(-0.3, 0.3); rr = kr * rng.uniform(0.25, 0.62); r = rng.uniform(2.5, 4.0)   # 平均散開，不要擠成一團
+        a = i / 7 * 2 * np.pi + rng.uniform(-0.3, 0.3); rr = kr * rng.uniform(0.25, 0.62); r = rng.uniform(3.5, 5.0)   # 平均散開，不要擠成一團
         R = r + rng.uniform(5.0, 7.0)
         sx, sy = kx + rr * np.cos(a), ky + rr * np.sin(a)
         sd = np.hypot(xx - sx, yy - sy)
-        fun = 300 * np.clip((sd - r) / (R - r), 0, 1) ** 0.55                         # 漏斗：直壁從上面看不到，斜壁才讀得出「深」
+        fun = 190 + 110 * np.clip((sd - r) / (R - r), 0, 1) ** 0.55                   # 漏斗：斜壁才讀得出「深」；不挖到雲海，坑底留一層薄雲（Ray）
         h = np.where((sd < R) & land, np.minimum(h, fun), h)
-        h = np.where((sd < r) & land, 0.0, h)
+        np.maximum(KARST_CLOUD, np.clip((r + 1.5 - sd) / 2.5, 0, 1), out=KARST_CLOUD)
     print('  特殊地形：天險 %d 道、鐵門峽、天塹、喀斯特雲井' % len(SPECIAL_WALLS))
     return np.clip(h / S, 0, 255)
 
