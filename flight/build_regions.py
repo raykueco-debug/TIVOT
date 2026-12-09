@@ -68,6 +68,17 @@ ISLAND_REGIONS = [
     (13, 700, 940, 20, 210),     # 島鏈
     (13, 895, 1200, 30, 580),    # 西南大島＋其東側小島
 ]
+# ══ 抽完之後的國界修正（ver -3375，Ray 核可）══ Reference/region.png 是舊的手繪國界，
+# 這裡記「在它之上改了哪些格」，重跑時照套，不必重畫參考圖。
+# 遮罩是半解析度（同 region_map.png），白＝改給 to。遮罩內的陸地**一律**改（不看重跑抽出來是哪國）——
+# 這支抽取不是逐格可重現的（k-means＋高度圖改過），重跑時那一帶的歸屬會小幅移動；只改 frm 的話形狀會缺一角。
+# frm 只用來記帳（region_map.json 的 px）。
+# · malvien_b2：設定「馬爾維恩原屬瓦爾士，必須同時鄰接薩梅爾與瓦爾士」（docs/WORLD_1908.md 定案 6）——
+#   法爾登東南角沿山脊切給馬爾維恩（法爾登的 6.2%），和薩梅爾接壤；瓦爾德尼亞一格不動。
+BORDER_EDITS = [
+    ('_src/region_edits/malvien_b2.png', 10, 11),
+]
+
 ISLAND_NAMES = {12: ('埃蘭王國', 'Kingdom of Eland'),
                 13: ('阿斯佩里亞聯合王國', 'United Kingdom of Asperia')}
 
@@ -178,6 +189,17 @@ def main():
 
     # 半解析度輸出就夠：1 像素 = 2 地圖像素 = 40 世界單位
     small = Image.fromarray(idx).resize((W // 2, H // 2), Image.NEAREST)
+    sm = np.array(small)
+    for path, frm, to in BORDER_EDITS:
+        m = np.asarray(Image.open(os.path.join(HERE, path)).convert('L')) > 127
+        hit = m & (sm > 0) & (sm != to)
+        lost = {int(k): int((sm[hit] == k).sum()) for k in np.unique(sm[hit])}
+        sm[hit] = to
+        for n in names[1:]:
+            n['px'] -= lost.get(n['id'], 0) * 4
+            if n['id'] == to: n['px'] += int(hit.sum()) * 4
+        print('國界修正 %s：%d 格 → %d（原屬 %s）' % (path, hit.sum(), to, lost))
+    small = Image.fromarray(sm)
     small.save(os.path.join(HERE, 'region_map.png'))
     json.dump({'w': W // 2, 'h': H // 2, 'mapW': W, 'mapH': H, 'regions': names},
               io.open(os.path.join(HERE, 'region_map.json'), 'w', encoding='utf-8'),

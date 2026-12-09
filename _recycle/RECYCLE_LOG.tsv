@@ -3679,3 +3679,6 @@ when	from	to	reason
 20261209-185651	flight/silvermoon_heightmap.png	_recycle/flight/silvermoon_heightmap.png	Ray 指示：Alnilam 小島搬到獵戶座腰帶位置前的原底圖
 20261209-185651	flight/silvermoon_terrain.png	_recycle/flight/silvermoon_terrain.png	Ray 指示：Alnilam 小島搬到獵戶座腰帶位置前的原底圖
 20261209-185716	flight/region_map.png	_recycle/flight/region_map.png	Ray 指示：Alnilam 小島搬家，國界表同步前的原檔
+20261209-193805	flight/region_map.png	_recycle/flight/region_map.png.20261209-193805	Ray 核可：馬爾維恩國界 B 修正版（法爾登讓地）前的國界表
+20261209-193805	flight/region_map.json	_recycle/flight/region_map.json	Ray 核可：馬爾維恩國界 B 修正版（法爾登讓地）前的國界表
+20261209-193844	flight/region_overlay.png	_recycle/flight/region_overlay.png	馬爾維恩國界 B 修正版：重產審閱圖前的舊圖
