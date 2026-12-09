@@ -354,6 +354,7 @@ def main():
     t_pre = t.copy()
     land0 = base > SEA_GREY
     h = world1908(base, load_pins() + EXTRA_KEEP)
+    h = triangle_relief(h, t, land0)
     h = settle_rivers(h, t, land0)
     h = keep_under_strokes(h, base)
     # ⚠ 小島（< 5000 格的獨立陸塊：獵戶座小島、孤舟島…）一律還原 —— Ray：已釘的島連形狀都不准動。
@@ -606,6 +607,75 @@ def inland_lakes(h, t, land):
         h[m] = lv; t[m] = WATER_RGB
         print('  內陸小湖 %s：%d px，水面 %.0f（世界）' % (name, int(m.sum()), lv * 520 / 255))
     return h, t
+
+
+# ══ 三角法則起伏（ver -3391，Ray：「地型起伏的原則參考曠野之息的三角法則」「先套最強，除了有城市村莊的地方以外都要有起伏，高山要多一點」）══
+# 剖面一律是三角形（直線坡、山頂尖、有長軸、不對稱），三種尺度疊加：
+#   大三角＝新增的高山（遠方就看得到的方向錨點）＋既有山脈加高
+#   中三角＝丘陵，擋得住低空視線，平原上約每 36 格一座
+#   小三角＝土丘岩堆，打破近景的平
+# 只避開：城市與 1900 年城鎮村莊（中心平、往外羽化）、地標（小圈，保護手寫模型）；河 10 格內、崖邊 8 格內漸淡（河就成了谷）。
+# Ray 的手繪筆畫由後面的 keep_under_strokes 還原，小島也照舊還原。
+TRI_SEED = 1908
+TRI_BIG = (150, 0.50, 26, 52, 200, 330)     # (格距, 機率, 半徑min, 半徑max, 高min, 高max)：世界單位
+TRI_MED = (36, 0.85, 13, 26, 95, 230)
+TRI_SML = (12, 0.60, 3, 7, 14, 40)
+TRI_AMP_FROM, TRI_AMP_K = 170, 0.85         # 既有山脈：170 以上的部分 ×1.85
+SETTLE_R = {'城': 26, '國都': 26, '港市': 22, '工業城': 22, '河港城': 22, '要塞城': 20, '城鎮': 16, '礦業鎮': 14, '港村': 12, '農村': 11}
+
+
+def triangle_relief(g, t, land):
+    """g：灰階高度（0~255）。回傳新的灰階。"""
+    H, W = g.shape
+    S = 520 / 255
+    h = g.astype(np.float32) * S
+    rng = np.random.default_rng(TRI_SEED)
+    yy, xx = np.mgrid[0:H, 0:W]
+    flat = np.zeros((H, W), np.float32)                         # 1＝完全不起伏
+    def hole(x, y, r):
+        d = np.hypot(xx - x, yy - y)
+        np.maximum(flat, np.clip((r + 16 - d) / 16.0, 0, 1), out=flat)
+    for kind, n, x, y in load_pins():
+        lag = n in [L[0] for L in LAGOONS]                      # 港的靜水域那一圈也不起伏（水面高度看那一片的中位數）
+        hole(x, y, 45 if lag else (26 if kind == '城' else 9))
+    sp = os.path.join(HERE, 'world_sites_1900.json')
+    if os.path.exists(sp):
+        for s in json.load(open(sp, encoding='utf-8'))['sites']:
+            hole(s['x'], s['y'], SETTLE_R.get(s['kind'], 12))
+    rv = river_mask(t.astype(np.uint8) if t.dtype != np.uint8 else t) & land
+    keep = (1 - flat) * np.clip(ndimage.distance_transform_edt(~rv) / 10, 0, 1) * np.clip(ndimage.distance_transform_edt(land) / 8, 0, 1)
+    keep = keep.astype(np.float32)
+    def field(spec):
+        grid, prob, r0, r1, a0, a1 = spec
+        f = np.zeros((H, W), np.float32)
+        for gy in range(0, H, grid):
+            for gx in range(0, W, grid):
+                if rng.random() > prob: continue
+                cx = gx + rng.random() * grid; cy = gy + rng.random() * grid
+                r = rng.uniform(r0, r1); A = rng.uniform(a0, a1); asp = rng.uniform(1, 2.4); th = rng.uniform(0, np.pi)
+                sk = rng.uniform(-0.45, 0.45)                    # 不對稱：一面陡一面長坡
+                if not land[int(min(cy, H - 1)), int(min(cx, W - 1))]: continue
+                R = int(r * asp * 1.5) + 2
+                x0, x1 = int(max(0, cx - R)), int(min(W, cx + R)); y0, y1 = int(max(0, cy - R)), int(min(H, cy + R))
+                if x1 <= x0 or y1 <= y0: continue
+                X, Y = np.meshgrid(np.arange(x0, x1) - cx, np.arange(y0, y1) - cy)
+                u = X * np.cos(th) + Y * np.sin(th); v = -X * np.sin(th) + Y * np.cos(th)
+                v = np.where(v > 0, v * (1 + sk), v * (1 - sk))
+                d = np.sqrt((u / asp) ** 2 + v ** 2) / r
+                np.maximum(f[y0:y1, x0:x1], np.clip(1 - d, 0, 1) ** 1.35 * A, out=f[y0:y1, x0:x1])
+        return f
+    bump = field(TRI_BIG) + field(TRI_MED) + field(TRI_SML)
+    amp = np.clip(h - TRI_AMP_FROM, 0, None) * TRI_AMP_K
+    h2 = h + (bump + amp) * keep
+    hi = h2 > 440
+    h2[hi] = 440 + (h2[hi] - 440) * 0.4                          # 山頂軟收，不要頂到 520 變平台
+    h2 = np.minimum(h2, 510)
+    h2 = np.where(land, h2, h)
+    def rel(a):
+        r = ndimage.maximum_filter(a, 25) - ndimage.minimum_filter(a, 25)
+        return int(np.median(r[land]))
+    print('  三角法則起伏：25 格起伏中位 %d → %d；300 以上的高山 %d → %d px' % (rel(h), rel(h2), int((h > 300).sum()), int((h2 > 300).sum())))
+    return h2 / S
 
 
 def strokes_xy():
