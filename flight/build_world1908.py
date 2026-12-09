@@ -355,6 +355,7 @@ def main():
     land0 = base > SEA_GREY
     h = world1908(base, load_pins() + EXTRA_KEEP)
     h = triangle_relief(h, t, land0)
+    h = special_terrain(h, t, land0)
     h = settle_rivers(h, t, land0)
     h = keep_under_strokes(h, base)
     # ⚠ 小島（< 5000 格的獨立陸塊：獵戶座小島、孤舟島…）一律還原 —— Ray：已釘的島連形狀都不准動。
@@ -622,6 +623,91 @@ TRI_MED = (36, 0.85, 13, 26, 95, 230)
 TRI_SML = (12, 0.60, 3, 7, 14, 40)
 TRI_AMP_FROM, TRI_AMP_K = 170, 0.85         # 既有山脈：170 以上的部分 ×1.85
 SETTLE_R = {'城': 26, '國都': 26, '港市': 22, '工業城': 22, '河港城': 22, '要塞城': 20, '城鎮': 16, '礦業鎮': 14, '港村': 12, '農村': 11}
+
+
+# ══ 特殊地形第一批（ver -3401，Ray：「特殊地形呢? 做了嗎?」；提案見 special_terrain_proposal_v2）══
+#   T1 帝國南牆＋唯一山口、T2 庇里牛斯天險、T4 鐵門峽、S1 天塹（大陸裂隙）、S3 喀斯特雲井。
+#   全部只改高度圖（每幀零成本）。城、地標、聚落一律挖洞不動（同 triangle_relief 的 hole）。
+SPECIAL_WALLS = [   # (折線, 稜高, 半寬, 山口 [(x,y,半徑)])
+    ([(720, 800), (840, 768), (960, 790), (1005, 730), (1100, 712), (1180, 732), (1240, 758), (1300, 772), (1420, 830)], 508, 13, [(1240, 758, 14)]),
+    ([(260, 640), (380, 660), (420, 655), (510, 620), (575, 590)], 500, 12, [(420, 655, 13)]),
+]
+SPECIAL_GORGE = (1570, 770, 55)                                 # T4 鐵門峽：這個範圍內的河，兩岸抬成直壁（沿真的河道，不用折線）
+SPECIAL_RIFT = [(700, 640), (722, 700), (740, 760), (760, 830), (766, 860)]   # S1 天塹：內陸 → 南岸
+SPECIAL_KARST = (1735, 705, 46)                                 # S3 喀斯特雲井：台地中心、半徑
+
+
+def _poly_dist(xx, yy, pts):
+    """每一格到折線的距離與沿線位置 t（0..1）。"""
+    d = np.full(xx.shape, 1e9, np.float32); tt = np.zeros(xx.shape, np.float32)
+    seg = [np.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) for i in range(len(pts) - 1)]
+    tot = sum(seg); acc = 0.0
+    for i in range(len(pts) - 1):
+        (ax, ay), (bx, by) = pts[i], pts[i + 1]
+        vx, vy = bx - ax, by - ay; L2 = vx * vx + vy * vy
+        u = np.clip(((xx - ax) * vx + (yy - ay) * vy) / L2, 0, 1)
+        dd = np.hypot(xx - (ax + u * vx), yy - (ay + u * vy))
+        m = dd < d; d[m] = dd[m]; tt[m] = ((acc + u * seg[i]) / tot)[m]
+        acc += seg[i]
+    return d, tt
+
+
+def special_terrain(g, t, land):
+    H, W = g.shape
+    S = 520 / 255
+    h = g.astype(np.float32) * S
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    flat = np.zeros((H, W), np.float32)
+    def hole(x, y, r):
+        dd = np.hypot(xx - x, yy - y); np.maximum(flat, np.clip((r + 16 - dd) / 16.0, 0, 1), out=flat)
+    for kind, n, x, y in load_pins():
+        hole(x, y, 30 if kind == '城' else 12)
+    sp = os.path.join(HERE, 'world_sites_1900.json')
+    if os.path.exists(sp):
+        for st in json.load(open(sp, encoding='utf-8'))['sites']:
+            hole(st['x'], st['y'], SETTLE_R.get(st['kind'], 12))
+    keep = 1 - flat
+    rng = np.random.default_rng(3401)
+    # 天險：連續的牆，只留指定的山口
+    for pts, top, hw, gaps in SPECIAL_WALLS:
+        d, tt = _poly_dist(xx, yy, pts)
+        crest = top * (0.86 + 0.14 * np.sin(tt * 61.0) * np.sin(tt * 23.0 + 1.3))      # 稜線不齊（但不斷）
+        prof = np.clip(1 - (d / hw) ** 1.6, 0, 1)
+        for gx, gy, gr in gaps:
+            gd = np.hypot(xx - gx, yy - gy)
+            prof = prof * (1 - 0.62 * np.clip(1 - gd / gr, 0, 1) ** 0.8)                # V 形山口：降到四成上下
+        wall = crest * prof
+        foot = np.clip((d - hw) / hw, 0, 1) * np.clip((hw * 2.4 - d) / (hw * 0.8), 0, 1)   # 牆腳兩側壓低：周圍本來就是三角法則的高山，不壓的話牆讀不出來
+        h = np.where(land, h * (1 - 0.38 * foot * keep), h)
+        h = np.where(land, np.maximum(h, h + (wall - h).clip(0) * keep), h)
+    # 鐵門峽：河道本身不動，兩岸 4~15 格抬成直壁
+    rv = river_mask(t.astype(np.uint8) if t.dtype != np.uint8 else t)
+    gx0, gy0, gr0 = SPECIAL_GORGE
+    rvb = (rv | (h <= 44)) & (np.hypot(xx - gx0, yy - gy0) < gr0)                  # 這一段河是深水（灰階在海平面以下），river_mask 認不到
+    d = ndimage.distance_transform_edt(~rvb).astype(np.float32)
+    bank = np.clip((d - 3.0) / 2.0, 0, 1) * np.clip((34 - d) / 18.0, 0, 1) ** 0.7   # 河邊直壁，往外慢慢收成山肩（窄帶會變成一圈圈的框）
+    h = np.where(land & ~rvb, np.maximum(h, h + (360 * bank - h).clip(0) * keep), h)
+    # 天塹：一路裂到雲海（高度 0＝看得到下方的雲海），口寬 2 格 → 南岸 7 格；兩側崖緣略抬
+    d, tt = _poly_dist(xx, yy, SPECIAL_RIFT)
+    wr = (1.5 + 5.5 * tt) * (0.75 + 0.25 * np.sin(tt * 47.0) + 0.18 * np.sin(tt * 131.0 + 2.0))   # 裂口寬窄不一
+    d = d + 1.6 * np.sin(yy * 0.31 + xx * 0.07) + 1.1 * np.sin(yy * 0.83 - xx * 0.2)                # 崖緣鋸齒
+    cut = (d < wr) & land
+    rim = (d >= wr) & (d < wr + 4) & land
+    h = np.where(cut & (keep > 0.5), 2.0, h)
+    h = np.where(rim, h + 30 * keep, h)
+    # 喀斯特雲井：石灰岩台地＋幾個深到雲海以下的天坑
+    kx, ky, kr = SPECIAL_KARST
+    kd = np.hypot(xx - kx, yy - ky)
+    plat = np.clip((kr - kd) / 12.0, 0, 1)
+    h = np.where(land, h * (1 - plat * keep) + 235 * plat * keep, h)                   # 台地頂壓平
+    for i in range(7):
+        a = i / 7 * 2 * np.pi + rng.uniform(-0.3, 0.3); rr = kr * rng.uniform(0.25, 0.62); r = rng.uniform(4.5, 7.5)   # 平均散開，不要擠成一團
+        sx, sy = kx + rr * np.cos(a), ky + rr * np.sin(a)
+        sd = np.hypot(xx - sx, yy - sy)
+        h = np.where((sd < r) & land, 2.0, h)
+        h = np.where((sd >= r) & (sd < r + 2.5) & land, np.minimum(h + 10, 520), h)
+    print('  特殊地形：天險 %d 道、鐵門峽、天塹、喀斯特雲井' % len(SPECIAL_WALLS))
+    return np.clip(h / S, 0, 255)
 
 
 def triangle_relief(g, t, land):
