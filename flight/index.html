@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="../orientation.js?v=3375"></script>
-<script src="../script/quests.classic.js?v=3375"></script>   <!-- 任務提示（ver -2886）：與主程式同一份 -->
-<script src="../i18n/ui/langs.classic.js?v=3375"></script>
+<script src="../orientation.js?v=3376"></script>
+<script src="../script/quests.classic.js?v=3376"></script>   <!-- 任務提示（ver -2886）：與主程式同一份 -->
+<script src="../i18n/ui/langs.classic.js?v=3376"></script>
 <script>
 /* 介面字譯文（ver -1909）：這一頁是非模組，程式一開跑就讀字串 —— 所以譯文表要**同步**載
    （document.write，只在選了有譯文的語言時）。
@@ -22,8 +22,8 @@
   }catch(e){} }
   /* 試玩版固定中文（ver -3113，同 i18n.js 的 isDemoBuild 那一行，改一邊要改另一邊）：父頁的 __tivotDemo 或網址 ?demo=1。 */
   try{ if((window.parent && window.parent!==window && window.parent.__tivotDemo===true) || /[?&]demo=1/.test(location.search)) l='zh'; }catch(e){}
-  if(G.script.indexOf(l)>=0) document.write('<script src="../i18n/script/'+l+'.classic.js?v=3375"><\/script>');
-  if(G.ui.indexOf(l)>=0) document.write('<script src="../i18n/ui/'+l+'.classic.js?v=3375"><\/script>');
+  if(G.script.indexOf(l)>=0) document.write('<script src="../i18n/script/'+l+'.classic.js?v=3376"><\/script>');
+  if(G.ui.indexOf(l)>=0) document.write('<script src="../i18n/ui/'+l+'.classic.js?v=3376"><\/script>');
 })();
 function i18nT(s){ var t=window.__TIVOT_TR; return (t && typeof s==='string' && t[s]!=null) ? t[s] : s; }
 document.addEventListener('DOMContentLoaded', function(){
@@ -253,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function(){
   /* ver -2217：門圖含楣（kerberos_gate，＝主遊戲同一張）—— 底圖往上延伸到楣的上緣（--fk-gate-top，負值，layoutFKerb 寫）。
      畫在 ::before：門的子元素（紋章／箭／鉚釘）排在它之後，自然疊在上面。 */
   #fkerbDoor::before{content:'';position:absolute;left:0;right:0;top:var(--fk-gate-top,0px);bottom:0;
-    background-image:url('../resources/vfx/kerberos_gate.webp?v=3375');
+    background-image:url('../resources/vfx/kerberos_gate.webp?v=3376');
     background-repeat:no-repeat;background-size:100% 100%;pointer-events:none;}
   #fkerb.rise #fkerbDoor{transform:translateY(calc(var(--fkerb-rise,0px) * -1));}
   /* 楣與其餘零件：全部是門的子元素＝同一剛體，門上推它們跟著上去
@@ -276,8 +276,8 @@ document.addEventListener('DOMContentLoaded', function(){
       radial-gradient(circle at 50% 22%, rgba(0,0,0,.72) 40%, rgba(0,0,0,0) 78%);
     box-shadow:inset 0 3px 7px rgba(0,0,0,.85);}
   #fkerbGear .fkg-shine{position:absolute;inset:0;mix-blend-mode:screen;opacity:.8;
-    -webkit-mask-image:url("../resources/vfx/kerberos_gear.webp?v=3375");
-    mask-image:url("../resources/vfx/kerberos_gear.webp?v=3375");
+    -webkit-mask-image:url("../resources/vfx/kerberos_gear.webp?v=3376");
+    mask-image:url("../resources/vfx/kerberos_gear.webp?v=3376");
     -webkit-mask-size:100% 100%;mask-size:100% 100%;
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     background:linear-gradient(114deg,
@@ -297,8 +297,8 @@ document.addEventListener('DOMContentLoaded', function(){
     filter:drop-shadow(0 3px 7px rgba(0,0,0,.9)) drop-shadow(0 0 2px rgba(0,0,0,.8));}
   #fkerbPend .fkp-shine{position:absolute;inset:0;pointer-events:none;
     mix-blend-mode:screen;opacity:.85;
-    -webkit-mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3375");
-    mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3375");
+    -webkit-mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3376");
+    mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3376");
     -webkit-mask-size:100% 100%;mask-size:100% 100%;
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     background:linear-gradient(114deg,
@@ -673,23 +673,23 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
        ⚠ 要有，否則交棒那一格齒輪會憑空冒出來（同吊墜的理由）。
        ⚠ 排在 `.fk-plate` 之前 ＝ 團徽之下、槍棺之上。 -->
   <div id="fkerbGear"><i class="fkg-well"></i>
-    <img src="../resources/vfx/kerberos_gear.webp?v=3375" alt=""><i class="fkg-shine"></i></div>
+    <img src="../resources/vfx/kerberos_gear.webp?v=3376" alt=""><i class="fkg-shine"></i></div>
   <div id="fkerbGearSm"><i class="fkg-well"></i>
-    <img src="../resources/vfx/kerberos_gear.webp?v=3375" alt=""></div>
-  <img class="fk-plate" src="../resources/vfx/kerberos_plate.webp?v=3375" alt="">
-  <img class="fk-arrow n" src="../resources/vfx/kerberos_arrow.webp?v=3375" alt="">
-  <img class="fk-arrow e" src="../resources/vfx/kerberos_arrow.webp?v=3375" alt="">
-  <img class="fk-arrow s" src="../resources/vfx/kerberos_arrow.webp?v=3375" alt="">
-  <img class="fk-arrow w" src="../resources/vfx/kerberos_arrow.webp?v=3375" alt="">
-  <img class="fk-rivet r10" src="../resources/vfx/kerberos_rivet.webp?v=3375" alt="">
-  <img class="fk-rivet r2"  src="../resources/vfx/kerberos_rivet.webp?v=3375" alt="">
-  <img class="fk-rivet r4"  src="../resources/vfx/kerberos_rivet.webp?v=3375" alt="">
-  <img class="fk-rivet r8"  src="../resources/vfx/kerberos_rivet.webp?v=3375" alt="">
+    <img src="../resources/vfx/kerberos_gear.webp?v=3376" alt=""></div>
+  <img class="fk-plate" src="../resources/vfx/kerberos_plate.webp?v=3376" alt="">
+  <img class="fk-arrow n" src="../resources/vfx/kerberos_arrow.webp?v=3376" alt="">
+  <img class="fk-arrow e" src="../resources/vfx/kerberos_arrow.webp?v=3376" alt="">
+  <img class="fk-arrow s" src="../resources/vfx/kerberos_arrow.webp?v=3376" alt="">
+  <img class="fk-arrow w" src="../resources/vfx/kerberos_arrow.webp?v=3376" alt="">
+  <img class="fk-rivet r10" src="../resources/vfx/kerberos_rivet.webp?v=3376" alt="">
+  <img class="fk-rivet r2"  src="../resources/vfx/kerberos_rivet.webp?v=3376" alt="">
+  <img class="fk-rivet r4"  src="../resources/vfx/kerberos_rivet.webp?v=3376" alt="">
+  <img class="fk-rivet r8"  src="../resources/vfx/kerberos_rivet.webp?v=3376" alt="">
   <!-- 吊墜（ver -412）：與主遊戲同一套（見 index.html 的 #kerbPend 與 style.css）。
        ⚠ 這一頁**必須也有** —— 遭遇時門是在這裡推上來的，交棒之後主遊戲那一半才接手；
          只有一邊掛吊墜的話，交棒那一格會憑空多出一個東西。 -->
   <div id="fkerbPend"><div class="fkp-swing"><div class="fkp-idle">
-    <img src="../resources/vfx/kerberos_pendant.webp?v=3375" alt=""><i class="fkp-shine"></i>
+    <img src="../resources/vfx/kerberos_pendant.webp?v=3376" alt=""><i class="fkp-shine"></i>
   </div></div></div>
 </div></div>
 <div id="boot">
@@ -711,15 +711,15 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
   <div id="bMsg"><small id="bootMsg"></small></div>
 </div>
 
-<script src="settlement.js?v=3375"></script>
+<script src="settlement.js?v=3376"></script>
 <!-- 閒聊對話的**內容**獨立成一支：方便加台詞、加觸發條件而不必碰引擎。
      ⚠ 一般 <script>（非 module）→ TALKS / talkPeriod / talkPick 是全域，
        而且會在下面這段 inline 之前執行完，所以 inline 內可以直接用。 -->
 <script>if(/[?&]world=undercity/.test(location.search)) document.write('<script src="undercity/world.js?v=29615343"><\/script>');</script>
 <script>if(/[?&]world=sanctum/.test(location.search)) document.write('<script src="sanctum/world.js?v=0b4855bb"><\/script>');</script>   <!-- 卡耶爾山谷 → 聖王廳地宮的地底大空洞（ver -2565，build_sanctum.py 產的） -->
 <script>if(!/[?&]world=/.test(location.search)) document.write('<script src="undercity/crowns.js?v=6a3ae090"><\/script>');</script>   <!-- 地表上地底樹的樹冠（ver -2412，build_uc_crowns.py 產的） -->
-<script src="talks.js?v=3375"></script>
-<script src="drg3d.js?v=3375"></script>   <!-- 空中怪 3D（11-23 Ray：「全部空中怪」接入遊戲）：預設 3D，?drg3d=0 關掉；版號由 bust.py 蓋 -->
+<script src="talks.js?v=3376"></script>
+<script src="drg3d.js?v=3376"></script>   <!-- 空中怪 3D（11-23 Ray：「全部空中怪」接入遊戲）：預設 3D，?drg3d=0 關掉；版號由 bust.py 蓋 -->
 
 <script>
 /* 破圖框一律不畫（ver -1881，同主頁 main.js 那一支，這一頁是另一個 document）。 */
@@ -834,7 +834,7 @@ const COLOR_URL  = 'silvermoon_terrain.png?v=e656addd'  + TERRAIN_V;
    以前是手寫的，於是從 -911 起就沒有人記得動它 —— 而 HUD 上的版本號正是 Ray
    在手機上確認「我現在跑的是哪一版」的唯一依據（鐵律 7：一個量一個計算點；
    ver -626：版本號不動就等於沒有版本號）。**不要手改。** */
-const FLIGHT_VER = 'ver -3375';
+const FLIGHT_VER = 'ver -3376';
 const MAP_SCALE  = /[?&]world=(cave|undercity|sanctum)/.test(location.search) ? 10 : 20;   // 地底的圖加密成 1536²（ver -2369，build_cave.py 的 SUPER）：一格 10 世界單位，世界大小不變
 const INV_SCALE  = 1/MAP_SCALE;
 const PEAK_SCALE = 520;   // 高度圖 255 對應的世界高度（越大山越陡）
@@ -9773,6 +9773,8 @@ function drawMap(){
     mctx.lineCap='round';
   }
 
+  drawCountryNames(ox,oy,sc,R);   // 國名（ver -3376）：在聚落之下，城鎮名牌一律壓在它上面
+
   /* 聚落：坐在地表上（reliefXY 換算高度），交給 settlement.js 的斜角渲染器。
      它自己依螢幕直徑決定 LOD → 整張大陸時是符號，放大才長出街廓與建築。
      ⚠ 排序：畫家演算法，y 大（南、近）的後畫，否則南邊的城會被北邊的蓋住。 */
@@ -9929,6 +9931,91 @@ function drawShipMark(g, x, y, angle){
   g.restore();
   g.strokeStyle='rgba(201,162,39,.5)'; g.lineWidth=1;
   g.beginPath(); g.arc(x,y,15,0,Math.PI*2); g.stroke();
+}
+/* ══ 大地圖的國名（ver -3376，Ray：「大地圖上也要標國名」）══════════════════════
+   · 名字＝國界表 `REGION_NAME`（region_map.json 的 zh）過 `i18nT` —— 不另寫名單（鐵律 7）。
+   · 位置＝**每國最大那一塊陸地的視覺中心**：在 `REGION` 上做連通標記取最大塊，
+     再做距離轉換取「離國界最遠的那一點」。不用面積重心 —— 形狀彎曲的國家重心會落在國外或海上；
+     島國自然落在主島上。由國界表**現算**，國界改了名字位置自己跟著走。
+   · 樣式像古地圖：淡、字距拉開、在城鎮名牌之下（drawMap 裡排在聚落之前）。
+   · 字級＝地圖像素高（依國土大小）× 目前縮放；小於 8px 就不畫，上限 28px。
+   · 大國先畫；與已畫的國名框重疊就跳過（縮小時小國讓位，放大自然出現）。
+   ⚠ 地圖編輯器不畫：那是拖城用的工作畫面，多一層字只會擋住要抓的東西。 */
+let COUNTRY_LABELS=null, COUNTRY_LABELS_SRC=null;
+function countryLabels(){
+  if(!REGION || !REGION_W) return null;
+  if(COUNTRY_LABELS && COUNTRY_LABELS_SRC===REGION) return COUNTRY_LABELS;
+  const W=REGION_W, H=REGION_H, N=W*H;
+  /* ① 連通標記（4 鄰）：同一國、相連的才算一塊 */
+  const comp=new Int32Array(N), stack=new Int32Array(N), size=[0], owner=[0];
+  let nc=0;
+  for(let i=0;i<N;i++){
+    if(!REGION[i] || comp[i]) continue;
+    const id=REGION[i]; nc++; let sp=0, cnt=0; stack[sp++]=i; comp[i]=nc;
+    while(sp){
+      const p=stack[--sp]; cnt++;
+      const x=p%W;
+      if(x>0   && !comp[p-1] && REGION[p-1]===id){ comp[p-1]=nc; stack[sp++]=p-1; }
+      if(x<W-1 && !comp[p+1] && REGION[p+1]===id){ comp[p+1]=nc; stack[sp++]=p+1; }
+      if(p>=W  && !comp[p-W] && REGION[p-W]===id){ comp[p-W]=nc; stack[sp++]=p-W; }
+      if(p<N-W && !comp[p+W] && REGION[p+W]===id){ comp[p+W]=nc; stack[sp++]=p+W; }
+    }
+    size.push(cnt); owner.push(id);
+  }
+  const best={};   // 國 id → 最大那一塊的編號
+  for(let c=1;c<=nc;c++){ const id=owner[c]; if(!best[id] || size[c]>size[best[id]]) best[id]=c; }
+  /* ② 距離轉換（chamfer 3-4，兩趟）：鄰格不是同一塊就當邊界 */
+  const d=new Float32Array(N);
+  for(let i=0;i<N;i++) d[i]=comp[i]?1e9:0;
+  const relax=(i,j,w)=>{ const v=(comp[j]===comp[i]?d[j]:0)+w; if(v<d[i]) d[i]=v; };
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const i=y*W+x; if(!comp[i]) continue;
+    if(x>0) relax(i,i-1,3); else d[i]=Math.min(d[i],3);
+    if(y>0){ relax(i,i-W,3); if(x>0) relax(i,i-W-1,4); if(x<W-1) relax(i,i-W+1,4); } else d[i]=Math.min(d[i],3); }
+  for(let y=H-1;y>=0;y--) for(let x=W-1;x>=0;x--){ const i=y*W+x; if(!comp[i]) continue;
+    if(x<W-1) relax(i,i+1,3); else d[i]=Math.min(d[i],3);
+    if(y<H-1){ relax(i,i+W,3); if(x<W-1) relax(i,i+W+1,4); if(x>0) relax(i,i+W-1,4); } else d[i]=Math.min(d[i],3); }
+  const top={};
+  for(let i=0;i<N;i++){ const c=comp[i]; if(!c) continue; const id=owner[c];
+    if(best[id]!==c) continue;
+    if(!top[id] || d[i]>top[id].d) top[id]={ d:d[i], i }; }
+  const k=MAPW/W, out=[];
+  for(const id in top){
+    const t=top[id], name=REGION_NAME[id]; if(!name) continue;
+    out.push({ id:+id, name, mx:((t.i%W)+0.5)*k, my:(((t.i/W)|0)+0.5)*k,
+               span:2*Math.sqrt(size[best[id]])*k });   // 主塊的「邊長」（地圖像素）
+  }
+  out.sort((a,b)=>b.span-a.span);   // 大國先畫（重疊時小國讓位）
+  COUNTRY_LABELS=out; COUNTRY_LABELS_SRC=REGION;
+  return out;
+}
+function drawCountryNames(ox,oy,sc,R){
+  const L=countryLabels(); if(!L) return;
+  const rs=sc*R.ss;   // 地圖像素 → 螢幕 px
+  mctx.save();
+  mctx.textAlign='center'; mctx.textBaseline='middle'; mctx.lineJoin='round';
+  const boxes=[];
+  for(const c of L){
+    const px=Math.min(28, (21+0.023*c.span)*rs);
+    if(px<8) continue;
+    const q=reliefXY(c.mx, c.my), x=ox+q.x*sc, y=oy+q.y*sc;
+    const name=i18nT(c.name), chars=[...name], gap=px*0.28;
+    mctx.font='600 '+px.toFixed(1)+'px "Noto Serif TC",serif';
+    const ws=chars.map(ch=>mctx.measureText(ch).width);
+    const tw=ws.reduce((a,b)=>a+b,0)+gap*(chars.length-1);
+    if(x+tw/2<0 || x-tw/2>mctx.canvas.clientWidth || y<-px || y>mctx.canvas.clientHeight+px) continue;
+    const bx=[x-tw/2-px*0.3, y-px*0.7, x+tw/2+px*0.3, y+px*0.7];
+    if(boxes.some(b=>bx[0]<b[2]&&bx[2]>b[0]&&bx[1]<b[3]&&bx[3]>b[1])) continue;
+    boxes.push(bx);
+    let cx=x-tw/2;
+    mctx.lineWidth=Math.max(2, px*0.16);
+    mctx.strokeStyle='rgba(18,12,8,.32)'; mctx.fillStyle='rgba(242,230,198,.52)';
+    for(let k=0;k<chars.length;k++){
+      const mxc=cx+ws[k]/2;
+      mctx.strokeText(chars[k], mxc, y); mctx.fillText(chars[k], mxc, y);
+      cx+=ws[k]+gap;
+    }
+  }
+  mctx.restore();
 }
 /* 目的地標記（ver -743）：畫在最上層（drawMap 的收尾呼叫）。 */
 function drawMapMark(ox,oy,sc,now){
