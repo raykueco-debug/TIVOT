@@ -922,7 +922,7 @@ const mnx = N('MANU_X'), lot = N('LOTI'), lof = N('LOFA'), wkr = N('WORKER_SS'),
 const lotN = N('LOTI_N');
 const lofN = N('LOFA_N'), man = N('MANU'), rip = N('RIPON'), grd = N('GUARD_SS');   // ver -1793：里朋莊園
 const door = (text, extra) => Object.assign({ speaker:'DOORMAN_SS', text }, extra||{});   // 門房：沒有立繪
-/* ══ 深淵樹海（ver -1858，Ray 的「深淵樹海_台詞差分」）══════════════════════════════
+/* ══ 羅賽爾廢城（ver -1858，Ray 的「羅塞爾廢城_台詞差分」）══════════════════════════════
    四座小祭壇（骨龕／積石塚／王塚／圓塔頂）的「戰後依第幾個跑劇情」共用這一段。
    ⚠ 四支點亮旗（`dunmor_lit_<格>`）就是那一格段落自己的 `flag`（演完才記，鐵律 9：誰插＝那一段演完）——
      背景的 `bgWhen` 靠它換點亮版；**這一次當場**換圖走 `bg:` 那一拍（在感應的白光底下換）。
@@ -951,7 +951,7 @@ function dmLight(node){
   ];
 }
 const DM_SIDES = { RENNA:'L', NOUVELLE:'L' };
-/* ══ 深淵樹海・四座小祭壇點滿後的主祭壇（ver -1969，Ray 的「深淵樹海_台詞差分」第 34 列起）══
+/* ══ 羅賽爾廢城・四座小祭壇點滿後的主祭壇（ver -1969，Ray 的「羅塞爾廢城_台詞差分」第 34 列起）══
    演完自動出航，從廢城起飛（Ray：「這一段跑完自動接回飛行畫面從廢城起飛」）＝段落的 `sailOut:true`。
    ⚠ 差分照表；表上查不到的三個：`deseprade`→`desperate`、`misha_si_frontgrit`→`frontgrit`、
      `nouvelle_si_sadnoeye`→`sadnoeye`（同一個鍵的寫法差）。`mishaattack`（米夏「這點成色…」那一拍）
@@ -11913,7 +11913,7 @@ export const TOWNS = {
   },
 
   /* ══════════════════════════════════════════════════════════════════════
-     深淵樹海（`dunmor`，ver -1753，Ray：「把無人廢城改成羅賽爾廢城，接上拓樸」；12-09 Ray 改名深淵樹海）
+     羅賽爾廢城（`dunmor`，ver -1753，Ray：「把無人廢城改成羅賽爾廢城，接上拓樸」）
      ──────────────────────────────────────────────────────────────────────
      拓樸＝`tools/map_dunmor_draft.py` 的 `NODES`／`EDGES`（Ray 2026-09-25 定案的 v2：55 格・5 環）原樣搬來；
      那支草稿已回收（鐵律 7：同一個拓樸不留兩份），版面在 `tools/map_layout.py` 的 `POS.dunmor`。
@@ -11927,7 +11927,7 @@ export const TOWNS = {
      · `bgm:'lostplace'`（卡耶爾山谷那一首）：程式端自己挑的，**Ray -1753 認可**（「接得不錯」）。
      ⚠ 飛行地圖上的地標在 `flight/index.html` 的 `PLACES`（183,762，`town:'dunmor'`），位於羅賽爾王國＝禁航區。 */
   dunmor: {
-    name: '深淵樹海',
+    name: '羅賽爾廢城',
     entry: 'causeway',
     /* 小地圖（ver -1755，美術交件 `resources/map/map_dunmor.webp`＋`_spots_dunmor.json`，map_compose 合成）。新增檔、不必 `?v=`。 */
     map:{ img:'resources/map/map_dunmor.webp', spots:{ kingsbarrow:[0.0853,0.1396], barrowfield:[0.1777,0.1396], altar:[0.2702,0.1396], springpool:[0.3626,0.1396], altarcourt:[0.4551,0.1396], skullniche:[0.5475,0.1396], headshrine:[0.0853,0.2366], dolmen:[0.1777,0.2366], nemeton:[0.2702,0.2366], triskele:[0.3626,0.2366], sacredway:[0.4551,0.2366], bardsstep:[0.5475,0.2366], brochtop:[0.64,0.2366], bogoffer:[0.7324,0.2366], stonerow:[0.1777,0.3335], oakgrove:[0.2702,0.3335], druidhouse:[0.3626,0.3335], henge:[0.4551,0.3335], brochbase:[0.5475,0.3335], boglane:[0.64,0.3335], lakeshore:[0.7324,0.3335], cairn:[0.8249,0.3335], ossuary:[0.0853,0.4304], fogou:[0.1777,0.4304], innerditch:[0.2702,0.4304], innergate:[0.3626,0.4304], lawstone:[0.4551,0.4304], hallcourt:[0.5475,0.4304], treasury:[0.64,0.4304], crannog:[0.7324,0.4304], cistgrave:[0.0853,0.5273], souterrain:[0.1777,0.5273], potters:[0.2702,0.5273], boarstone:[0.3626,0.5273], marketcross:[0.4551,0.5273], kingshall:[0.5475,0.5273], chariotshed:[0.64,0.5273], weaverhut:[0.1777,0.6243], roundring:[0.2702,0.6243], wellsq:[0.3626,0.6243], mainstreet:[0.4551,0.6243], smithy:[0.5475,0.6243], kilnyard:[0.64,0.6243], oghamrow:[0.3626,0.7212], gatecourt:[0.4551,0.7212], granary:[0.5475,0.7212], tannery:[0.64,0.7212], ditchW:[0.3626,0.8181], southgate:[0.4551,0.8181], ditchE:[0.5475,0.8181], watchW:[0.2702,0.915], rampartW:[0.3626,0.915], causeway:[0.4551,0.915], rampartE:[0.5475,0.915], watchE:[0.64,0.915] } },
@@ -11967,7 +11967,7 @@ export const TOWNS = {
          `bgWhen`：旗 `dunmor_lit_<格>` 插著就換成 `_lit` 那一張（`_lit` 不是時段尾綴，四格都 `noTime`）。
          ⚠ 鐵律 9：**這四支旗現在還沒有人插** —— 點燃祭壇的劇情條件等 Ray；誰插就在那一段寫 `flags:['dunmor_lit_<格>']`。
          ⚠ 圓塔頂已重畫成寬闊石台（可以放戰鬥，spec §十一）。 */
-      kingsbarrow:  { bg:'dunmor_kingsbarrow', name:'深淵樹海　王塚', noTime:true, bgWhen:[{ need:'dunmor_lit_kingsbarrow', bg:'dunmor_kingsbarrow_lit', noTime:true }], exits:{ right:'barrowfield' },
+      kingsbarrow:  { bg:'dunmor_kingsbarrow', name:'羅賽爾廢城　王塚', noTime:true, bgWhen:[{ need:'dunmor_lit_kingsbarrow', bg:'dunmor_kingsbarrow_lit', noTime:true }], exits:{ right:'barrowfield' },
         /* ══ C 王塚（纏髮者：戰後蕾娜不給評價 —— 戰鬥卡的 evalNoGrade ＋ evaluation.js 的那一句「……」）══ 結算怪。 */
         acts:[{ flag:'dunmor_lit_kingsbarrow', need:'dm_gate_done', storyBattle:true, sides:DM_SIDES, lines:[
           { battle:'dm_kingsbarrow' },
@@ -11975,10 +11975,10 @@ export const TOWNS = {
           ...dmLight('kingsbarrow'),
         ] }],
       },
-      barrowfield:  { bg:'dunmor_barrowfield', name:'深淵樹海　塚原', noTime:true, exits:{ left:'kingsbarrow', down:'dolmen' } },
+      barrowfield:  { bg:'dunmor_barrowfield', name:'羅賽爾廢城　塚原', noTime:true, exits:{ left:'kingsbarrow', down:'dolmen' } },
       /* `bgWhen`：主祭壇啟動之後（`dm_altar_done`，那一段演完才插）回來看到的是點亮版。
          ⚠ 圖還沒交（同上），載不到就退回 `dunmor_altar`。 */
-      altar:        { bg:'dunmor_altar', name:'深淵樹海　祭壇', noTime:true, exits:{ down:'nemeton' },
+      altar:        { bg:'dunmor_altar', name:'羅賽爾廢城　祭壇', noTime:true, exits:{ down:'nemeton' },
         bgWhen:[{ need:'dm_altar_done', bg:'dunmor_altar_lit', noTime:true }],
         /* ══ 四座小祭壇還沒點滿就先走到主祭壇（ver -1858）══ 整段只在「點亮不到四座」時演（`countOf max:3`）；
            最後兩句依「有沒有點過任何一座」分兩支。四座都點亮之後的主祭壇，等 Ray 的下一段稿。 */
@@ -12007,30 +12007,30 @@ export const TOWNS = {
           ren('sighsweat','也只能試看看了。',               { countOf:{ of:DM_LIT, eq:0 } }),
         ].map(b => b.countOf ? b : Object.assign({}, b, { countOf:{ of:DM_LIT, max:3 } })) }],
       },
-      springpool:   { bg:'dunmor_springpool', name:'深淵樹海　泉池', noTime:true, rest:true, noWild:true, exits:{ right:'altarcourt', down:'triskele' } },
-      altarcourt:   { bg:'dunmor_altarcourt', name:'深淵樹海　祭壇前庭', noTime:true, exits:{ left:'springpool', right:'skullniche' } },
-      skullniche:   { bg:'dunmor_skullniche', name:'深淵樹海　顱骨壁龕', noTime:true, exits:{ left:'altarcourt', down:'bardsstep' } },
-      headshrine:   { bg:'dunmor_headshrine', name:'深淵樹海　石首龕', noTime:true, exits:{ right:'dolmen' } },
-      dolmen:       { bg:'dunmor_dolmen', name:'深淵樹海　石棚墓', noTime:true, rest:true, noWild:true, exits:{ up:'barrowfield', left:'headshrine', down:'stonerow' } },
-      nemeton:      { bg:'dunmor_nemeton', name:'深淵樹海　聖林祭場', noTime:true, exits:{ up:'altar', right:'triskele', down:'oakgrove' } },
-      triskele:     { bg:'dunmor_triskele', name:'深淵樹海　三曲紋廊', noTime:true, exits:{ up:'springpool', left:'nemeton', right:'sacredway' } },
-      sacredway:    { bg:'dunmor_sacredway', name:'深淵樹海　聖道', noTime:true, exits:{ left:'triskele', down:'henge' } },
-      bardsstep:    { bg:'dunmor_bardsstep', name:'深淵樹海　吟遊石階', noTime:true, exits:{ up:'skullniche', right:'brochtop', down:'brochbase' } },
-      brochtop:     { bg:'dunmor_brochtop', name:'深淵樹海　圓塔頂', noTime:true, bgWhen:[{ need:'dunmor_lit_brochtop', bg:'dunmor_brochtop_lit', noTime:true }], exits:{ left:'bardsstep' },
+      springpool:   { bg:'dunmor_springpool', name:'羅賽爾廢城　泉池', noTime:true, rest:true, noWild:true, exits:{ right:'altarcourt', down:'triskele' } },
+      altarcourt:   { bg:'dunmor_altarcourt', name:'羅賽爾廢城　祭壇前庭', noTime:true, exits:{ left:'springpool', right:'skullniche' } },
+      skullniche:   { bg:'dunmor_skullniche', name:'羅賽爾廢城　顱骨壁龕', noTime:true, exits:{ left:'altarcourt', down:'bardsstep' } },
+      headshrine:   { bg:'dunmor_headshrine', name:'羅賽爾廢城　石首龕', noTime:true, exits:{ right:'dolmen' } },
+      dolmen:       { bg:'dunmor_dolmen', name:'羅賽爾廢城　石棚墓', noTime:true, rest:true, noWild:true, exits:{ up:'barrowfield', left:'headshrine', down:'stonerow' } },
+      nemeton:      { bg:'dunmor_nemeton', name:'羅賽爾廢城　聖林祭場', noTime:true, exits:{ up:'altar', right:'triskele', down:'oakgrove' } },
+      triskele:     { bg:'dunmor_triskele', name:'羅賽爾廢城　三曲紋廊', noTime:true, exits:{ up:'springpool', left:'nemeton', right:'sacredway' } },
+      sacredway:    { bg:'dunmor_sacredway', name:'羅賽爾廢城　聖道', noTime:true, exits:{ left:'triskele', down:'henge' } },
+      bardsstep:    { bg:'dunmor_bardsstep', name:'羅賽爾廢城　吟遊石階', noTime:true, exits:{ up:'skullniche', right:'brochtop', down:'brochbase' } },
+      brochtop:     { bg:'dunmor_brochtop', name:'羅賽爾廢城　圓塔頂', noTime:true, bgWhen:[{ need:'dunmor_lit_brochtop', bg:'dunmor_brochtop_lit', noTime:true }], exits:{ left:'bardsstep' },
         /* ══ D 圓塔頂（天賦者：玩家普攻 +20%，卡上的 Ganymede）══ 結算怪。 */
         acts:[{ flag:'dunmor_lit_brochtop', need:'dm_gate_done', storyBattle:true, sides:DM_SIDES, lines:[
           { battle:'dm_brochtop' },
           ...dmLight('brochtop'),
         ] }],
       },
-      bogoffer:     { bg:'dunmor_bogoffer', name:'深淵樹海　沼澤獻祭處', noTime:true, exits:{ down:'lakeshore' } },
-      stonerow:     { bg:'dunmor_stonerow', name:'深淵樹海　立石列', noTime:true, exits:{ up:'dolmen', right:'oakgrove' } },
-      oakgrove:     { bg:'dunmor_oakgrove', name:'深淵樹海　橡樹林', noTime:true, exits:{ up:'nemeton', left:'stonerow', right:'druidhouse' } },
-      druidhouse:   { bg:'dunmor_druidhouse', name:'深淵樹海　德魯伊居所', noTime:true, exits:{ left:'oakgrove', down:'innergate' } },
-      henge:        { bg:'dunmor_henge', name:'深淵樹海　石環', noTime:true, exits:{ up:'sacredway', right:'brochbase', down:'lawstone' } },
-      brochbase:    { bg:'dunmor_brochbase', name:'深淵樹海　圓塔基座', noTime:true, exits:{ up:'bardsstep', left:'henge' } },
-      boglane:      { bg:'dunmor_boglane', name:'深淵樹海　泥沼小徑', noTime:true, exits:{ right:'lakeshore', down:'treasury' } },
-      lakeshore:    { bg:'dunmor_lakeshore', name:'深淵樹海　湖岸', noTime:true, exits:{ up:'bogoffer', left:'boglane', right:'cairn', down:'crannog' },
+      bogoffer:     { bg:'dunmor_bogoffer', name:'羅賽爾廢城　沼澤獻祭處', noTime:true, exits:{ down:'lakeshore' } },
+      stonerow:     { bg:'dunmor_stonerow', name:'羅賽爾廢城　立石列', noTime:true, exits:{ up:'dolmen', right:'oakgrove' } },
+      oakgrove:     { bg:'dunmor_oakgrove', name:'羅賽爾廢城　橡樹林', noTime:true, exits:{ up:'nemeton', left:'stonerow', right:'druidhouse' } },
+      druidhouse:   { bg:'dunmor_druidhouse', name:'羅賽爾廢城　德魯伊居所', noTime:true, exits:{ left:'oakgrove', down:'innergate' } },
+      henge:        { bg:'dunmor_henge', name:'羅賽爾廢城　石環', noTime:true, exits:{ up:'sacredway', right:'brochbase', down:'lawstone' } },
+      brochbase:    { bg:'dunmor_brochbase', name:'羅賽爾廢城　圓塔基座', noTime:true, exits:{ up:'bardsstep', left:'henge' } },
+      boglane:      { bg:'dunmor_boglane', name:'羅賽爾廢城　泥沼小徑', noTime:true, exits:{ right:'lakeshore', down:'treasury' } },
+      lakeshore:    { bg:'dunmor_lakeshore', name:'羅賽爾廢城　湖岸', noTime:true, exits:{ up:'bogoffer', left:'boglane', right:'cairn', down:'crannog' },
         /* ══ B 積石塚的前一格（ver -1858）══ 半透明的賽西莉背影（中景層 `cgBackAlpha`），諾薇兒追上去 →
            強制移動到積石塚（段落的 `goto:'cairn'`；同圖內直接寫格名，`@圖:格` 會走換圖那一道讀取頁），那一格接著演。 */
         acts:[{ flag:'dm_cairn_call', need:'dm_gate_done', goto:'cairn', sides:DM_SIDES, lines:[
@@ -12040,7 +12040,7 @@ export const TOWNS = {
           sor('surprise','喂！'),
         ] }],
       },
-      cairn:        { bg:'dunmor_cairn', name:'深淵樹海　積石塚', noTime:true, bgWhen:[{ need:'dunmor_lit_cairn', bg:'dunmor_cairn_lit', noTime:true }], exits:{ left:'lakeshore' },
+      cairn:        { bg:'dunmor_cairn', name:'羅賽爾廢城　積石塚', noTime:true, bgWhen:[{ need:'dunmor_lit_cairn', bg:'dunmor_cairn_lit', noTime:true }], exits:{ left:'lakeshore' },
         /* ══ B 積石塚（沉默等待者：玩家普攻 −30%，卡上的 Ganymede）══ 結算怪（sessionEnd）。 */
         acts:[{ flag:'dunmor_lit_cairn', need:'dm_cairn_call', storyBattle:true, sides:DM_SIDES, lines:[
           sor('upset','別突然一個人跑那麼快啊！還有安雅在呢！'),
@@ -12057,7 +12057,7 @@ export const TOWNS = {
           ...dmLight('cairn'),
         ] }],
       },
-      ossuary:      { bg:'dunmor_ossuary', name:'深淵樹海　骨龕', noTime:true, bgWhen:[{ need:'dunmor_lit_ossuary', bg:'dunmor_ossuary_lit', noTime:true }], exits:{ down:'cistgrave' },
+      ossuary:      { bg:'dunmor_ossuary', name:'羅賽爾廢城　骨龕', noTime:true, bgWhen:[{ need:'dunmor_lit_ossuary', bg:'dunmor_ossuary_lit', noTime:true }], exits:{ down:'cistgrave' },
         /* ══ A 骨龕（慈愛的殘像：玩家點錯／受擊／超時 → 敵回血 10%，卡上的 healOnFault）══ 結算怪。 */
         acts:[{ flag:'dunmor_lit_ossuary', need:'dm_gate_done', storyBattle:true, sides:DM_SIDES, lines:[
           { battle:'dm_ossuary' },
@@ -12070,32 +12070,32 @@ export const TOWNS = {
           ...dmLight('ossuary'),
         ] }],
       },
-      fogou:        { bg:'dunmor_fogou', name:'深淵樹海　石砌暗道', noTime:true, exits:{ right:'innerditch', down:'souterrain' } },
-      innerditch:   { bg:'dunmor_innerditch', name:'深淵樹海　內壕', noTime:true, exits:{ left:'fogou', right:'innergate', down:'potters' } },
-      innergate:    { bg:'dunmor_innergate', name:'深淵樹海　內壘門', noTime:true, exits:{ up:'druidhouse', left:'innerditch', down:'boarstone' } },
-      lawstone:     { bg:'dunmor_lawstone', name:'深淵樹海　律法石', noTime:true, exits:{ up:'henge', right:'hallcourt' } },
-      hallcourt:    { bg:'dunmor_hallcourt', name:'深淵樹海　王廳中庭', noTime:true, exits:{ left:'lawstone', down:'kingshall' } },
-      treasury:     { bg:'dunmor_treasury', name:'深淵樹海　頸環寶庫', noTime:true, exits:{ up:'boglane', down:'chariotshed' } },
-      crannog:      { bg:'dunmor_crannog', name:'深淵樹海　湖上木屋', noTime:true, exits:{ up:'lakeshore' } },
-      cistgrave:    { bg:'dunmor_cistgrave', name:'深淵樹海　石棺墓', noTime:true, rest:true, noWild:true, exits:{ up:'ossuary', right:'souterrain' } },
-      souterrain:   { bg:'dunmor_souterrain', name:'深淵樹海　地下甬道口', noTime:true, exits:{ up:'fogou', left:'cistgrave', down:'weaverhut' } },
-      potters:      { bg:'dunmor_potters', name:'深淵樹海　陶匠巷', noTime:true, exits:{ up:'innerditch', right:'boarstone', down:'roundring' } },
-      boarstone:    { bg:'dunmor_boarstone', name:'深淵樹海　野豬石', noTime:true, exits:{ up:'innergate', left:'potters', right:'marketcross' } },
-      marketcross:  { bg:'dunmor_marketcross', name:'深淵樹海　市集十字', noTime:true, exits:{ left:'boarstone', down:'mainstreet' } },
-      kingshall:    { bg:'dunmor_kingshall', name:'深淵樹海　王廳廢墟', noTime:true, exits:{ up:'hallcourt', right:'chariotshed', down:'smithy' } },
-      chariotshed:  { bg:'dunmor_chariotshed', name:'深淵樹海　戰車棚', noTime:true, rest:true, noWild:true, exits:{ up:'treasury', left:'kingshall' } },
-      weaverhut:    { bg:'dunmor_weaverhut', name:'深淵樹海　織工圓屋', noTime:true, exits:{ up:'souterrain', right:'roundring' } },
-      roundring:    { bg:'dunmor_roundring', name:'深淵樹海　圓屋環', noTime:true, exits:{ up:'potters', left:'weaverhut', right:'wellsq' } },
-      wellsq:       { bg:'dunmor_wellsq', name:'深淵樹海　聖井廣場', noTime:true, exits:{ left:'roundring' } },
-      mainstreet:   { bg:'dunmor_mainstreet', name:'深淵樹海　石板主街', noTime:true, exits:{ up:'marketcross', right:'smithy', down:'gatecourt' } },
-      smithy:       { bg:'dunmor_smithy', name:'深淵樹海　鐵匠爐', noTime:true, exits:{ up:'kingshall', left:'mainstreet', right:'kilnyard' } },
-      kilnyard:     { bg:'dunmor_kilnyard', name:'深淵樹海　陶窯場', noTime:true, exits:{ left:'smithy', down:'tannery' } },
-      oghamrow:     { bg:'dunmor_oghamrow', name:'深淵樹海　歐甘石列', noTime:true, exits:{ right:'gatecourt', down:'ditchW' } },
-      gatecourt:    { bg:'dunmor_gatecourt', name:'深淵樹海　門內廣場', noTime:true, exits:{ up:'mainstreet', left:'oghamrow', right:'granary' } },
-      granary:      { bg:'dunmor_granary', name:'深淵樹海　穀倉遺址', noTime:true, exits:{ left:'gatecourt', down:'ditchE' } },
-      tannery:      { bg:'dunmor_tannery', name:'深淵樹海　鞣皮坊', noTime:true, exits:{ up:'kilnyard' } },
-      ditchW:       { bg:'dunmor_ditchw', name:'深淵樹海　西壕', noTime:true, exits:{ up:'oghamrow', right:'southgate', down:'rampartW' } },
-      southgate:    { bg:'dunmor_southgate', name:'深淵樹海　南壘門', noTime:true, exits:{ left:'ditchW', right:'ditchE', down:'causeway' },
+      fogou:        { bg:'dunmor_fogou', name:'羅賽爾廢城　石砌暗道', noTime:true, exits:{ right:'innerditch', down:'souterrain' } },
+      innerditch:   { bg:'dunmor_innerditch', name:'羅賽爾廢城　內壕', noTime:true, exits:{ left:'fogou', right:'innergate', down:'potters' } },
+      innergate:    { bg:'dunmor_innergate', name:'羅賽爾廢城　內壘門', noTime:true, exits:{ up:'druidhouse', left:'innerditch', down:'boarstone' } },
+      lawstone:     { bg:'dunmor_lawstone', name:'羅賽爾廢城　律法石', noTime:true, exits:{ up:'henge', right:'hallcourt' } },
+      hallcourt:    { bg:'dunmor_hallcourt', name:'羅賽爾廢城　王廳中庭', noTime:true, exits:{ left:'lawstone', down:'kingshall' } },
+      treasury:     { bg:'dunmor_treasury', name:'羅賽爾廢城　頸環寶庫', noTime:true, exits:{ up:'boglane', down:'chariotshed' } },
+      crannog:      { bg:'dunmor_crannog', name:'羅賽爾廢城　湖上木屋', noTime:true, exits:{ up:'lakeshore' } },
+      cistgrave:    { bg:'dunmor_cistgrave', name:'羅賽爾廢城　石棺墓', noTime:true, rest:true, noWild:true, exits:{ up:'ossuary', right:'souterrain' } },
+      souterrain:   { bg:'dunmor_souterrain', name:'羅賽爾廢城　地下甬道口', noTime:true, exits:{ up:'fogou', left:'cistgrave', down:'weaverhut' } },
+      potters:      { bg:'dunmor_potters', name:'羅賽爾廢城　陶匠巷', noTime:true, exits:{ up:'innerditch', right:'boarstone', down:'roundring' } },
+      boarstone:    { bg:'dunmor_boarstone', name:'羅賽爾廢城　野豬石', noTime:true, exits:{ up:'innergate', left:'potters', right:'marketcross' } },
+      marketcross:  { bg:'dunmor_marketcross', name:'羅賽爾廢城　市集十字', noTime:true, exits:{ left:'boarstone', down:'mainstreet' } },
+      kingshall:    { bg:'dunmor_kingshall', name:'羅賽爾廢城　王廳廢墟', noTime:true, exits:{ up:'hallcourt', right:'chariotshed', down:'smithy' } },
+      chariotshed:  { bg:'dunmor_chariotshed', name:'羅賽爾廢城　戰車棚', noTime:true, rest:true, noWild:true, exits:{ up:'treasury', left:'kingshall' } },
+      weaverhut:    { bg:'dunmor_weaverhut', name:'羅賽爾廢城　織工圓屋', noTime:true, exits:{ up:'souterrain', right:'roundring' } },
+      roundring:    { bg:'dunmor_roundring', name:'羅賽爾廢城　圓屋環', noTime:true, exits:{ up:'potters', left:'weaverhut', right:'wellsq' } },
+      wellsq:       { bg:'dunmor_wellsq', name:'羅賽爾廢城　聖井廣場', noTime:true, exits:{ left:'roundring' } },
+      mainstreet:   { bg:'dunmor_mainstreet', name:'羅賽爾廢城　石板主街', noTime:true, exits:{ up:'marketcross', right:'smithy', down:'gatecourt' } },
+      smithy:       { bg:'dunmor_smithy', name:'羅賽爾廢城　鐵匠爐', noTime:true, exits:{ up:'kingshall', left:'mainstreet', right:'kilnyard' } },
+      kilnyard:     { bg:'dunmor_kilnyard', name:'羅賽爾廢城　陶窯場', noTime:true, exits:{ left:'smithy', down:'tannery' } },
+      oghamrow:     { bg:'dunmor_oghamrow', name:'羅賽爾廢城　歐甘石列', noTime:true, exits:{ right:'gatecourt', down:'ditchW' } },
+      gatecourt:    { bg:'dunmor_gatecourt', name:'羅賽爾廢城　門內廣場', noTime:true, exits:{ up:'mainstreet', left:'oghamrow', right:'granary' } },
+      granary:      { bg:'dunmor_granary', name:'羅賽爾廢城　穀倉遺址', noTime:true, exits:{ left:'gatecourt', down:'ditchE' } },
+      tannery:      { bg:'dunmor_tannery', name:'羅賽爾廢城　鞣皮坊', noTime:true, exits:{ up:'kilnyard' } },
+      ditchW:       { bg:'dunmor_ditchw', name:'羅賽爾廢城　西壕', noTime:true, exits:{ up:'oghamrow', right:'southgate', down:'rampartW' } },
+      southgate:    { bg:'dunmor_southgate', name:'羅賽爾廢城　南壘門', noTime:true, exits:{ left:'ditchW', right:'ditchE', down:'causeway' },
         /* ══ 進入遺蹟（ver -1858）══ 娜塔莉的幻影（逝去的守護者）。⚠ 劇情戰（`storyBattle`）：打輸回檔。 */
         acts:[{ flag:'dm_gate_done', need:'dm_arrive', storyBattle:true, sides:DM_SIDES, lines:[
           nou('cringe','感覺好奇怪……'),
@@ -12120,10 +12120,10 @@ export const TOWNS = {
           ren('think','這個遺蹟，可能會比想像中棘手……'),
         ] }],
       },
-      ditchE:       { bg:'dunmor_ditche', name:'深淵樹海　東壕', noTime:true, exits:{ up:'granary', left:'southgate', down:'rampartE' } },
-      watchW:       { bg:'dunmor_watchw', name:'深淵樹海　西望樓', noTime:true, exits:{ right:'rampartW' } },
-      rampartW:     { bg:'dunmor_rampartw', name:'深淵樹海　西壘牆', noTime:true, exits:{ up:'ditchW', left:'watchW' } },
-      causeway:     { bg:'dunmor_causeway', name:'深淵樹海　堤道', noTime:true, noWild:true, sail:{}, exits:{ up:'southgate' },
+      ditchE:       { bg:'dunmor_ditche', name:'羅賽爾廢城　東壕', noTime:true, exits:{ up:'granary', left:'southgate', down:'rampartE' } },
+      watchW:       { bg:'dunmor_watchw', name:'羅賽爾廢城　西望樓', noTime:true, exits:{ right:'rampartW' } },
+      rampartW:     { bg:'dunmor_rampartw', name:'羅賽爾廢城　西壘牆', noTime:true, exits:{ up:'ditchW', left:'watchW' } },
+      causeway:     { bg:'dunmor_causeway', name:'羅賽爾廢城　堤道', noTime:true, noWild:true, sail:{}, exits:{ up:'southgate' },
         /* ══ 進入廢城（ver -1858）══ 天空的顏色：索菈娜看到的是「普通的」，只有她看不出來。
            【派生】非黃昏才多那一句（`skipBand`）；她的回答依時段換（`onlyBand`，`'Night'`＝夜晚與深夜）。 */
         acts:[{ flag:'dm_arrive', sides:DM_SIDES, lines:[
@@ -12150,8 +12150,8 @@ export const TOWNS = {
           ren('determine','那就只能一探究竟了呢。'),
         ] }],
       },
-      rampartE:     { bg:'dunmor_ramparte', name:'深淵樹海　東壘牆', noTime:true, exits:{ up:'ditchE', right:'watchE' } },
-      watchE:       { bg:'dunmor_watche', name:'深淵樹海　東望樓', noTime:true, exits:{ left:'rampartE' } },
+      rampartE:     { bg:'dunmor_ramparte', name:'羅賽爾廢城　東壘牆', noTime:true, exits:{ up:'ditchE', right:'watchE' } },
+      watchE:       { bg:'dunmor_watche', name:'羅賽爾廢城　東望樓', noTime:true, exits:{ left:'rampartE' } },
     },
   },
 

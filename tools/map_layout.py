@@ -79,7 +79,7 @@ POS = {
     'lodge':(4,7), 'avenue':(6,7),
     'road':(4,8),
   },
-  # ── 深淵樹海（ver -1753）：55 格・5 環，座標照搬 `tools/map_dunmor_draft.py`（那支已回收）──
+  # ── 羅賽爾廢城（ver -1753）：55 格・5 環，座標照搬 `tools/map_dunmor_draft.py`（那支已回收）──
   'dunmor': {
     'kingsbarrow':(0,5), 'barrowfield':(2,5), 'altar':(4,5), 'springpool':(6,5), 'altarcourt':(8,5), 'skullniche':(10,5),
     'headshrine':(0,6), 'dolmen':(2,6), 'nemeton':(4,6), 'triskele':(6,6), 'sacredway':(8,6), 'bardsstep':(10,6), 'brochtop':(12,6), 'bogoffer':(14,6),

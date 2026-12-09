@@ -3172,7 +3172,7 @@ const SE_FILES=[
   'se_enemy_saintroar.m4a', 'sturm.m4a', 'se_fall.m4a', 'se_kerberos_gear.m4a',
   'se_kerberos_open.m4a', 'se_kerberos_pop.m4a', 'se_kerberos_steam.m4a',
   'se_kerberos_drop.m4a',                                    // 槍棺落地（旅店那一幕，ver -392）
-  'se_lightup.m4a',                                          // 深淵樹海：第四座小祭壇點亮、遠方亮起來（ver -1859，Ray 交件）
+  'se_lightup.m4a',                                          // 羅賽爾廢城：第四座小祭壇點亮、遠方亮起來（ver -1859，Ray 交件）
   'se_enemy_dagger.m4a?v=608c768c', 'se_dart_fail.m4a',                 // 固定立靶點錯（ver -397）
   /* 船艦戰（ver -423／-425）：蜈蚣的攻擊音、艦砲、船戰用的機槍。 */
   'se_enemy_centipi.m4a', 'se_weapon_sniper.m4a', 'se_weapon_heavygun.m4a?v=35919155',

@@ -118,7 +118,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.09-3368';
+export const VERSION = 'ver 2026.12.09-3369';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2336,7 +2336,7 @@ export const GAME_CONFIG = {
     /* ver -2335（Ray 的稿：「夢魘米夏戰，伙伴為尼莫」）：米夏單翼化之後那一場，搭檔強配尼莫；曲子＝尼莫（稿上那一段起就是尼莫 BGM）。 */
     ws_misha_ni:  { enemy:'ws_misha_ni', partner:'nemo', story:1, bgm:'nemo' },
     ss_manu:      { enemy:'manu',         session:'ss_raid', sessionEnd:true },
-    /* ══ 深淵樹海（ver -1839，Ray 的放怪表）══ 同一個遭遇段落 `dunmor_wild`，收局＝踏進安全區（rest）。
+    /* ══ 羅賽爾廢城（ver -1839，Ray 的放怪表）══ 同一個遭遇段落 `dunmor_wild`，收局＝踏進安全區（rest）。
        ⚠ 借來的幾張敵人卡（王座徘徊者／守墓者／鹿主）在原本的地圖是劇情戰，這裡各開自己的戰鬥卡：
          原本那幾張戰鬥卡帶著那一段的對白與收段設定，不能直接借。 */
     /* ⚠ ver -1858：四座小祭壇的守護者＝**結算怪**（Ray 的稿：「ABCD 皆為結算怪」）⇒ `sessionEnd`；由那一格的劇情段落發動（script/town.js）。 */
@@ -2396,7 +2396,7 @@ export const GAME_CONFIG = {
        正式的米夏戰（STORY_ROADMAP：第四遺蹟「打不贏」、終戰）要另外開卡、另外決定 allowLose。
        曲子先借尼莫戰那一首。 */
     test_misha: { enemy:'misha', allowLose:true, bg:'holyseedungeonwhole' },   // 曲子跟著敵人卡（Havoc）
-    /* 深淵樹海主祭壇（ver -1969，Ray 的「深淵樹海_台詞差分」）：護衛戰 → 米夏戰。
+    /* 羅賽爾廢城主祭壇（ver -1969，Ray 的「羅塞爾廢城_台詞差分」）：護衛戰 → 米夏戰。
        ⚠ 米夏戰**打不贏**（卡上 lastStand：血到 1 → NI → 劇情殺）⇒ `allowLose`，腳本 `onLose` 接後面的戲。
        曲子沒指定，走預設戰鬥曲。 */
     dm_misha_guards: { enemy:'misha_guards' },
@@ -4980,7 +4980,7 @@ export const ASSETS = {
      ⚠⚠ 要放回來時**這一段與戰鬥卡兩邊一起改**：只放這裡＝`asset()` 查得到但沒人用；
        只接戰鬥卡＝`asset()` 回空字串、怪沒有立繪，**而且畫面上不會有任何錯誤訊息**
        （-929 那隻教堂 Boss 踩過）。
-     ⚠⚠ ver -1849：**已放回來** —— 深淵樹海的野怪池（-1839 `dm_relic_*`）用的就是這十隻，
+     ⚠⚠ ver -1849：**已放回來** —— 羅賽爾廢城的野怪池（-1839 `dm_relic_*`）用的就是這十隻，
        而這一段一直註解著 ⇒ 廢城的野怪全部沒有立繪（Ray：「廢城的野怪圖都沒接好」）。 */
   enemy_relic_mirrorchoir:   "resources/enemy/mon_relic_mirrorchoir.webp",
   enemy_relic_bellows:       "resources/enemy/mon_relic_bellows.webp",
@@ -6512,7 +6512,7 @@ export const ASSET_VER = {
   'dunmor_nemeton': 2,
   'dunmor_altar': 2,
   'dunmor_wellsq': 2,
-  /* 深淵樹海四座祭壇（ver -1837，美術 5ca80357）：骨龕／積石塚／王塚／圓塔頂**同名覆蓋**加了祭壇。
+  /* 羅賽爾廢城四座祭壇（ver -1837，美術 5ca80357）：骨龕／積石塚／王塚／圓塔頂**同名覆蓋**加了祭壇。
      點亮版 `_lit` 是新檔，不必跳。
      ver -1845（美術 401345d3，HANDOFF 27）：Ray 退第一版、改照瓦努努石陣 —— 八張同名覆蓋，
      本體 2→3、`_lit` 補 2（-1837 已上線過第一版的 _lit）。 */
