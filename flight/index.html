@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="../orientation.js?v=3405"></script>
-<script src="../script/quests.classic.js?v=3405"></script>   <!-- 任務提示（ver -2886）：與主程式同一份 -->
-<script src="../i18n/ui/langs.classic.js?v=3405"></script>
+<script src="../orientation.js?v=3406"></script>
+<script src="../script/quests.classic.js?v=3406"></script>   <!-- 任務提示（ver -2886）：與主程式同一份 -->
+<script src="../i18n/ui/langs.classic.js?v=3406"></script>
 <script>
 /* 介面字譯文（ver -1909）：這一頁是非模組，程式一開跑就讀字串 —— 所以譯文表要**同步**載
    （document.write，只在選了有譯文的語言時）。
@@ -22,8 +22,8 @@
   }catch(e){} }
   /* 試玩版固定中文（ver -3113，同 i18n.js 的 isDemoBuild 那一行，改一邊要改另一邊）：父頁的 __tivotDemo 或網址 ?demo=1。 */
   try{ if((window.parent && window.parent!==window && window.parent.__tivotDemo===true) || /[?&]demo=1/.test(location.search)) l='zh'; }catch(e){}
-  if(G.script.indexOf(l)>=0) document.write('<script src="../i18n/script/'+l+'.classic.js?v=3405"><\/script>');
-  if(G.ui.indexOf(l)>=0) document.write('<script src="../i18n/ui/'+l+'.classic.js?v=3405"><\/script>');
+  if(G.script.indexOf(l)>=0) document.write('<script src="../i18n/script/'+l+'.classic.js?v=3406"><\/script>');
+  if(G.ui.indexOf(l)>=0) document.write('<script src="../i18n/ui/'+l+'.classic.js?v=3406"><\/script>');
 })();
 function i18nT(s){ var t=window.__TIVOT_TR; return (t && typeof s==='string' && t[s]!=null) ? t[s] : s; }
 document.addEventListener('DOMContentLoaded', function(){
@@ -253,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function(){
   /* ver -2217：門圖含楣（kerberos_gate，＝主遊戲同一張）—— 底圖往上延伸到楣的上緣（--fk-gate-top，負值，layoutFKerb 寫）。
      畫在 ::before：門的子元素（紋章／箭／鉚釘）排在它之後，自然疊在上面。 */
   #fkerbDoor::before{content:'';position:absolute;left:0;right:0;top:var(--fk-gate-top,0px);bottom:0;
-    background-image:url('../resources/vfx/kerberos_gate.webp?v=3405');
+    background-image:url('../resources/vfx/kerberos_gate.webp?v=3406');
     background-repeat:no-repeat;background-size:100% 100%;pointer-events:none;}
   #fkerb.rise #fkerbDoor{transform:translateY(calc(var(--fkerb-rise,0px) * -1));}
   /* 楣與其餘零件：全部是門的子元素＝同一剛體，門上推它們跟著上去
@@ -276,8 +276,8 @@ document.addEventListener('DOMContentLoaded', function(){
       radial-gradient(circle at 50% 22%, rgba(0,0,0,.72) 40%, rgba(0,0,0,0) 78%);
     box-shadow:inset 0 3px 7px rgba(0,0,0,.85);}
   #fkerbGear .fkg-shine{position:absolute;inset:0;mix-blend-mode:screen;opacity:.8;
-    -webkit-mask-image:url("../resources/vfx/kerberos_gear.webp?v=3405");
-    mask-image:url("../resources/vfx/kerberos_gear.webp?v=3405");
+    -webkit-mask-image:url("../resources/vfx/kerberos_gear.webp?v=3406");
+    mask-image:url("../resources/vfx/kerberos_gear.webp?v=3406");
     -webkit-mask-size:100% 100%;mask-size:100% 100%;
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     background:linear-gradient(114deg,
@@ -297,8 +297,8 @@ document.addEventListener('DOMContentLoaded', function(){
     filter:drop-shadow(0 3px 7px rgba(0,0,0,.9)) drop-shadow(0 0 2px rgba(0,0,0,.8));}
   #fkerbPend .fkp-shine{position:absolute;inset:0;pointer-events:none;
     mix-blend-mode:screen;opacity:.85;
-    -webkit-mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3405");
-    mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3405");
+    -webkit-mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3406");
+    mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3406");
     -webkit-mask-size:100% 100%;mask-size:100% 100%;
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     background:linear-gradient(114deg,
@@ -673,23 +673,23 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
        ⚠ 要有，否則交棒那一格齒輪會憑空冒出來（同吊墜的理由）。
        ⚠ 排在 `.fk-plate` 之前 ＝ 團徽之下、槍棺之上。 -->
   <div id="fkerbGear"><i class="fkg-well"></i>
-    <img src="../resources/vfx/kerberos_gear.webp?v=3405" alt=""><i class="fkg-shine"></i></div>
+    <img src="../resources/vfx/kerberos_gear.webp?v=3406" alt=""><i class="fkg-shine"></i></div>
   <div id="fkerbGearSm"><i class="fkg-well"></i>
-    <img src="../resources/vfx/kerberos_gear.webp?v=3405" alt=""></div>
-  <img class="fk-plate" src="../resources/vfx/kerberos_plate.webp?v=3405" alt="">
-  <img class="fk-arrow n" src="../resources/vfx/kerberos_arrow.webp?v=3405" alt="">
-  <img class="fk-arrow e" src="../resources/vfx/kerberos_arrow.webp?v=3405" alt="">
-  <img class="fk-arrow s" src="../resources/vfx/kerberos_arrow.webp?v=3405" alt="">
-  <img class="fk-arrow w" src="../resources/vfx/kerberos_arrow.webp?v=3405" alt="">
-  <img class="fk-rivet r10" src="../resources/vfx/kerberos_rivet.webp?v=3405" alt="">
-  <img class="fk-rivet r2"  src="../resources/vfx/kerberos_rivet.webp?v=3405" alt="">
-  <img class="fk-rivet r4"  src="../resources/vfx/kerberos_rivet.webp?v=3405" alt="">
-  <img class="fk-rivet r8"  src="../resources/vfx/kerberos_rivet.webp?v=3405" alt="">
+    <img src="../resources/vfx/kerberos_gear.webp?v=3406" alt=""></div>
+  <img class="fk-plate" src="../resources/vfx/kerberos_plate.webp?v=3406" alt="">
+  <img class="fk-arrow n" src="../resources/vfx/kerberos_arrow.webp?v=3406" alt="">
+  <img class="fk-arrow e" src="../resources/vfx/kerberos_arrow.webp?v=3406" alt="">
+  <img class="fk-arrow s" src="../resources/vfx/kerberos_arrow.webp?v=3406" alt="">
+  <img class="fk-arrow w" src="../resources/vfx/kerberos_arrow.webp?v=3406" alt="">
+  <img class="fk-rivet r10" src="../resources/vfx/kerberos_rivet.webp?v=3406" alt="">
+  <img class="fk-rivet r2"  src="../resources/vfx/kerberos_rivet.webp?v=3406" alt="">
+  <img class="fk-rivet r4"  src="../resources/vfx/kerberos_rivet.webp?v=3406" alt="">
+  <img class="fk-rivet r8"  src="../resources/vfx/kerberos_rivet.webp?v=3406" alt="">
   <!-- 吊墜（ver -412）：與主遊戲同一套（見 index.html 的 #kerbPend 與 style.css）。
        ⚠ 這一頁**必須也有** —— 遭遇時門是在這裡推上來的，交棒之後主遊戲那一半才接手；
          只有一邊掛吊墜的話，交棒那一格會憑空多出一個東西。 -->
   <div id="fkerbPend"><div class="fkp-swing"><div class="fkp-idle">
-    <img src="../resources/vfx/kerberos_pendant.webp?v=3405" alt=""><i class="fkp-shine"></i>
+    <img src="../resources/vfx/kerberos_pendant.webp?v=3406" alt=""><i class="fkp-shine"></i>
   </div></div></div>
 </div></div>
 <div id="boot">
@@ -711,15 +711,15 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
   <div id="bMsg"><small id="bootMsg"></small></div>
 </div>
 
-<script src="settlement.js?v=3405"></script>
+<script src="settlement.js?v=3406"></script>
 <!-- 閒聊對話的**內容**獨立成一支：方便加台詞、加觸發條件而不必碰引擎。
      ⚠ 一般 <script>（非 module）→ TALKS / talkPeriod / talkPick 是全域，
        而且會在下面這段 inline 之前執行完，所以 inline 內可以直接用。 -->
 <script>if(/[?&]world=undercity/.test(location.search)) document.write('<script src="undercity/world.js?v=29615343"><\/script>');</script>
 <script>if(/[?&]world=sanctum/.test(location.search)) document.write('<script src="sanctum/world.js?v=0b4855bb"><\/script>');</script>   <!-- 卡耶爾山谷 → 聖王廳地宮的地底大空洞（ver -2565，build_sanctum.py 產的） -->
 <script>if(!/[?&]world=/.test(location.search)) document.write('<script src="undercity/crowns.js?v=6a3ae090"><\/script>');</script>   <!-- 地表上地底樹的樹冠（ver -2412，build_uc_crowns.py 產的） -->
-<script src="talks.js?v=3405"></script>
-<script src="drg3d.js?v=3405"></script>   <!-- 空中怪 3D（11-23 Ray：「全部空中怪」接入遊戲）：預設 3D，?drg3d=0 關掉；版號由 bust.py 蓋 -->
+<script src="talks.js?v=3406"></script>
+<script src="drg3d.js?v=3406"></script>   <!-- 空中怪 3D（11-23 Ray：「全部空中怪」接入遊戲）：預設 3D，?drg3d=0 關掉；版號由 bust.py 蓋 -->
 
 <script>
 /* 破圖框一律不畫（ver -1881，同主頁 main.js 那一支，這一頁是另一個 document）。 */
@@ -834,7 +834,7 @@ const COLOR_URL  = 'silvermoon_terrain.png?v=b7f074f3'  + TERRAIN_V;
    以前是手寫的，於是從 -911 起就沒有人記得動它 —— 而 HUD 上的版本號正是 Ray
    在手機上確認「我現在跑的是哪一版」的唯一依據（鐵律 7：一個量一個計算點；
    ver -626：版本號不動就等於沒有版本號）。**不要手改。** */
-const FLIGHT_VER = 'ver -3405';
+const FLIGHT_VER = 'ver -3406';
 const MAP_SCALE  = /[?&]world=(cave|undercity|sanctum)/.test(location.search) ? 10 : 20;   // 地底的圖加密成 1536²（ver -2369，build_cave.py 的 SUPER）：一格 10 世界單位，世界大小不變
 const INV_SCALE  = 1/MAP_SCALE;
 const PEAK_SCALE = 520;   // 高度圖 255 對應的世界高度（越大山越陡）
@@ -8710,7 +8710,7 @@ async function loadWorld(){
         let tex;
         if(RAILBR && RAILBR[i]>40){
           tex=G_BRDG;                     // 石橋：Ray 給的鋪石貼圖
-        }else if(RIV[i] && sl<BIOME_WATER_SL*2.5){   // ver -3404：程式水面要整條河都算水（陡一點的河段以前退回岩地，一條河兩個顏色）
+        }else if(RIV[i] && sl<BIOME_WATER_SL*2.5){   // ver -3406：陡一點的河段也算水（以前退回岩地，一條河兩個顏色）
           tex=(nz>0.5)?G_WL:G_WD;
         }else if(sl>BIOME_CLIFF+(nz-0.5)*40){
           tex=(hh>BIOME_ROCKALT)?G_RG:G_RB;
@@ -13112,7 +13112,7 @@ void main(){
           uint tx=bi&15u;
           vec4 mk=CAVEM?vec4(0.0):texelFetch(uMask,tiG,0);   // 地底模式這一張裝的是天頂資料，不是道路
           if(mk.r*255.0>40.0)        c=mix(c, vec3(138.,128.,114.)/255.0, mk.r*0.94);
-          else if(tx==8u||tx==9u)    c=mix(c, (tx==9u? vec3(92.,126.,146.) : vec3(66.,100.,124.))/255.0, 0.72);   // ⚠ 崖裙的瀑布色抄這一行（glBuildSkirts 的 wcol），改一邊要改另一邊
+          else if(tx==8u||tx==9u)    c=mix(c, vec3(74.,108.,132.)/255.0, 0.72);   // 水色一種（ver -3406：G_WD／G_WL 依噪聲分兩色，一條河一塊深一塊淺）⚠ 崖裙的 wcol 與河口瀑布的 uWB 抄這一行，改一邊要改另一邊
           else if(mk.g*255.0>40.0)   c=mix(c, vec3(139.,121.,101.)/255.0, mk.g*0.90);
           else if(tx==5u)            c=mix(c, vec3(135.,109.,72.)/255.0, mk.b*0.82);
           else if(tx>=10u && tx<=12u){
@@ -13183,18 +13183,6 @@ void main(){
            ⚠ 落差由「上一個射線步進落在哪一格」反推（多一次 texelFetch，很便宜）
              —— 為什麼一定要是「一步」而不是「一格地圖」，見下面那一段。 */
         bool cliffDone=false;
-        /* ══ 程式水面（ver -3404，Ray：「瀑布跟平面水域有斷層且有色差 能否把水域改成程式」）══
-           河湖不再吃烘焙的地表色（COL＋地貌色混出來的，每格不同），改成一個水色現算；
-           瀑布也從同一個水色出發再疊白沫 ⇒ 兩邊色相與打光一致（打光都用 wsh 那一條）。
-           成本：只有水面像素多兩次平滑雜訊＋八次高度讀取（崖口急流），不加繪製次數、不加貼圖。 */
-        uint bwW=CAVEM ? 0u : (texelFetch(uBiome,clampT(ti),0).r & 15u);
-        bool isW=!CAVEM && (bwW==8u||bwW==9u) && ca.a<0.5 && cb2.a<0.5;
-        /* 水色 ＝ Mintaka 瀑布的那一套藍（GL_FALL_FS 的 deep／lite 之間）；全河一個顏色（不分 G_WD／G_WL，那是噪聲分的，會一塊深一塊淺）。
-           先反分級（÷GRADE_SAT）：後面整張會往灰收，不反的話水是灰的。
-           wLit：白天 ≈1（＝瀑布自己發光的亮度），夜裡跟著日照暗下去；瀑布用同一個數（glDrawSurfFall 的 uWL，改一邊要改另一邊）。 */
-        vec3 wBase=vec3(0.24,0.42,0.58);
-        { float wl0=dot(wBase,vec3(0.299,0.587,0.114)); wBase=vec3(wl0)+(wBase-vec3(wl0))*(1.0/sqrt(${GRADE_SAT})); }   // 只反一半：全反在山林裡太艷
-        float wLit=clamp((uLi.x+uLi.y*0.75)*${GRADE_EXPO}/0.66, 0.25, 1.15);
         /* ⚠⚠⚠ 落差要量「相對**上一個射線步進**」（＝CPU 的 hh−prevH），
            不可以量「相對一格地圖」（ver -1211，Ray：「山都變顆粒狀的了」）。
            一格是 20 世界單位，山坡在一格裡本來就有幾十單位的落差 —— 拿它當判準
@@ -13289,7 +13277,7 @@ void main(){
               st=0.35+(st-0.35)*famt;
               float foam=clamp(0.30+st*0.55-dd*0.14+smoothstep(0.55,1.0,dd)*0.34,0.0,1.0);
               float wsh=(uLi.x+uLi.y*0.75)*${GRADE_EXPO};
-              c=mix(wBase, vec3(248.0/255.0), foam)*wLit*uLcol;   // 從同一個水色出發
+              c=mix(c, vec3(248.0/255.0), foam)*wsh*uLcol;
             }else{
               vec3 cc=c*v;
               if(rocky>0.01) cc=mix(cc, vec3(152.,138.,126.)/255.0*v, rocky);
@@ -13315,27 +13303,6 @@ void main(){
             vec4 m=ucMason(alongM, hs, wp, wl, z);
             c=mix(c, m.rgb, m.a);
           }
-        }
-        if(isW && !cliffDone){
-          float wt=uTime*0.00030;
-          float near=clamp(1.0-z/1600.0, 0.0, 1.0);
-          float rip=wfN(wp/11.0+vec2(wt*0.9, wt*0.6))*0.6 + wfN(wp/4.5-vec2(wt*1.3, -wt*0.7))*0.4;
-          vec3 wc=wBase*(0.93+0.14*rip*near);
-          wc=mix(wc, vec3(0.62,0.78,0.92), smoothstep(400.0, 2600.0, z)*0.22);   // 遠處反射天光
-          /* 崖口急流：周圍 1～2 格有斷崖（掉進雲海或落差超過瀑布門檻）就逐漸翻白，接上瀑布頂的白沫 */
-          float lip=0.0;
-          for(int q=0;q<12;q++){
-            int ring=q/4, qq=q-ring*4;
-            float r=ring==0 ? 1.0 : (ring==1 ? 2.2 : 3.5);
-            vec2 off=r*vec2(qq==0?1.0:(qq==1?-1.0:0.0), qq==2?1.0:(qq==3?-1.0:0.0));
-            float hn=hRaw(clampT(ivec2(floor(mf+off))));
-            if(hn<=${CLOUD_H}.0+12.0 || hs-hn>${CLIFF_DH}.0*1.5*0.85) lip=max(lip, ring==0 ? 1.0 : (ring==1 ? 0.6 : 0.3));
-          }
-          if(lip>0.0){
-            float st=wfN(vec2((wp.x+wp.y)*0.07, (wp.x-wp.y)*0.05+wt*14.0));
-            wc=mix(wc, vec3(0.78,0.92,1.0), lip*(0.30+0.30*st));   // 崖口往瀑布的 lite 色靠（≈0.45；GL_FALL_FS 頂端同值，改一邊要改另一邊）
-          }
-          c=wc*wLit*uLcol; cliffDone=true;   // 不吃 GRADE_EXPO 壓暗（wLit 已經正規化成白天≈1）
         }
         vec3 cBase=c;
         if(!cliffDone) c=c*shd*uLcol;              // ⚠ 瀑布在上面已經自己套過光了
@@ -14560,7 +14527,7 @@ const GL_FALL_FS=`#version 300 es
 precision highp float;
 in vec2 vUV; in float vZ; in float vKind; in float vSeed; in float vH; in float vPh; in vec3 vWP;
 uniform vec3 uFog; uniform float uZfar; uniform float uTime; uniform vec3 uCam;
-uniform vec3 uWB; uniform vec3 uWL;   // 地表河口瀑布（ver -3404）：河面同一個水色＋同一套日照；地底的 uWB.x<0＝照舊自己發光
+uniform vec3 uWB;   // 地表河口瀑布（ver -3406）：河面打完光的顏色；頂端從它接下來。地底 uWB.x<0＝照舊
 out vec4 o;
 float h1(vec2 q){ return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453); }
 float vn(vec2 q){ vec2 i=floor(q), f=fract(q); f=f*f*(3.0-2.0*f);
@@ -14586,10 +14553,7 @@ void main(){
     vec3 deep=vec3(0.16,0.34,0.52), lite=vec3(0.78,0.92,1.0);
     vec3 col=mix(deep, lite, clamp(st*0.85+edge*0.45+foam*0.30,0.0,1.0));
     col+=vec3(0.9,0.97,1.0)*pow(st,3.0)*0.35;              // 水絲的高光
-    if(uWB.x>=0.0){
-      col=mix(mix(uWB, lite, 0.45), col, smoothstep(0.0,0.22,v));   // 頂端 ＝ 河面崖口的顏色（GL_FS 的 lip，改一邊要改另一邊）
-      col*=uWL;                                             // 夜裡跟著日照暗（白天≈1，維持 Mintaka 原本的亮度）
-    }
+    if(uWB.x>=0.0) col=mix(uWB, col, smoothstep(0.0,0.30,v));   // 頂端 ＝ 河面的顏色，往下才變成瀑布的藍白（色差斷層）
     float al=(0.22+0.40*edge+0.30*st+0.10*foam)*top*vis;
     o=vec4(mix(col,uFog,fog*0.7), clamp(al,0.0,0.92));
   }else{
@@ -14607,7 +14571,7 @@ function glFallProgram(){
   const vs=glSh(g.VERTEX_SHADER,GL_FALL_VS), fs=glSh(g.FRAGMENT_SHADER,GL_FALL_FS);
   glFallProg=g.createProgram(); g.attachShader(glFallProg,vs); g.attachShader(glFallProg,fs); g.linkProgram(glFallProg);
   if(!g.getProgramParameter(glFallProg,g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(glFallProg));
-  for(const n of ['uBuf','uCam','uDir','uFog','uZfar','uTime','uR','uWB','uWL']) glFallU[n]=g.getUniformLocation(glFallProg,n);
+  for(const n of ['uBuf','uCam','uDir','uFog','uZfar','uTime','uR','uWB']) glFallU[n]=g.getUniformLocation(glFallProg,n);
 }
 function glFallVaoOf(arr){ const g=GLX, vao=g.createVertexArray(); g.bindVertexArray(vao);
   const vb=g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER,vb); g.bufferData(g.ARRAY_BUFFER,new Float32Array(arr),g.STATIC_DRAW);
@@ -14667,8 +14631,11 @@ function glDrawSurfFall(sinp,cosp,fr,fg,fb){
   g.uniform2f(glFallU.uBuf,BW,BH); g.uniform3f(glFallU.uCam,cam.x,cam.y,cam.alt); g.uniform2f(glFallU.uDir,sinp,cosp);
   g.uniform3f(glFallU.uFog,fr/255,fg/255,fb/255); g.uniform1f(glFallU.uZfar,ZFAR*((Q().view)||1)); g.uniform1f(glFallU.uTime,performance.now());
   g.uniform1f(glFallU.uR, 40.0);
-  { const k=clamp((LIT.amb+LIT.sun*0.75)*GRADE_EXPO/0.66, 0.25, 1.15);   // 同 GL_FS 的 wLit；水色同 wBase —— 改一邊要改另一邊
-    g.uniform3f(glFallU.uWB, 0.24, 0.42, 0.58); g.uniform3f(glFallU.uWL, k*LIT.r, k*LIT.g, k*LIT.b); }
+  { /* 河面打完光的顏色（同 GL_FS：mix(地表色, 水色, 0.72) × 平地的光 × 分級）。地表色取一個典型的河岸色。 */
+    const w=[74,108,132].map(v=>v/255), gnd=[0.42,0.40,0.32], k=(LIT.amb+LIT.sun*0.62)*GRADE_EXPO;
+    let c=[0,1,2].map(q=>(gnd[q]*0.28+w[q]*0.72)*k*[LIT.r,LIT.g,LIT.b][q]);
+    const l=c[0]*0.299+c[1]*0.587+c[2]*0.114; c=c.map(v=>l+(v-l)*GRADE_SAT);
+    g.uniform3f(glFallU.uWB, c[0], c[1], c[2]); }
   g.disable(g.CULL_FACE); g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.depthMask(false); g.enable(g.BLEND);
   g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
   const show=glSurfRanges.filter(vis);
@@ -14710,7 +14677,7 @@ function glDrawCaveFalls(sinp,cosp,fr,fg,fb){
   const g=GLX;
   if(!glFallProg){ try{ glBuildCaveFalls(); }catch(e){ console.warn('[cave] 瀑布建不起來',e); glFallProg=-1; return; } }
   if(glFallProg===-1) return;
-  g.useProgram(glFallProg); g.uniform3f(glFallU.uWB,-1,0,0);   // 地底：照舊自己發光
+  g.useProgram(glFallProg); g.uniform3f(glFallU.uWB,-1,0,0);   // 地底：照舊
   g.uniform2f(glFallU.uBuf,BW,BH); g.uniform3f(glFallU.uCam,cam.x,cam.y,cam.alt); g.uniform2f(glFallU.uDir,sinp,cosp);
   g.uniform3f(glFallU.uFog,fr/255,fg/255,fb/255); g.uniform1f(glFallU.uZfar,ZFAR*((Q().view)||1)*CAVE_VIEW); g.uniform1f(glFallU.uTime,performance.now());
   g.uniform1f(glFallU.uR, 50.0);
@@ -16502,7 +16469,7 @@ function glBuildSkirts(){
         for(const d of [0.6,1.4]){ const i=clamp(Math.floor(px-nx*d),0,MAPW-1), j=clamp(Math.floor(py-ny*d),0,MAPH-1), b=BIOME?BIOME[j*MAPW+i]&15:0;
           if((b===G_WD||b===G_WL) && !(Math.hypot(px-UC_GATE.x, py-UC_GATE.y)<UC_GATE.rw+5)){ wat=1;   // 地下古城入口那一段不上水：那裡的瀑布離壁直下（-2440）
             /* 河面色 ＝ GL_FS 地貌層那一行：mix(地表色, 水色, 0.72)，水色依 G_WL／G_WD（鐵律 7：數字照抄那一行，改一邊要改另一邊）。 */
-            const g0=groundCol(px-nx*d, py-ny*d), wv=(b===G_WL)?[92,126,146]:[66,100,124];
+            const g0=groundCol(px-nx*d, py-ny*d), wv=[74,108,132];
             wcol=g0.map((v,q)=>v*0.28+wv[q]/255*0.72); break; } }
         /* ══ 河口一律比照 Mintaka（ver -3378，Ray：「所有流到大陸邊緣的瀑布都比照 Mintaka 瀑布」）══
            崖裙這一段不再上「貼壁的水」；河口記進 SURF_FALLS，由 glBuildSurfFall 做離壁直下的水柱＋白霧。
