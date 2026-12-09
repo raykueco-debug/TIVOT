@@ -77,6 +77,11 @@ ISLAND_REGIONS = [
 #   法爾登東南角沿山脊切給馬爾維恩（法爾登的 6.2%），和薩梅爾接壤；瓦爾德尼亞一格不動。
 BORDER_EDITS = [
     ('_src/region_edits/malvien_b2.png', 10, 11),
+    # ver -3378 海岸線重塑的新陸地（build_world1908.py 寫的；frm 只記帳用，0＝原本是海）
+    ('_src/region_edits/coast1908_5.png', 0, 5),    # 埃爾比斯北端小島
+    ('_src/region_edits/coast1908_6.png', 0, 6),    # 瓦勒里亞半島
+    ('_src/region_edits/coast1908_7.png', 0, 7),    # 澤維利亞南半島＋多島海
+    ('_src/region_edits/coast1908_13.png', 0, 13),  # 阿斯佩里亞海峽岬
 ]
 
 ISLAND_NAMES = {12: ('埃蘭王國', 'Kingdom of Eland'),

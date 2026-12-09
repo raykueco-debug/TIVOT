@@ -240,7 +240,7 @@ def world1908(grey, pins=None):
 
 
 # ══════════════════════════ 產線的最後一步 ══════════════════════════
-# 產線：build_terrain.py → build_island.py → build_loneisle.py → **build_world1908.py**
+# 產線：build_terrain.py → build_island.py → build_loneisle.py → **build_world1908.py**（地形＋海岸線＋國界＋靜水域）
 # ⚠ 島（阿斯佩里亞、埃蘭、獵戶座小島、孤舟島）由前兩支疊上去，所以世界觀地形放最後。
 # ⚠ 一律從「世界觀之前」的快照算（_src/terrain/preworld_*.png）→ 重跑幾次都一樣。
 #   上游（前三支）重跑過，就加 --snapshot 把新成品存成快照再算。
@@ -351,6 +351,7 @@ def main():
         print('快照：現行成品 → _src/terrain/preworld_*.png')
     base = np.asarray(Image.open(PRE_H).convert('L')).astype(np.float32)
     t = np.asarray(Image.open(PRE_T).convert('RGB')).astype(np.float32)
+    t_pre = t.copy()
     land0 = base > SEA_GREY
     h = world1908(base, load_pins() + EXTRA_KEEP)
     h = settle_rivers(h, t, land0)
@@ -361,13 +362,193 @@ def main():
     small = np.isin(lab, np.nonzero(sizes < 5000)[0] + 1)
     h = np.where(small, base, h)
     print('  小島還原：%d 塊、%d px' % (int((sizes < 5000).sum()), int(small.sum())))
-    moved = int(((h > SEA_GREY) != land0).sum())
-    print('海岸線變動 %d px' % moved)
-    t = recolour(h, base, t, land0)
+    h, t, new, cut, own, lag = coast1908(h, t, land0)
+    land = h > SEA_GREY
+    h, t = extend_rivers_to_lip(h, t, land)
+    moved = int((land != land0).sum())
+    print('海岸線變動 %d px（ver -3378 起是刻意的：見 COAST_ADD／COAST_CUT）' % moved)
+    base_ref = np.where(new, np.minimum(h, 45.0), base)          # 新陸地：只有真的抬高的（脊）才換岩／雪
+    t = recolour(h, base_ref, t, land)
+    # ⚠ Mintaka（UC_GATE）一格都不准動 —— 連整體抬高或降低都不行（Ray）。前面每一步都可能碰到它，所以最後原樣還原；
+    #   外圈 15 格羽化回新地形。
+    yy, xx = np.mgrid[0:h.shape[0], 0:h.shape[1]]
+    for x, y, r in COAST_FROZEN:
+        dd = np.hypot(xx - x, yy - y)
+        wf = np.clip((r + 15 - dd) / 15.0, 0, 1)
+        h = h * (1 - wf) + base * wf
+        t = t * (1 - wf[..., None]) + t_pre * wf[..., None]
+    write_regions(cut, own, h > SEA_GREY)
     Image.fromarray(np.clip(np.round(h), 0, 255).astype(np.uint8)).save(OUT_H)
     Image.fromarray(np.clip(t, 0, 255).astype(np.uint8)).save(OUT_T)
     bump_terrain_v()
     print('→ silvermoon_heightmap.png / silvermoon_terrain.png')
+
+
+
+# ══════════════════════ 海岸線重塑（ver -3378，Ray：「一起改海岸線」→ 看過第二版「照這版做」）══════════════════════
+# 增減陸地都是多邊形／折線（輪廓用固定種子扭曲，不要直邊）；新陸地劃給接上的那一國，被海吃掉的從原國扣掉。
+# ⚠ 不准動：Mintaka（UC_GATE）半徑 40 格整塊原樣（連高度）；獵戶座兩座小島半徑 45 格維持海；已釘座標不動。
+COAST_ADD = [   # (名字, 國 id, 多邊形 | ('disc', x, y, r), 扭曲倍率)
+    ('瓦勒里亞半島', 6, [(585, 880), (640, 860), (720, 865), (790, 880), (830, 915), (862, 960), (845, 990), (870, 1030),
+                       (830, 1060), (800, 1050), (770, 1090), (720, 1080), (690, 1100), (660, 1060), (630, 1040), (612, 1010), (596, 960), (600, 925)], 2.4),
+    ('澤維利亞南半島', 7, [(2005, 635), (2040, 625), (2080, 640), (2075, 690), (2095, 700), (2095, 730), (2085, 790), (2100, 840), (2080, 885), (2092, 930),
+                        (2060, 965), (2035, 940), (2015, 960), (1995, 925), (2012, 880), (1995, 840), (2008, 790), (1998, 740), (2012, 690)], 1.8),
+    ('多島海', 7, ('disc', 1960, 800, 11), 1.0), ('多島海', 7, ('disc', 1948, 868, 8), 1.0), ('多島海', 7, ('disc', 1972, 935, 9), 1.0),
+    ('多島海', 7, ('disc', 2050, 1005, 8), 1.0), ('多島海', 7, ('disc', 2110, 990, 7), 1.0),
+    ('埃爾比斯北端小島', 5, ('disc', 560, 30, 7), 1.0), ('埃爾比斯北端小島', 5, ('disc', 612, 22, 6), 1.0), ('埃爾比斯北端小島', 5, ('disc', 672, 28, 6), 1.0),
+    ('阿斯佩里亞海峽岬', 13, [(335, 972), (326, 935), (340, 905), (362, 893), (382, 903), (382, 940), (372, 972)], 1.0),
+]
+COAST_CUT = [   # (名字, 多邊形 | ('line', 點, 寬))
+    ('殖民老港灣', [(585, 985), (612, 978), (630, 992), (628, 1010), (605, 1018), (588, 1008)]),
+    ('澤維利亞半島西灣', ('line', [(1990, 860), (2030, 865), (2048, 878)], 10)),
+    ('埃爾比斯峽灣', ('line', [(440, 135), (470, 142), (500, 136), (528, 150)], 6)),
+    ('埃爾比斯峽灣', ('line', [(445, 182), (478, 190), (505, 204), (532, 214)], 7)),
+    ('埃爾比斯峽灣', ('line', [(455, 232), (480, 236), (500, 250)], 5)),
+    ('埃爾比斯峽灣', ('line', [(440, 108), (470, 112), (492, 104)], 5)),
+    ('埃爾比斯北端海峽', ('line', [(588, 30), (594, 62), (604, 92)], 7)),
+    ('埃爾比斯北端海峽', ('line', [(636, 38), (642, 66), (652, 90)], 6)),
+    ('埃蘭西港灣', [(60, 560), (85, 565), (92, 585), (78, 600), (60, 592)]),
+    ('埃蘭東港灣', [(178, 605), (158, 612), (152, 630), (166, 642), (180, 635)]),
+    ('伊斯維亞大西洋灣', [(92, 425), (140, 430), (185, 452), (200, 478), (176, 492), (128, 484), (96, 470)]),
+]
+COAST_FROZEN = [(402, 840, 40)]                                    # Mintaka
+COAST_SEA_KEEP = [(455.8, 946.7, 45), (507.8, 1057.6, 45)]        # 獵戶座小島
+# 港的靜水域（河先進一片平靜的水，船停在上面，再從崖邊溢出成瀑布）：(港, 圓心, 半徑) 或多邊形。
+# 東方泊地用北邊既有的潟湖（地表色上本來就是水），這裡不必另挖。
+LAGOONS = [('薇拉馮德港', ('disc', 1385, 948, 12)), ('羅賽爾廢城', ('disc', 154, 753, 12)),
+           ('殖民老港', [(610, 990), (627, 986), (636, 998), (628, 1009), (613, 1006)])]   # 殖民老港的城建議放 (648,1000)，在這片水的東岸
+WATER_RGB = (88, 116, 132)                                         # 同東方泊地那片既有潟湖的顏色（＝index.html 的河判定吃得到）
+
+
+def _coast_fields(H, W):
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    rng = np.random.default_rng(7)
+    def noise(sc):
+        g = rng.standard_normal((int(H / sc) + 3, int(W / sc) + 3)).astype(np.float32)
+        return ndimage.zoom(g, sc, order=3)[:H, :W]
+    NX, NY = noise(40) * 9 + noise(12) * 3, noise(40) * 9 + noise(12) * 3
+    def shape(spec, amp=1.0):
+        im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im)
+        if isinstance(spec, tuple) and spec[0] == 'disc':
+            _, x, y, r = spec; d.ellipse((x - r, y - r, x + r, y + r), fill=255); amp = 0
+        elif isinstance(spec, tuple) and spec[0] == 'line':
+            _, pts, wd = spec; d.line(pts, fill=255, width=wd, joint='curve')
+            for x, y in pts[1:-1]: d.ellipse((x - wd / 2, y - wd / 2, x + wd / 2, y + wd / 2), fill=255)
+            amp = 0.35
+        else:
+            d.polygon(spec, fill=255)
+        m = np.asarray(im, np.float32) / 255
+        if amp: m = ndimage.map_coordinates(m, [yy + NY * amp, xx + NX * amp], order=1)
+        return m > 0.5
+    return yy, xx, noise, shape
+
+
+def coast1908(h, t, land0):
+    """回傳 (h, t, 新陸地遮罩, 被吃掉遮罩, {國 id: 新陸地遮罩}, 靜水域遮罩)。h 是灰階。"""
+    H, W = h.shape
+    yy, xx, noise, shape = _coast_fields(H, W)
+    disc = lambda x, y, r: np.hypot(xx - x, yy - y) <= r
+    frozen = np.zeros((H, W), bool)
+    for x, y, r in COAST_FROZEN: frozen |= disc(x, y, r)
+    seakeep = np.zeros((H, W), bool)
+    for x, y, r in COAST_SEA_KEEP: seakeep |= disc(x, y, r)
+    seakeep &= ~land0
+    own = {}
+    new = np.zeros((H, W), bool)
+    for name, oid, spec, amp in COAST_ADD:
+        m = shape(spec, amp) & ~land0 & ~seakeep & ~frozen
+        own[oid] = own.get(oid, np.zeros((H, W), bool)) | m; new |= m
+    cut = np.zeros((H, W), bool)
+    for name, spec in COAST_CUT:
+        cut |= shape(spec) & land0 & ~frozen
+    land = (land0 | new) & ~cut
+    # 新陸地的高度（世界單位）：岸邊低、往內升；澤維利亞半島一道沿中線彎曲的脊；瓦勒里亞半島接續高原
+    dm = ndimage.distance_transform_edt(land)
+    base = 50 + np.minimum(dm, 30) * 3.0 + noise(50) * 14 + noise(15) * 5
+    sp = np.abs(xx - (2045 + 14 * np.sin((yy - 700) / 55.0) + noise(30) * 5))
+    spine = 230 * np.exp(-(sp / 16) ** 2) * np.clip((yy - 690) / 40, 0, 1) * np.clip((950 - yy) / 40, 0, 1)
+    base = base + spine * (dm > 6)
+    plat = ndimage.gaussian_filter(shape([(640, 920), (760, 925), (820, 980), (790, 1040), (700, 1040), (650, 990)]).astype(np.float32), 14)
+    base = base * (1 - plat) + np.maximum(base, 150 + noise(40) * 10) * plat
+    h = h.copy()
+    h[new] = np.clip(base[new], 47, 500) * 255 / 520
+    h[cut] = 0
+    # 新陸地的顏色：附近舊陸地的顏色往外填（多層，近的優先）
+    t = t.copy()
+    fill = np.zeros_like(t); got = np.zeros((H, W), np.float32)
+    for sig in (10, 30, 90):
+        ws_ = ndimage.gaussian_filter(land0.astype(np.float32), sig)
+        f = np.stack([ndimage.gaussian_filter(t[:, :, c] * land0, sig) for c in range(3)], -1) / np.maximum(ws_, 1e-6)[..., None]
+        k = np.clip(ws_ / 0.05, 0, 1) * (1 - got)
+        fill += f * k[..., None]; got += k
+    fill /= np.maximum(got, 1e-6)[..., None]
+    t[new] = fill[new]
+    t[cut] = (46, 52, 58)
+    # 港的靜水域：水面平（＝那一片的中位高）、塗成水色
+    lag = np.zeros((H, W), bool)
+    for port, spec in LAGOONS:
+        m = shape(spec) & land
+        if not m.any(): continue
+        lv = float(np.median(h[m]))
+        h[m] = lv; t[m] = WATER_RGB; lag |= m
+        print('  靜水域 %s：%d px，水面 %.0f（世界）' % (port, int(m.sum()), lv * 520 / 255))
+    print('  海岸線：新增 %d px、被海吃掉 %d px' % (int(new.sum()), int(cut.sum())))
+    return h, t, new & land, cut, own, lag
+
+
+def extend_rivers_to_lip(h, t, land):
+    """停在岸前 6 格內的河延伸到崖邊（比照 Mintaka：河在崖邊斷開，直接落海）。
+    沿「往最近海格」的方向畫一條 2 格寬的河，河床不高於河尾。東方泊地那片大潟湖不算河。"""
+    rv = river_mask(t) & land
+    lab, n = ndimage.label(rv, structure=np.ones((3, 3)))
+    if n == 0: return h, t
+    sizes = ndimage.sum(rv, lab, range(n + 1))
+    lake = lab == int(np.argmax(sizes))
+    dm = ndimage.distance_transform_edt(land)
+    _, (iy, ix) = ndimage.distance_transform_edt(land, return_indices=True)   # 每一格最近的海格
+    tip = rv & ~lake & (sizes[lab] >= 40) & (dm <= 6) & (dm > 1.5)
+    tl, tn = ndimage.label(ndimage.binary_dilation(tip, iterations=3))
+    im = Image.new('L', (h.shape[1], h.shape[0]), 0); d = ImageDraw.Draw(im)
+    beds = []
+    for i in range(1, tn + 1):
+        k = (tl == i) & tip
+        ys, xs = np.nonzero(k); j = int(np.argmin(dm[k]))
+        x, y = xs[j], ys[j]; sx, sy = ix[y, x], iy[y, x]
+        d.line((x, y, sx, sy), fill=255, width=2); beds.append(float(h[y, x]))
+    m = np.asarray(im) > 0
+    m &= land
+    if beds:
+        hb = ndimage.grey_dilation(np.where(rv, h, 0), size=(9, 9))
+        h = np.where(m, np.minimum(h, np.where(hb > 0, hb, h)), h)
+        t = t.copy(); t[m] = WATER_RGB
+    print('  河道延伸到崖邊：%d 條' % len(beds))
+    return h, t
+
+
+def write_regions(cut, own, land=None):
+    """國界：新陸地劃給接上的那一國、被海吃掉的歸 0。直接改 region_map.png／json（確定性），
+    同時把新陸地遮罩寫進 _src/region_edits/，build_regions.py 的 BORDER_EDITS 重跑時照套。"""
+    rp = os.path.join(HERE, 'region_map.png'); jp = os.path.join(HERE, 'region_map.json')
+    R = np.array(Image.open(rp)); J = json.load(open(jp, encoding='utf8'))
+    w2, h2 = R.shape[1], R.shape[0]
+    half = lambda m: np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((w2, h2), Image.NEAREST)) > 127
+    R0 = R.copy()
+    R[half(cut)] = 0
+    os.makedirs(os.path.join(HERE, '_src/region_edits'), exist_ok=True)
+    for oid, m in own.items():
+        hm = half(m); R[hm] = oid
+        Image.fromarray((hm * 255).astype(np.uint8)).save(os.path.join(HERE, '_src/region_edits/coast1908_%d.png' % oid))
+    if land is not None:   # 陸地上沒國籍的格（半解析度邊緣的縫）歸給最近的國家
+        lh = half(land)
+        hole = lh & (R == 0)
+        if hole.any():
+            _, (iy, ix) = ndimage.distance_transform_edt(R == 0, return_indices=True)
+            R[hole] = R[iy[hole], ix[hole]]
+    for q in J['regions'][1:]:
+        q['px'] = int((R == q['id']).sum()) * 4
+    Image.fromarray(R.astype(np.uint8)).save(rp)
+    json.dump(J, open(jp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('  國界：%d 格改歸屬' % int((R != R0).sum()))
 
 
 if __name__ == '__main__':

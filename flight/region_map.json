@@ -13,49 +13,49 @@
    "id": 1,
    "zh": "薩梅爾帝國",
    "en": "Samael Empire",
-   "px": 382988
+   "px": 384036
   },
   {
    "id": 2,
    "zh": "瓦爾士大公國",
    "en": "Grand Duchy of Vals",
-   "px": 182716
+   "px": 182724
   },
   {
    "id": 3,
    "zh": "伊斯維亞王國",
    "en": "Kingdom of Isvia",
-   "px": 123076
+   "px": 121692
   },
   {
    "id": 4,
    "zh": "諾爾維亞王國",
    "en": "Kingdom of Norvia",
-   "px": 110027
+   "px": 110028
   },
   {
    "id": 5,
    "zh": "埃爾比斯王國",
    "en": "Kingdom of Elbis",
-   "px": 93193
+   "px": 92164
   },
   {
    "id": 6,
    "zh": "瓦勒里亞王國",
    "en": "Kingdom of Valeria",
-   "px": 88229
+   "px": 130344
   },
   {
    "id": 7,
    "zh": "澤維利亞王國",
    "en": "Kingdom of Zevilia",
-   "px": 82961
+   "px": 106556
   },
   {
    "id": 8,
    "zh": "瓦爾德尼亞王國",
    "en": "Kingdom of Valdenia",
-   "px": 72143
+   "px": 74444
   },
   {
    "id": 9,
@@ -67,25 +67,25 @@
    "id": 10,
    "zh": "法爾登王國",
    "en": "Kingdom of Falden",
-   "px": 45595
+   "px": 45604
   },
   {
    "id": 11,
    "zh": "馬爾維恩王國",
    "en": "Kingdom of Malvien",
-   "px": 40348
+   "px": 40360
   },
   {
    "id": 12,
    "zh": "埃蘭王國",
    "en": "Kingdom of Eland",
-   "px": 10500
+   "px": 9636
   },
   {
    "id": 13,
    "zh": "阿斯佩里亞聯合王國",
    "en": "United Kingdom of Asperia",
-   "px": 51368
+   "px": 54444
   }
  ]
 }
