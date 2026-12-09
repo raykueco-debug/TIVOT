@@ -3688,3 +3688,15 @@ when	from	to	reason
 20261209-201453	flight/silvermoon_terrain.png	_recycle/flight/silvermoon_terrain.png.20261209-201453	ver -3378 海岸線重塑前的地形與國界
 20261209-201453	flight/region_map.png	_recycle/flight/region_map.png.20261209-201453	ver -3378 海岸線重塑前的地形與國界
 20261209-201453	flight/region_map.json	_recycle/flight/region_map.json.20261209-201453	ver -3378 海岸線重塑前的地形與國界
+20261209-204437	flight/silvermoon_heightmap.png	_recycle/flight/silvermoon_heightmap.png.20261209-204437	ver -3379 殖民老港改放 (632,1000) 重跑前
+20261209-204437	flight/silvermoon_terrain.png	_recycle/flight/silvermoon_terrain.png.20261209-204437	ver -3379 殖民老港改放 (632,1000) 重跑前
+20261209-204437	flight/region_map.png	_recycle/flight/region_map.png.20261209-204437	ver -3379 殖民老港改放 (632,1000) 重跑前
+20261209-204437	flight/region_map.json	_recycle/flight/region_map.json.20261209-204437	ver -3379 殖民老港改放 (632,1000) 重跑前
+20261209-204626	flight/silvermoon_heightmap.png	_recycle/flight/silvermoon_heightmap.png.20261209-204626	ver -3379 港岸整平前
+20261209-204626	flight/silvermoon_terrain.png	_recycle/flight/silvermoon_terrain.png.20261209-204626	ver -3379 港岸整平前
+20261209-204626	flight/region_map.png	_recycle/flight/region_map.png.20261209-204626	ver -3379 港岸整平前
+20261209-204626	flight/region_map.json	_recycle/flight/region_map.json.20261209-204626	ver -3379 港岸整平前
+20261209-204822	flight/silvermoon_heightmap.png	_recycle/flight/silvermoon_heightmap.png.20261209-204822	ver -3379 新陸地上色前
+20261209-204822	flight/silvermoon_terrain.png	_recycle/flight/silvermoon_terrain.png.20261209-204822	ver -3379 新陸地上色前
+20261209-204822	flight/region_map.png	_recycle/flight/region_map.png.20261209-204822	ver -3379 新陸地上色前
+20261209-204822	flight/region_map.json	_recycle/flight/region_map.json.20261209-204822	ver -3379 新陸地上色前

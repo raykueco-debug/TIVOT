@@ -399,7 +399,7 @@ COAST_ADD = [   # (名字, 國 id, 多邊形 | ('disc', x, y, r), 扭曲倍率)
     ('阿斯佩里亞海峽岬', 13, [(335, 972), (326, 935), (340, 905), (362, 893), (382, 903), (382, 940), (372, 972)], 1.0),
 ]
 COAST_CUT = [   # (名字, 多邊形 | ('line', 點, 寬))
-    ('殖民老港灣', [(585, 985), (612, 978), (630, 992), (628, 1010), (605, 1018), (588, 1008)]),
+    ('殖民老港灣', [(585, 985), (603, 979), (612, 990), (610, 1008), (598, 1016), (587, 1008)]),
     ('澤維利亞半島西灣', ('line', [(1990, 860), (2030, 865), (2048, 878)], 10)),
     ('埃爾比斯峽灣', ('line', [(440, 135), (470, 142), (500, 136), (528, 150)], 6)),
     ('埃爾比斯峽灣', ('line', [(445, 182), (478, 190), (505, 204), (532, 214)], 7)),
@@ -411,12 +411,13 @@ COAST_CUT = [   # (名字, 多邊形 | ('line', 點, 寬))
     ('埃蘭東港灣', [(178, 605), (158, 612), (152, 630), (166, 642), (180, 635)]),
     ('伊斯維亞大西洋灣', [(92, 425), (140, 430), (185, 452), (200, 478), (176, 492), (128, 484), (96, 470)]),
 ]
+CLOUD_H_W = 44                                                     # 雲海高（世界單位，＝index.html 的 CLOUD_H）
 COAST_FROZEN = [(402, 840, 40)]                                    # Mintaka
 COAST_SEA_KEEP = [(455.8, 946.7, 45), (507.8, 1057.6, 45)]        # 獵戶座小島
 # 港的靜水域（河先進一片平靜的水，船停在上面，再從崖邊溢出成瀑布）：(港, 圓心, 半徑) 或多邊形。
 # 東方泊地用北邊既有的潟湖（地表色上本來就是水），這裡不必另挖。
 LAGOONS = [('薇拉馮德港', ('disc', 1385, 948, 12)), ('羅賽爾廢城', ('disc', 154, 753, 12)),
-           ('殖民老港', [(610, 990), (627, 986), (636, 998), (628, 1009), (613, 1006)])]   # 殖民老港的城建議放 (648,1000)，在這片水的東岸
+           ('殖民老港', [(608, 991), (619, 987), (624, 998), (619, 1008), (607, 1005)])]   # 殖民老港的城在 (632,1000)（Ray 核准），這片水的東岸
 WATER_RGB = (88, 116, 132)                                         # 同東方泊地那片既有潟湖的顏色（＝index.html 的河判定吃得到）
 
 
@@ -430,7 +431,7 @@ def _coast_fields(H, W):
     def shape(spec, amp=1.0):
         im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im)
         if isinstance(spec, tuple) and spec[0] == 'disc':
-            _, x, y, r = spec; d.ellipse((x - r, y - r, x + r, y + r), fill=255); amp = 0
+            _, x, y, r = spec; d.ellipse((x - r, y - r, x + r, y + r), fill=255); amp = 0.5   # 小島不要正圓
         elif isinstance(spec, tuple) and spec[0] == 'line':
             _, pts, wd = spec; d.line(pts, fill=255, width=wd, joint='curve')
             for x, y in pts[1:-1]: d.ellipse((x - wd / 2, y - wd / 2, x + wd / 2, y + wd / 2), fill=255)
@@ -462,6 +463,18 @@ def coast1908(h, t, land0):
     for name, spec in COAST_CUT:
         cut |= shape(spec) & land0 & ~frozen
     land = (land0 | new) & ~cut
+    # 半島圍出來的封閉小海洞（原本是海、現在四面是陸）→ 填成陸地，劃給圍住它的那一國
+    sl, sn = ndimage.label(~land)
+    if sn > 1:
+        sz = ndimage.sum(np.ones_like(sl), sl, range(sn + 1)); sz[0] = 0
+        hole = (sl > 0) & (sz[sl] < 3000) & ~land0
+        if hole.any():
+            for oid in own:
+                near = ndimage.binary_dilation(own[oid], iterations=6)
+                hh = hole & near
+                own[oid] |= hh; new |= hh
+            land = (land0 | new) & ~cut
+            print('  封閉海洞填陸：%d px' % int(hole.sum()))
     # 新陸地的高度（世界單位）：岸邊低、往內升；澤維利亞半島一道沿中線彎曲的脊；瓦勒里亞半島接續高原
     dm = ndimage.distance_transform_edt(land)
     base = 50 + np.minimum(dm, 30) * 3.0 + noise(50) * 14 + noise(15) * 5
@@ -482,14 +495,33 @@ def coast1908(h, t, land0):
         k = np.clip(ws_ / 0.05, 0, 1) * (1 - got)
         fill += f * k[..., None]; got += k
     fill /= np.maximum(got, 1e-6)[..., None]
-    t[new] = fill[new]
+    # 只有模糊的底色會是一整片平的 → 疊兩層雜訊（明暗＋草地／裸土的色偏），高處偏灰岩
+    nv = noise(25) * 0.06 + noise(7) * 0.03
+    green = np.clip(noise(60) * 0.8, -1, 1)
+    tint = np.stack([1 + nv - 0.05 * green, 1 + nv + 0.04 * green, 1 + nv - 0.06 * green], -1)
+    rock = np.clip((base - 120) / 120, 0, 1)[..., None]
+    fill = fill * tint * (1 - rock) + np.array([150, 146, 140], np.float32) * (1 + nv[..., None]) * rock
+    t[new] = np.clip(fill[new], 0, 255)
     t[cut] = (46, 52, 58)
     # 港的靜水域：水面平（＝那一片的中位高）、塗成水色
     lag = np.zeros((H, W), bool)
+    pins = {n: (x, y) for _, n, x, y in load_pins()}
+    pins['殖民老港'] = (632, 1000)
+    S = 255 / 520
     for port, spec in LAGOONS:
         m = shape(spec) & land
         if not m.any(): continue
         lv = float(np.median(h[m]))
+        # 港要落在平的岸上（Ray：「一定有相應的靜水域」）：水面不高於城（城 −6）、
+        # 水邊到城之間整成一條平緩的岸（城那一格＝水面＋8），外圈 10 格羽化回原地形。城的座標不動。
+        cx, cy = pins[port]; ch = float(h[int(round(cy)), int(round(cx))])
+        lv = max((CLOUD_H_W + 4) * S, min(lv, ch - 6 * S))
+        ys, xs = np.nonzero(m); lx, ly = xs.mean(), ys.mean()
+        vx, vy = cx - lx, cy - ly; L2 = vx * vx + vy * vy + 1e-6
+        u = np.clip(((xx - lx) * vx + (yy - ly) * vy) / L2, 0, 1)
+        dcap = np.hypot(xx - (lx + u * vx), yy - (ly + u * vy))
+        wf = np.clip((20 - dcap) / 10, 0, 1) * land
+        h = h * (1 - wf) + (lv + 8 * S) * wf
         h[m] = lv; t[m] = WATER_RGB; lag |= m
         print('  靜水域 %s：%d px，水面 %.0f（世界）' % (port, int(m.sum()), lv * 520 / 255))
     print('  海岸線：新增 %d px、被海吃掉 %d px' % (int(new.sum()), int(cut.sum())))
