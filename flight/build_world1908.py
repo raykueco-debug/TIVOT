@@ -378,6 +378,7 @@ def main():
         h = h * (1 - wf) + base * wf
         t = t * (1 - wf[..., None]) + t_pre * wf[..., None]
     t = taiga(h, t, h > SEA_GREY)
+    h, t = inland_lakes(h, t, h > SEA_GREY)
     write_regions(cut, own, h > SEA_GREY)
     Image.fromarray(np.clip(np.round(h), 0, 255).astype(np.uint8)).save(OUT_H)
     Image.fromarray(np.clip(t, 0, 255).astype(np.uint8)).save(OUT_T)
@@ -591,6 +592,22 @@ TAIGA = [(2, 300), (4, 290), (5, 330)]      # (國 id, 從這個 y 往北開始�
 TAIGA_RGB = (58, 78, 60)
 
 
+# ══ 內陸小湖（ver -3387）══ Ray：「伊甸古墓前面放座小湖」—— 古墓嵌在東北面的崖腳，門朝西南，湖放在門前那片平地。
+# 水面比岸低一階灰（≈2 世界單位）；塗水色＝引擎的河判定吃得到。
+INLAND_LAKES = [('伊甸古墓前', [(703, 146), (710, 144), (716, 146), (718, 150), (714, 154), (706, 155), (701, 151)])]
+
+
+def inland_lakes(h, t, land):
+    H, W = h.shape
+    _, _, _, shape = _coast_fields(H, W)
+    for name, poly in INLAND_LAKES:
+        m = shape(poly, amp=0.2) & land
+        lv = max(np.floor(h[m].min()) - 1, 22)      # 22 灰＝45 世界，仍在雲海（44）之上
+        h[m] = lv; t[m] = WATER_RGB
+        print('  內陸小湖 %s：%d px，水面 %.0f（世界）' % (name, int(m.sum()), lv * 520 / 255))
+    return h, t
+
+
 def strokes_xy():
     """map_edits.json 的筆畫點（唯讀）：[(x, y, r), …]"""
     p = os.path.join(HERE, 'map_edits.json')
@@ -613,8 +630,9 @@ def taiga(h, t, land):
         return ndimage.zoom(g, sc, order=3)[:H, :W]
     nz = noise(45) * 0.8 + noise(14) * 0.35
     excl = river_mask(t) | (hw > 250)
-    for _, n, x, y in load_pins():
-        excl |= np.hypot(xx - x, yy - y) < 12
+    npin = noise(7)
+    for _, n, x, y in load_pins():                                 # 地標周圍留林間空地：半徑隨雜訊起伏，不要正圓
+        excl |= np.hypot(xx - x, yy - y) < 10 + 5 * npin
     for x, y, r, *_ in strokes_xy():
         excl |= np.hypot(xx - x, yy - y) < r + 12
     m = np.zeros((H, W), bool)
