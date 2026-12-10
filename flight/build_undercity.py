@@ -706,7 +706,8 @@ def _surf(u, z, out):                                   # 攤平座標 → 岩�
         x, y = _cx + dx * r, _cy + dy * r
         fz, cz = _f2(floor2, x, y), _f2(ceil2, x, y)
         if fz >= z or cz <= z or fz >= SOLID - 1:
-            if r < L * 0.56: return None                # 一開始就在岩石裡（這個高度在天頂之上）
+            if r < L * 0.56: return None
+            if fz >= z and z < SW_L + 150: return None      # -3420（Ray：「地上不要鋪」）：貼到的是地面（不是牆）就剪掉                # 一開始就在岩石裡（這個高度在天頂之上）
             if _vw[min(N - 1, int(y / 20)), min(N - 1, int(x / 20))] < 0.05: return None
             return [x - dx * (8 + out), y - dy * (8 + out), z]
         r += 8
@@ -719,7 +720,7 @@ def _wrap(P, r):                                        # 一條攤平的折線�
             _vadd(r, seg); seg = []
         else: seg.append(q)
     _vadd(r, seg)
-zlo, zhi = SW_L - 10, SW_L + 1500
+zlo, zhi = SW_L + 150, SW_L + 1500
 def _grow(u, z, hd, r, lvl, budget):                    # 一條藤在攤平的牆面上爬：每步 34，隨機轉向、偏往上；會分岔
     P = [(u, z, 0)]
     for st in range(budget):
@@ -734,30 +735,23 @@ def _grow(u, z, hd, r, lvl, budget):                    # 一條藤在攤平的�
             SWAMP_LEAVES.append(('u', u, z))
         if st % 3 == 1 and _rv.random() < 0.55:          # 細藤絲：從藤上垂下來、貼著岩面往下（照 Ray 那張背景：粗藤之間垂滿細絲）
             D = _rv.uniform(90, 480); ph_ = _rv.uniform(0, 6.28)
-            _wrap([(u + 6 * math.sin(t_ * 4 + ph_), z - D * t_, 3) for t_ in np.linspace(0, 1, 6)], _rv.uniform(2.5, 4.5))
+            _wrap([(u + 6 * math.sin(t_ * 4 + ph_), z - D * t_, 3) for t_ in np.linspace(0, 1, 6)], _rv.uniform(1.6, 2.8))
     _wrap(P, r)
     SWAMP_LEAVES.append(('u', P[-1][0], P[-1][1]))
 u = 0.0
 while u < _per:                                         # 根：沿牆腳每 110～200 一株；一株 1～3 條主藤（從同一點出發、方向錯開 ⇒ 交纏）
     for k in range(int(_rv.integers(1, 4))):
-        _grow(u + _rv.uniform(-20, 20), zlo, math.radians(90 + _rv.uniform(-55, 55)), _rv.uniform(13, 22), 0, int(_rv.integers(24, 46)))
-    for rt in range(int(_rv.integers(2, 5))):           # 根腳：往泥地攤開（攤平座標裡往下＝往房內，貼回去時會落在泥上）
-        base = _surf(u, zlo + 20, 0)
-        if base is None: break
-        a_ = math.atan2(_cy - base[1], _cx - base[0]) + _rv.uniform(-1.0, 1.0); Lr = _rv.uniform(70, 220); pts = []
-        for t_ in np.linspace(0, 1, 5):
-            x, y = base[0] + math.cos(a_) * Lr * t_, base[1] + math.sin(a_) * Lr * t_
-            pts.append([x, y, max(_f2(floor2, x, y), SW_L) + 8 + 26 * (1 - t_) ** 2])
-        _vadd(_rv.uniform(9, 15), pts)
+        _grow(u + _rv.uniform(-20, 20), zlo, math.radians(90 + _rv.uniform(-55, 55)), _rv.uniform(7, 12), 0, int(_rv.integers(24, 46)))
+    # 根腳（往泥地攤開）-3420 拿掉：Ray「地上不要鋪」
     u += _rv.uniform(110, 200)
 for lp in range(int(_per / 260)):                       # 垂弧：牆上兩點之間往下垂的藤（往房內鼓出去一點）
     u0 = _rv.uniform(0, _per); w_ = _rv.uniform(120, 360); z0_ = _rv.uniform(SW_L + 500, zhi - 50); D = _rv.uniform(150, 450)
-    _wrap([(u0 + w_ * t_, z0_ - D * math.sin(t_ * math.pi), 10 + 60 * math.sin(t_ * math.pi)) for t_ in np.linspace(0, 1, 10)], _rv.uniform(6, 10))
+    _wrap([(u0 + w_ * t_, z0_ - D * math.sin(t_ * math.pi), 10 + 60 * math.sin(t_ * math.pi)) for t_ in np.linspace(0, 1, 10)], _rv.uniform(3.5, 6))
 _lv = []                                                 # 葉叢：分岔點與枝尖
 for _, lu, lz in SWAMP_LEAVES:
     if _rv.random() < 0.8:
         q = _surf(lu % _per, lz, 12)
-        if q is not None: _lv.append([int(q[0]), int(q[1]), int(q[2]), int(_rv.uniform(16, 30))])
+        if q is not None: _lv.append([int(q[0]), int(q[1]), int(q[2]), int(_rv.uniform(12, 22))])
 SWAMP_LEAVES = _lv
 print('沼澤的藤', len(SWAMP_VINES), '葉叢', len(SWAMP_LEAVES))
 RD_ = ROOMS['D']
