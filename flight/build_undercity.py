@@ -78,6 +78,11 @@ LINKS = [('A', 'B', 14), ('B', 'C', 13), ('C', 'E', 14), ('E', 'F', 14), ('F', '
 LINKS_NEW = [('D', 'J', 12), ('C', 'K', 12), ('E', 'L', 12), ('G', 'M', 13), ('M', 'N', 12), ('N', 'I', 12),
              ('B', 'O', 11), ('O', 'H', 11), ('D', 'P', 12), ('P', 'G', 12)]
 
+# 迴廊起點的位移（ver -3408，Ray 認可：16 層岩小廳與 3 天光裂隙進 2 石柱廳的口太近）：
+#   2→16 那條的起點從 2 的中心挪到東北側 ⇒ 口移到 2 的東北緣。只改起點座標，亂數一個都沒多抽／少抽（LINKS 順序不動）。
+LINK_FROM = {('B', 'O'): (58, -34)}
+# 12 裂光側室（K）的天頂開口＋大瀑布（ver -3408，Ray 認可）：水從上空直落進 12，再沿 12→3→2→1 的水道流出洞外
+SKYFALL = dict(room='K', r=4.5, fall_r=120)     # r＝開口半徑（格）、fall_r＝水柱半徑（世界單位）
 YY, XX = np.mgrid[0:N, 0:N].astype(np.float32)
 def fbm(n, octaves=5, base=64, persistence=0.5):
     out = np.zeros((n, n), np.float32); amp, tot, cell = 1.0, 0.0, base
@@ -115,6 +120,7 @@ tunnel_f = np.full((N, N), -1e9, np.float32)
 for a, b, hw in LINKS + LINKS_NEW:
     R_ = rng2 if (a, b, hw) in LINKS_NEW else rng
     ax, ay, bx, by = ROOMS[a]['x'], ROOMS[a]['y'], ROOMS[b]['x'], ROOMS[b]['y']
+    if (a, b) in LINK_FROM: ax, ay = ax + LINK_FROM[(a, b)][0], ay + LINK_FROM[(a, b)][1]   # 只挪口、不改連線（亂數照抽）
     L = math.hypot(bx - ax, by - ay); nx, ny = -(by - ay) / L, (bx - ax) / L
     amp, ph, nseg = R_.uniform(0.06, 0.13) * L, R_.uniform(0, 6.28), 7
     pts = []
@@ -508,6 +514,7 @@ R_ = np.clip(np.round(floor2 / FLOOR_SCALE), 0, 255)
 Gc = np.clip(np.round(ceil2 / CEIL_SCALE), 0, 254)   # -2432（Ray：舊的 1 號豎井天窗出口「拿掉」）：天頂不再開洞，出入只走 1 號往外那條出口
 Gc[cv2.dilate(upn(outside), np.ones((5, 5), np.uint8)).astype(bool)] = HOLE
 RN = ROOMS['N']; Gc[upn(disc(RN['x'], RN['y'], RN['b'] * 0.42, 0.2) > 0.5).astype(bool)] = HOLE   # 無底風穴的天頂開口（外面的光從這裡下來）   # 洞外的天往岩石裡多開兩格（-2428：不然天頂雙線性在邊上混出一條懸空的黑岩頂）
+RK = ROOMS[SKYFALL['room']]; Gc[upn(disc(RK['x'], RK['y'], SKYFALL['r'], 0.25) > 0.5).astype(bool)] = HOLE   # 12 的天頂開口（瀑布從這裡落下）
 B = np.clip(np.round(up(dark, cv2.INTER_LINEAR) * 255), 0, 255)   # 地下古城：B＝黑暗（-2434）
 hm = np.stack([R_, Gc, B], -1).astype(np.uint8)
 aux = np.stack([np.round(shaft2 * 255), np.round(spill2 * 255), geo2], -1).astype(np.uint8)
@@ -549,6 +556,7 @@ data = {
     'streamW': round(HW * 20),
     'outW': OUTW * 20,                                       # 洞外那一條的寬（世界單位）：船飛進去就開始出洞
     'wlev': wlev_grid,
+    'falls': [[RK['x'] * 20, RK['y'] * 20, SKYFALL['fall_r'], round(float(lev[RK['y'], RK['x']] or floor[RK['y'], RK['x']])), SOLID]],   # 12 的大瀑布：[x, y, 半徑, 落點（水面）, 頂]（飛行頁同大溶谷那一套 3D 水柱＋水花＋瀑布聲）
     'wflow': wflow_grid,
     'pillars': PILLARS,                                     # 風蝕石柱（-2435）：撞到它跟撞到樹柱一樣，索菈娜會吐槽
     'forest': FOREST,                                       # 斷橋深谷底下往 10 延伸的樹海：[x, y, 樹冠頂, 黑暗×100]（-2434）
