@@ -712,14 +712,19 @@ def _surf(u, z, out):                                   # 攤平座標 → 岩�
             return [x - dx * (8 + out), y - dy * (8 + out), z]
         r += 8
     return None                                         # 迴廊開口：一路沒碰到岩石
-def _wrap(P, r):                                        # 一條攤平的折線貼回岩面；碰到缺口就剪成兩段
-    seg = []
+def _wrap(P, r, root=False):                            # 一條攤平的折線貼回岩面；碰到缺口就剪成兩段
+    seg = []; first = [root]
+    def _flush():
+        if first[0] and seg and seg[0][2] < SW_L + 320:   # -3421（Ray：「地上不要鋪 可是要伸到地裡」）：主藤的頭從牆腳直直鑽進泥裡
+            x_, y_, z_ = seg[0]; seg.insert(0, [x_, y_, SW_L - 60]); seg.insert(1, [x_, y_, (z_ + SW_L - 60) / 2])
+        first[0] = False
+        _vadd(r, seg)
     for u, z, o in P:
         q = _surf(u % _per, z, o)
         if q is None:
-            _vadd(r, seg); seg = []
+            _flush(); seg = []
         else: seg.append(q)
-    _vadd(r, seg)
+    _flush()
 zlo, zhi = SW_L + 150, SW_L + 1500
 def _grow(u, z, hd, r, lvl, budget):                    # 一條藤在攤平的牆面上爬：每步 34，隨機轉向、偏往上；會分岔
     P = [(u, z, 0)]
@@ -736,7 +741,7 @@ def _grow(u, z, hd, r, lvl, budget):                    # 一條藤在攤平的�
         if st % 3 == 1 and _rv.random() < 0.55:          # 細藤絲：從藤上垂下來、貼著岩面往下（照 Ray 那張背景：粗藤之間垂滿細絲）
             D = _rv.uniform(90, 480); ph_ = _rv.uniform(0, 6.28)
             _wrap([(u + 6 * math.sin(t_ * 4 + ph_), z - D * t_, 3) for t_ in np.linspace(0, 1, 6)], _rv.uniform(1.6, 2.8))
-    _wrap(P, r)
+    _wrap(P, r, root=(lvl == 0))
     SWAMP_LEAVES.append(('u', P[-1][0], P[-1][1]))
 u = 0.0
 while u < _per:                                         # 根：沿牆腳每 110～200 一株；一株 1～3 條主藤（從同一點出發、方向錯開 ⇒ 交纏）
