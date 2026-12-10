@@ -23,6 +23,11 @@
 | sicklearm | 鐮臂掠飛者 | ×0.66 | |
 | swarmling | 群飛蟲（單隻） | ×0.93 | Ray：複數敵出一隻就好 |
 
+### 2026-12-10 Ray 剪片（animechk _cut）
+
+9 支待機都換成 Ray 剪過的版本（24fps、loop），格數：scalewing 40／twinhead 38／sicklearm 34／shieldscorp 26／wallroot 24／saccrown 22／sewnwing 21／spider 20／swarmling 17。
+程式端照 `anim.json` 的 `frames` 讀，不必改別的。
+
 ### 2026-12-10 改色（Ray：「顏色不要全偏紅」「綠色再深一點、低彩度」）
 
 除了囊冠飛魘（saccrown）保持原色，其餘 7 隻的側面圖與待機都換成改色版（同檔名覆蓋，舊紅色版在 `_recycle/`）。
@@ -42,7 +47,7 @@
 ## ✅ 已交：骨蕨懸刺者（爬牆待機，原色）
 
 - 圖：`resources/enemy/mon_uglake_spider_front.webp`（正面、GPT 重繪真 alpha）
-- 待機：`resources/enemy/anim/mon_uglake_spider_front_crawl_idle_v1/`（貼在洞壁上原地爬，48 格 24fps，FITCANVAS ×0.89）
+- 待機：`resources/enemy/anim/mon_uglake_spider_front_crawl_idle_v1/`（貼在洞壁上原地爬，Ray 剪過 20 格 24fps，FITCANVAS ×0.90）
 - 程式端：ASSETS 指向 `mon_uglake_spider_front`，`ENEMY_IDLE` 加 `mon_uglake_spider_front` 一列（資料夾名是 `_crawl_idle_v1`，不是 `_side_idle_v1`）。
 
 ## ⚠ 未交
