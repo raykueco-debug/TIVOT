@@ -51,7 +51,7 @@ ROOMS = {
     'C': dict(no=3, x=105, y=440, a=72, b=42, rot=75,  floor=320, ceil=1150, slit=1, name='天光裂隙'),
     'E': dict(no=4, x=150, y=205, a=60, b=50, rot=10,  floor=200, ceil=1500, strata=1, name='層岩高廳'),
     'F': dict(no=5, x=360, y=110, a=64, b=46, rot=-10, floor=300, ceil=1100, boulders=14, name='崩落廳'),
-    'D': dict(no=6, x=585, y=115, a=66, b=44, rot=15,  floor=300, ceil=1300, arch=1, name='拱門峽'),
+    'D': dict(no=6, x=585, y=115, a=66, b=44, rot=15,  floor=300, ceil=1300, arch=1, name='障氣沼澤'),   # -3417 由拱門峽改（Ray：「拱門峽改成障氣沼澤 牆上爬滿低彩度藤蔓」）
     'G': dict(no=7, x=690, y=320, a=56, b=52, rot=80,  floor=320, ceil=1150, chasm=1, name='斷橋深谷'),
     'H': dict(no=8, x=305, y=330, a=50, b=42, rot=30,  floor=280, ceil=1050, pores=7, name='風穴'),
     'I': dict(no=9, x=430, y=720, a=44, b=40, rot=0,   floor=300, ceil=980,  name='迴廊盡頭'),
@@ -318,6 +318,19 @@ for key_ in (('B', 'O'), ('B', 'I')):
 abyss_m = np.zeros((N, N), bool)
 for k_ in ('H', 'P', 'N'):                         # -3414：15 出口風穴同一套（Ray：「出口風穴也是無底洞 牆往下延伸 邊緣黑色羽化」）                              # -3410（Ray：「風穴應該是牆往下延伸羽化」）：整間到牆腳都挖空 ⇒ 岩壁直接往下延伸，不留一圈平台
     abyss_m |= (owner == k_) & (best > -1)
+# 6 障氣沼澤（-3417）：整間壓成一片低平的泥地，泥裡一窪一窪的死水（geo 7＝沼澤水；飛行頁染成混濁的黃綠）
+#   ⚠ 自己的亂數（SEED+3417），不碰 rng／fbm —— 那兩個一動，整城重排
+_rs = np.random.default_rng(SEED + 3417)
+def _blob(sig):
+    a_ = cv2.GaussianBlur(_rs.random((N, N)).astype(np.float32), (0, 0), sig); return (a_ - a_.mean()) / (a_.std() + 1e-6)
+swamp_m = (owner == 'D') & (best > 0)
+_sw_in = (owner == 'D') & (best > 3)
+SW_L = float(np.median(floor[_sw_in]))
+_pn = _blob(5.0) * 0.7 + _blob(2.0) * 0.3
+pool_m = _sw_in & (_pn > 0.10)
+floor = np.where(swamp_m, SW_L + 8 + 16 * np.clip(-_pn, 0, 1.5), floor)       # 泥地：比水面高一點點，低平的小土丘
+floor = np.where(pool_m, SW_L - 26, floor)                                    # 水窪底
+water |= pool_m; lev[pool_m] = SW_L
 # 4 層岩高廳（E）：階梯狀的土屋群 —— 一格一戶的平頂方塊，越靠牆越高，戶與戶之間是低一截的巷道
 RE = ROOMS['E']; ue, ve = room_uv(RE); ce, se = math.cos(math.radians(RE['rot'])), math.sin(math.radians(RE['rot']))
 le = ((XX - RE['x']) * ce + (YY - RE['y']) * se) / 11.0; we = (-(XX - RE['x']) * se + (YY - RE['y']) * ce) / 11.0
@@ -435,6 +448,7 @@ spill = np.clip(spill * 1.2, 0, 1) * (~solid)
 osh = cv2.GaussianBlur(outside.astype(np.float32), (0, 0), 14); osh = np.clip(osh / (osh.max() + 1e-6) * 1.6, 0, 1)
 _abw = cv2.GaussianBlur(cv2.dilate((abyss_m | wind_m).astype(np.uint8), np.ones((2 * WALL_W + 9, 2 * WALL_W + 9), np.uint8)).astype(np.float32), (0, 0), 4)
 spill = np.maximum(spill, _abw * 0.55)   # -3414（Ray：「無底洞的黑色會吃到岩壁上」）：無底那幾間的牆一整圈給同樣的底光 —— 不然只有天光照到的那一片亮，其餘的牆是黑的、在光柱邊上剪成一根根黑齒；往下變暗只交給 UC_ABYSS_FADE
+spill = np.maximum(spill, cv2.GaussianBlur(cv2.dilate(swamp_m.astype(np.uint8), np.ones((15, 15), np.uint8)).astype(np.float32), (0, 0), 4) * 0.45)   # -3417：沼澤一整間給一層淡淡的底光（瘴氣自己微微泛光），不然牆上的藤一片黑看不見
 spill = np.maximum(spill, osh * 1.1)   # -2436：只進溢光（照亮表面），不進光柱 —— 光柱那一格會累積成體積光，整個出口變成一片霧白（Ray：「出口還是有霧白破圖」）
 
 # ── 顏色：砂岩（赭黃～褐），岩層一層一層；都市地面＝鋪石＋街道 ───────────────
@@ -491,6 +505,8 @@ bcol = bcol * (1 - mossk * 0.7) + np.array([88, 112, 56], np.float32) * mossk * 
 col[bridge_m] = bcol[bridge_m]; col[bridge_par] = bcol[bridge_par] * 1.12
 col[solid] = sandB * 0.85
 col[water] = col[water] * 0.35 + np.array([40, 70, 96], np.float32) * 0.65   # 水底
+_mud = np.array([74, 70, 48], np.float32) * (0.82 + 0.10 * np.clip(_blob(4.0), -2, 2))[..., None]   # 泥：暗的橄欖褐
+col[swamp_m & ~solid] = _mud[swamp_m & ~solid]
 col[outside] = sandB * 0.85                                                    # 洞外邊上那一圈＝崖壁（雲海那幾格飛行頁另外依時段上色）
 col = np.clip(col, 0, 255).astype(np.uint8)
 geo = np.full((N, N), 6, np.uint8)             # 黃土
@@ -502,6 +518,9 @@ geo[bridge_m] = 5
 geo[(abyss_m | wind_m) & (floor <= 30 + 60)] = 14   # -3415：照地底大空洞（build_sanctum.py）—— 只有真的落到底的那幾格是深淵；牆往上翻的那一圈是岩壁
 geo[wind_m & (floor <= 30 + 60)] = 14                                 # 無底（飛行頁：往下沒底的灰黑雲，頂上的光照得到）
 geo[water & ~solid] = 8                                  # 水（飛行頁的水膜）
+geo[pool_m & ~solid] = 7                                 # 沼澤水（-3417）
+vine_m = solid & cv2.dilate(swamp_m.astype(np.uint8), np.ones((17, 17), np.uint8)).astype(bool)
+geo[vine_m] = 4                                          # 沼澤四周的牆：爬滿藤蔓（飛行頁的岩壁那一支另外疊藤）
 outside_in = cv2.erode(outside.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
 geo[outside_in] = 10                            # 洞外的雲海（飛行頁依時段上色、不吃洞裡的霧）
 # ⚠ 往內縮兩格（-2428）：牆腳那一圈若標成雲海，牆的下半截就被塗成白的 ⇒ 看起來是一塊懸空的岩板
@@ -552,7 +571,7 @@ edge = cv2.GaussianBlur(edge, (0, 0), 0.6)
 clod = cv2.resize(fbm(N, 3, 6, 0.6), (N2, N2), interpolation=cv2.INTER_LINEAR)
 cell = np.random.default_rng(SEED + 7).uniform(0.88, 1.10, lab.max() + 2)[lab]
 water2 = upn(water).astype(bool)
-ground = (1 - bandw) * (1 - np.clip(up(over, cv2.INTER_LINEAR) * 1.4, 0, 1)) * (~water2) * (~upn(forest_m | bridge_m).astype(bool))   # 樹海的地面、石橋也不上龜裂（-2434）   # 牆帶、長草、水底都不上龜裂（-2428 Ray：「有水就不該是乾裂地」）
+ground = (1 - upn(swamp_m).astype(np.float32)) * (1 - bandw) * (1 - np.clip(up(over, cv2.INTER_LINEAR) * 1.4, 0, 1)) * (~water2) * (~upn(forest_m | bridge_m).astype(bool))   # 樹海的地面、石橋也不上龜裂（-2434）   # 牆帶、長草、水底都不上龜裂（-2428 Ray：「有水就不該是乾裂地」）
 soil = (cell * (0.86 + 0.24 * clod)) * (1 - 0.38 * np.clip(edge * 1.6, 0, 1))
 col2 = col2 * (1 + (soil[..., None] - 1) * ground[..., None])
 # 河床（-2429 Ray：「地下河的地表底圖要換」）：⚠ 不准借龜裂那張 Voronoi —— 格子＋暗縫讀起來就是乾裂的泥。
@@ -567,6 +586,7 @@ peb = cv2.GaussianBlur(peb, (0, 0), 0.9) * 6
 k_ = np.clip(1 + 0.10 * mott + 0.05 * silt + 0.20 * np.clip(peb, 0, 1), 0.6, 1.5)
 bed = np.array([66, 88, 80], np.float32)[None, None, :] * k_[..., None]
 col2[water2] = bed[water2]
+_pool2 = upn(pool_m).astype(bool); col2[_pool2] = (np.array([44, 46, 28], np.float32)[None, None, :] * k_[..., None])[_pool2]   # 沼澤水底：爛泥
 col2 = np.clip(col2, 0, 255).astype(np.uint8)
 
 os.makedirs(OUT, exist_ok=True)
@@ -656,6 +676,7 @@ for px, py in _in(RO_, 9, 0.85, 7.0):
 for px, py in _in(RO_, 6, 0.85, 6.0): mdl('Lo_Bricks', px, py, _gz(px, py) - 4, rng3.uniform(0, 90), rng3.uniform(50, 70))
 for px, py in _in(RO_, 1, 0.30, 1.0): mdl('Lo_Column_Round', px, py, _gz(px, py) - 6, 0, 110)
 ax, ay, bx, by = ROOMS['A']['x'], ROOMS['A']['y'], ROOMS['B']['x'], ROOMS['B']['y']
+RD_ = ROOMS['D']
 data = {
     'v': {'hm': paths['cave_hm.png'], 'aux': paths['cave_aux.png'], 'col': paths['cave_col.png']},
     # 起點（-2431）：從地表崖壁的入口進來 ⇒ 落在出口迴廊裡、面朝 1 號（往東）
@@ -671,6 +692,7 @@ data = {
     'wflow': wflow_grid,
     'pillars': PILLARS,                                     # 風蝕石柱（-2435）：撞到它跟撞到樹柱一樣，索菈娜會吐槽
     'forest': FOREST,                                       # 斷橋深谷底下往 10 延伸的樹海：[x, y, 樹冠頂, 黑暗×100]（-2434）
+    'miasma': [RD_['x'] * 20, RD_['y'] * 20, RD_['a'] * 20, RD_['b'] * 20, RD_['rot'], round(SW_L)],   # 6 障氣沼澤的貼地瘴氣（-3417）
     'wind': [ROOMS['N']['x'] * 20, ROOMS['N']['y'] * 20, round(ROOMS['N']['b'] * 0.62 * 20)],   # 無底風穴：飛進這一圈就被氣流往上送出去（只出不進）                                     # 流向網格（同 wlev 的角點；每點 [dx,dy]×100，往下游）                                       # 水位網格（768² 每 8 格一個角點＝97×97；0＝沒水）：飛行頁的水膜照它鋪
 }
 js = 'window.UNDERCITY_DATA=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
