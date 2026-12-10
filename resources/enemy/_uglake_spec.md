@@ -23,9 +23,29 @@
 | sicklearm | 鐮臂掠飛者 | ×0.66 | |
 | swarmling | 群飛蟲（單隻） | ×0.93 | Ray：複數敵出一隻就好 |
 
-## ⚠ 未交
+### 2026-12-10 改色（Ray：「顏色不要全偏紅」「綠色再深一點、低彩度」）
 
-- **spider 骨蕨懸刺者**：側面圖 `mon_uglake_spider_side.webp`（正向構圖）已在，待機 `_idle_v1` 這版 Ray 沒過，待重做。
+除了囊冠飛魘（saccrown）保持原色，其餘 7 隻的側面圖與待機都換成改色版（同檔名覆蓋，舊紅色版在 `_recycle/`）。
+改法：`tools/anim/recolor_hue.py`（只換紅色系、骨白與線稿不動，48 格同一套參數）。
+
+| 鍵 | 主色 |
+|---|---|
+| scalewing | 深青苔綠 | 
+| twinhead | 藍紫 |
+| shieldscorp | 鏽褐 |
+| wallroot | 暗綠 |
+| sewnwing | 淡紫 |
+| sicklearm | 橘黃 |
+| swarmling | 琥珀 |
+| saccrown | 原色（紅） |
+
+## ✅ 已交：骨蕨懸刺者（爬牆待機，原色）
+
+- 圖：`resources/enemy/mon_uglake_spider_front.webp`（正面、GPT 重繪真 alpha）
+- 待機：`resources/enemy/anim/mon_uglake_spider_front_crawl_idle_v1/`（貼在洞壁上原地爬，48 格 24fps，FITCANVAS ×0.89）
+- 程式端：ASSETS 指向 `mon_uglake_spider_front`，`ENEMY_IDLE` 加 `mon_uglake_spider_front` 一列（資料夾名是 `_crawl_idle_v1`，不是 `_side_idle_v1`）。
+
+## ⚠ 未交
 - 類節肢 v2 其餘三隻、類兩棲四宮格：未決。
 
 ## ⚠ 程式端要接的（美術不碰 code）
