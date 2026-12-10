@@ -328,7 +328,9 @@ _sw_in = (owner == 'D') & (best > 3)
 SW_L = float(np.median(floor[_sw_in]))
 _pn = _blob(5.0) * 0.7 + _blob(2.0) * 0.3
 pool_m = _sw_in & (_pn > 0.10)
-floor = np.where(swamp_m, SW_L + 8 + 16 * np.clip(-_pn, 0, 1.5), floor)       # 泥地：比水面高一點點，低平的小土丘
+# -3418（Ray：「與其他腔室的過渡要漸進」）：沼澤的權重由房內 1 往迴廊與牆腳慢慢降到 0（模糊過的遮罩），地面、泥色、裂紋都照它混
+SW_W = np.clip((cv2.GaussianBlur(swamp_m.astype(np.float32), (0, 0), 9) - 0.12) / 0.55, 0, 1) * openm
+floor = floor * (1 - SW_W) + (SW_L + 8 + 16 * np.clip(-_pn, 0, 1.5)) * SW_W   # 泥地：比水面高一點點，低平的小土丘；往外慢慢接回原本的地
 floor = np.where(pool_m, SW_L - 26, floor)                                    # 水窪底
 water |= pool_m; lev[pool_m] = SW_L
 # 4 層岩高廳（E）：階梯狀的土屋群 —— 一格一戶的平頂方塊，越靠牆越高，戶與戶之間是低一截的巷道
@@ -448,7 +450,7 @@ spill = np.clip(spill * 1.2, 0, 1) * (~solid)
 osh = cv2.GaussianBlur(outside.astype(np.float32), (0, 0), 14); osh = np.clip(osh / (osh.max() + 1e-6) * 1.6, 0, 1)
 _abw = cv2.GaussianBlur(cv2.dilate((abyss_m | wind_m).astype(np.uint8), np.ones((2 * WALL_W + 9, 2 * WALL_W + 9), np.uint8)).astype(np.float32), (0, 0), 4)
 spill = np.maximum(spill, _abw * 0.55)   # -3414（Ray：「無底洞的黑色會吃到岩壁上」）：無底那幾間的牆一整圈給同樣的底光 —— 不然只有天光照到的那一片亮，其餘的牆是黑的、在光柱邊上剪成一根根黑齒；往下變暗只交給 UC_ABYSS_FADE
-spill = np.maximum(spill, cv2.GaussianBlur(cv2.dilate(swamp_m.astype(np.uint8), np.ones((15, 15), np.uint8)).astype(np.float32), (0, 0), 4) * 0.45)   # -3417：沼澤一整間給一層淡淡的底光（瘴氣自己微微泛光），不然牆上的藤一片黑看不見
+spill = np.maximum(spill, cv2.GaussianBlur(cv2.dilate(swamp_m.astype(np.uint8), np.ones((15, 15), np.uint8)).astype(np.float32), (0, 0), 12) * 0.45)   # -3417：沼澤一整間給一層淡淡的底光（瘴氣自己微微泛光），不然牆上的藤一片黑看不見
 spill = np.maximum(spill, osh * 1.1)   # -2436：只進溢光（照亮表面），不進光柱 —— 光柱那一格會累積成體積光，整個出口變成一片霧白（Ray：「出口還是有霧白破圖」）
 
 # ── 顏色：砂岩（赭黃～褐），岩層一層一層；都市地面＝鋪石＋街道 ───────────────
@@ -506,7 +508,7 @@ col[bridge_m] = bcol[bridge_m]; col[bridge_par] = bcol[bridge_par] * 1.12
 col[solid] = sandB * 0.85
 col[water] = col[water] * 0.35 + np.array([40, 70, 96], np.float32) * 0.65   # 水底
 _mud = np.array([74, 70, 48], np.float32) * (0.82 + 0.10 * np.clip(_blob(4.0), -2, 2))[..., None]   # 泥：暗的橄欖褐
-col[swamp_m & ~solid] = _mud[swamp_m & ~solid]
+col = np.where((~solid)[..., None], col * (1 - SW_W[..., None]) + _mud * SW_W[..., None], col)   # 泥色也照權重往外淡（-3418）
 col[outside] = sandB * 0.85                                                    # 洞外邊上那一圈＝崖壁（雲海那幾格飛行頁另外依時段上色）
 col = np.clip(col, 0, 255).astype(np.uint8)
 geo = np.full((N, N), 6, np.uint8)             # 黃土
@@ -519,8 +521,7 @@ geo[(abyss_m | wind_m) & (floor <= 30 + 60)] = 14   # -3415：照地底大空洞
 geo[wind_m & (floor <= 30 + 60)] = 14                                 # 無底（飛行頁：往下沒底的灰黑雲，頂上的光照得到）
 geo[water & ~solid] = 8                                  # 水（飛行頁的水膜）
 geo[pool_m & ~solid] = 7                                 # 沼澤水（-3417）
-vine_m = solid & cv2.dilate(swamp_m.astype(np.uint8), np.ones((17, 17), np.uint8)).astype(bool)
-geo[vine_m] = 4                                          # 沼澤四周的牆：爬滿藤蔓（飛行頁的岩壁那一支另外疊藤）
+# 沼澤四周的牆：藤蔓由飛行頁照沼澤的橢圓（miasma）算濃淡，往外的迴廊漸漸變少（-3418 起不再用 geo 標，標了邊界就是一刀切）
 outside_in = cv2.erode(outside.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
 geo[outside_in] = 10                            # 洞外的雲海（飛行頁依時段上色、不吃洞裡的霧）
 # ⚠ 往內縮兩格（-2428）：牆腳那一圈若標成雲海，牆的下半截就被塗成白的 ⇒ 看起來是一塊懸空的岩板
@@ -571,7 +572,7 @@ edge = cv2.GaussianBlur(edge, (0, 0), 0.6)
 clod = cv2.resize(fbm(N, 3, 6, 0.6), (N2, N2), interpolation=cv2.INTER_LINEAR)
 cell = np.random.default_rng(SEED + 7).uniform(0.88, 1.10, lab.max() + 2)[lab]
 water2 = upn(water).astype(bool)
-ground = (1 - upn(swamp_m).astype(np.float32)) * (1 - bandw) * (1 - np.clip(up(over, cv2.INTER_LINEAR) * 1.4, 0, 1)) * (~water2) * (~upn(forest_m | bridge_m).astype(bool))   # 樹海的地面、石橋也不上龜裂（-2434）   # 牆帶、長草、水底都不上龜裂（-2428 Ray：「有水就不該是乾裂地」）
+ground = (1 - up(SW_W, cv2.INTER_LINEAR)) * (1 - bandw) * (1 - np.clip(up(over, cv2.INTER_LINEAR) * 1.4, 0, 1)) * (~water2) * (~upn(forest_m | bridge_m).astype(bool))   # 樹海的地面、石橋也不上龜裂（-2434）   # 牆帶、長草、水底都不上龜裂（-2428 Ray：「有水就不該是乾裂地」）
 soil = (cell * (0.86 + 0.24 * clod)) * (1 - 0.38 * np.clip(edge * 1.6, 0, 1))
 col2 = col2 * (1 + (soil[..., None] - 1) * ground[..., None])
 # 河床（-2429 Ray：「地下河的地表底圖要換」）：⚠ 不准借龜裂那張 Voronoi —— 格子＋暗縫讀起來就是乾裂的泥。
@@ -676,6 +677,89 @@ for px, py in _in(RO_, 9, 0.85, 7.0):
 for px, py in _in(RO_, 6, 0.85, 6.0): mdl('Lo_Bricks', px, py, _gz(px, py) - 4, rng3.uniform(0, 90), rng3.uniform(50, 70))
 for px, py in _in(RO_, 1, 0.30, 1.0): mdl('Lo_Column_Round', px, py, _gz(px, py) - 6, 0, 110)
 ax, ay, bx, by = ROOMS['A']['x'], ROOMS['A']['y'], ROOMS['B']['x'], ROOMS['B']['y']
+# ══ 6 障氣沼澤的藤（-3418，Ray：「太扯了 藤蔓是立體的 參考最終腔室的樹蔓」）══
+#   不是畫在牆上的花紋，是一條條真的管子（飛行頁用藤蔓樹那一支 vineTube 鋪）：從天頂與牆頂垂下來，貼著岩壁往下爬，
+#   有的拖到泥地上、有的懸在半空；相鄰兩條之間偶爾橫掛一條往下垂的藤。濃淡照沼澤權重（房裡密、往迴廊慢慢稀掉）。
+#   每條：[半徑, x0,y0,z0, x1,y1,z1, …]（世界座標）
+_rv = np.random.default_rng(SEED + 3418)
+_vw = np.clip((cv2.GaussianBlur(swamp_m.astype(np.float32), (0, 0), 14) - 0.06) / 0.50, 0, 1)
+_gy, _gx = np.gradient(cv2.GaussianBlur(dist, (0, 0), 1.5))
+def _f2(a_, x, y):                                    # 加密圖上取值（x、y 是世界座標）
+    return float(a_[min(N2 - 1, max(0, int(y / 10))), min(N2 - 1, max(0, int(x / 10)))])
+SWAMP_VINES = []; SWAMP_LEAVES = []
+# -3419（Ray：「要整個做成網狀的貼上去吧? 不會比較容易嗎?」）：
+#   ① 把 6 號四周的岩面「攤平」成一張長條（沿牆繞一圈的弧長 u × 高度 z），在這張平面上長一整片藤網 ——
+#      藤從牆腳的根往上爬，每一步隨機轉向、一路分岔（分一次細一階），不同株的枝自然交叉；牆頂再垂下幾條兩點之間的弧
+#   ② 再把網上每一點貼回真的岩面：從房中央朝那個方位、在那個高度往外找第一個碰到岩石的地方（直立的牆或往下垂的天頂都算），
+#      往房內退一點點。找不到岩面（迴廊開口、比天頂還高）就把那一段剪斷
+def _vadd(r, pts):
+    if len(pts) >= 2: SWAMP_VINES.append([round(float(r), 1)] + [int(round(float(v))) for P_ in pts for v in P_])
+RDv = ROOMS['D']; _cx, _cy = RDv['x'] * 20, RDv['y'] * 20; _ra, _rb = RDv['a'] * 20, RDv['b'] * 20
+_rc, _rs_ = math.cos(math.radians(RDv['rot'])), math.sin(math.radians(RDv['rot']))
+_per = 2 * math.pi * math.sqrt((_ra ** 2 + _rb ** 2) / 2)          # 攤平之後的總長（繞一圈）
+def _surf(u, z, out):                                   # 攤平座標 → 岩面上的一點（找不到回 None）
+    th = (u / _per) * 2 * math.pi
+    ex, ey = math.cos(th) * _ra, math.sin(th) * _rb
+    dx, dy = ex * _rc - ey * _rs_, ex * _rs_ + ey * _rc; L = math.hypot(dx, dy); dx, dy = dx / L, dy / L
+    r = L * 0.55
+    while r < L * 1.7:
+        x, y = _cx + dx * r, _cy + dy * r
+        fz, cz = _f2(floor2, x, y), _f2(ceil2, x, y)
+        if fz >= z or cz <= z or fz >= SOLID - 1:
+            if r < L * 0.56: return None                # 一開始就在岩石裡（這個高度在天頂之上）
+            if _vw[min(N - 1, int(y / 20)), min(N - 1, int(x / 20))] < 0.05: return None
+            return [x - dx * (8 + out), y - dy * (8 + out), z]
+        r += 8
+    return None                                         # 迴廊開口：一路沒碰到岩石
+def _wrap(P, r):                                        # 一條攤平的折線貼回岩面；碰到缺口就剪成兩段
+    seg = []
+    for u, z, o in P:
+        q = _surf(u % _per, z, o)
+        if q is None:
+            _vadd(r, seg); seg = []
+        else: seg.append(q)
+    _vadd(r, seg)
+zlo, zhi = SW_L - 10, SW_L + 1500
+def _grow(u, z, hd, r, lvl, budget):                    # 一條藤在攤平的牆面上爬：每步 34，隨機轉向、偏往上；會分岔
+    P = [(u, z, 0)]
+    for st in range(budget):
+        hd += _rv.normal(0, 0.30) + 0.10 * (math.pi / 2 - hd)            # 隨機轉、慢慢被拉回朝上
+        hd = min(max(hd, math.radians(8)), math.radians(172))
+        u += math.cos(hd) * 34; z += math.sin(hd) * 34
+        if z > zhi: break
+        P.append((u, z, 4 + 8 * abs(math.sin(st * 0.7 + u * 0.01))))
+        if lvl < 3 and st > 2 and _rv.random() < 0.10 - 0.02 * lvl:      # 分岔：往一側岔開 25～65 度
+            sg = 1 if _rv.random() < 0.5 else -1
+            _grow(u, z, hd + sg * math.radians(_rv.uniform(25, 65)), r * 0.62, lvl + 1, int(budget * 0.55))
+            SWAMP_LEAVES.append(('u', u, z))
+        if st % 3 == 1 and _rv.random() < 0.55:          # 細藤絲：從藤上垂下來、貼著岩面往下（照 Ray 那張背景：粗藤之間垂滿細絲）
+            D = _rv.uniform(90, 480); ph_ = _rv.uniform(0, 6.28)
+            _wrap([(u + 6 * math.sin(t_ * 4 + ph_), z - D * t_, 3) for t_ in np.linspace(0, 1, 6)], _rv.uniform(2.5, 4.5))
+    _wrap(P, r)
+    SWAMP_LEAVES.append(('u', P[-1][0], P[-1][1]))
+u = 0.0
+while u < _per:                                         # 根：沿牆腳每 110～200 一株；一株 1～3 條主藤（從同一點出發、方向錯開 ⇒ 交纏）
+    for k in range(int(_rv.integers(1, 4))):
+        _grow(u + _rv.uniform(-20, 20), zlo, math.radians(90 + _rv.uniform(-55, 55)), _rv.uniform(13, 22), 0, int(_rv.integers(24, 46)))
+    for rt in range(int(_rv.integers(2, 5))):           # 根腳：往泥地攤開（攤平座標裡往下＝往房內，貼回去時會落在泥上）
+        base = _surf(u, zlo + 20, 0)
+        if base is None: break
+        a_ = math.atan2(_cy - base[1], _cx - base[0]) + _rv.uniform(-1.0, 1.0); Lr = _rv.uniform(70, 220); pts = []
+        for t_ in np.linspace(0, 1, 5):
+            x, y = base[0] + math.cos(a_) * Lr * t_, base[1] + math.sin(a_) * Lr * t_
+            pts.append([x, y, max(_f2(floor2, x, y), SW_L) + 8 + 26 * (1 - t_) ** 2])
+        _vadd(_rv.uniform(9, 15), pts)
+    u += _rv.uniform(110, 200)
+for lp in range(int(_per / 260)):                       # 垂弧：牆上兩點之間往下垂的藤（往房內鼓出去一點）
+    u0 = _rv.uniform(0, _per); w_ = _rv.uniform(120, 360); z0_ = _rv.uniform(SW_L + 500, zhi - 50); D = _rv.uniform(150, 450)
+    _wrap([(u0 + w_ * t_, z0_ - D * math.sin(t_ * math.pi), 10 + 60 * math.sin(t_ * math.pi)) for t_ in np.linspace(0, 1, 10)], _rv.uniform(6, 10))
+_lv = []                                                 # 葉叢：分岔點與枝尖
+for _, lu, lz in SWAMP_LEAVES:
+    if _rv.random() < 0.8:
+        q = _surf(lu % _per, lz, 12)
+        if q is not None: _lv.append([int(q[0]), int(q[1]), int(q[2]), int(_rv.uniform(16, 30))])
+SWAMP_LEAVES = _lv
+print('沼澤的藤', len(SWAMP_VINES), '葉叢', len(SWAMP_LEAVES))
 RD_ = ROOMS['D']
 data = {
     'v': {'hm': paths['cave_hm.png'], 'aux': paths['cave_aux.png'], 'col': paths['cave_col.png']},
@@ -692,6 +776,8 @@ data = {
     'wflow': wflow_grid,
     'pillars': PILLARS,                                     # 風蝕石柱（-2435）：撞到它跟撞到樹柱一樣，索菈娜會吐槽
     'forest': FOREST,                                       # 斷橋深谷底下往 10 延伸的樹海：[x, y, 樹冠頂, 黑暗×100]（-2434）
+    'swampVines': SWAMP_VINES,
+    'swampLeaves': SWAMP_LEAVES,                            # 藤上的葉叢 [x,y,z,半徑]                              # 6 障氣沼澤的立體藤（-3418）
     'miasma': [RD_['x'] * 20, RD_['y'] * 20, RD_['a'] * 20, RD_['b'] * 20, RD_['rot'], round(SW_L)],   # 6 障氣沼澤的貼地瘴氣（-3417）
     'wind': [ROOMS['N']['x'] * 20, ROOMS['N']['y'] * 20, round(ROOMS['N']['b'] * 0.62 * 20)],   # 無底風穴：飛進這一圈就被氣流往上送出去（只出不進）                                     # 流向網格（同 wlev 的角點；每點 [dx,dy]×100，往下游）                                       # 水位網格（768² 每 8 格一個角點＝97×97；0＝沒水）：飛行頁的水膜照它鋪
 }
