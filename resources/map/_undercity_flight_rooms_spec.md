@@ -4,6 +4,9 @@
 > 「PHDIEKFQ 都依怪還有 J 的主題做出場景提案」「PC 的入口不要靠那麼近，拉開一點」
 
 配置圖：`resources/enemy/_proposals/uglake_undercity_rooms_ABC.png`（A＝1 號 … Q＝17 號，照 `build_undercity.py` 的 `no`）。
+⚠ **這份文件的字母是照編號排的討論用代號，不是 `build_undercity.py` 的 `ROOMS` 鍵**（檔裡 12 號是 K、16 號是 O、15 號是 N…）。對程式時一律用**編號＋名字**。
+
+✔ 第三節的三件已由地圖副理落地（ver -3408，8675e4da3）：12 號瀑布（3D 水柱，免素材）、16 號迴廊口移到 2 號東北緣、15 號不動。第二節場景提案等 Ray 排優先。
 怪：地下湖空戰怪 9 隻（`resources/enemy/_uglake_spec.md`）＋ J 的樹寄生石龍。
 
 ---
