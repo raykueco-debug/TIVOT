@@ -2785,7 +2785,11 @@ function setSkyBattle(key){
   /* 地下古城：底圖換成「最後進過的那一間」（-3423，Ray：「把各腔室都生空戰背景然後接上」）——
      飛行頁交棒時帶來（state.ucRoom，腔室編號）；C.rooms 有那一間的圖就換底圖，中景樹／近景樹照舊（龍的攻擊演出靠近景樹遮）。
      沒有那一間（地下都市、還沒生的）＝原本那張 */
-  if(C.rooms && state.ucRoom && C.rooms[state.ucRoom]) C={ ...C, base:C.rooms[state.ucRoom] };
+  if(C.rooms && state.ucRoom && C.rooms[state.ucRoom]){ const R=C.rooms[state.ucRoom];
+    /* 長條（-3424，Ray：「單張接圖不行 要好幾張接一起 不然重復太快」）：{src, aspect}＝好幾張接成一條；
+       捲動速度不變（一張的寬走 baseSec 秒），所以一圈的秒數照長條比例拉長 */
+    if(typeof R==='string') C={ ...C, base:R };
+    else C={ ...C, base:R.src, baseAspect:R.aspect, baseSec:C.baseSec*R.aspect/(C.aspect||1.5) }; }
   const top=$('top'), eImg=$('enemyImg'), vig=$('topVignette'); if(!top || !eImg) return;
   const mk=(cls,before)=>{ const d=document.createElement('div'); d.className='sky-l '+cls; top.insertBefore(d,before); return d; };
   const base=mk('sky-base', top.firstChild), mid=mk('sky-mid', $('enemyShadow')||eImg);
@@ -2806,8 +2810,9 @@ function setSkyBattle(key){
     if(!sky) return;
     const dt=Math.min(now-sky.last,60); sky.last=now;
     const H=top.clientHeight, W=top.clientWidth, tw=H*(C.aspect||1.5), t=(now-sky.t0)/1000;
-    base.style.backgroundSize=`${tw}px ${H}px`; mid.style.backgroundSize=`${tw}px ${H}px`;
-    base.style.backgroundPositionX=`${-((t/C.baseSec)%1)*tw}px`;
+    const bw=H*(C.baseAspect||C.aspect||1.5);   // 底圖一圈的寬（長條＝好幾張接起來）
+    base.style.backgroundSize=`${bw}px ${H}px`; mid.style.backgroundSize=`${tw}px ${H}px`;
+    base.style.backgroundPositionX=`${-((t/C.baseSec)%1)*bw}px`;
     mid.style.backgroundPositionX=`${-((t/C.midSec)%1)*tw}px`;
     /* 近景樹：每 nearEvery 秒挑一根，從右往左掃過（攻擊演出期間暫停，結束後重新排） */
     /* （攻擊演出那一根由 onAssaultLand 直接刷） */

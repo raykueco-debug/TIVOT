@@ -1,8 +1,8 @@
 <!doctype html><meta charset="utf-8"><title>地下古城 各腔室空戰背景（連續捲動）</title>
-<style>body{background:#111;color:#ddd;font:14px sans-serif;margin:12px}h3{margin:14px 0 4px}.s{height:300px;background-size:auto 100%;background-repeat:repeat-x;animation:m 30s linear infinite;border:1px solid #333}@keyframes m{from{background-position-x:0}to{background-position-x:-450px}}</style>
-<h2>地下古城 各腔室空戰背景（自動左捲，接縫在每 450px 處）</h2>
+<style>body{background:#111;color:#ddd;font:14px sans-serif;margin:12px}h3{margin:14px 0 4px}.s{height:300px;background-size:auto 100%;background-repeat:repeat-x;animation:m 30s linear infinite;border:1px solid #333}@keyframes m{from{background-position-x:0}to{background-position-x:calc(-1 * var(--w))}}</style>
+<h2>地下古城 各腔室空戰背景（自動左捲；2 石柱廳＝四張接成的長條樣本，其餘還是單張）</h2>
 <div id=L></div>
 <script>
 const R={2:'石柱廳',3:'天光裂隙',4:'層岩高廳',5:'崩落廳',6:'障氣沼澤（Ray v3）',7:'斷橋深谷',8:'風穴',9:'迴廊盡頭',11:'斷柱迴廊',12:'裂光側室',13:'星孔廳',14:'落石坡',16:'層岩小廳',17:'懸崖廊'};
-for(const [n,t] of Object.entries(R)) L.insertAdjacentHTML('beforeend',`<h3>${n}　${t}</h3><div class=s style="background-image:url('../../undercity_skybattle/uc_room_${n}.webp')"></div>`);
+for(const [n,t] of Object.entries(R)) { const w=n==2?1500:450; L.insertAdjacentHTML('beforeend',`<h3>${n}　${t}${n==2?'（長條 5120×1024，一圈約 233 秒）':''}</h3><div class=s style="background-image:url('../../undercity_skybattle/uc_room_${n}.webp');animation-duration:${n==2?100:30}s;--w:${w}px"></div>`); }
 </script>
