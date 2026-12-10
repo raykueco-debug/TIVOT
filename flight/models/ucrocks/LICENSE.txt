@@ -1,0 +1,3 @@
+Rocks: Poly Haven (https://polyhaven.com) — CC0 1.0. boulder_01, namaqualand_boulder_02..05, rock_07, rock_09, stone_01.
+Lo_* parts: decimated from Quaternius Ultimate Modular Ruins — CC0 1.0 (see ../ruins/LICENSE.txt).
+Built by flight/build_uc_models.py (simplified, welded, flat colour).

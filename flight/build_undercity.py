@@ -343,7 +343,7 @@ qo = np.maximum(np.abs(uo) * 1.05, np.abs(vo))
 O_BENCH = (owner == 'O') & (best > 0)
 floor = np.where(O_BENCH, RO['floor'] + ZOFF - 150 + np.clip(np.floor(qo * 4.5), 0, 4) * 58, floor)
 # 5 崩落廳（F）與 11 斷柱迴廊（J）：地上的亂石堆（高度圖，跟洞壁同一種岩）—— 大塊夾小塊、一路堆到牆腳
-for k_, nbig, nsmall in (('F', 12, 46), ('J', 10, 24)):
+for k_, nbig, nsmall in (('F', 12, 0), ('J', 6, 0)):            # -3411：小塊改成 Poly Haven 的岩石模型（見 MODELS），高度圖只留大石堆
     R_ = ROOMS[k_]; c_, s_ = math.cos(math.radians(R_['rot'])), math.sin(math.radians(R_['rot']))
     for n_, (rlo, rhi), (hlo, hhi) in ((nbig, (4.0, 7.0), (90, 190)), (nsmall, (1.6, 3.4), (35, 90))):
         for _ in range(n_):
@@ -615,7 +615,7 @@ def _in(R, n, margin, sep, minb=0.0):
 #   亂石改回地形（高度圖裡的石堆），跟洞壁同一種岩、同一套光。
 #   MODELS：[檔, 件名, x, y, 底高, 轉向（度：模型的 x 軸轉到這個方位）, 縮放（世界單位／公尺）]，同 build_sanctum.py；飛行頁 glDrawSnModels 照它畫。
 MODELS = []
-def mdl(name, px, py, z, rot, sc): MODELS.append(['ruins', name, round(px * 20), round(py * 20), round(z), round(rot, 1), round(sc, 1)])
+def mdl(name, px, py, z, rot, sc): MODELS.append(['ucrocks', name, round(px * 20), round(py * 20), round(z), round(rot, 1), round(sc, 1)])
 # 11 斷柱迴廊（J）：兩排圓柱（完整的 4 公尺 ×145 ≈ 580 高，斷的換短柱）；倒掉的那幾根只剩柱礎旁一堆碎磚
 RJ = ROOMS['J']; cj, sj = math.cos(math.radians(RJ['rot'])), math.sin(math.radians(RJ['rot']))
 for row in (-0.48, 0.48):
@@ -625,9 +625,16 @@ for row in (-0.48, 0.48):
         if not _ok(px, py, 3): continue
         g_ = _gz(px, py); q_ = rng3.random(); rr = round(float(rng3.uniform(0, 90)), 1)
         if q_ < 0.50:
-            mdl('Column_Round', px, py, g_ - 6, rr, 145); PILLARS.append([round(px * 20), round(py * 20), 48, g_ + 570])   # 第 4 欄＝柱頂（模型柱沒有高度圖的岩柱可查）
-        elif q_ < 0.85: mdl('Column_Round_Short', px, py, g_ - 6, rr, rng3.uniform(110, 160))
-        else: mdl('Bricks', px, py, g_ - 4, rr, rng3.uniform(55, 75))
+            mdl('Lo_Column_Round', px, py, g_ - 6, rr, 145); PILLARS.append([round(px * 20), round(py * 20), 48, g_ + 570])   # 第 4 欄＝柱頂（模型柱沒有高度圖的岩柱可查）
+        elif q_ < 0.85: mdl('Lo_Column_Round_Short', px, py, g_ - 6, rr, rng3.uniform(110, 160))
+        else: mdl('Lo_Bricks', px, py, g_ - 4, rr, rng3.uniform(55, 75))
+# 5 崩落廳（F）、11 斷柱迴廊（J）的亂石：Poly Haven 的岩石掃描（CC0，build_uc_models.py 降面、染成洞裡的砂岩）；大塊夾小塊，一路散到牆腳
+ROCKS = ['Rock_boulder_01', 'Rock_namaqualand_boulder_02', 'Rock_namaqualand_boulder_03', 'Rock_namaqualand_boulder_04',
+         'Rock_namaqualand_boulder_05', 'Rock_rock_07', 'Rock_rock_09', 'Rock_stone_01']
+for k_, n_, (slo, shi) in (('F', 60, (40, 210)), ('J', 34, (50, 190))):
+    for px, py in _in(ROOMS[k_], n_, 1.0, 2.6, -2):
+        sz = slo + (shi - slo) * rng3.random() ** 2.2                  # 小的多、大的少
+        mdl(ROCKS[int(rng3.integers(len(ROCKS)))], px, py, _gz(px, py) - sz * 0.15, rng3.uniform(0, 360), sz)
 # 6 拱門峽（D）：每一個入口一座圓拱（拱面跟迴廊垂直；圓拱 3.1 公尺寬，縮放照口寬）
 for key in [k_ for k_ in list(LPTS) if 'D' in k_ and k_ not in SKIP]:
     pts_ = LPTS[key] if key[0] == 'D' else list(reversed(LPTS[key]))
@@ -639,7 +646,7 @@ for key in [k_ for k_ in list(LPTS) if 'D' in k_ and k_ not in SKIP]:
         if owner[int(py), int(px)] != 'D' or best[int(py), int(px)] < -2:
             tx, ty = seg[i_][0] - seg[i_ - 1][0], seg[i_][1] - seg[i_ - 1][1]
             S = min(float(dist[int(py), int(px)]) * 20 * 1.05, 330)
-            mdl('Arch_Round', px, py, _gz(px, py) - 8, math.degrees(math.atan2(ty, tx)) + 90, (2 * S) / 3.09)
+            mdl('Lo_Arch_Round', px, py, _gz(px, py) - 8, math.degrees(math.atan2(ty, tx)) + 90, (2 * S) / 3.09)
             break
 # 3 天光裂隙（C）：天頂那道縫往下照的光束（種類 16，疊加發光；一束一束、斜度與寬度各不相同）
 RC = ROOMS['C']; cc_, sc_ = math.cos(math.radians(RC['rot'])), math.sin(math.radians(RC['rot']))
@@ -654,9 +661,9 @@ for i_ in range(-6, 7):
 RO_ = ROOMS['O']
 for px, py in _in(RO_, 9, 0.85, 7.0):
     g_ = _gz(px, py); rr = round(float(rng3.uniform(0, 90)), 1); sc = rng3.uniform(40, 55)
-    for lv in range(int(rng3.integers(1, 4))): mdl('Floor_Standard', px, py, g_ + lv * 0.29 * sc - 2, rr + rng3.uniform(-6, 6), sc)
-for px, py in _in(RO_, 6, 0.85, 6.0): mdl('Bricks', px, py, _gz(px, py) - 4, rng3.uniform(0, 90), rng3.uniform(50, 70))
-for px, py in _in(RO_, 1, 0.30, 1.0): mdl('Column_Round', px, py, _gz(px, py) - 6, 0, 110)
+    for lv in range(int(rng3.integers(1, 4))): mdl('Lo_Floor_Standard', px, py, g_ + lv * 0.29 * sc - 2, rr + rng3.uniform(-6, 6), sc)
+for px, py in _in(RO_, 6, 0.85, 6.0): mdl('Lo_Bricks', px, py, _gz(px, py) - 4, rng3.uniform(0, 90), rng3.uniform(50, 70))
+for px, py in _in(RO_, 1, 0.30, 1.0): mdl('Lo_Column_Round', px, py, _gz(px, py) - 6, 0, 110)
 ax, ay, bx, by = ROOMS['A']['x'], ROOMS['A']['y'], ROOMS['B']['x'], ROOMS['B']['y']
 data = {
     'v': {'hm': paths['cave_hm.png'], 'aux': paths['cave_aux.png'], 'col': paths['cave_col.png']},
