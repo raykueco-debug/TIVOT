@@ -628,26 +628,7 @@ for row in (-0.48, 0.48):
             mdl('Lo_Column_Round', px, py, g_ - 6, rr, 145); PILLARS.append([round(px * 20), round(py * 20), 48, g_ + 570])   # 第 4 欄＝柱頂（模型柱沒有高度圖的岩柱可查）
         elif q_ < 0.85: mdl('Lo_Column_Round_Short', px, py, g_ - 6, rr, rng3.uniform(110, 160))
         else: mdl('Lo_Bricks', px, py, g_ - 4, rr, rng3.uniform(55, 75))
-# 5 崩落廳（F）、11 斷柱迴廊（J）的亂石：Poly Haven 的岩石掃描（CC0，build_uc_models.py 降面、染成洞裡的砂岩）；大塊夾小塊，一路散到牆腳
-ROCKS = ['Rock_boulder_01', 'Rock_namaqualand_boulder_02', 'Rock_namaqualand_boulder_03', 'Rock_namaqualand_boulder_04',
-         'Rock_namaqualand_boulder_05', 'Rock_rock_07', 'Rock_rock_09', 'Rock_stone_01']
-for k_, n_, (slo, shi) in (('F', 60, (40, 210)), ('J', 34, (50, 190))):
-    for px, py in _in(ROOMS[k_], n_, 1.0, 2.6, -2):
-        sz = slo + (shi - slo) * rng3.random() ** 2.2                  # 小的多、大的少
-        mdl(ROCKS[int(rng3.integers(len(ROCKS)))], px, py, _gz(px, py) - sz * 0.15, rng3.uniform(0, 360), sz)
-# 6 拱門峽（D）：每一個入口一座圓拱（拱面跟迴廊垂直；圓拱 3.1 公尺寬，縮放照口寬）
-for key in [k_ for k_ in list(LPTS) if 'D' in k_ and k_ not in SKIP]:
-    pts_ = LPTS[key] if key[0] == 'D' else list(reversed(LPTS[key]))
-    seg = []
-    for (x0, y0), (x1, y1) in zip(pts_, pts_[1:]):
-        for q in np.linspace(0, 1, 24, endpoint=False): seg.append((x0 + (x1 - x0) * q, y0 + (y1 - y0) * q))
-    for i_ in range(1, len(seg)):
-        px, py = seg[i_]
-        if owner[int(py), int(px)] != 'D' or best[int(py), int(px)] < -2:
-            tx, ty = seg[i_][0] - seg[i_ - 1][0], seg[i_][1] - seg[i_ - 1][1]
-            S = min(float(dist[int(py), int(px)]) * 20 * 1.05, 330)
-            mdl('Lo_Arch_Round', px, py, _gz(px, py) - 8, math.degrees(math.atan2(ty, tx)) + 90, (2 * S) / 3.09)
-            break
+# -3413（Ray：「拱門都破圖了 拿掉」「岩石堆放得太整齊了拿掉」）：6 的入口拱門與 5、11 的岩石模型都撤了；岩石模型仍在 models/ucrocks（build_uc_models.py）可再用
 # 3 天光裂隙（C）：天頂那道縫往下照的光束（種類 16，疊加發光；一束一束、斜度與寬度各不相同）
 RC = ROOMS['C']; cc_, sc_ = math.cos(math.radians(RC['rot'])), math.sin(math.radians(RC['rot']))
 for i_ in range(-6, 7):
