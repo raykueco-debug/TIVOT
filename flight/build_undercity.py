@@ -738,7 +738,7 @@ def _grow(u, z, hd, r, lvl, budget):                    # 一條藤在攤平的�
             sg = 1 if _rv.random() < 0.5 else -1
             _grow(u, z, hd + sg * math.radians(_rv.uniform(25, 65)), r * 0.62, lvl + 1, int(budget * 0.55))
             SWAMP_LEAVES.append(('u', u, z))
-        if st % 3 == 1 and _rv.random() < 0.55:          # 細藤絲：從藤上垂下來、貼著岩面往下（照 Ray 那張背景：粗藤之間垂滿細絲）
+        if False and st % 3 == 1 and _rv.random() < 0.55:   # 細藤絲（-3422 拿掉，Ray：「2000太多了 細的藤管拿掉」）：從藤上垂下來、貼著岩面往下（照 Ray 那張背景：粗藤之間垂滿細絲）
             D = _rv.uniform(90, 480); ph_ = _rv.uniform(0, 6.28)
             _wrap([(u + 6 * math.sin(t_ * 4 + ph_), z - D * t_, 3) for t_ in np.linspace(0, 1, 6)], _rv.uniform(1.6, 2.8))
     _wrap(P, r, root=(lvl == 0))
