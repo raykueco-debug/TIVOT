@@ -499,8 +499,8 @@ geo[over > 0.45] = np.where(tone[..., 0][over > 0.45] > 0.5, 1, 0)   # 野草：
 geo[solid] = 3
 geo[forest_m & ~solid] = 1                       # 樹海的地面：森林的地貌貼圖
 geo[bridge_m] = 5
-geo[abyss_m & (dist > WALL_W + 1)] = 14              # 只有谷底那一片是深淵雲；牆腳那一圈留給岩壁（往下羽化）
-geo[wind_m] = 14                                 # 無底（飛行頁：往下沒底的灰黑雲，頂上的光照得到）
+geo[(abyss_m | wind_m) & (floor <= 30 + 60)] = 14   # -3415：照地底大空洞（build_sanctum.py）—— 只有真的落到底的那幾格是深淵；牆往上翻的那一圈是岩壁
+geo[wind_m & (floor <= 30 + 60)] = 14                                 # 無底（飛行頁：往下沒底的灰黑雲，頂上的光照得到）
 geo[water & ~solid] = 8                                  # 水（飛行頁的水膜）
 outside_in = cv2.erode(outside.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
 geo[outside_in] = 10                            # 洞外的雲海（飛行頁依時段上色、不吃洞裡的霧）
@@ -533,6 +533,11 @@ ceil2[open2] = np.maximum(ceil2[open2], np.minimum(up(ceil)[open2], ALT + 90))
 holemask2 = upn(holemask).astype(bool)
 shaft2 = np.clip(up(shaft, cv2.INTER_LINEAR), 0, 1); spill2 = np.clip(up(spill, cv2.INTER_LINEAR), 0, 1)
 geo2 = upn(geo)
+# -3415（Ray：「為什麼無底洞會有分界線 參考地底大空洞的做法」）：加密之後才定深淵的邊 ——
+#   粗格的深淵一格＝加密 2×2 格，牆腳被內插墊高的那幾格若還標 14，就在牆跟深淵之間畫出一條方格狀的界線
+_ab_lo = (geo2 == 14) & open2 & (up(floor) < 30 + 40)
+floor2[_ab_lo] = 30
+geo2[(geo2 == 14) & (floor2 > 36)] = 3
 col2 = np.clip(up(col), 0, 255)
 strata2 = up(strata_k, cv2.INTER_LINEAR)
 shade = 1 + bandw[..., None] * (fine[..., None] * 0.30 + 0.12 * np.sin(up(ceil) / 40.0)[..., None] * (0.5 + strata2[..., None]))
