@@ -316,8 +316,8 @@ for key_ in (('B', 'O'), ('B', 'I')):
 # ══ -3409（Ray 逐間指定）══════════════════════════════════════════════
 # 8 風穴（H）與 17 懸崖廊（P）：無底（同無底風穴那一套：地面 30、geo 14）
 abyss_m = np.zeros((N, N), bool)
-for k_, lim in (('H', 0.90), ('P', 0.94)):
-    u_, v_ = room_uv(ROOMS[k_]); abyss_m |= (np.sqrt(u_ * u_ + v_ * v_) < lim) & (owner == k_)
+for k_ in ('H', 'P'):                              # -3410（Ray：「風穴應該是牆往下延伸羽化」）：整間到牆腳都挖空 ⇒ 岩壁直接往下延伸，不留一圈平台
+    abyss_m |= (owner == k_) & (best > -1)
 # 4 層岩高廳（E）：階梯狀的土屋群 —— 一格一戶的平頂方塊，越靠牆越高，戶與戶之間是低一截的巷道
 RE = ROOMS['E']; ue, ve = room_uv(RE); ce, se = math.cos(math.radians(RE['rot'])), math.sin(math.radians(RE['rot']))
 le = ((XX - RE['x']) * ce + (YY - RE['y']) * se) / 11.0; we = (-(XX - RE['x']) * se + (YY - RE['y']) * ce) / 11.0
@@ -483,7 +483,7 @@ geo[over > 0.45] = np.where(tone[..., 0][over > 0.45] > 0.5, 1, 0)   # 野草：
 geo[solid] = 3
 geo[forest_m & ~solid] = 1                       # 樹海的地面：森林的地貌貼圖
 geo[bridge_m] = 5
-geo[abyss_m] = 14
+geo[abyss_m & (dist > WALL_W + 1)] = 14              # 只有谷底那一片是深淵雲；牆腳那一圈留給岩壁（往下羽化）
 geo[wind_m] = 14                                 # 無底（飛行頁：往下沒底的灰黑雲，頂上的光照得到）
 geo[water & ~solid] = 8                                  # 水（飛行頁的水膜）
 outside_in = cv2.erode(outside.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
