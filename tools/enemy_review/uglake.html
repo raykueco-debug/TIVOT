@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地下湖空戰怪 審閱</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;background:#15131c;color:#ddd;font:14px/1.6 sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:12px 16px}
+  .bar{position:sticky;top:0;background:#15131cee;padding:8px 0;z-index:2;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  h2{margin:22px 0 8px;font-size:16px;color:#d9a441;border-bottom:1px solid #333;padding-bottom:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:14px}
+  .card{background:#1f1c29;border:1px solid #333;border-radius:8px;padding:8px}
+  .card.has{border-color:#d9a441}
+  .card h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+  .tag{font-size:12px;font-weight:normal;padding:0 8px;border-radius:10px;background:#2f5a35;color:#cfc}
+  .tag.wait{background:#5a4a2a;color:#fd9}
+  img{width:100%;height:auto;display:block;background:#fff;}
+  img.dark{background:#302c3c;}
+  img{border-radius:4px;cursor:zoom-in}
+  textarea{width:100%;box-sizing:border-box;margin-top:6px;min-height:58px;background:#121019;color:#eee;border:1px solid #444;border-radius:4px;font:13px/1.5 sans-serif;padding:6px;resize:vertical}
+  .st{color:#8a8;font-size:12px;font-weight:normal}
+  .file{color:#888;font-size:12px}
+  button{background:#3a3150;color:#eee;border:1px solid #777;border-radius:6px;padding:4px 12px;cursor:pointer}
+  #submit{background:#7a5a1e;border-color:#d9a441}
+  .acts{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:4px}
+  .note{color:#aaa;font-size:13px}
+  #zoom{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+  #zoom img{max-width:96vw;max-height:96vh;width:auto;background:#fff}
+</style></head>
+<body><div class="wrap">
+<h3 style="margin:4px 0">地下湖空戰怪 —— 每一格寫意見（打完自動存，也可以按「存檔」；寫完全部按「提交」）。點圖放大。</h3>
+<div class="bar"><span class="note" id="sum"></span><button id="submit">提交全部意見</button><span class="note" id="subst"></span></div>
+<div id="main"></div>
+</div>
+<div id="zoom"><img></div>
+<script>
+const P='../../resources/enemy/_proposals/';
+const SECTIONS=[
+  ['側面飛行待機（Wan，48 格 24fps）',[
+    ['anim_scalewing','鱗刃風蜥｜⚠碰右緣 21–29','_side_anim/scalewing_idle.webp',3],
+    ['anim_twinhead','根角雙首蛇翼','_side_anim/twinhead_idle.webp',3],
+    ['anim_shieldscorp','棘殼滑空蠍蜥｜⚠碰右緣 22–24','_side_anim/shieldscorp_idle.webp',3],
+    ['anim_wallroot','攀壁根鱗獸','_side_anim/wallroot_idle.webp',3],
+    ['anim_spider','骨蕨懸刺者（正向）','_side_anim/spider_idle.webp',3],
+    ['anim_sewnwing','縫翅刃蟲','_side_anim/sewnwing_idle.webp',3],
+    ['anim_saccrown','囊冠飛魘','_side_anim/saccrown_idle.webp',3],
+    ['anim_sicklearm','鐮臂掠飛者','_side_anim/sicklearm_idle.webp',3],
+    ['anim_swarmling','群飛蟲（單隻）','_side_anim/swarmling_idle.webp',3]]],
+  ['側面飛行 I（GPT，真alpha）',[
+    ['side_scalewing','鱗刃風蜥','mon_uglake_scalewing_side.png',3],
+    ['side_twinhead','根角雙首蛇翼','mon_uglake_twinhead_side.png',3],
+    ['side_shieldscorp','棘殼滑空蠍蜥','mon_uglake_shieldscorp_side.png',3],
+    ['side_wallroot','攀壁根鱗獸','mon_uglake_wallroot_side.png',3],
+    ['side_spider','骨蕨懸刺者（正向）','mon_uglake_spider_side.png',3],
+    ['side_sewnwing','縫翅刃蟲','mon_uglake_sewnwing_side.png',3],
+    ['side_saccrown','囊冠飛魘','mon_uglake_saccrown_side.png',3],
+    ['side_sicklearm','鐮臂掠飛者','mon_uglake_sicklearm_side.png',3],
+    ['side_swarmling','群飛蟲（單隻）','mon_uglake_swarmling_side.png',3]]],
+  ['已定案・類爬蟲',[
+    ['rep1','鱗刃風蜥','uglake_rep1_scalewing_3view.png',1],
+    ['rep2','根角雙首蛇翼','uglake_rep2_twinhead_3view.png',1],
+    ['rep3','棘殼滑空蠍蜥','uglake_rep3_shieldscorp_3view.png',1],
+    ['rep4','攀壁根鱗獸','uglake_rep4_wallroot_3view.png',1]]],
+  ['已定案・類節肢（蜘蛛）',[
+    ['spider','骨蕨懸刺者','uglake_spider_3view.png',1]]],
+  ['已定案・飛行型節肢',[
+    ['fly1','縫翅刃蟲','uglake_fly1_sewnwing_3view.png',1],
+    ['fly2','囊冠飛魘','uglake_fly2_saccrown_3view.png',1],
+    ['fly3','鐮臂掠飛者','uglake_fly3_sicklearm_3view.png',1],
+    ['fly4','群飛蟲（單隻）','uglake_fly4_swarmling_3view.png',1]]],
+  ['未決',[
+    ['arthro_v2','類節肢重生版：環刃翼主／三叉冠飛獸／（骨蕨懸刺者已定）／攀壁甲刃獸','uglake_arthro_grid_v2.png',0],
+    ['amphib','類兩棲：鰭棘滑翔者／苔冠伏翼獸／藤舌懸垂獸／攀壁藻爪獸','uglake_amphib_grid.png',0]]],
+  ['參考・各版四宮格',[
+    ['g_reptile','類爬蟲四宮格（原始提案）','uglake_reptile_grid.png',2],
+    ['g_flyarthro','飛行型節肢四宮格（原始提案）','uglake_flyarthro_grid.png',2],
+    ['g_arthro_v1','類節肢第一版（蕨類，已作廢）','uglake_arthro_grid.png',2]]],
+];
+const API='../../review/', PAGE='?page=uglake';
+let notes={};
+const main=document.getElementById('main'), sumEl=document.getElementById('sum'), subst=document.getElementById('subst');
+const zoom=document.getElementById('zoom'); zoom.onclick=()=>zoom.style.display='none';
+function sum(){ const n=Object.values(notes).filter(v=>v.text&&v.text.trim()).length; sumEl.textContent=`有意見 ${n} 格`; }
+async function saveAll(){
+  const r=await fetch(API+'save'+PAGE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(notes)}).then(r=>r.json()).catch(()=>null);
+  return r&&r.ok;
+}
+(async()=>{
+  notes=await fetch(API+'draft'+PAGE).then(r=>r.json()).catch(()=>({}));
+  for(const [title,items] of SECTIONS){
+    const h=document.createElement('h2'); h.textContent=title; main.appendChild(h);
+    const g=document.createElement('div'); g.className='grid'; main.appendChild(g);
+    for(const [k,name,file,st] of items){
+      const card=document.createElement('div'); card.className='card';
+      const tag=st===1?'<span class="tag">已定案</span>':st===0?'<span class="tag wait">未決</span>':'';
+      card.innerHTML=`<h4><span>${name} ${tag}</span><span class="st"></span></h4><img loading="lazy" class="${st===3?'dark':''}" src="${P+file}"><div class="file">${file}</div><textarea placeholder="意見…"></textarea><div class="acts"><button class="sv">存檔</button></div>`;
+      const ta=card.querySelector('textarea'), s=card.querySelector('.st');
+      card.querySelector('img').onclick=e=>{ zoom.querySelector('img').src=e.target.src; zoom.style.display='flex'; };
+      if(notes[k]&&notes[k].text){ ta.value=notes[k].text; card.classList.add('has'); s.textContent='已存 '+(notes[k].time||''); }
+      let tm=0;
+      const save=async()=>{
+        const t=new Date().toLocaleTimeString('zh-TW',{hour12:false});
+        if(ta.value.trim()) notes[k]={name,file,text:ta.value,time:t}; else delete notes[k];
+        const ok=await saveAll();
+        s.textContent=ok?(ta.value.trim()?'已存 '+t:''):'⚠ 沒存到（伺服器沒開？）';
+        card.classList.toggle('has',!!ta.value.trim()); sum();
+      };
+      ta.oninput=()=>{ s.textContent='…'; clearTimeout(tm); tm=setTimeout(save,700); };
+      card.querySelector('.sv').onclick=()=>{ clearTimeout(tm); save(); };
+      g.appendChild(card);
+    }
+  }
+  sum();
+})();
+document.getElementById('submit').onclick=async()=>{
+  const r=await fetch(API+'submit'+PAGE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({time:new Date().toLocaleString('zh-TW',{hour12:false}),notes})}).then(r=>r.json()).catch(()=>null);
+  subst.textContent=r&&r.ok?('已提交 → '+r.path):'⚠ 提交失敗（伺服器沒開？）';
+};
+</script>
+</body></html>
