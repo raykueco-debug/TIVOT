@@ -53,3 +53,24 @@
 1. `config.js` 為這 8 隻建敵人卡（數值、kind、stage 由 Ray／程式端定），ASSETS 指向 `mon_uglake_<名>_side`。
 2. `config.ENEMY_IDLE` 加 `mon_uglake_<名>_side` 一列（照檔名查 `anim/…_side_idle_v1`）。
 3. 逐隻量取景（fit）—— 翼展寬，多數 FITCANVAS 縮了三成以上。
+
+## ✅ 3D 模型（2026-12-10 交件）
+
+流程：GPT 四視圖（`_proposals/_3d/4view/mon3d_uglake_<鍵>_4view_v1.png`）
+→ `tools/sky3d/match4.py` 色調對齊到定稿 2D（7 隻改色版、saccrown／spider 原色）→ `_4view_m.png`
+→ `prep4.py uglake_<鍵>` → `run_hy.py uglake_<鍵>`（Hunyuan3D-2mv）→ `bake.py` → `dropbits.py`（減面後的碎塊）。
+→ `flatcells.py`（Ray：「顏色再簡化一些」：去細線＋減色，4 色；twinhead／saccrown／spider 5 色），bake 加 `--cells _cells_flat`。
+交件：`flight/enemy/flm_uglake_<鍵>/`（mon3d.glb／mon3d_lo.glb／mon3d_atlas.webp），9 隻。
+
+| 鍵 | bake 額外參數（去 Hunyuan 背後平板） |
+|---|---|
+| scalewing／twinhead／sicklearm | 無 |
+| shieldscorp | `--planez=0.52,0.07 --hi 19000` |
+| wallroot | `--planez=-0.836,0.07 --crop="-1.1,-1.1,-1.1,-0.08,1.1,-0.76;0.08,-1.1,-1.1,1.1,1.1,-0.76;-1.1,-0.19,-1.1,1.1,1.1,-0.76"` |
+| sewnwing | `--planez=-0.838,0.07 --keep 0.3` |
+| swarmling | `--planez=-0.645,0.07 --crop="-1.1,-1.1,-0.68,1.1,1.1,-0.61"` |
+| saccrown | `--planez=-0.839,0.07 --hi 22000` |
+| spider | `--cropn="-0.04,-2,-2,0.04,2,2,0" --crop="-0.03,0.55,-0.8,0.03,0.9,0.05"` |
+
+每支 bake 完都跑 `dropbits.py <glb>`（hi、lo 兩支）。
+⚠ 程式端要接：`flight/drg3d.js` 的 DEF 每隻一列（`dir:'enemy/flm_uglake_<鍵>/', file:'mon3d'`）＋flap 參數。翅膀在背上的（wallroot、sewnwing、swarmling）與無翅的 spider 不適用側翼鉸鏈，要另議。

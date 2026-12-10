@@ -15,10 +15,12 @@ import sys, json, time, urllib.request
 sys.stdout.reconfigure(encoding='utf-8')
 
 API = 'http://127.0.0.1:8188'
+import os
+CKPT = os.environ.get("HY_CKPT") or next((n for n in ("hunyuan3d-dit-v2-mv_fp16.safetensors", "hunyuan3d-dit-v2-mv.safetensors") if os.path.exists(os.path.join(os.path.dirname(__file__), "..", "..", "..", "ComfyUI-master", "models", "checkpoints", n))), "hunyuan3d-dit-v2-mv.safetensors")   # 這台只有非 fp16 那支
 
 
 def wf(key, seed):
-    g = {"1": {"class_type": "ImageOnlyCheckpointLoader", "inputs": {"ckpt_name": "hunyuan3d-dit-v2-mv_fp16.safetensors"}}}
+    g = {"1": {"class_type": "ImageOnlyCheckpointLoader", "inputs": {"ckpt_name": CKPT}}}
     views = [('front', '20'), ('side', '22'), ('back', '24'), ('side_m', '26')]
     for name, nid in views:
         g[nid] = {"class_type": "LoadImage", "inputs": {"image": f"{key}_{name}.png"}}
