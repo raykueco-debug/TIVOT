@@ -82,7 +82,9 @@ LINKS_NEW = [('D', 'J', 12), ('C', 'K', 12), ('E', 'L', 12), ('G', 'M', 13), ('M
 #   2→16 那條的起點從 2 的中心挪到東北側 ⇒ 口移到 2 的東北緣。只改起點座標，亂數一個都沒多抽／少抽（LINKS 順序不動）。
 LINK_FROM = {('B', 'O'): (58, -34)}
 # 12 裂光側室（K）的天頂開口＋大瀑布（ver -3408，Ray 認可）：水從上空直落進 12，再沿 12→3→2→1 的水道流出洞外
-SKYFALL = dict(room='K', r=4.5, fall_r=120)     # r＝開口半徑（格）、fall_r＝水柱半徑（世界單位）
+SKYFALL = dict(room='K', r=9.0, fall_r=230)     # r＝開口半徑（格）、fall_r＝主水柱半徑（世界單位）；-3409（Ray：「太單薄，像光柱」）由 4.5／120 加粗，旁邊再兩股
+rng3 = np.random.default_rng(SEED + 3409)       # -3409 新加的模型擺位走這一條（不動 rng／rng2，地下都市不重排）
+def h2(i, j): q = math.sin(i * 127.1 + j * 311.7) * 43758.5453; return q - math.floor(q)
 YY, XX = np.mgrid[0:N, 0:N].astype(np.float32)
 def fbm(n, octaves=5, base=64, persistence=0.5):
     out = np.zeros((n, n), np.float32); amp, tot, cell = 1.0, 0.0, base
@@ -191,9 +193,9 @@ for k, R in ROOMS.items():
         holes.append((R['x'], R['y'], R['b'] * 0.46))
     for px, py in inside(R.get('pillars', 0), 0.78, 13):     # 風蝕石柱：腰細頭粗的岩柱（高度圖裡是實心柱＋腳下的岩裙）
         r = rng.uniform(3.2, 6.5)
-        pillar_core |= disc(px, py, r * (1 + 0.25 * wob[int(py), int(px)]), 0.3) > 0.5
-        PILLARS.append([round(px * 20), round(py * 20), round(r * (1 + 0.25 * wob[int(py), int(px)]) * 20)])   # 飛行頁：撞到石柱的語音（-2435）
-        fl = disc(px, py, r * 2.3, 1.0) ** 2
+        if k != 'J': pillar_core |= disc(px, py, r * (1 + 0.25 * wob[int(py), int(px)]), 0.3) > 0.5   # -3409：11 斷柱迴廊的柱改成模型（亂數照抽）
+        if k != 'J': PILLARS.append([round(px * 20), round(py * 20), round(r * (1 + 0.25 * wob[int(py), int(px)]) * 20)])   # 飛行頁：撞到石柱的語音（-2435）
+        fl = disc(px, py, r * 2.3, 1.0) ** 2 * (k != 'J')
         floor = floor + fl * rng.uniform(60, 140); ceil = ceil - fl * rng.uniform(80, 180)
     if R.get('slit'):                              # 天光裂隙：沿長軸一道細縫
         c, s = math.cos(math.radians(R['rot'])), math.sin(math.radians(R['rot']))
@@ -311,6 +313,36 @@ for key_ in (('B', 'O'), ('B', 'I')):
     w_ = (d_ < 14) & ~water & (t_ < 0.5)
     sill = LAKE['B'] + 30 + 34 * np.clip(1 - t_ / 0.42, 0, 1)
     floor = np.where(w_, np.maximum(floor, sill * (1 - np.clip((t_ - 0.30) / 0.15, 0, 1)) + floor * np.clip((t_ - 0.30) / 0.15, 0, 1)), floor)
+# ══ -3409（Ray 逐間指定）══════════════════════════════════════════════
+# 8 風穴（H）與 17 懸崖廊（P）：無底（同無底風穴那一套：地面 30、geo 14）
+abyss_m = np.zeros((N, N), bool)
+for k_, lim in (('H', 0.90), ('P', 0.94)):
+    u_, v_ = room_uv(ROOMS[k_]); abyss_m |= (np.sqrt(u_ * u_ + v_ * v_) < lim) & (owner == k_)
+# 4 層岩高廳（E）：階梯狀的土屋群 —— 一格一戶的平頂方塊，越靠牆越高，戶與戶之間是低一截的巷道
+RE = ROOMS['E']; ue, ve = room_uv(RE); ce, se = math.cos(math.radians(RE['rot'])), math.sin(math.radians(RE['rot']))
+le = ((XX - RE['x']) * ce + (YY - RE['y']) * se) / 11.0; we = (-(XX - RE['x']) * se + (YY - RE['y']) * ce) / 11.0
+gi, gj = np.floor(le), np.floor(we); fe, ge = le - gi, we - gj
+hv = np.vectorize(h2)(gi, gj).astype(np.float32)
+rr_e = np.sqrt(ue * ue + ve * ve)
+lvl = np.clip(np.floor((rr_e - 0.22) * 6.0 + hv * 1.6), 0, 5)
+house = (fe > 0.17) & (fe < 0.90) & (ge > 0.15) & (ge < 0.88) & (rr_e > 0.18) & (hv > 0.10)
+E_HOUSE = house & (owner == 'E') & (best > 2)
+e_base = RE['floor'] + ZOFF + 40
+floor = np.where((owner == 'E') & (best > 0), np.where(E_HOUSE, e_base + 60 + lvl * 46, e_base + lvl * 46 * 0.6), floor)
+# 14 落石坡（M）→ 15 無底風穴（N）：下坡。M 往 N 那一側壓低、迴廊一路往下、N 的外圈接住
+RM, RN_ = ROOMS['M'], ROOMS['N']
+dvx, dvy = RN_['x'] - RM['x'], RN_['y'] - RM['y']; dvl = math.hypot(dvx, dvy)
+sM = ((XX - RM['x']) * dvx + (YY - RM['y']) * dvy) / dvl / max(RM['a'], RM['b'])
+floor = np.where(owner == 'M', floor - np.clip(sM + 0.3, 0, 1.3) * 110, floor)
+dMN, tMN = link_dt(('M', 'N'))
+floor = np.where((dMN < 18) & (owner != 'M') & (owner != 'N'), np.minimum(floor, 560 - 230 * tMN), floor)
+floor = np.where((owner == 'N') & ~wind_m, np.minimum(floor, 340), floor)
+# 16 層岩小廳（O，交給地圖副理設計）：古代採石場 —— 直角切下去的一階一階石台，中間最低；台上散著切好的石塊與沒運走的柱
+RO = ROOMS['O']; uo, vo = room_uv(RO)
+qo = np.maximum(np.abs(uo) * 1.05, np.abs(vo))
+O_BENCH = (owner == 'O') & (best > 0)
+floor = np.where(O_BENCH, RO['floor'] + ZOFF - 150 + np.clip(np.floor(qo * 4.5), 0, 4) * 58, floor)
+floor[abyss_m] = 30
 t = np.clip(dist / WALL_W, 0, 1); t = t * t * (3 - 2 * t)
 floor = SOLID * (1 - t) + floor * t
 ceil = SOLID * (1 - t) + ceil * t
@@ -431,6 +463,8 @@ for q in rng.permutation(len(xs))[:4000]:
                   0, 7, round(float(rng.random()), 3), gfloor])
     if len(trees) >= 9: break
 col[forest_m & ~solid] = col[forest_m & ~solid] * 0.25 + np.array([52, 70, 40], np.float32) * 0.75   # 樹海的地面（林下的暗綠）
+_ad = (owner == 'E') & (best > 0) & ~solid                                           # -3409：4 的土屋＝夯土色，一戶一個深淺；巷道暗一階
+col[_ad] = np.where(E_HOUSE[_ad][..., None], np.array([188, 146, 102], np.float32) * (0.80 + 0.30 * hv[_ad][..., None]), col[_ad] * 0.72)
 # 石橋（-2434）：灰石、一塊一塊錯縫（沿 u 每 4 格一道縫）、欄杆亮一階、綠苔一叢一叢
 Rg = ROOMS['G']; ug, vg = room_uv(Rg)
 blk = ((ug * Rg['a'] / 4.0 + np.floor(vg * Rg['b'] / 3.0) * 0.5) % 1.0 < 0.14) | ((vg * Rg['b'] / 3.0) % 1.0 < 0.12)
@@ -449,6 +483,7 @@ geo[over > 0.45] = np.where(tone[..., 0][over > 0.45] > 0.5, 1, 0)   # 野草：
 geo[solid] = 3
 geo[forest_m & ~solid] = 1                       # 樹海的地面：森林的地貌貼圖
 geo[bridge_m] = 5
+geo[abyss_m] = 14
 geo[wind_m] = 14                                 # 無底（飛行頁：往下沒底的灰黑雲，頂上的光照得到）
 geo[water & ~solid] = 8                                  # 水（飛行頁的水膜）
 outside_in = cv2.erode(outside.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
@@ -471,7 +506,9 @@ ceil2 = up(ceil) - bandw * rough
 solid2 = upn(solid).astype(bool)
 floor2[solid2] = SOLID; ceil2[solid2] = SOLID
 floor2[upn(outside).astype(bool)] = 40 + ZOFF      # 加密時的粗糙度也不准把洞外墊起來（-2428）
-floor2[upn(bridge_m).astype(bool)] = up(floor)[upn(bridge_m).astype(bool)]   # 橋面是平的（不吃岩壁的粗糙度）
+floor2[upn(bridge_m).astype(bool)] = up(floor)[upn(bridge_m).astype(bool)]
+_flat2 = upn(((owner == 'E') | O_BENCH) & (best > 1) & ~solid).astype(bool)          # -3409：土屋與採石台要直角的邊（三次內插會在台階邊上冒出尖刺）
+floor2[_flat2] = cv2.resize(floor.astype(np.float32), (N2, N2), interpolation=cv2.INTER_NEAREST)[_flat2]   # 橋面是平的（不吃岩壁的粗糙度）
 open2 = ~solid2
 floor2[open2] = np.minimum(floor2[open2], np.maximum(up(floor)[open2], ALT - 90))
 ceil2[open2] = np.maximum(ceil2[open2], np.minimum(up(ceil)[open2], ALT + 90))
@@ -545,6 +582,78 @@ for gy in np.arange(0, N, FS):
         if not (ok or nz) or floor[yi, xi] > 760: continue          # 只長在谷底與都市的地面上（牆、岩柱上不長）
         if bridge_m[max(0, yi - 3):yi + 4, max(0, xi - 3):xi + 4].any(): continue   # 離橋三格（樹冠才不會蓋到橋面上）
         FOREST.append([round(x_ * 20), round(y_ * 20), round(float(floor[yi, xi]) + rf.uniform(80, 130)), round(float(dark[yi, xi]) * 100)])
+# ══ -3409 的模型（全部走 rng3、接在 CITYL 最後，前面一筆都不動）══════════════
+def _gz(px, py): return round(float(floor[int(py), int(px)]))
+def _ok(px, py, m=1.5): return 0 <= px < N and 0 <= py < N and openm[int(py), int(px)] and not solid[int(py), int(px)] and dist[int(py), int(px)] > m
+def _in(R, n, margin, sep, minb=0.0):
+    out = []
+    for _ in range(n * 80):
+        a_, r_ = rng3.uniform(0, 6.283), math.sqrt(rng3.uniform(0, 1)) * margin
+        c_, s_ = math.cos(math.radians(R['rot'])), math.sin(math.radians(R['rot']))
+        lu_, lv_ = math.cos(a_) * r_ * R['a'], math.sin(a_) * r_ * R['b']
+        px, py = R['x'] + lu_ * c_ - lv_ * s_, R['y'] + lu_ * s_ + lv_ * c_
+        if not _ok(px, py) or owner[int(py), int(px)] != next(k for k, v in ROOMS.items() if v is R) or best[int(py), int(px)] < minb: continue
+        if all(math.hypot(px - qx, py - qy) > sep for qx, qy in out): out.append((px, py))
+        if len(out) >= n: break
+    return out
+def _rubble(px, py, smin, smax, hmin, hmax):
+    CITYL.append([round(px * 20), round(py * 20), round(rng3.uniform(smin, smax) * 20), round(rng3.uniform(smin, smax) * 20),
+                  round(rng3.uniform(hmin, hmax)), round(float(rng3.uniform(0, 90)), 1), 23, round(float(rng3.random()), 3), _gz(px, py)])
+# 5 崩落廳（F）：滿地亂石（大塊夾小塊）
+for px, py in _in(ROOMS['F'], 70, 0.95, 3.2): _rubble(px, py, 1.2, 4.2, 18, 95)
+for px, py in _in(ROOMS['F'], 10, 0.80, 9.0): _rubble(px, py, 4.5, 7.0, 60, 150)
+# 11 斷柱迴廊（J）：兩排人造石柱（種類 21）—— 完整的頂到天頂、斷的高低不一、倒的躺在地上（種類 22）；地上大塊亂石一路鋪到牆邊
+RJ = ROOMS['J']; cj, sj = math.cos(math.radians(RJ['rot'])), math.sin(math.radians(RJ['rot']))
+for row in (-0.48, 0.48):
+    for i_, tu in enumerate(np.linspace(-0.74, 0.74, 7)):
+        lu_, lv_ = tu * RJ['a'], row * RJ['b']
+        px, py = RJ['x'] + lu_ * cj - lv_ * sj, RJ['y'] + lu_ * sj + lv_ * cj
+        if not _ok(px, py, 3): continue
+        g_ = _gz(px, py); top = round(float(ceil[int(py), int(px)])) + 40; R_ = 2.4
+        q_ = rng3.random()
+        if q_ < 0.42:   h_ = top - g_                                    # 完整：頂到天頂
+        elif q_ < 0.82: h_ = round(rng3.uniform(110, 380))                # 斷柱
+        else:                                                             # 倒了：柱身躺在旁邊
+            CITYL.append([round(px * 20), round(py * 20), round(R_ * 20 * 2), round(R_ * 20 * 2), 60, round(RJ['rot'], 1), 21, 0.5, g_])
+            fa = rng3.uniform(0, 6.283)
+            CITYL.append([round((px + 6 * math.cos(fa)) * 20), round((py + 6 * math.sin(fa)) * 20), round(rng3.uniform(240, 420)), round(R_ * 20 * 1.8), 0,
+                          round(math.degrees(fa), 1), 22, round(float(rng3.random()), 3), _gz(px + 6 * math.cos(fa), py + 6 * math.sin(fa))])
+            continue
+        CITYL.append([round(px * 20), round(py * 20), round(R_ * 20 * 2), round(R_ * 20 * 2), h_, round(RJ['rot'], 1), 21, round(float(rng3.random()), 3), g_])
+        PILLARS.append([round(px * 20), round(py * 20), round(R_ * 20 * 1.1), g_ + h_])   # 第 4 欄＝柱頂（模型柱：沒有高度圖的岩柱可查）
+for px, py in _in(RJ, 34, 1.0, 4.5, -3): _rubble(px, py, 2.2, 5.5, 30, 120)
+# 6 拱門峽（D）：每一個入口一座石拱門（種類 20），橫跨在迴廊口
+for key in [k_ for k_ in list(LPTS) if 'D' in k_ and k_ not in SKIP]:
+    pts_ = LPTS[key] if key[0] == 'D' else list(reversed(LPTS[key]))
+    seg = []
+    for (x0, y0), (x1, y1) in zip(pts_, pts_[1:]):
+        for q in np.linspace(0, 1, 24, endpoint=False): seg.append((x0 + (x1 - x0) * q, y0 + (y1 - y0) * q))
+    for i_ in range(1, len(seg)):
+        px, py = seg[i_]
+        if owner[int(py), int(px)] != 'D' or best[int(py), int(px)] < -2:
+            tx, ty = seg[i_][0] - seg[i_ - 1][0], seg[i_][1] - seg[i_ - 1][1]
+            g_ = _gz(px, py); cz_ = float(ceil[int(py), int(px)])
+            S = min(float(dist[int(py), int(px)]) * 20 * 0.92, 340); T = 55
+            zs = min(cz_ - 50 - S - T, 1190 - S) - g_
+            if zs < 50: S = max(150, S + zs - 50); zs = 50
+            CITYL.append([round(px * 20), round(py * 20), round(S), T, round(zs), round(math.degrees(math.atan2(ty, tx)), 1), 20, round(float(rng3.random()), 3), g_])
+            break
+# 3 天光裂隙（C）：天頂那道縫往下照的光束（種類 16，疊加發光；一束一束、斜度與寬度各不相同）
+RC = ROOMS['C']; cc_, sc_ = math.cos(math.radians(RC['rot'])), math.sin(math.radians(RC['rot']))
+for i_ in range(-6, 7):
+    tq = i_ / 6 * 0.68 + rng3.uniform(-0.04, 0.04)
+    px, py = RC['x'] + cc_ * tq * RC['a'], RC['y'] + sc_ * tq * RC['a']
+    if not _ok(px, py, 0): continue
+    top = round(float(ceil[int(py), int(px)])) + 60; bot = _gz(px, py)
+    for rot_ in (RC['rot'] + rng3.uniform(-25, 25), RC['rot'] + 90 + rng3.uniform(-25, 25)):
+        CITYL.append([round(px * 20), round(py * 20), round(rng3.uniform(30, 70)), 0, top - bot, round(rot_, 1), 16, round(float(rng3.random()), 3), top])
+# 16 層岩小廳（O）：採石場 —— 切好的方石塊、運到一半倒在台上的柱身、一根只鑿出一半的立柱
+RO_ = ROOMS['O']
+for px, py in _in(RO_, 16, 0.85, 5.0): _rubble(px, py, 2.0, 3.4, 40, 90)
+for px, py in _in(RO_, 3, 0.70, 10.0):
+    CITYL.append([round(px * 20), round(py * 20), round(rng3.uniform(190, 260)), 88, 0, round(float(rng3.uniform(0, 180)), 1), 22, round(float(rng3.random()), 3), _gz(px, py)])
+for px, py in _in(RO_, 1, 0.30, 1.0):
+    CITYL.append([round(px * 20), round(py * 20), 104, 104, 260, RO_['rot'], 21, 0.5, _gz(px, py)])
 ax, ay, bx, by = ROOMS['A']['x'], ROOMS['A']['y'], ROOMS['B']['x'], ROOMS['B']['y']
 data = {
     'v': {'hm': paths['cave_hm.png'], 'aux': paths['cave_aux.png'], 'col': paths['cave_col.png']},
@@ -556,7 +665,7 @@ data = {
     'streamW': round(HW * 20),
     'outW': OUTW * 20,                                       # 洞外那一條的寬（世界單位）：船飛進去就開始出洞
     'wlev': wlev_grid,
-    'falls': [[RK['x'] * 20, RK['y'] * 20, SKYFALL['fall_r'], round(float(lev[RK['y'], RK['x']] or floor[RK['y'], RK['x']])), SOLID]],   # 12 的大瀑布：[x, y, 半徑, 落點（水面）, 頂]（飛行頁同大溶谷那一套 3D 水柱＋水花＋瀑布聲）
+    'falls': [[RK['x'] * 20 + ox, RK['y'] * 20 + oy, fr_, round(float(lev[RK['y'], RK['x']] or floor[RK['y'], RK['x']])), SOLID] for ox, oy, fr_ in ((0, 0, SKYFALL['fall_r']), (150, -70, 120), (-120, 90, 105))],   # 12 的大瀑布：[x, y, 半徑, 落點（水面）, 頂]（飛行頁同大溶谷那一套 3D 水柱＋水花＋瀑布聲）
     'wflow': wflow_grid,
     'pillars': PILLARS,                                     # 風蝕石柱（-2435）：撞到它跟撞到樹柱一樣，索菈娜會吐槽
     'forest': FOREST,                                       # 斷橋深谷底下往 10 延伸的樹海：[x, y, 樹冠頂, 黑暗×100]（-2434）
