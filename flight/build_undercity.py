@@ -316,7 +316,7 @@ for key_ in (('B', 'O'), ('B', 'I')):
 # ══ -3409（Ray 逐間指定）══════════════════════════════════════════════
 # 8 風穴（H）與 17 懸崖廊（P）：無底（同無底風穴那一套：地面 30、geo 14）
 abyss_m = np.zeros((N, N), bool)
-for k_ in ('H', 'P'):                              # -3410（Ray：「風穴應該是牆往下延伸羽化」）：整間到牆腳都挖空 ⇒ 岩壁直接往下延伸，不留一圈平台
+for k_ in ('H', 'P', 'N'):                         # -3414：15 出口風穴同一套（Ray：「出口風穴也是無底洞 牆往下延伸 邊緣黑色羽化」）                              # -3410（Ray：「風穴應該是牆往下延伸羽化」）：整間到牆腳都挖空 ⇒ 岩壁直接往下延伸，不留一圈平台
     abyss_m |= (owner == k_) & (best > -1)
 # 4 層岩高廳（E）：階梯狀的土屋群 —— 一格一戶的平頂方塊，越靠牆越高，戶與戶之間是低一截的巷道
 RE = ROOMS['E']; ue, ve = room_uv(RE); ce, se = math.cos(math.radians(RE['rot'])), math.sin(math.radians(RE['rot']))
@@ -433,6 +433,8 @@ spill = cv2.GaussianBlur(holemask.astype(np.float32) * 0.8, (0, 0), 9); spill /=
 spill = np.clip(spill * 1.2, 0, 1) * (~solid)
 # 洞外的天光照進出口（-2428：出口一圈的岩壁與天頂不然是全黑的，貼著亮的洞外就是破圖）
 osh = cv2.GaussianBlur(outside.astype(np.float32), (0, 0), 14); osh = np.clip(osh / (osh.max() + 1e-6) * 1.6, 0, 1)
+_abw = cv2.GaussianBlur(cv2.dilate((abyss_m | wind_m).astype(np.uint8), np.ones((2 * WALL_W + 9, 2 * WALL_W + 9), np.uint8)).astype(np.float32), (0, 0), 4)
+spill = np.maximum(spill, _abw * 0.55)   # -3414（Ray：「無底洞的黑色會吃到岩壁上」）：無底那幾間的牆一整圈給同樣的底光 —— 不然只有天光照到的那一片亮，其餘的牆是黑的、在光柱邊上剪成一根根黑齒；往下變暗只交給 UC_ABYSS_FADE
 spill = np.maximum(spill, osh * 1.1)   # -2436：只進溢光（照亮表面），不進光柱 —— 光柱那一格會累積成體積光，整個出口變成一片霧白（Ray：「出口還是有霧白破圖」）
 
 # ── 顏色：砂岩（赭黃～褐），岩層一層一層；都市地面＝鋪石＋街道 ───────────────
@@ -521,6 +523,8 @@ solid2 = upn(solid).astype(bool)
 floor2[solid2] = SOLID; ceil2[solid2] = SOLID
 floor2[upn(outside).astype(bool)] = 40 + ZOFF      # 加密時的粗糙度也不准把洞外墊起來（-2428）
 floor2[upn(bridge_m).astype(bool)] = up(floor)[upn(bridge_m).astype(bool)]
+_ab2 = upn(cv2.dilate((abyss_m | wind_m).astype(np.uint8), np.ones((3, 3), np.uint8)) & ~solid).astype(bool)   # -3414：無底那幾間的牆往下不加岩壁的粗糙度 —— 加了會在深淵前面立一排黑齒（Ray：「邊緣黑色羽化」）
+floor2[_ab2] = up(floor, cv2.INTER_LINEAR)[_ab2]
 _flat2 = upn(((owner == 'E') | O_BENCH) & (best > 1) & ~solid).astype(bool)          # -3409：土屋與採石台要直角的邊（三次內插會在台階邊上冒出尖刺）
 floor2[_flat2] = cv2.resize(floor.astype(np.float32), (N2, N2), interpolation=cv2.INTER_NEAREST)[_flat2]   # 橋面是平的（不吃岩壁的粗糙度）
 open2 = ~solid2
@@ -625,8 +629,9 @@ for row in (-0.48, 0.48):
         if not _ok(px, py, 3): continue
         g_ = _gz(px, py); q_ = rng3.random(); rr = round(float(rng3.uniform(0, 90)), 1)
         if q_ < 0.50:
-            mdl('Lo_Column_Round', px, py, g_ - 6, rr, 145); PILLARS.append([round(px * 20), round(py * 20), 48, g_ + 570])   # 第 4 欄＝柱頂（模型柱沒有高度圖的岩柱可查）
-        elif q_ < 0.85: mdl('Lo_Column_Round_Short', px, py, g_ - 6, rr, rng3.uniform(110, 160))
+            top_ = float(ceil[int(py), int(px)]) + 120; sc_ = (top_ - g_ + 6) / 3.99   # -3414（Ray：「柱子粗一點高一點 看不到頂」）：柱頂插進天頂，縮放跟著變大＝也變粗
+            mdl('Lo_Column_Round', px, py, g_ - 6, rr, sc_); PILLARS.append([round(px * 20), round(py * 20), round(0.33 * sc_ * 1.05), round(top_)])   # 第 4 欄＝柱頂（模型柱沒有高度圖的岩柱可查）
+        elif q_ < 0.85: mdl('Lo_Column_Round_Short', px, py, g_ - 6, rr, rng3.uniform(150, 205))
         else: mdl('Lo_Bricks', px, py, g_ - 4, rr, rng3.uniform(55, 75))
 # -3413（Ray：「拱門都破圖了 拿掉」「岩石堆放得太整齊了拿掉」）：6 的入口拱門與 5、11 的岩石模型都撤了；岩石模型仍在 models/ucrocks（build_uc_models.py）可再用
 # 3 天光裂隙（C）：天頂那道縫往下照的光束（種類 16，疊加發光；一束一束、斜度與寬度各不相同）
