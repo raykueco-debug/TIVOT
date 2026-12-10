@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="../orientation.js?v=3406"></script>
-<script src="../script/quests.classic.js?v=3406"></script>   <!-- 任務提示（ver -2886）：與主程式同一份 -->
-<script src="../i18n/ui/langs.classic.js?v=3406"></script>
+<script src="../orientation.js?v=3407"></script>
+<script src="../script/quests.classic.js?v=3407"></script>   <!-- 任務提示（ver -2886）：與主程式同一份 -->
+<script src="../i18n/ui/langs.classic.js?v=3407"></script>
 <script>
 /* 介面字譯文（ver -1909）：這一頁是非模組，程式一開跑就讀字串 —— 所以譯文表要**同步**載
    （document.write，只在選了有譯文的語言時）。
@@ -22,8 +22,8 @@
   }catch(e){} }
   /* 試玩版固定中文（ver -3113，同 i18n.js 的 isDemoBuild 那一行，改一邊要改另一邊）：父頁的 __tivotDemo 或網址 ?demo=1。 */
   try{ if((window.parent && window.parent!==window && window.parent.__tivotDemo===true) || /[?&]demo=1/.test(location.search)) l='zh'; }catch(e){}
-  if(G.script.indexOf(l)>=0) document.write('<script src="../i18n/script/'+l+'.classic.js?v=3406"><\/script>');
-  if(G.ui.indexOf(l)>=0) document.write('<script src="../i18n/ui/'+l+'.classic.js?v=3406"><\/script>');
+  if(G.script.indexOf(l)>=0) document.write('<script src="../i18n/script/'+l+'.classic.js?v=3407"><\/script>');
+  if(G.ui.indexOf(l)>=0) document.write('<script src="../i18n/ui/'+l+'.classic.js?v=3407"><\/script>');
 })();
 function i18nT(s){ var t=window.__TIVOT_TR; return (t && typeof s==='string' && t[s]!=null) ? t[s] : s; }
 document.addEventListener('DOMContentLoaded', function(){
@@ -253,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function(){
   /* ver -2217：門圖含楣（kerberos_gate，＝主遊戲同一張）—— 底圖往上延伸到楣的上緣（--fk-gate-top，負值，layoutFKerb 寫）。
      畫在 ::before：門的子元素（紋章／箭／鉚釘）排在它之後，自然疊在上面。 */
   #fkerbDoor::before{content:'';position:absolute;left:0;right:0;top:var(--fk-gate-top,0px);bottom:0;
-    background-image:url('../resources/vfx/kerberos_gate.webp?v=3406');
+    background-image:url('../resources/vfx/kerberos_gate.webp?v=3407');
     background-repeat:no-repeat;background-size:100% 100%;pointer-events:none;}
   #fkerb.rise #fkerbDoor{transform:translateY(calc(var(--fkerb-rise,0px) * -1));}
   /* 楣與其餘零件：全部是門的子元素＝同一剛體，門上推它們跟著上去
@@ -276,8 +276,8 @@ document.addEventListener('DOMContentLoaded', function(){
       radial-gradient(circle at 50% 22%, rgba(0,0,0,.72) 40%, rgba(0,0,0,0) 78%);
     box-shadow:inset 0 3px 7px rgba(0,0,0,.85);}
   #fkerbGear .fkg-shine{position:absolute;inset:0;mix-blend-mode:screen;opacity:.8;
-    -webkit-mask-image:url("../resources/vfx/kerberos_gear.webp?v=3406");
-    mask-image:url("../resources/vfx/kerberos_gear.webp?v=3406");
+    -webkit-mask-image:url("../resources/vfx/kerberos_gear.webp?v=3407");
+    mask-image:url("../resources/vfx/kerberos_gear.webp?v=3407");
     -webkit-mask-size:100% 100%;mask-size:100% 100%;
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     background:linear-gradient(114deg,
@@ -297,8 +297,8 @@ document.addEventListener('DOMContentLoaded', function(){
     filter:drop-shadow(0 3px 7px rgba(0,0,0,.9)) drop-shadow(0 0 2px rgba(0,0,0,.8));}
   #fkerbPend .fkp-shine{position:absolute;inset:0;pointer-events:none;
     mix-blend-mode:screen;opacity:.85;
-    -webkit-mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3406");
-    mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3406");
+    -webkit-mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3407");
+    mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3407");
     -webkit-mask-size:100% 100%;mask-size:100% 100%;
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     background:linear-gradient(114deg,
@@ -673,23 +673,23 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
        ⚠ 要有，否則交棒那一格齒輪會憑空冒出來（同吊墜的理由）。
        ⚠ 排在 `.fk-plate` 之前 ＝ 團徽之下、槍棺之上。 -->
   <div id="fkerbGear"><i class="fkg-well"></i>
-    <img src="../resources/vfx/kerberos_gear.webp?v=3406" alt=""><i class="fkg-shine"></i></div>
+    <img src="../resources/vfx/kerberos_gear.webp?v=3407" alt=""><i class="fkg-shine"></i></div>
   <div id="fkerbGearSm"><i class="fkg-well"></i>
-    <img src="../resources/vfx/kerberos_gear.webp?v=3406" alt=""></div>
-  <img class="fk-plate" src="../resources/vfx/kerberos_plate.webp?v=3406" alt="">
-  <img class="fk-arrow n" src="../resources/vfx/kerberos_arrow.webp?v=3406" alt="">
-  <img class="fk-arrow e" src="../resources/vfx/kerberos_arrow.webp?v=3406" alt="">
-  <img class="fk-arrow s" src="../resources/vfx/kerberos_arrow.webp?v=3406" alt="">
-  <img class="fk-arrow w" src="../resources/vfx/kerberos_arrow.webp?v=3406" alt="">
-  <img class="fk-rivet r10" src="../resources/vfx/kerberos_rivet.webp?v=3406" alt="">
-  <img class="fk-rivet r2"  src="../resources/vfx/kerberos_rivet.webp?v=3406" alt="">
-  <img class="fk-rivet r4"  src="../resources/vfx/kerberos_rivet.webp?v=3406" alt="">
-  <img class="fk-rivet r8"  src="../resources/vfx/kerberos_rivet.webp?v=3406" alt="">
+    <img src="../resources/vfx/kerberos_gear.webp?v=3407" alt=""></div>
+  <img class="fk-plate" src="../resources/vfx/kerberos_plate.webp?v=3407" alt="">
+  <img class="fk-arrow n" src="../resources/vfx/kerberos_arrow.webp?v=3407" alt="">
+  <img class="fk-arrow e" src="../resources/vfx/kerberos_arrow.webp?v=3407" alt="">
+  <img class="fk-arrow s" src="../resources/vfx/kerberos_arrow.webp?v=3407" alt="">
+  <img class="fk-arrow w" src="../resources/vfx/kerberos_arrow.webp?v=3407" alt="">
+  <img class="fk-rivet r10" src="../resources/vfx/kerberos_rivet.webp?v=3407" alt="">
+  <img class="fk-rivet r2"  src="../resources/vfx/kerberos_rivet.webp?v=3407" alt="">
+  <img class="fk-rivet r4"  src="../resources/vfx/kerberos_rivet.webp?v=3407" alt="">
+  <img class="fk-rivet r8"  src="../resources/vfx/kerberos_rivet.webp?v=3407" alt="">
   <!-- 吊墜（ver -412）：與主遊戲同一套（見 index.html 的 #kerbPend 與 style.css）。
        ⚠ 這一頁**必須也有** —— 遭遇時門是在這裡推上來的，交棒之後主遊戲那一半才接手；
          只有一邊掛吊墜的話，交棒那一格會憑空多出一個東西。 -->
   <div id="fkerbPend"><div class="fkp-swing"><div class="fkp-idle">
-    <img src="../resources/vfx/kerberos_pendant.webp?v=3406" alt=""><i class="fkp-shine"></i>
+    <img src="../resources/vfx/kerberos_pendant.webp?v=3407" alt=""><i class="fkp-shine"></i>
   </div></div></div>
 </div></div>
 <div id="boot">
@@ -711,15 +711,15 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
   <div id="bMsg"><small id="bootMsg"></small></div>
 </div>
 
-<script src="settlement.js?v=3406"></script>
+<script src="settlement.js?v=3407"></script>
 <!-- 閒聊對話的**內容**獨立成一支：方便加台詞、加觸發條件而不必碰引擎。
      ⚠ 一般 <script>（非 module）→ TALKS / talkPeriod / talkPick 是全域，
        而且會在下面這段 inline 之前執行完，所以 inline 內可以直接用。 -->
 <script>if(/[?&]world=undercity/.test(location.search)) document.write('<script src="undercity/world.js?v=29615343"><\/script>');</script>
 <script>if(/[?&]world=sanctum/.test(location.search)) document.write('<script src="sanctum/world.js?v=0b4855bb"><\/script>');</script>   <!-- 卡耶爾山谷 → 聖王廳地宮的地底大空洞（ver -2565，build_sanctum.py 產的） -->
 <script>if(!/[?&]world=/.test(location.search)) document.write('<script src="undercity/crowns.js?v=6a3ae090"><\/script>');</script>   <!-- 地表上地底樹的樹冠（ver -2412，build_uc_crowns.py 產的） -->
-<script src="talks.js?v=3406"></script>
-<script src="drg3d.js?v=3406"></script>   <!-- 空中怪 3D（11-23 Ray：「全部空中怪」接入遊戲）：預設 3D，?drg3d=0 關掉；版號由 bust.py 蓋 -->
+<script src="talks.js?v=3407"></script>
+<script src="drg3d.js?v=3407"></script>   <!-- 空中怪 3D（11-23 Ray：「全部空中怪」接入遊戲）：預設 3D，?drg3d=0 關掉；版號由 bust.py 蓋 -->
 
 <script>
 /* 破圖框一律不畫（ver -1881，同主頁 main.js 那一支，這一頁是另一個 document）。 */
@@ -834,7 +834,7 @@ const COLOR_URL  = 'silvermoon_terrain.png?v=b7f074f3'  + TERRAIN_V;
    以前是手寫的，於是從 -911 起就沒有人記得動它 —— 而 HUD 上的版本號正是 Ray
    在手機上確認「我現在跑的是哪一版」的唯一依據（鐵律 7：一個量一個計算點；
    ver -626：版本號不動就等於沒有版本號）。**不要手改。** */
-const FLIGHT_VER = 'ver -3406';
+const FLIGHT_VER = 'ver -3407';
 const MAP_SCALE  = /[?&]world=(cave|undercity|sanctum)/.test(location.search) ? 10 : 20;   // 地底的圖加密成 1536²（ver -2369，build_cave.py 的 SUPER）：一格 10 世界單位，世界大小不變
 const INV_SCALE  = 1/MAP_SCALE;
 const PEAK_SCALE = 520;   // 高度圖 255 對應的世界高度（越大山越陡）
@@ -13112,7 +13112,7 @@ void main(){
           uint tx=bi&15u;
           vec4 mk=CAVEM?vec4(0.0):texelFetch(uMask,tiG,0);   // 地底模式這一張裝的是天頂資料，不是道路
           if(mk.r*255.0>40.0)        c=mix(c, vec3(138.,128.,114.)/255.0, mk.r*0.94);
-          else if(tx==8u||tx==9u)    c=mix(c, vec3(74.,108.,132.)/255.0, 0.72);   // 水色一種（ver -3406：G_WD／G_WL 依噪聲分兩色，一條河一塊深一塊淺）⚠ 崖裙的 wcol 與河口瀑布的 uWB 抄這一行，改一邊要改另一邊
+          else if(tx==8u||tx==9u)    c=mix(c, (CAVEM? vec3(74.,108.,132.) : vec3(62.,74.,66.))/255.0, 0.72);   // 地表：河床（水由上面那層水膜 glDrawSurfWater 給，ver -3407）   // 水色一種（ver -3406：G_WD／G_WL 依噪聲分兩色，一條河一塊深一塊淺）⚠ 崖裙的 wcol 與河口瀑布的 uWB 抄這一行，改一邊要改另一邊
           else if(mk.g*255.0>40.0)   c=mix(c, vec3(139.,121.,101.)/255.0, mk.g*0.90);
           else if(tx==5u)            c=mix(c, vec3(135.,109.,72.)/255.0, mk.b*0.82);
           else if(tx>=10u && tx<=12u){
@@ -14632,9 +14632,10 @@ function glDrawSurfFall(sinp,cosp,fr,fg,fb){
   g.uniform3f(glFallU.uFog,fr/255,fg/255,fb/255); g.uniform1f(glFallU.uZfar,ZFAR*((Q().view)||1)); g.uniform1f(glFallU.uTime,performance.now());
   g.uniform1f(glFallU.uR, 40.0);
   { /* 河面打完光的顏色（同 GL_FS：mix(地表色, 水色, 0.72) × 平地的光 × 分級）。地表色取一個典型的河岸色。 */
-    const w=[74,108,132].map(v=>v/255), gnd=[0.42,0.40,0.32], k=(LIT.amb+LIT.sun*0.62)*GRADE_EXPO;
-    let c=[0,1,2].map(q=>(gnd[q]*0.28+w[q]*0.72)*k*[LIT.r,LIT.g,LIT.b][q]);
-    const l=c[0]*0.299+c[1]*0.587+c[2]*0.114; c=c.map(v=>l+(v-l)*GRADE_SAT);
+    /* 河面看到的顏色 ≈ 河床（打光後）疊上水膜（GL_SW_FS 的底色 × uL，不透明度約 0.55）—— 改水膜要一起改這裡 */
+    const bed=[62/255,74/255,66/255], kb=(LIT.amb+LIT.sun*0.62)*GRADE_EXPO, kw=Math.min(1.15,Math.max(0.25,(LIT.amb+LIT.sun*0.75)*GRADE_EXPO/0.66));
+    const L=[LIT.r,LIT.g,LIT.b], film=[0.15,0.25,0.28];
+    let c=[0,1,2].map(q=>bed[q]*kb*L[q]*0.45 + film[q]*kw*L[q]*0.55);
     g.uniform3f(glFallU.uWB, c[0], c[1], c[2]); }
   g.disable(g.CULL_FACE); g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.depthMask(false); g.enable(g.BLEND);
   g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
@@ -14794,6 +14795,111 @@ function glBuildCaveLake(){
   const lp=g.getAttribLocation(glLakeProg,'p'); g.enableVertexAttribArray(lp); g.vertexAttribPointer(lp,3,g.FLOAT,false,20,0);
   const lf=g.getAttribLocation(glLakeProg,'fl'); if(lf>=0){ g.enableVertexAttribArray(lf); g.vertexAttribPointer(lf,2,g.FLOAT,false,20,12); }
   g.bindVertexArray(null);
+}
+/* ══ 地表河湖的水膜（ver -3407，Ray：「去看地下都市的入口怎麼做的」）══════════════════════
+   照地底湖／地下古城的水膜（GL_LAKE_FS）：地形上的水格只畫河床，上面再鋪一層半透明、會流動的水膜
+   ⇒ 岸邊淺處透得到河床、河心深；波紋順著流向拉長往下游跑；斜看反天光。
+   · 地表的河有高低 ⇒ 不能用一個固定水位：4×4 格一塊、角點各取周圍水格的高（＋2）。
+   · 岸線用一張 LINEAR 的水遮罩（不是逐格 discard）⇒ 邊緣是平滑的，不會一格一格。
+   · 64 格一區記範圍，只畫鏡頭附近、前方那幾區（同 glDrawSurfFall）。 */
+let glSWProg=null, glSWU={}, glSWVao=null, glSWRanges=[], glSWTex=null;
+const GL_SW_FS=`#version 300 es
+precision highp float;
+in vec3 vWP; in float vZ; in vec2 vFl;
+uniform sampler2D uWM; uniform vec2 uMap; uniform float uMS;
+uniform vec3 uFog; uniform float uZfar; uniform float uTime; uniform vec3 uCam; uniform vec3 uL;
+out vec4 o;
+float lh(vec2 q){ return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453); }
+float ln(vec2 q){ vec2 i=floor(q), f=fract(q); f=f*f*(3.0-2.0*f);
+  return mix(mix(lh(i),lh(i+vec2(1,0)),f.x), mix(lh(i+vec2(0,1)),lh(i+vec2(1,1)),f.x), f.y); }
+void main(){
+  if(vZ<1.0 || vZ>uZfar) discard;
+  float m=texture(uWM, vWP.xy/uMS/uMap).r;
+  float edge=smoothstep(0.30,0.62,m);
+  if(edge<=0.01) discard;
+  float t=uTime*0.001;
+  float r=ln(vWP.xy/90.0+vec2(t*0.25,t*0.12))*0.6 + ln(vWP.xy/37.0-vec2(t*0.4,-t*0.3))*0.4;
+  if(dot(vFl,vFl)>0.01){
+    vec2 fd=normalize(vFl), pp=vec2(-fd.y,fd.x);
+    float al=dot(vWP.xy,fd), ac=dot(vWP.xy,pp);
+    r=ln(vec2((al-t*110.0)/120.0, ac/26.0))*0.6 + ln(vec2((al-t*170.0)/48.0, ac/13.0))*0.4;
+  }
+  vec3 v=normalize(uCam-vWP);
+  float fres=pow(1.0-abs(v.z),3.0);
+  /* 配色照地下古城入口那一段水（暗、低彩度的藍綠，只有順流的柔和亮紋）—— 不要鮮藍 */
+  vec3 col=vec3(0.15,0.25,0.28) + vec3(0.42,0.54,0.56)*smoothstep(0.60,0.88,r)*0.30 + vec3(0.30,0.40,0.46)*fres*0.8;
+  col*=uL;
+  float deep=smoothstep(0.62,0.98,m);                         // 岸邊淺（透河床）、河心深
+  float al=clamp((0.28+0.32*deep)+0.28*fres, 0.0, 0.88)*edge;
+  float fogS=uZfar*${FOG_START};
+  float fog=clamp((vZ-fogS)/(uZfar-fogS),0.0,1.0)*${FOG_MAX};
+  float vis=1.0-smoothstep(uZfar*0.85,uZfar,vZ);
+  o=vec4(mix(col,uFog,fog), al*vis);
+}`;
+function glBuildSurfWater(){
+  const g=GLX;
+  const vs=glSh(g.VERTEX_SHADER,GL_LAKE_VS), fs=glSh(g.FRAGMENT_SHADER,GL_SW_FS);
+  glSWProg=g.createProgram(); g.attachShader(glSWProg,vs); g.attachShader(glSWProg,fs); g.linkProgram(glSWProg);
+  if(!g.getProgramParameter(glSWProg,g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(glSWProg));
+  for(const n of ['uBuf','uCam','uDir','uFog','uZfar','uTime','uWM','uMap','uMS','uL']) glSWU[n]=g.getUniformLocation(glSWProg,n);
+  const isW=i=>{ const b=BIOME[i]&15; return (b===8||b===9) && HGT[i]>CLOUD_H; };
+  /* 水遮罩（LINEAR）：水格 255，其餘 0 */
+  const WM=new Uint8Array(MAPW*MAPH); for(let i=0;i<WM.length;i++) if(isW(i)) WM[i]=255;
+  glSWTex=g.createTexture(); g.activeTexture(g.TEXTURE0+15); g.bindTexture(g.TEXTURE_2D,glSWTex);
+  g.pixelStorei(g.UNPACK_ALIGNMENT,1);
+  g.texImage2D(g.TEXTURE_2D,0,g.R8,MAPW,MAPH,0,g.RED,g.UNSIGNED_BYTE,WM);
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR); g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
+  /* 角點水位：周圍 3×3 格裡水格的平均高（沒有就 -1） */
+  const T=4, S=MAP_SCALE, CW=Math.ceil(MAPW/T)+1, CH=Math.ceil(MAPH/T)+1, LV=new Float32Array(CW*CH).fill(-1);
+  for(let cy=0;cy<CH;cy++) for(let cx=0;cx<CW;cx++){
+    let s=0,n=0; const x0=cx*T, y0=cy*T;
+    for(let y=y0-2;y<=y0+1;y++) for(let x=x0-2;x<=x0+1;x++){ if(x<0||y<0||x>=MAPW||y>=MAPH) continue; const i=y*MAPW+x; if(isW(i)){ s+=HGT[i]; n++; } }
+    if(n) LV[cy*CW+cx]=s/n+2;
+  }
+  const V=[]; glSWRanges=[];
+  const R=64/T;
+  for(let ry=0;ry<CH-1;ry+=R) for(let rx=0;rx<CW-1;rx+=R){
+    const v0=V.length/5;
+    for(let by=ry;by<Math.min(CH-1,ry+R);by++) for(let bx=rx;bx<Math.min(CW-1,rx+R);bx++){
+      const c=[LV[by*CW+bx], LV[by*CW+bx+1], LV[(by+1)*CW+bx], LV[(by+1)*CW+bx+1]], wet=c.filter(v=>v>0);
+      if(!wet.length) continue;
+      const av=wet.reduce((a,v)=>a+v,0)/wet.length, h=c.map(v=>v>0?v:av);
+      let fx=((h[1]-h[0])+(h[3]-h[2]))*0.5, fy=((h[2]-h[0])+(h[3]-h[1]))*0.5;     // 往下游＝負梯度
+      const fl=Math.hypot(fx,fy); const FX=fl>0.4? -fx/fl : 0, FY=fl>0.4? -fy/fl : 0;
+      const x0=bx*T*S, x1=(bx+1)*T*S, y0=by*T*S, y1=(by+1)*T*S;
+      V.push(x0,y0,h[0],FX,FY, x1,y0,h[1],FX,FY, x1,y1,h[3],FX,FY,  x0,y0,h[0],FX,FY, x1,y1,h[3],FX,FY, x0,y1,h[2],FX,FY);
+    }
+    const vn=V.length/5-v0; if(vn) glSWRanges.push({ x:(rx+R/2)*T, y:(ry+R/2)*T, v0, vn });
+  }
+  glSWVao=g.createVertexArray(); g.bindVertexArray(glSWVao);
+  const vb=g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER,vb); g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);
+  const lp=g.getAttribLocation(glSWProg,'p'); g.enableVertexAttribArray(lp); g.vertexAttribPointer(lp,3,g.FLOAT,false,20,0);
+  const lf=g.getAttribLocation(glSWProg,'fl'); if(lf>=0){ g.enableVertexAttribArray(lf); g.vertexAttribPointer(lf,2,g.FLOAT,false,20,12); }
+  g.bindVertexArray(null);
+  window.__swVerts=V.length/5;
+}
+function glDrawSurfWater(sinp,cosp,fr,fg,fb){
+  if(CAVE || !glReady || !BIOME || !HGT) return;
+  const g=GLX;
+  if(!glSWProg){ try{ glBuildSurfWater(); }catch(e){ console.warn('[flight] 地表水膜建不起來',e); glSWProg=-1; return; } }
+  if(glSWProg===-1) return;
+  const zf=ZFAR*((Q().view)||1);
+  const vis=R=>{ const dx=R.x*MAP_SCALE-cam.x, dy=R.y*MAP_SCALE-cam.y, d=Math.hypot(dx,dy); if(d>zf+1300) return false; return d<1800 || -(dx*sinp+dy*cosp)>-0.3*d; };
+  const show=glSWRanges.filter(vis); if(!show.length) return;
+  g.useProgram(glSWProg);
+  g.uniform2f(glSWU.uBuf,BW,BH); g.uniform3f(glSWU.uCam,cam.x,cam.y,cam.alt); g.uniform2f(glSWU.uDir,sinp,cosp);
+  g.uniform3f(glSWU.uFog,fr/255,fg/255,fb/255); g.uniform1f(glSWU.uZfar,zf); g.uniform1f(glSWU.uTime,performance.now());
+  g.uniform2f(glSWU.uMap,MAPW,MAPH); g.uniform1f(glSWU.uMS,MAP_SCALE);
+  const k=Math.min(1.15,Math.max(0.25,(LIT.amb+LIT.sun*0.75)*GRADE_EXPO/0.66));
+  g.uniform3f(glSWU.uL,k*LIT.r,k*LIT.g,k*LIT.b);
+  g.activeTexture(g.TEXTURE0+15); g.bindTexture(g.TEXTURE_2D,glSWTex); g.uniform1i(glSWU.uWM,15);
+  g.bindVertexArray(glSWVao);
+  g.disable(g.CULL_FACE); g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.depthMask(false); g.enable(g.BLEND);
+  g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
+  for(const R of show) g.drawArrays(g.TRIANGLES,R.v0,R.vn);
+  g.bindVertexArray(null);
+  g.depthMask(true); g.disable(g.BLEND);
 }
 function glDrawCaveLake(sinp,cosp,fr,fg,fb){
   if(!CAVE || !glReady) return;
@@ -17461,6 +17567,7 @@ function render(now){
       if(CAVE) glDrawCavePlants(sinp, cosp, fr, fg, fb);   // 地底的發光植物（ver -2369）
       if(UNDERCITY) glDrawUcDragon(sinp, cosp, fr, fg, fb);   // 樹寄生石龍：GL 立牌，被樹幹／柱子／建築擋住（ver -2464）
       if(CAVE) glDrawCaveLake(sinp, cosp, fr, fg, fb);     // 地底湖的水膜（ver -2391，半透明）
+      else glDrawSurfWater(sinp, cosp, fr, fg, fb);        // 地表河湖的水膜（ver -3407，照地底湖那一套）
       if(CAVE) glDrawCaveFalls(sinp, cosp, fr, fg, fb);    // 地底的瀑布（ver -2388，半透明，最後畫）
       else glDrawSurfFall(sinp, cosp, fr, fg, fb);           // 地下古城地表入口的瀑布：離壁直下（-2440）
       glLastKey=glKey; glDrewAt=glNow; glDrawCount++;
