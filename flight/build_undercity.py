@@ -342,6 +342,20 @@ RO = ROOMS['O']; uo, vo = room_uv(RO)
 qo = np.maximum(np.abs(uo) * 1.05, np.abs(vo))
 O_BENCH = (owner == 'O') & (best > 0)
 floor = np.where(O_BENCH, RO['floor'] + ZOFF - 150 + np.clip(np.floor(qo * 4.5), 0, 4) * 58, floor)
+# 5 崩落廳（F）與 11 斷柱迴廊（J）：地上的亂石堆（高度圖，跟洞壁同一種岩）—— 大塊夾小塊、一路堆到牆腳
+for k_, nbig, nsmall in (('F', 12, 46), ('J', 10, 24)):
+    R_ = ROOMS[k_]; c_, s_ = math.cos(math.radians(R_['rot'])), math.sin(math.radians(R_['rot']))
+    for n_, (rlo, rhi), (hlo, hhi) in ((nbig, (4.0, 7.0), (90, 190)), (nsmall, (1.6, 3.4), (35, 90))):
+        for _ in range(n_):
+            a_, r_ = rng3.uniform(0, 6.283), math.sqrt(rng3.uniform(0, 1)) * 1.02
+            lu_, lv_ = math.cos(a_) * r_ * R_['a'], math.sin(a_) * r_ * R_['b']
+            px, py = R_['x'] + lu_ * c_ - lv_ * s_, R_['y'] + lu_ * s_ + lv_ * c_
+            if not (0 <= px < N and 0 <= py < N) or owner[int(py), int(px)] != k_: continue
+            rad = rng3.uniform(rlo, rhi); el = rng3.uniform(0.6, 1.0); an = rng3.uniform(0, 3.14)
+            du = ((XX - px) * math.cos(an) + (YY - py) * math.sin(an)) / rad; dv = (-(XX - px) * math.sin(an) + (YY - py) * math.cos(an)) / (rad * el)
+            bump = np.clip(1 - (du * du + dv * dv) * (1 + 0.35 * scal), 0, 1) ** 0.45
+            floor = np.maximum(floor, np.where(bump > 0, floor + bump * rng3.uniform(hlo, hhi) * (owner == k_), floor))
+floor = np.where((owner == 'F') | (owner == 'J'), np.minimum(floor, ALT - 150), floor)   # 石堆疊起來也不准頂到船
 floor[abyss_m] = 30
 t = np.clip(dist / WALL_W, 0, 1); t = t * t * (3 - 2 * t)
 floor = SOLID * (1 - t) + floor * t
@@ -596,33 +610,25 @@ def _in(R, n, margin, sep, minb=0.0):
         if all(math.hypot(px - qx, py - qy) > sep for qx, qy in out): out.append((px, py))
         if len(out) >= n: break
     return out
-def _rubble(px, py, smin, smax, hmin, hmax):
-    CITYL.append([round(px * 20), round(py * 20), round(rng3.uniform(smin, smax) * 20), round(rng3.uniform(smin, smax) * 20),
-                  round(rng3.uniform(hmin, hmax)), round(float(rng3.uniform(0, 90)), 1), 23, round(float(rng3.random()), 3), _gz(px, py)])
-# 5 崩落廳（F）：滿地亂石（大塊夾小塊）
-for px, py in _in(ROOMS['F'], 70, 0.95, 3.2): _rubble(px, py, 1.2, 4.2, 18, 95)
-for px, py in _in(ROOMS['F'], 10, 0.80, 9.0): _rubble(px, py, 4.5, 7.0, 60, 150)
-# 11 斷柱迴廊（J）：兩排人造石柱（種類 21）—— 完整的頂到天頂、斷的高低不一、倒的躺在地上（種類 22）；地上大塊亂石一路鋪到牆邊
+# ── -3410（Ray：「程式拼的模型品質太低、跟場景不搭」→ 換成可商用的模型包）──
+#   拱門、石柱、切石一律用 Quaternius Ultimate Modular Ruins（CC0，flight/models/ruins，地表入口那一包）；
+#   亂石改回地形（高度圖裡的石堆），跟洞壁同一種岩、同一套光。
+#   MODELS：[檔, 件名, x, y, 底高, 轉向（度：模型的 x 軸轉到這個方位）, 縮放（世界單位／公尺）]，同 build_sanctum.py；飛行頁 glDrawSnModels 照它畫。
+MODELS = []
+def mdl(name, px, py, z, rot, sc): MODELS.append(['ruins', name, round(px * 20), round(py * 20), round(z), round(rot, 1), round(sc, 1)])
+# 11 斷柱迴廊（J）：兩排圓柱（完整的 4 公尺 ×145 ≈ 580 高，斷的換短柱）；倒掉的那幾根只剩柱礎旁一堆碎磚
 RJ = ROOMS['J']; cj, sj = math.cos(math.radians(RJ['rot'])), math.sin(math.radians(RJ['rot']))
 for row in (-0.48, 0.48):
     for i_, tu in enumerate(np.linspace(-0.74, 0.74, 7)):
         lu_, lv_ = tu * RJ['a'], row * RJ['b']
         px, py = RJ['x'] + lu_ * cj - lv_ * sj, RJ['y'] + lu_ * sj + lv_ * cj
         if not _ok(px, py, 3): continue
-        g_ = _gz(px, py); top = round(float(ceil[int(py), int(px)])) + 40; R_ = 2.4
-        q_ = rng3.random()
-        if q_ < 0.42:   h_ = top - g_                                    # 完整：頂到天頂
-        elif q_ < 0.82: h_ = round(rng3.uniform(110, 380))                # 斷柱
-        else:                                                             # 倒了：柱身躺在旁邊
-            CITYL.append([round(px * 20), round(py * 20), round(R_ * 20 * 2), round(R_ * 20 * 2), 60, round(RJ['rot'], 1), 21, 0.5, g_])
-            fa = rng3.uniform(0, 6.283)
-            CITYL.append([round((px + 6 * math.cos(fa)) * 20), round((py + 6 * math.sin(fa)) * 20), round(rng3.uniform(240, 420)), round(R_ * 20 * 1.8), 0,
-                          round(math.degrees(fa), 1), 22, round(float(rng3.random()), 3), _gz(px + 6 * math.cos(fa), py + 6 * math.sin(fa))])
-            continue
-        CITYL.append([round(px * 20), round(py * 20), round(R_ * 20 * 2), round(R_ * 20 * 2), h_, round(RJ['rot'], 1), 21, round(float(rng3.random()), 3), g_])
-        PILLARS.append([round(px * 20), round(py * 20), round(R_ * 20 * 1.1), g_ + h_])   # 第 4 欄＝柱頂（模型柱：沒有高度圖的岩柱可查）
-for px, py in _in(RJ, 34, 1.0, 4.5, -3): _rubble(px, py, 2.2, 5.5, 30, 120)
-# 6 拱門峽（D）：每一個入口一座石拱門（種類 20），橫跨在迴廊口
+        g_ = _gz(px, py); q_ = rng3.random(); rr = round(float(rng3.uniform(0, 90)), 1)
+        if q_ < 0.50:
+            mdl('Column_Round', px, py, g_ - 6, rr, 145); PILLARS.append([round(px * 20), round(py * 20), 48, g_ + 570])   # 第 4 欄＝柱頂（模型柱沒有高度圖的岩柱可查）
+        elif q_ < 0.85: mdl('Column_Round_Short', px, py, g_ - 6, rr, rng3.uniform(110, 160))
+        else: mdl('Bricks', px, py, g_ - 4, rr, rng3.uniform(55, 75))
+# 6 拱門峽（D）：每一個入口一座圓拱（拱面跟迴廊垂直；圓拱 3.1 公尺寬，縮放照口寬）
 for key in [k_ for k_ in list(LPTS) if 'D' in k_ and k_ not in SKIP]:
     pts_ = LPTS[key] if key[0] == 'D' else list(reversed(LPTS[key]))
     seg = []
@@ -632,11 +638,8 @@ for key in [k_ for k_ in list(LPTS) if 'D' in k_ and k_ not in SKIP]:
         px, py = seg[i_]
         if owner[int(py), int(px)] != 'D' or best[int(py), int(px)] < -2:
             tx, ty = seg[i_][0] - seg[i_ - 1][0], seg[i_][1] - seg[i_ - 1][1]
-            g_ = _gz(px, py); cz_ = float(ceil[int(py), int(px)])
-            S = min(float(dist[int(py), int(px)]) * 20 * 0.92, 340); T = 55
-            zs = min(cz_ - 50 - S - T, 1190 - S) - g_
-            if zs < 50: S = max(150, S + zs - 50); zs = 50
-            CITYL.append([round(px * 20), round(py * 20), round(S), T, round(zs), round(math.degrees(math.atan2(ty, tx)), 1), 20, round(float(rng3.random()), 3), g_])
+            S = min(float(dist[int(py), int(px)]) * 20 * 1.05, 330)
+            mdl('Arch_Round', px, py, _gz(px, py) - 8, math.degrees(math.atan2(ty, tx)) + 90, (2 * S) / 3.09)
             break
 # 3 天光裂隙（C）：天頂那道縫往下照的光束（種類 16，疊加發光；一束一束、斜度與寬度各不相同）
 RC = ROOMS['C']; cc_, sc_ = math.cos(math.radians(RC['rot'])), math.sin(math.radians(RC['rot']))
@@ -647,13 +650,13 @@ for i_ in range(-6, 7):
     top = round(float(ceil[int(py), int(px)])) + 60; bot = _gz(px, py)
     for rot_ in (RC['rot'] + rng3.uniform(-25, 25), RC['rot'] + 90 + rng3.uniform(-25, 25)):
         CITYL.append([round(px * 20), round(py * 20), round(rng3.uniform(30, 70)), 0, top - bot, round(rot_, 1), 16, round(float(rng3.random()), 3), top])
-# 16 層岩小廳（O）：採石場 —— 切好的方石塊、運到一半倒在台上的柱身、一根只鑿出一半的立柱
+# 16 層岩小廳（O）：採石場 —— 台上一落一落切好的石板、成堆的磚石、一根立著的圓柱（還沒運走）
 RO_ = ROOMS['O']
-for px, py in _in(RO_, 16, 0.85, 5.0): _rubble(px, py, 2.0, 3.4, 40, 90)
-for px, py in _in(RO_, 3, 0.70, 10.0):
-    CITYL.append([round(px * 20), round(py * 20), round(rng3.uniform(190, 260)), 88, 0, round(float(rng3.uniform(0, 180)), 1), 22, round(float(rng3.random()), 3), _gz(px, py)])
-for px, py in _in(RO_, 1, 0.30, 1.0):
-    CITYL.append([round(px * 20), round(py * 20), 104, 104, 260, RO_['rot'], 21, 0.5, _gz(px, py)])
+for px, py in _in(RO_, 9, 0.85, 7.0):
+    g_ = _gz(px, py); rr = round(float(rng3.uniform(0, 90)), 1); sc = rng3.uniform(40, 55)
+    for lv in range(int(rng3.integers(1, 4))): mdl('Floor_Standard', px, py, g_ + lv * 0.29 * sc - 2, rr + rng3.uniform(-6, 6), sc)
+for px, py in _in(RO_, 6, 0.85, 6.0): mdl('Bricks', px, py, _gz(px, py) - 4, rng3.uniform(0, 90), rng3.uniform(50, 70))
+for px, py in _in(RO_, 1, 0.30, 1.0): mdl('Column_Round', px, py, _gz(px, py) - 6, 0, 110)
 ax, ay, bx, by = ROOMS['A']['x'], ROOMS['A']['y'], ROOMS['B']['x'], ROOMS['B']['y']
 data = {
     'v': {'hm': paths['cave_hm.png'], 'aux': paths['cave_aux.png'], 'col': paths['cave_col.png']},
@@ -665,6 +668,7 @@ data = {
     'streamW': round(HW * 20),
     'outW': OUTW * 20,                                       # 洞外那一條的寬（世界單位）：船飛進去就開始出洞
     'wlev': wlev_grid,
+    'models': MODELS,                                       # 外部 3D 模型（-3410；Quaternius 遺跡包 CC0）
     'falls': [[RK['x'] * 20 + ox, RK['y'] * 20 + oy, fr_, round(float(lev[RK['y'], RK['x']] or floor[RK['y'], RK['x']])), SOLID] for ox, oy, fr_ in ((0, 0, SKYFALL['fall_r']), (150, -70, 120), (-120, 90, 105))],   # 12 的大瀑布：[x, y, 半徑, 落點（水面）, 頂]（飛行頁同大溶谷那一套 3D 水柱＋水花＋瀑布聲）
     'wflow': wflow_grid,
     'pillars': PILLARS,                                     # 風蝕石柱（-2435）：撞到它跟撞到樹柱一樣，索菈娜會吐槽
