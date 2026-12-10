@@ -2775,11 +2775,17 @@ export function skyDefeatHide(){
   sky.defeated=true;
   for(const el of [idleEl, $('enemyImg')]) if(el){ el.style.transition='opacity .3s'; el.style.opacity='0'; }
 }
-export function restoreSkyBattle(){ const en=(GAME_CONFIG.enemies||{})[state.currentEnemyKey]; setSkyBattle(en && en.sky); }
+/* 這一隻用哪一套視差背景：卡上的 `sky` 優先；從地下古城交棒來的（state.ucRoom）一律用 undercity 那一套（換成那一間的底圖，-3423） */
+function skyKeyOf(en){ return en ? (en.sky || (state.ucRoom ? 'undercity' : null)) : null; }
+export function restoreSkyBattle(){ const en=(GAME_CONFIG.enemies||{})[state.currentEnemyKey]; setSkyBattle(skyKeyOf(en)); }
 function setSkyBattle(key){
   stopSkyBattle(true);
   { const e0=$('enemyImg'); if(e0) e0.style.opacity=''; }   // 上一場空戰戰敗藏起來的龍（skyDefeatHide，ver -2460）；這一場是空戰的話下面會再藏
-  const C=key && ((GAME_CONFIG.tuning||{}).skyBattle||{})[key]; if(!C) return;
+  let C=key && ((GAME_CONFIG.tuning||{}).skyBattle||{})[key]; if(!C) return;
+  /* 地下古城：底圖換成「最後進過的那一間」（-3423，Ray：「把各腔室都生空戰背景然後接上」）——
+     飛行頁交棒時帶來（state.ucRoom，腔室編號）；C.rooms 有那一間的圖就換底圖，中景樹／近景樹照舊（龍的攻擊演出靠近景樹遮）。
+     沒有那一間（地下都市、還沒生的）＝原本那張 */
+  if(C.rooms && state.ucRoom && C.rooms[state.ucRoom]) C={ ...C, base:C.rooms[state.ucRoom] };
   const top=$('top'), eImg=$('enemyImg'), vig=$('topVignette'); if(!top || !eImg) return;
   const mk=(cls,before)=>{ const d=document.createElement('div'); d.className='sky-l '+cls; top.insertBefore(d,before); return d; };
   const base=mk('sky-base', top.firstChild), mid=mk('sky-mid', $('enemyShadow')||eImg);
@@ -2846,8 +2852,8 @@ let broadsideCv=null;
    · ⚠ 用 CSS 的**獨立 `translate`／`scale` 屬性**，不碰 `transform`（受擊、降臨、斜墜都在 transform 上）；
      `scale` 要乘回卡上的翻轉與站遠（`baseScale`），不然一動就把它們洗掉。
    · 收：換怪（setEnemy）／死亡（purgeEnemy，停在當下那一格不歸位）／stopAll。 */
-function isAirBio(en){ return !!(en && en.kind==='aerial' && !en.sky && /^sky_/i.test(en.bg||'')); }
-function isAirShip(en){ return !!(en && en.kind==='ship' && !en.sky && /^sky_/i.test(en.bg||'')); }
+function isAirBio(en){ return !!(en && en.kind==='aerial' && !skyKeyOf(en) && /^sky_/i.test(en.bg||'')); }
+function isAirShip(en){ return !!(en && en.kind==='ship' && !skyKeyOf(en) && /^sky_/i.test(en.bg||'')); }
 /* 機頭朝哪邊：側面飛行圖一律畫成朝左（天空往右捲，-2488）；卡上 fit.flip 就是朝右。−1＝往左飛。 */
 function fwdOf(en){ return (en && en.fit && en.fit.flip) ? 1 : -1; }
 let airDrift=null, airInAnim=null, driftPin=false, introQ=false;
@@ -4241,7 +4247,7 @@ export function preloadBattleCard(en){
   if(!(en.group && en.group.plate)){ const nm=battleBgNameOf(en, boardBand);
     if(nm && story.bgVideoOf(nm)){ /* 會動的戰鬥背景不暖靜態圖（ver -3135） */ }
     else if(nm){ const url=story.bgUrl(nm); need.push(warmImg(url));
-      if(!en.sky && /^sky_/i.test(nm)) for(const L of skyPanLayers(nm, url)) if(L.src!==url) need.push(warmImg(L.src)); } }
+      if(!skyKeyOf(en) && /^sky_/i.test(nm)) for(const L of skyPanLayers(nm, url)) if(L.src!==url) need.push(warmImg(L.src)); } }
   if(en.group){ const G=en.group;
     if(G.plate) need.push(warmImg(G.plate));
     if(G.cover) need.push(warmImg(G.cover));
@@ -5330,7 +5336,7 @@ export function setEnemy(key, opts){
   loadSingleFall(en);                           // 單人的倒地動畫（ver -2065）：有寫 `fall` 就先抓
   stopSakura();                                 // 換了一隻怪 → 上一隻的櫻花與 Sturm 一起收（ver -899）
   stopHolyBurst();                              // 同上：放光也是全螢幕的層＋一支還在響的音（ver -1351）
-  setSkyBattle(en.sky);                         // 空戰的視差背景（ver -2444）：沒有 `sky` 的怪＝收掉上一隻的
+  setSkyBattle(skyKeyOf(en));                         // 空戰的視差背景（ver -2444）：沒有 `sky` 的怪＝收掉上一隻的
   startDamageSmoke(en.damageSmoke);             // 受損冒黑煙（ver -2490）：沒寫的怪＝收掉上一隻的
   startWisps(en.wisps);                         // 細煙帶（ver -2976，裂肉獸管頂的白煙）：沒寫的怪＝收掉上一隻的
   clearSpawn(); preloadSpawn(en);               // 點錯生怪（ver -2980）：換怪收掉上一隻生出來的；有 missSpawn 的先把分離怪的出場／待機抓好
@@ -5523,7 +5529,7 @@ export function setEnemy(key, opts){
     /* plate 與人層是**同一張原圖拆出來的**：背景要照卡上的 `fit.pos` 對位，人才會落回原位（ver -2066，米夏親衛隊 35%）。
        縮放／上下偏移照舊只套在人那一組（applyEnemyFit）。不是 plate 的背景維持 CSS 原本的對位。 */
     topEl.style.backgroundPosition = plate ? (((en.fit||{}).pos)||'50% 50%') : '';
-    { const on=!plate && !en.sky && /^sky_/i.test(nm); setSkyPan(on ? nm : null, on ? story.bgUrl(nm) : ''); }
+    { const on=!plate && !skyKeyOf(en) && /^sky_/i.test(nm); setSkyPan(on ? nm : null, on ? story.bgUrl(nm) : ''); }
     /* 前景切塊（卡上 `fgCut`，ver -2756，Ray：「取原背景的一部份疊上去…照地上殘磚的紋路切」）：
        同一張背景切出來的透明圖、跟背景一樣 center/cover ⇒ 自動對齊，疊在敵人上面（紫黑之爪：磚堆擋住黑翼根部） */
     { let fg=$('enFgCut'); if(en.fgCut){ if(!fg){ fg=document.createElement('div'); fg.id='enFgCut'; const vg=$('topVignette'); if(vg) topEl.insertBefore(fg, vg); else topEl.appendChild(fg); }   // 插在暗角之前：跟後景一起被壓暗，色調才一樣

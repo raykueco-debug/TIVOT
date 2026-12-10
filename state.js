@@ -290,6 +290,9 @@ export const state = {
      `clock.band()`（Dawn/Day/Dusk/night/midnight），整場不變。擁有者 combat（startGame 每場明確設一次，沒帶＝null）；
      enemy 只讀（`enemy.battleBand()`：有鎖讀鎖、沒鎖才問時鐘）。⚠ 時段只在飛行頁算一次（鐵律 7），戰鬥端不准再算。 */
   battleBand: null,
+  /* 地下古城的腔室編號（-3423，Ray：「把各腔室都生空戰背景然後接上」）：飛行交棒帶來（最後進過的那一間），每場明確設一次（沒帶＝0）；
+     enemy.setSkyBattle 讀它換底圖（tuning.skyBattle.undercity.rooms）。擁有者 combat。 */
+  ucRoom: 0,
   /* 連續戰鬥的 EXP／錢記帳（ver -595（-893 前用詞），Ray：「exp 跟錢都用『整場』來結算」）。
      中間幾格不彈結算頁，那幾場的收穫先記在這裡，收段的那一場（Boss）一起入帳。
      ⚠ 擁有者是 inspector（`bankSessionGain`／`clearSessionGain`），

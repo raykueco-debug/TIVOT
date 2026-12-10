@@ -4145,6 +4145,7 @@ export function startGame(){
        而且同一隻怪在地上打就不是船戰 —— 分野在場次，不在怪。 */
   state.shipBattle = pendingScriptShip || !!(sb && sb.ship);
   pendingScriptShip = false;
+  state.ucRoom = pendingUcRoom; pendingUcRoom = 0;   // 同 battleBand：每場明確設一次（-3423）
   state.battleBand = pendingBand; pendingBand = null;   // 每場明確設一次（ver -2951）：飛行交棒帶來的時段，沒帶＝null（照時鐘）
   state.timeAttack = null; state.timeOver = false;   // 開場先歸零（同 noSaint：不要靠上一場收乾淨）
   state.weaponSound = null;                          // 武器音覆寫也是（ver -423）
@@ -4374,6 +4375,7 @@ let pendingScriptStory = null;
      （harm／ship 混著），而「船戰」本來就是**場次**的性質不是怪的性質。 */
 let pendingScriptShip = false;
 let pendingLook = null;
+let pendingUcRoom = 0;   // 飛行交棒那一刻在地下古城的哪一間（-3423，見 state.ucRoom）
 let pendingBand = null;   // 飛行交棒那一刻的時段（ver -2951，見 state.battleBand）   // 飛行交棒的外觀款（ver -2950，見 startGame 的 sbKey）
 let wheelLeft=0, wheelNext=false;   // 車輪戰這一圈還剩幾隻要接（win 讀）／這一次開場是不是接下一隻
 export function startScriptBattle(id, opts){
@@ -4384,6 +4386,7 @@ export function startScriptBattle(id, opts){
   pendingScriptShip  = !!(opts && opts.ship);
   pendingLook        = (opts && typeof opts.look==='string' && opts.look) ? opts.look : null;
   pendingBand        = (opts && typeof opts.band==='string' && opts.band) ? opts.band : null;
+  pendingUcRoom      = (opts && opts.ucRoom|0) || 0;
   startGame();
 }
 
