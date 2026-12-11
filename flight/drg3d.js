@@ -110,7 +110,7 @@ Object.assign(DEF, {
   uglake_swarmling:  UG('swarmling',  { cut:[0.45,0.65,0.85], amp:[0.22,0.20,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:-0.20, amp:0.04, waves:0.8 }, UGBUG({ y:-0.08, x:0.55, z:-0.25 })),
   uglake_saccrown:   UG('saccrown',   { cut:[0.40,0.60,0.80], amp:[0.20,0.18,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:0.10, amp:0.04, waves:0.8 }, UGBUG({ y:-0.12, x:0.62, z:-1.5 })),
   uglake_shieldscorp:UG('shieldscorp',{ cut:[0.25,0.50,0.75], amp:[0.06,0.07,0.08], rest:[0.01,0.02,0.02], lag:0.10, down:0.50 }, { from:-0.20, amp:0.10, waves:1.0 }),
-  uglake_spider:     UG('spider',     UGNOFLAP, { from:-0.30, amp:0.03, waves:0.6 }, { bodyHz:0.004, legs:{ spider:true, x:0.30, amp:0.07, waves:1.0, hz:0.009 } }),   // 蜘蛛步態：x＝身體半寬（散點圖量的），waves＝每單位 z 差幾拍（前後腳隔約 0.5 ⇒ 半拍）
+  uglake_spider:     UG('spider',     UGNOFLAP, { from:-0.30, amp:0.03, waves:0.6 }, { bodyHz:0.004, legs:{ spider:true, x:0.30, amp:0.38, waves:4.0, hz:0.012 } }),   // 蜘蛛步態：x＝身體半寬（散點圖量的），amp＝每隻腳前後掃的角度（rad，約 ±22°），waves＝方位角的相位倍數（4 ⇒ 相鄰腳差半拍），hz＝一步約 0.5 秒
 });
 const MAXPX=1024;                       // 畫布上限（裝置像素）：一次配好，每禎只換 viewport
 let cv=null, g=null, prog=null, U={}, initErr='';
@@ -160,11 +160,17 @@ void main(){
   if(uLeg.w>1.5){
     /* 蜘蛛步態（12-11 Ray：「骨蕨懸刺者的動作綁蜘蛛」）：身體兩側以外都是腳；左右相反、前後每隔約半個身長差半拍（交替四足步態），
        前後划＋往前划時抬腳，越往腳尖動得越大 */
-    float ax=abs(p.x); lw=smoothstep(uLeg.x-0.03,uLeg.x+0.03,ax);
-    float u=clamp((ax-uLeg.x)/max(uHs-uLeg.x,1e-3),0.0,1.0)*lw;
-    float ph=uLegM.z+(p.x<0.0?3.1416:0.0)+p.z*uLegM.y*6.2832;
-    P.z+=sin(ph)*uLegM.x*uHs*u;
-    P.y+=max(0.0,cos(ph))*uLegM.x*0.6*uHs*u;
+    /* 12-11 二版（Ray：「腳沒在動啊」）：一版只是腳尖小位移、肉眼看不出來 → 改成**整隻腳繞髖關節前後掃**（水平面旋轉）＋掃回時抬腳。
+       四對腳分兩組交替（L1 R2 L3 R4 ／ R1 L2 R3 L4）：相位＝左右差半拍＋每隻腳的方位角 ×4（相鄰兩隻腳約差 45° ⇒ 差半拍）。 */
+    float ax=abs(p.x), sd=sign(p.x); lw=smoothstep(uLeg.x-0.04,uLeg.x+0.04,ax);
+    float u=clamp((ax-uLeg.x)/max(uHs-uLeg.x,1e-3),0.0,1.0);
+    float th=atan(p.z,ax);
+    float ph=uLegM.z+(sd<0.0?3.1416:0.0)+th*uLegM.y;
+    float sw=sin(ph)*uLegM.x*lw;                       // 掃角（rad）
+    vec2 hip=vec2(sd*uLeg.x,0.0);                      // 髖：身體側緣、身體中段
+    vec2 q=vec2(P.x,P.z)-hip; float cs=cos(sw*sd), sn=sin(sw*sd);
+    q=vec2(cs*q.x-sn*q.y, sn*q.x+cs*q.y)+hip; P.x=q.x; P.z=q.y;
+    P.y+=max(0.0,cos(ph))*uLegM.x*0.45*uHs*u*lw;       // 往前掃回的那半拍抬腳
   } else if(uLeg.w>0.5){
     lw=(1.0-smoothstep(uLeg.x-0.03,uLeg.x+0.03,p.y))*(1.0-smoothstep(uLeg.y-0.03,uLeg.y+0.03,abs(p.x)))*smoothstep(uLeg.z-0.03,uLeg.z+0.03,p.z);
     float u=clamp((uLeg.x-p.y)/max(uLeg.x-uYmin,1e-3),0.0,1.0), th=atan(p.z,p.x), w=u*u*lw;
