@@ -159,6 +159,12 @@
 - **不一致要 Ray 確認**：itch 草稿寫 `TIVOT-demo-v3119.apk`，這台 `dist/apk/` 只有 v3082；`apk_latest.json` 不在 repo、網頁有沒有部署不知道（沒有它 APK 更新提示不出現）；網頁版到底在 Cloudflare Pages 還是 GitHub Pages（-3176 commit 寫 GitHub Pages 前的 CDN）；Supabase 的 `docs/STATS_SETUP.sql` 跑過沒。
 - 發布前必修：Ray 手機完整玩一輪、iPhone 斷網驗證、APK 真機側載、結束卡文案、iPhone 飛行無聲；新機要重裝 JDK 21＋Android SDK 才能再打 APK。
 
+**X（Twitter）每日開發日誌（12-07～12-11 新交辦，計畫全文 `docs/TWITTER_DEVLOG_PLAN.md`）**
+- ✔ 定案：開新的日文帳號，顯示名稱 `AL Works`（作者帳號，EOS 小說／插圖／TIVOT 都在此）；每天 **JST 21:00**、週末照發、**12-11 開始**；每篇三圖一影片、只寫日文、不用流行語、每句附中文給 Ray 校；對外不寫「日本語版／日本語化」；PV 日文版由 Ray 自剪，剪好在第 3～4 天發並置頂；體驗版連結等日文 UI 上線才放；璐娜、芙蕾雅可以出現；劇透每天審稿時逐篇定；閒聊只聊創作相關、一週 2～3 篇、第一週不發；第一輪題材＝三篇巴哈文章拆成 13 天「開発記録」回顧（「時間是資源」已拿掉）。
+- ⚠ **欠：第 1 篇草稿還沒寫**（12-11 21:00 要發），日文句型庫 `_marketing/phrases_ja.md` 也還沒寫。
+- ⚠ 等 Ray：帳號註冊與 @ 名稱（候選 `@ALWorks_jp`／`@alworks_dev`）、4 支實機影片原檔（遭遇戰／陸戰／BOSS×2，YouTube 上那幾支）、AI 揭露方式、自己發還是代貼、能否每週錄手機實機、日文 PV。
+- 每天流程：台灣 12:00 前交草稿到 `_marketing/devlog/日期/` → Ray 19:00 前審 → 21:00 發。
+
 ### 上架前必做（跨部）
 - 賽西莉失誤語音 `vo_cecilie_miss1～5` 是 ElevenLabs **免費帳號**草稿（無商用授權），上架前用付費帳號重生並重量 `tuning.fileGain`。原檔 `resources/_originals/audio/vo/cecilie_miss_ayaka_draft_all.mp3`。
 - 挑戰素材第三批回收：等 Ray 點頭（清單 `challenge_removed_list_v3133.md` 在 Mac 的筆記夾）。
