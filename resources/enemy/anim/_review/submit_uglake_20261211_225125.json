@@ -1,0 +1,59 @@
+{
+ "time": "2026/12/11 22:51:25",
+ "notes": {
+  "rep1": {
+   "name": "鱗刃風蜥",
+   "file": "uglake_rep1_scalewing_3view.png",
+   "text": "生成側面飛行圖 然後給WAN跑IDLE\n並給渾元生成3D飛行船戰模型 ",
+   "time": "13:19:09"
+  },
+  "rep2": {
+   "name": "根角雙首蛇翼",
+   "file": "uglake_rep2_twinhead_3view.png",
+   "text": "生成側面飛行圖 然後給WAN跑IDLE\n並給渾元生成3D飛行船戰模型 ",
+   "time": "13:19:13"
+  },
+  "rep3": {
+   "name": "棘殼滑空蠍蜥",
+   "file": "uglake_rep3_shieldscorp_3view.png",
+   "text": "生成側面飛行圖 然後給WAN跑IDLE\n並給渾元生成3D飛行船戰模型 ",
+   "time": "13:19:15"
+  },
+  "rep4": {
+   "name": "攀壁根鱗獸",
+   "file": "uglake_rep4_wallroot_3view.png",
+   "text": "生成貼壁爬行給WAN跑IDLE\n並給渾元生成3D船戰模型 ",
+   "time": "13:19:52"
+  },
+  "spider": {
+   "name": "骨蕨懸刺者",
+   "file": "uglake_spider_3view.png",
+   "text": "生成貼壁爬行給WAN跑IDLE 注意節肢動物的動感\n並給渾元生成3D船戰模型 ",
+   "time": "13:20:15"
+  },
+  "fly1": {
+   "name": "縫翅刃蟲",
+   "file": "uglake_fly1_sewnwing_3view.png",
+   "text": "生成側面飛行圖 然後給WAN跑IDLE  注意節肢動物的振翅感\n並給渾元生成3D飛行船戰模型 ",
+   "time": "13:21:02"
+  },
+  "fly2": {
+   "name": "囊冠飛魘",
+   "file": "uglake_fly2_saccrown_3view.png",
+   "text": "生成側面飛行圖 然後給WAN跑IDLE  注意節肢動物的振翅感\n並給渾元生成3D飛行船戰模型 ",
+   "time": "13:21:03"
+  },
+  "fly3": {
+   "name": "鐮臂掠飛者",
+   "file": "uglake_fly3_sicklearm_3view.png",
+   "text": "生成側面飛行圖 然後給WAN跑IDLE  注意節肢動物的振翅感\n並給渾元生成3D飛行船戰模型 ",
+   "time": "13:21:05"
+  },
+  "fly4": {
+   "name": "群飛蟲（單隻）",
+   "file": "uglake_fly4_swarmling_3view.png",
+   "text": "生成側面飛行圖 然後給WAN跑IDLE  注意節肢動物的振翅感\n並給渾元生成3D飛行船戰模型 ",
+   "time": "13:21:07"
+  }
+ }
+}
