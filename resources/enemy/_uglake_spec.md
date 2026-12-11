@@ -25,7 +25,7 @@
 | twinhead | 根角雙首蛇翼 | ×0.72 | |
 | shieldscorp | 棘殼滑空蠍蜥 | ×0.65 | 生成時第 22–24 格碰右緣 |
 | wallroot | 攀壁根鱗獸 | ×0.93 | 以背上骨翼飛行 |
-| sewnwing | 縫翅刃蟲 | ×0.79 | |
+| sewnwing | 縫翅刃蟲 | ×0.79 | A＝`anim/mon_uglake_sewnwing_side_atk_v1/`（12-11 Kling 尾針螫→往下滑出，打到第 21 格，見 TO_CODE_attack.md） |
 | saccrown | 囊冠飛魘 | ×0.92 | |
 | sicklearm | 鐮臂掠飛者 | ×0.66 | A＝`anim/mon_uglake_sicklearm_side_atk_v1/`（12-11 Kling 雙鐮劈下→飛遠，打到第 16 格，見 TO_CODE_attack.md） |
 | swarmling | 群飛蟲（單隻） | ×0.93 | Ray：複數敵出一隻就好 |
