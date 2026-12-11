@@ -110,7 +110,7 @@ Object.assign(DEF, {
   uglake_swarmling:  UG('swarmling',  { cut:[0.45,0.65,0.85], amp:[0.22,0.20,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:-0.20, amp:0.04, waves:0.8 }, UGBUG({ y:-0.08, x:0.55, z:-0.25 })),
   uglake_saccrown:   UG('saccrown',   { cut:[0.40,0.60,0.80], amp:[0.20,0.18,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:0.10, amp:0.04, waves:0.8 }, UGBUG({ y:-0.12, x:0.62, z:-1.5 })),
   uglake_shieldscorp:UG('shieldscorp',{ cut:[0.25,0.50,0.75], amp:[0.06,0.07,0.08], rest:[0.01,0.02,0.02], lag:0.10, down:0.50 }, { from:-0.20, amp:0.10, waves:1.0 }),
-  uglake_spider:     UG('spider',     UGNOFLAP, { from:-0.30, amp:0.03, waves:0.6 }, { bodyHz:0.004, legs:{ spider:true, x:0.30, amp:0.38, waves:4.0, hz:0.012, raiseTh:-0.20, raise:1.1 } }),   // 蜘蛛步態：x＝身體半寬（散點圖量的），amp＝每隻腳前後掃的角度（rad，約 ±22°），waves＝方位角的相位倍數（4 ⇒ 相鄰腳差半拍），hz＝一步約 0.5 秒；raiseTh／raise＝方位角低於 −11° 的那一對（最後一對，遊戲視角畫面上最下面；量過分布：這對腳佔 −65°～−25°，−20°～0° 是空隙，門檻切在空隙裡才整隻腳都停）不走、繞髖抬起約 63° 警戒
+  uglake_spider:     UG('spider',     UGNOFLAP, { from:-0.30, amp:0.03, waves:0.6 }, { bodyHz:0.004, legs:{ spider:true, x:0.30, amp:0.38, waves:4.0, hz:0.012, raiseZ:0.44, raise:2.3 } }),   // 蜘蛛步態：x＝身體半寬（散點圖量的），amp＝每隻腳前後掃的角度（rad，約 ±22°），waves＝方位角的相位倍數（4 ⇒ 相鄰腳差半拍），hz＝一步約 0.5 秒；raiseZ／raise＝最前面那一對（z > 0.44、髖以下；畫面上最下面）：不走不顫、繞髖橫軸剛性往前上方翻 raise 弧度（約 130°，Ray 圈圖 12-11）
 });
 const MAXPX=1024;                       // 畫布上限（裝置像素）：一次配好，每禎只換 viewport
 let cv=null, g=null, prog=null, U={}, initErr='';
@@ -138,16 +138,25 @@ out vec3 vC; out vec3 vN; out vec3 vP; out vec3 vN0; out float vA;   // vA＜0.5
 vec2 rot(vec2 q, float a){ float s=sin(a), co=cos(a); return vec2(co*q.x-s*q.y, s*q.x+co*q.y); }
 void main(){
   vec3 P=p+n*uOut, N=n;
+  /* 蜘蛛的警戒腳（12-11 Ray 圈圖：「這兩條腳一直左右扭 不要動 舉高 保持爪度」）：**最前面那一對**——牠迎面飛來、
+     那對腳朝鏡頭垂下，所以在畫面最下面（照遊戲視角逐對藏起來比對確認的；-3439/-3440 誤抓成最後一對）。
+     用位置抓：髖以下（y < −0.08）、前段（z > uLeg.y）、方位角 > 48°（第三對腳在 40° 以內，同一個框裡要靠它分開）、|x| > 0.17。
+     整隻不吃任何波動、不走，繞髖的橫軸（y −0.08、z uLeg.y+0.16）剛性往前上方翻 uLeg.z 弧度（爪子的彎度不變）。 */
+  float rm=0.0;
+  if(uLeg.w>1.5 && uLeg.z!=0.0){
+    float rth=atan(p.z,abs(p.x));
+    rm=(1.0-smoothstep(-0.12,-0.04,p.y))*smoothstep(uLeg.y-0.03,uLeg.y+0.03,p.z)*smoothstep(0.80,0.88,rth)*smoothstep(0.14,0.20,abs(p.x));
+  }
   /* 尾波：起點以後的頂點上下擺，越往尾端擺越大、相位越落後 */
   if(uTail.y>0.0){
     float L=max(uTail.x-uZr.x,1e-3), u=clamp((uTail.x-p.z)/L,0.0,1.0);
     float w=u*u;
-    P.y+=sin(uTail.w-u*uTail.z*6.2832)*uTail.y*uHs*w;
+    P.y+=sin(uTail.w-u*uTail.z*6.2832)*uTail.y*uHs*w*(1.0-rm);
   }
   /* 全身上下波：頭→尾的行進波，越往尾端越大（頭留三成，不然整隻在原地抖） */
   if(uWave.x>0.0){
     float u=clamp((uZr.y-p.z)/max(uZr.y-uZr.x,1e-3),0.0,1.0);
-    P.y+=sin(uWave.z-u*uWave.y*6.2832)*uWave.x*uHs*(0.3+0.7*u);
+    P.y+=sin(uWave.z-u*uWave.y*6.2832)*uWave.x*uHs*(0.3+0.7*u)*(1.0-rm);
   }
   /* 觸手蠕動（水母那一類）：起點以下的頂點水平扭，越往末端越大；繞中軸的角度錯開相位，每條各扭各的 */
   if(uTent.y>0.0 && p.y<uTent.x){
@@ -167,16 +176,13 @@ void main(){
     float th=atan(p.z,ax);
     float ph=uLegM.z+(sd<0.0?3.1416:0.0)+th*uLegM.y;
     vec2 hip=vec2(sd*uLeg.x,0.0);                      // 髖：身體側緣、身體中段
-    float rw=lw*smoothstep(abs(uLeg.y)-0.08,abs(uLeg.y)+0.08,uLeg.y<0.0?-th:th);   // 舉起警戒的那一對（uLeg.y>0：方位角 > uLeg.y；<0：方位角 < uLeg.y；12-11 Ray：「最下面那兩隻腳不要動 舉起來警戒」）
-    float sw=sin(ph)*uLegM.x*lw*(1.0-rw);              // 掃角（rad）；舉著的那對不走
+    float sw=sin(ph)*uLegM.x*lw*(1.0-rm);              // 掃角（rad）；舉著的那對（rm，見最上面）不走
     vec2 q=vec2(P.x,P.z)-hip; float cs=cos(sw*sd), sn=sin(sw*sd);
     q=vec2(cs*q.x-sn*q.y, sn*q.x+cs*q.y)+hip; P.x=q.x; P.z=q.y;
-    P.y+=max(0.0,cos(ph))*uLegM.x*0.45*uHs*u*lw*(1.0-rw);   // 往前掃回的那半拍抬腳
-    if(rw>0.0){                                         // 繞髖往上抬（徑向×高度平面旋轉），尖端微微顫
-      vec2 d=vec2(P.x,P.z)-hip; float r=length(d); vec2 dn=d/max(r,1e-4);
-      float a=(uLeg.z+sin(uLegM.z*2.3+sd)*0.06)*rw, ca=cos(a), sa=sin(a);
-      float r2=ca*r-sa*P.y, y2=sa*r+ca*P.y;
-      P.x=hip.x+dn.x*r2; P.z=hip.y+dn.y*r2; P.y=y2;
+    P.y+=max(0.0,cos(ph))*uLegM.x*0.45*uHs*u*lw*(1.0-rm);   // 往前掃回的那半拍抬腳
+    if(rm>0.0){                                         // 繞髖的橫軸剛性往前上方翻；不顫
+      float a=uLeg.z*rm, ca=cos(a), sa=sin(a); vec2 pv=vec2(uLeg.y+0.16,-0.08); vec2 q2=vec2(P.z,P.y)-pv;
+      q2=vec2(ca*q2.x-sa*q2.y, sa*q2.x+ca*q2.y)+pv; P.z=q2.x; P.y=q2.y;
     }
   } else if(uLeg.w>0.5){
     lw=(1.0-smoothstep(uLeg.x-0.03,uLeg.x+0.03,p.y))*(1.0-smoothstep(uLeg.y-0.03,uLeg.y+0.03,abs(p.x)))*smoothstep(uLeg.z-0.03,uLeg.z+0.03,p.z);
@@ -395,7 +401,7 @@ function draw(o){
   else g.uniform4f(U.uTail,0,0,0,0);
   g.uniform3f(U.uWave, tuneOf('wave',kind), tuneOf('waveN',kind), tb*6.2832);
   { const L=D.legs; if(L){ const tl=((o.now*tuneOf('anim',kind)*L.hz)/(2*Math.PI))%1;
-      if(L.spider) g.uniform4f(U.uLeg,L.x,L.raiseTh!=null?L.raiseTh:9,L.raise||0,2); else g.uniform4f(U.uLeg,L.y,L.x,L.z,1); g.uniform3f(U.uLegM,L.amp,L.waves,tl*6.2832); }
+      if(L.spider) g.uniform4f(U.uLeg,L.x,L.raiseZ!=null?L.raiseZ:-9,L.raise||0,2); else g.uniform4f(U.uLeg,L.y,L.x,L.z,1); g.uniform3f(U.uLegM,L.amp,L.waves,tl*6.2832); }
     else { g.uniform4f(U.uLeg,0,0,0,0); g.uniform3f(U.uLegM,0,0,0); } }
   { const y0=R.bbMin[1], y1=R.bbMax[1]; g.uniform1f(U.uYmin,y0);
     g.uniform4f(U.uTent, y0+(y1-y0)*tuneOf('tentY',kind), tuneOf('tent',kind), tuneOf('tentN',kind), tb*6.2832); }
