@@ -452,9 +452,11 @@ const HOLD=/[?&]drg3dhold/.test(location.search);
 const FIGHT=/[?&]drg3dfight/.test(location.search);   // 遭遇測試：照常追擊，到開戰距離只閃字不進戰鬥，馬上再刷下一隻（調開戰距離用）
 const HOLDARG=((location.search.match(/[?&]drg3dkind=(\w+)/)||[])[1])||'bldragon';
 /* drg3dkind=all：全部空中怪輪流看 —— 畫面上方的「◀ 名字 ▶」或 [ ]／PgUp PgDn 鍵換上／下一隻（index.html 的掛鉤看到種類變了就收掉重生） */
-const HOLDLIST=HOLDARG==='all' ? Object.keys(DEF) : [HOLDARG];   // 南天的霸王也在（借無面巨首的模型，戰鬥卡 li_south）
+const HOLDLIST=HOLDARG==='all' ? Object.keys(DEF) : HOLDARG==='uglake' ? Object.keys(DEF).filter(k=>k.startsWith('uglake_')) : [HOLDARG];   // uglake＝只看地下湖（洞穴）那 9 隻（12-11 Ray：「開洞穴那幾隻給我先調」）   // 南天的霸王也在（借無面巨首的模型，戰鬥卡 li_south）
 let holdIx=0;
-window.DRG3D={ mode:MODE, hold:HOLD, fight:FIGHT, noFight:(()=>{ try{ return localStorage.getItem('drg3dNoFight')!=='0'; }catch(e){ return true; } })(), fightTimer:1500, engaged, fightTick, get holdKind(){ return HOLDLIST[holdIx]; }, cad:CAD, bench, off, dbg:DBG, def:DEF, models:M, stat, draw,
+/* 原地動作（12-11 Ray：「多一個原地動作的 chkbox 可以勾」）：遭遇測試面板勾了＝走觀察模式那一條（停在前方原地振翅、不追不開戰），記在這個瀏覽器 */
+const INPLACE=FIGHT && (()=>{ try{ return localStorage.getItem('drg3dInPlace')==='1'; }catch(e){ return false; } })();
+window.DRG3D={ mode:MODE, hold:HOLD||INPLACE, fight:FIGHT, noFight:(()=>{ try{ return localStorage.getItem('drg3dNoFight')!=='0'; }catch(e){ return true; } })(), fightTimer:1500, engaged, fightTick, get holdKind(){ return HOLDLIST[holdIx]; }, cad:CAD, bench, off, dbg:DBG, def:DEF, models:M, stat, draw,
   has:k=>!!DEF[k],
   lookOf:(k,ent)=>varOf(k,undefined,ent),   // 這一隻畫的是哪一款（''＝本船）：交棒進戰鬥時帶過去換立繪（ver -2950，空戰副理；index.html 的 battleLook）
   ready:k=>{ k=k||'bldragon'; if(!off.on || !DEF[k]) return false; if(varAll(k)){ load(k); return varList(k).every((_,i)=>M[mkey(k,i)] && M[mkey(k,i)].state===2); }
@@ -491,7 +493,10 @@ function holdUi(){
       b.addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); window.DRG3D.next(d); }); return b; };
     const lab=document.createElement('span'); lab.id='drg3dLab'; lab.style.cssText='min-width:150px;text-align:center';
     bar.append(mk('◀',-1),lab,mk('▶',1)); document.body.appendChild(bar);
-    addEventListener('keydown',e=>{ if(e.key===']'||e.key==='PageDown'){ e.preventDefault(); window.DRG3D.next(1); } else if(e.key==='['||e.key==='PageUp'){ e.preventDefault(); window.DRG3D.next(-1); } });   // 12-11 Ray：PgDn 下一隻（PgUp 上一隻）
+    /* 12-11 Ray：PgDn 下一隻（PgUp 上一隻）。掛在捕獲階段、也認 e.code：焦點落在面板的鈕／滑桿上時照樣切（不讓它被拿去捲動或調滑桿） */
+    addEventListener('keydown',e=>{ const k=e.key, c=e.code;
+      if(k===']'||k==='PageDown'||c==='PageDown'){ e.preventDefault(); e.stopPropagation(); window.DRG3D.next(1); }
+      else if(k==='['||k==='PageUp'||c==='PageUp'){ e.preventDefault(); e.stopPropagation(); window.DRG3D.next(-1); } }, true);
   }
   const k=HOLDLIST[holdIx]; let K=null; try{ K=ENEMY_KINDS[k]; }catch(e){}
   document.getElementById('drg3dLab').textContent=(holdIx+1)+'/'+HOLDLIST.length+'　'+((K&&K.name)||k);
@@ -519,7 +524,7 @@ function fightUi(){
     box=document.createElement('div'); box.id='drg3dFight';
     box.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 130px);left:6px;z-index:99999;'+
       'font:600 12px sans-serif;color:#fff;background:rgba(0,0,0,.5);border-radius:12px;padding:5px 9px;user-select:none;width:250px;max-height:calc(100vh - 150px);overflow:auto';
-    let h='<div id="drg3dHead" style="display:flex;justify-content:space-between"><span>現在距離 <span id="drg3dDist"></span></span><span><label style="font-weight:400"><input id="drg3dNoF" type="checkbox">免戰</label> <button id="drg3dStd" style="font:inherit;color:#fff;background:#555;border:0;border-radius:8px;padding:2px 8px">標準化</button> <button id="drg3dRe" style="font:inherit;color:#fff;background:#555;border:0;border-radius:8px;padding:2px 8px">重刷</button> <button id="drg3dSave" style="font:inherit;color:#fff;background:#2e7d32;border:0;border-radius:8px;padding:2px 10px">已儲存 ✓</button> <span id="drg3dFold" style="padding:0 4px">收合 ▲</span></span></div><div id="drg3dBody">';
+    let h='<div id="drg3dHead" style="display:flex;justify-content:space-between"><span>現在距離 <span id="drg3dDist"></span></span><span><label style="font-weight:400"><input id="drg3dNoF" type="checkbox">免戰</label> <label style="font-weight:400"><input id="drg3dInP" type="checkbox">原地</label> <button id="drg3dStd" style="font:inherit;color:#fff;background:#555;border:0;border-radius:8px;padding:2px 8px">標準化</button> <button id="drg3dRe" style="font:inherit;color:#fff;background:#555;border:0;border-radius:8px;padding:2px 8px">重刷</button> <button id="drg3dSave" style="font:inherit;color:#fff;background:#2e7d32;border:0;border-radius:8px;padding:2px 10px">已儲存 ✓</button> <span id="drg3dFold" style="padding:0 4px">收合 ▲</span></span></div><div id="drg3dBody">';
     const row=f=>{ const [,t,mn,mx,st]=SLIDERS.find(x=>x[0]===f); return '<div style="display:flex;align-items:center;gap:6px"><span style="width:84px">'+t+'</span>'+
       '<input data-f="'+f+'" type="range" min="'+mn+'" max="'+mx+'" step="'+st+'" style="flex:1"><b data-v="'+f+'" style="width:44px;text-align:right"></b></div>'; };
     const apRow='<div style="display:flex;align-items:center;gap:6px"><span style="width:84px">出場方式</span><select id="drg3dAp" style="flex:1;font:inherit">'+
@@ -534,6 +539,8 @@ function fightUi(){
     box.querySelector('#drg3dSave').addEventListener('click',tuneWrite);
     const nf=box.querySelector('#drg3dNoF'); nf.checked=window.DRG3D.noFight;
     nf.addEventListener('change',()=>{ window.DRG3D.noFight=nf.checked; try{ localStorage.setItem('drg3dNoFight', nf.checked?'1':'0'); }catch(e){} });
+    const ip=box.querySelector('#drg3dInP'); ip.checked=window.DRG3D.hold;
+    ip.addEventListener('change',()=>{ window.DRG3D.hold=ip.checked; window.DRG3D.respawn=true; try{ localStorage.setItem('drg3dInPlace', ip.checked?'1':'0'); }catch(e){} });   // 切換時收掉現在那隻，照新模式重生
     /* 標準化：把目前這一隻的設定（大小與觸手以外）照抄給全部空戰怪 —— 大小與觸手是那一隻的長相，不抄 */
     box.querySelector('#drg3dStd').addEventListener('click',()=>{
       const src=HOLDLIST[holdIx], skip=new Set(['size','tent','tentY','tentN']);
