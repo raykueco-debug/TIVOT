@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>地下古城 空戰長捲軸 試捲</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#111;color:#ddd;font:14px sans-serif}
+#bar{padding:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#222}
+#bar button{background:#333;color:#ddd;border:1px solid #555;padding:4px 8px;cursor:pointer}
+#bar button.on{background:#a63;color:#fff}
+#view{position:relative;height:calc(100vh - 110px);overflow:hidden;background:#000;cursor:grab}
+#view canvas{display:block}
+#info{padding:6px 8px;color:#aaa}
+</style></head><body>
+<div id="bar"><span>圖：</span><span id="list"></span>
+<label>速度 <input id="spd" type="range" min="0" max="800" value="120"> <span id="spdv"></span> px/s</label>
+<button id="pause">暫停</button><label><input id="seam" type="checkbox"> 標接縫</label></div>
+<div id="info"></div>
+<div id="view"><canvas id="cv"></canvas></div>
+<script>
+// 長條試捲：左右無縫循環捲動（完成品＝收環過的 uc_room_N.webp；工作中的 sN.png 沒收環，接頭處會看到斷）
+const FIN='/resources/background/undercity_skybattle/', WK='/resources/background/_undercity_skybattle/';
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d'), view=document.getElementById('view');
+let img=null, x=0, paused=false, last=performance.now(), drag=null, cur='';
+async function hrefs(dir){ try{ const t=await (await fetch(dir)).text(); return [...t.matchAll(/href="([^"]+)"/g)].map(m=>m[1]); }catch(e){ return []; } }
+async function build(){
+  const items=[];
+  for(const h of await hrefs(FIN)) if(/^uc_room_\d+\.webp$/.test(h)) items.push({name:h.replace('.webp',''), src:FIN+h});
+  for(let n=3;n<=17;n++){ const hs=await hrefs(WK+'strip'+n+'/'); const s=hs.filter(h=>/^s\d\.png$/.test(h)).sort().pop(); const st=hs.includes('strip.png');
+    if(st) items.push({name:'工作 '+n+'（收環）', src:WK+'strip'+n+'/strip.png'}); else if(s) items.push({name:'工作 '+n+'（'+s+'）', src:WK+'strip'+n+'/'+s}); }
+  items.sort((a,b)=>(+(a.name.match(/\d+/)||[0])[0])-(+(b.name.match(/\d+/)||[0])[0]));
+  const L=document.getElementById('list'); L.innerHTML='';
+  for(const it of items){ const b=document.createElement('button'); b.textContent=it.name; b.onclick=()=>load(it,b); L.appendChild(b); }
+  const first=[...L.children].find(b=>b.textContent==='uc_room_2')||L.children[0]; if(first) first.click();
+}
+function load(it,b){ document.querySelectorAll('#list button').forEach(e=>e.classList.remove('on')); b.classList.add('on');
+  const im=new Image(); im.onload=()=>{ img=im; x=0; cur=it.src; document.getElementById('info').textContent=it.src+'　'+im.width+'×'+im.height+(im.width>1536?'':'　（單張，沒延伸）'); }; im.src=it.src+'?t='+Date.now(); }
+function fit(){ cv.width=view.clientWidth; cv.height=view.clientHeight; }
+addEventListener('resize',fit); fit();
+const spd=document.getElementById('spd'), spdv=document.getElementById('spdv');
+document.getElementById('pause').onclick=e=>{ paused=!paused; e.target.textContent=paused?'播放':'暫停'; };
+view.onpointerdown=e=>{ drag={x:e.clientX,x0:x}; view.setPointerCapture(e.pointerId); };
+view.onpointermove=e=>{ if(drag){ const s=img?cv.height/img.height:1; x=drag.x0-(e.clientX-drag.x)/s; } };
+view.onpointerup=()=>drag=null;
+function frame(t){ const dt=(t-last)/1000; last=t; spdv.textContent=spd.value;
+  ctx.fillStyle='#000'; ctx.fillRect(0,0,cv.width,cv.height);
+  if(img){ const s=cv.height/img.height, W=img.width; if(!paused&&!drag) x+=spd.value*dt/s; x=((x%W)+W)%W;
+    let dx=-x*s; while(dx<cv.width){ ctx.drawImage(img,dx,0,W*s,cv.height);
+      if(document.getElementById('seam').checked){ ctx.strokeStyle='#f0f'; ctx.beginPath(); ctx.moveTo(dx,0); ctx.lineTo(dx,cv.height); ctx.stroke(); }
+      dx+=W*s; } }
+  requestAnimationFrame(frame); }
+requestAnimationFrame(frame); build();
+</script></body></html>

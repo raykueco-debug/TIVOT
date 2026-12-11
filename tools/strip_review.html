@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>地下古城 長捲軸 一頁總覽（靜態＋試捲）</title>
+<style>
+body{margin:0;background:#111;color:#ddd;font:14px sans-serif}
+header{position:sticky;top:0;z-index:5;background:#1c1c1c;padding:6px 12px;display:flex;gap:16px;align-items:center}
+section{padding:10px 12px 24px;border-bottom:1px solid #333}
+h2{margin:4px 0 8px;font-size:16px;color:#fc6}
+h2 small{color:#999;font-weight:normal}
+.lab{color:#999;margin:6px 0 3px}
+.half{width:100%;display:block;margin-bottom:4px}
+.half div{width:100%;background-repeat:no-repeat;background-size:200% 100%}
+.scroll{width:100%;height:42vh;background-repeat:repeat-x;background-size:auto 100%}
+</style></head><body>
+<header>
+  <b>地下古城 長捲軸</b>
+  <label>速度 <input id=sp type=range min=20 max=600 value=120> <span id=spv>120</span> px/s</label>
+  <button id=pause>暫停</button>
+</header>
+<div id=list></div>
+<script>
+const ROOMS=[3,4,5];
+const WK='../resources/background/_undercity_skybattle/';
+const V=Date.now();
+const L=document.getElementById('list'); const items=[];
+for(const n of ROOMS){
+  const src=WK+'strip'+n+'/strip.png?v='+V;
+  const s=document.createElement('section');
+  s.innerHTML=`<h2>${n} 號 <small class=sz>讀取中…</small></h2>
+    <div class=lab>靜態全景（整條切成上下兩半：上＝前半、下＝後半）</div>
+    <div class=half><div class=a></div></div><div class=half><div class=b></div></div>
+    <div class=lab>試捲（左右無縫循環）</div><div class=scroll></div>`;
+  L.appendChild(s);
+  const img=new Image(); img.onload=()=>{
+    const w=img.naturalWidth,h=img.naturalHeight; s.querySelector('.sz').textContent=`${w}×${h}　strip${n}/strip.png`;
+    for(const [c,pos] of [['.a','0% 0'],['.b','100% 0']]){ const d=s.querySelector(c);
+      d.style.backgroundImage=`url("${src}")`; d.style.backgroundPosition=pos; d.style.aspectRatio=`${w/2}/${h}`; }
+    const sc=s.querySelector('.scroll'); sc.style.backgroundImage=`url("${src}")`;
+    items.push({sc,w,h,x:0});
+  }; img.src=src;
+}
+let speed=120,paused=false,last=performance.now();
+sp.oninput=()=>{speed=+sp.value;spv.textContent=speed};
+pause.onclick=()=>{paused=!paused;pause.textContent=paused?'播放':'暫停'};
+function tick(t){const dt=(t-last)/1000;last=t;
+  for(const it of items){const H=it.sc.clientHeight, W=it.w*H/it.h; if(!paused) it.x=(it.x+speed*dt)%W; it.sc.style.backgroundPosition=`${-it.x}px 0`;}
+  requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
+</script></body></html>

@@ -10,22 +10,40 @@ L = np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(np.float32)
 G = np.asarray(Image.open(sys.argv[2]).convert('RGB').resize((1536, 1024), Image.LANCZOS)).astype(np.float32)
 ov = int(sys.argv[3]); H = L.shape[0]
 Lt = L[:, -ov:]
-# 位移搜尋（±12 像素）：GPT 重畫的那一段可能整體偏一點
+
+def tone_match(G, ref, ov, m=48, win=129):
+    """12-12：GPT 每一段整體色調會飄（5 號實測接縫亮度跳 8~11）。用重疊區把新段對齊到 ref：
+    逐列平均（上下平滑）＋整體對比，套到新段整張。只調色、不動形狀。"""
+    g = G[:, m:ov - m]; r = ref[:, m:ov - m]
+    k = np.ones(win) / win
+    def rowmean(a):
+        mu = a.mean(1)                      # (H,3)
+        P = np.pad(mu, ((win // 2, win // 2), (0, 0)), mode='edge')
+        return np.stack([np.convolve(P[:, c], k, 'valid') for c in range(3)], 1)
+    mg, mr = rowmean(g), rowmean(r)
+    gain = np.ones(3)   # 只對齊亮度：對比係數會一段一段疊乘（5 號實測一路掉到 0.8），不動
+    return (G - mg[:, None, :]) * gain + mr[:, None, :], gain, float(np.abs(mr - mg).mean())
+def shift(a, dx, dy):   # 平移、出界側邊緣延伸（⚠ 不用 roll：會把底部水面捲到頂端，留下一條藍綠邊）
+    h, w = a.shape[:2]; P = np.pad(a, ((abs(dy), abs(dy)), (abs(dx), abs(dx)), (0, 0)), mode='edge')
+    return P[abs(dy) - dy:abs(dy) - dy + h, abs(dx) - dx:abs(dx) - dx + w]
+# 位移搜尋（±40 像素；12-12 實測 GPT 偏到 26 以上）：GPT 重畫的那一段可能整體偏一點
 best = None
-for dy in range(-12, 13, 2):
-    for dx in range(-12, 13, 2):
-        g = np.roll(np.roll(G, dy, 0), dx, 1)[:, :ov]
-        e = np.abs(g[40:-40, 40:-40] - Lt[40:-40, 40:-40]).mean()
+for dy in range(-40, 41, 2):
+    for dx in range(-40, 41, 2):
+        g = shift(G, dx, dy)[:, :ov]
+        e = np.abs(g[48:-48, 48:-48] - Lt[48:-48, 48:-48]).mean()
         if best is None or e < best[0]: best = (e, dx, dy)
 e, dx, dy = best
 for dy2 in range(dy - 2, dy + 3):
     for dx2 in range(dx - 2, dx + 3):
-        g = np.roll(np.roll(G, dy2, 0), dx2, 1)[:, :ov]
-        e2 = np.abs(g[40:-40, 40:-40] - Lt[40:-40, 40:-40]).mean()
+        g = shift(G, dx2, dy2)[:, :ov]
+        e2 = np.abs(g[48:-48, 48:-48] - Lt[48:-48, 48:-48]).mean()
         if e2 < best[0]: best = (e2, dx2, dy2)
 e, dx, dy = best
-G = np.roll(np.roll(G, dy, 0), dx, 1)
+G = shift(G, dx, dy)
 print(f'對齊 dx={dx} dy={dy} 重疊區平均差={e:.1f}')
+G, gain, d0 = tone_match(G, Lt, ov)
+print(f'色調對齊 平均差 {d0:.1f} → 調整後重疊區差 {np.abs(G[:, 48:ov-48]-Lt[:, 48:ov-48]).mean():.1f}  對比 {np.round(gain,3).tolist()}')
 # 最小誤差垂直切割：只在重疊區中段 [ov*0.25, ov*0.75] 找
 E = ((G[:, :ov] - Lt) ** 2).sum(2)
 a, b = int(ov * 0.25), int(ov * 0.75)
