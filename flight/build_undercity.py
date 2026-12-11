@@ -173,6 +173,7 @@ BR_GAP = (0.30, 0.47)                             # 斷口（u）：偏往 14
 BR_Z = 320 + ZOFF                                 # 橋面高 ＝ 斷橋深谷的地面
 FOREST_Z = 470                                    # 谷底（樹海的地面）
 strata_k = np.zeros((N, N), np.float32)
+BOULDERS = []   # 落石（-3431）：[x, y, 半徑, 高]（世界座標）
 rng_main = rng
 for k, R in ROOMS.items():
     rng = rng2 if k in NEW else rng_main                # 新腔室走自己那條亂數（見 NEW）
@@ -205,7 +206,9 @@ for k, R in ROOMS.items():
     if R.get('strata'):
         strata_k = np.maximum(strata_k, rmask * 1.0)
     for px, py in inside(R.get('boulders', 0), 0.8, 9):      # 落石
-        floor = floor + disc(px, py, rng.uniform(4, 8), 0.5) * rng.uniform(120, 260)
+        # -3431（Ray：落石也改成「粗模型＋GPT 貼圖」）：不再捏進高度圖，改成擺放表給飛行頁畫成多面岩塊；亂數照抽（順序不能動）
+        r_ = rng.uniform(4, 8); h_ = rng.uniform(120, 260)
+        BOULDERS.append([round(px * 20), round(py * 20), round(r_ * 20), round(h_)])
     if R.get('arch'):                              # 天然石拱：一道低垂的岩樑橫過頭頂
         band = np.clip(1 - np.abs(u) / 0.13, 0, 1) * rmask
         ceil = ceil * (1 - band) + np.minimum(ceil, ALT + 110) * band
@@ -343,7 +346,19 @@ lvl = np.clip(np.floor((rr_e - 0.22) * 6.0 + hv * 1.6), 0, 5)
 house = (fe > 0.17) & (fe < 0.90) & (ge > 0.15) & (ge < 0.88) & (rr_e > 0.18) & (hv > 0.10)
 E_HOUSE = house & (owner == 'E') & (best > 2)
 e_base = RE['floor'] + ZOFF + 40
-floor = np.where((owner == 'E') & (best > 0), np.where(E_HOUSE, e_base + 60 + lvl * 46, e_base + lvl * 46 * 0.6), floor)
+floor = np.where((owner == 'E') & (best > 0), e_base + lvl * 46 * 0.6, floor)   # -3431：高度圖只留階梯巷道，土屋本身改成擺放表（飛行頁畫成夯土方塊）
+HOUSES = []   # 土屋：[x, y, 長（沿長軸）, 寬, 屋頂高（絕對）, 轉向度]（世界座標）
+_hy, _hx = np.nonzero(E_HOUSE)
+_hk = {}
+for y_, x_ in zip(_hy, _hx): _hk.setdefault((int(gi[y_, x_]), int(gj[y_, x_])), []).append((y_, x_))
+for key_ in sorted(_hk):
+    P_ = np.array(_hk[key_]); L_ = le[P_[:, 0], P_[:, 1]]; W_ = we[P_[:, 0], P_[:, 1]]
+    if len(P_) < 12: continue
+    lc, wc = (L_.min() + L_.max() + 1 / 11) / 2 * 11, (W_.min() + W_.max() + 1 / 11) / 2 * 11
+    px_, py_ = RE['x'] + lc * ce - wc * se, RE['y'] + lc * se + wc * ce
+    lv_ = float(np.median(lvl[P_[:, 0], P_[:, 1]]))
+    HOUSES.append([round(px_ * 20), round(py_ * 20), round((L_.max() - L_.min() + 1 / 11) * 11 * 20), round((W_.max() - W_.min() + 1 / 11) * 11 * 20),
+                   round(e_base + 60 + lv_ * 46), RE['rot']])
 # 14 落石坡（M）→ 15 無底風穴（N）：下坡。M 往 N 那一側壓低、迴廊一路往下、N 的外圈接住
 RM, RN_ = ROOMS['M'], ROOMS['N']
 dvx, dvy = RN_['x'] - RM['x'], RN_['y'] - RM['y']; dvl = math.hypot(dvx, dvy)
@@ -774,7 +789,9 @@ data = {
     'models': MODELS,                                       # 外部 3D 模型（-3410；Quaternius 遺跡包 CC0）
     'falls': [[RK['x'] * 20 + ox, RK['y'] * 20 + oy, fr_, round(float(lev[RK['y'], RK['x']] or floor[RK['y'], RK['x']])), SOLID] for ox, oy, fr_ in ((0, 0, SKYFALL['fall_r']), (150, -70, 120), (-120, 90, 105))],   # 12 的大瀑布：[x, y, 半徑, 落點（水面）, 頂]（飛行頁同大溶谷那一套 3D 水柱＋水花＋瀑布聲）
     'wflow': wflow_grid,
-    'pillars': PILLARS,                                     # 風蝕石柱（-2435）：撞到它跟撞到樹柱一樣，索菈娜會吐槽
+    'pillars': PILLARS,
+    'boulders': BOULDERS,                                   # 落石（-3431）：飛行頁 ucPropGeom 畫成多面岩塊、也是實體障礙物
+    'houses': HOUSES,                                       # 4 的土屋（-3431）：飛行頁畫成夯土方塊                                     # 風蝕石柱（-2435）：撞到它跟撞到樹柱一樣，索菈娜會吐槽
     'forest': FOREST,                                       # 斷橋深谷底下往 10 延伸的樹海：[x, y, 樹冠頂, 黑暗×100]（-2434）
     'swampVines': SWAMP_VINES,
     'swampLeaves': SWAMP_LEAVES,                            # 藤上的葉叢 [x,y,z,半徑]                              # 6 障氣沼澤的立體藤（-3418）
