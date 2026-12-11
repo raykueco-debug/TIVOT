@@ -154,7 +154,8 @@
 ### 空戰 3D 怪（tivot-sky3d）
 **✔ 不欠**：`flight/drg3d.js` 自 11-25（-3017）之後沒動過。21 種空中怪預設 3D（`?drg3d=0` 關回 2D）；戰鬥船款對上飛行 3D 款（-2950）；黑船固定船身（-3017）；調整面板存檔。12-10 地下湖空戰怪 9 隻 3D 模型已交件（09194d69f，`flight/enemy/flm_uglake_*/mon3d*`，工具 `tools/sky3d/match4／dropbits／flatcells.py`；鐮臂兩張 Hunyuan 2.1 試跑預覽 `tools/sky3d/hy21_*_preview.png` 12-11 入庫）。
 **⚠ 欠／等 Ray**：手機 fps 沒量；打贏回飛行換機後沒測（副理可在前景分頁驗，等 Ray 說一聲）；`sky3d_tune.json` 只調了骨鰩、肋鯨、王座、空賊的大小／開戰距離／接近方式／追擊距離，其餘欄位與十幾種怪都是預設；天之裂隙膜邊要不要重跑 Hunyuan（這台有沒有權重未查）。
-**⚠ 欠（副理可做）**：地下湖 9 隻 3D 模型**還沒接進 `drg3d.js` 的 DEF**（grep `uglake` 為 0）——飛行遭遇照舊不會出 3D；接之前要有對應的飛行遭遇／戰鬥卡（蜘蛛側面待機待重做）。
+**✔ 不欠（12-11 -3432，Ray 指派空戰 3D）**：地下湖 9 隻接進 `drg3d.js` DEF（`uglake_<名>`，切點照模型逐欄量；背翅 wallroot／sewnwing／swarmling 鉸鏈切在背上翼根、張合式；棘殼滑空蠍蜥小幅滑翔；骨蕨懸刺者不拍只留身體波），`flight/index.html` 加 `ENEMY_KINDS.uglake_*`（`rarity:'S'` 不進隨機池，2D 退路借側面圖）。驗：`flight/index.html?drg3dhold&drg3dkind=uglake_<名>`（或 `=all` 翻頁）。
+**⚠ 欠／等 Ray**：地下湖 9 隻的戰鬥卡 `flight_uglake_*`、數值、stage、稀有度、出現在哪幾格都沒有 —— 定了才把 rarity 換掉、建卡；大小／開戰距離等 `sky3d_tune.json` 還沒調（骨蕨懸刺者看起來偏大）。
 
 ### 動畫（tivot-anim）
 **12-08 做完、⚠ 等 Ray 在守墓者三態車輪戰（`gk_test_wheel`）實測**：上棺清盤當下就碎＋踉蹌、不扣血（-3346）；上棺換寫實石板五張 `gk_veil_r1~5`（-3347，去背前 PNG 在 `resources/fx/gk_veil/_cand/`）；上棺落地／點棺／打碎不揚塵；聖印失效龍破棺拿掉兩團 smokeBurst（R 落地揚塵照留）；管理人「爆擊」鈕收掉；coffinseal 發光裂紋例外（-3341，效能副理實測 0 例外）。

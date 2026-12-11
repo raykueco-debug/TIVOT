@@ -86,6 +86,28 @@ const DEF={
                  vars:{ n1:{ dir:'enemy/flh_pirate_n1/' }, n2:{ dir:'enemy/flh_pirate_n2/' }, n3:{ dir:'enemy/flh_pirate_n3/' }, n4:{ dir:'enemy/flh_pirate_n4/' }, n5:{ dir:'enemy/flh_pirate_n5/' }, n6:{ dir:'enemy/flh_pirate_n6/' }, n8:{ dir:'enemy/flh_pirate_n8/' }, n9:{ dir:'enemy/flh_pirate_n9/' }, n10:{ dir:'enemy/flh_pirate_n10/' } } },
 };
 DEF.sky_southlord = Object.assign({}, DEF.sky2_maw, { battle:'li_south' });   // 南天的霸王＝無面巨首換名（index.html 的 ENEMY_KINDS 同樣是 Object.assign 抄過去）
+/* ── 地下湖空戰怪 9 隻（12-11，Ray：「交給空戰 3D」；模型 12-10 交件，規格 resources/enemy/_uglake_spec.md）──
+   鍵＝ENEMY_KINDS 的 `uglake_<名>`（index.html 那一段：rarity 'S'，戰鬥卡沒建之前只有遭遇測試叫得出來）。
+   切點照模型逐欄量（|x|/半翼展 每 0.1 一欄的頂點高度中位數，跳上去那一欄＝翼根）：
+   · 側翼（scalewing／twinhead／sicklearm）：照一般翼龍拍。
+   · 背翅（wallroot／sewnwing／swarmling）：翅從背上往兩側斜上張開（外側幾欄全在 y>0.2），鉸鏈切在翼根
+     那一欄，三節一起繞背上的根擺 ＝ 張合式拍動；swarmling 是蟲翅（快、下拍佔一半）。
+   · 囊冠飛魘：翅往後掠（外側 z<-0.5），切點外移。
+   · 棘殼滑空蠍蜥：外側是平的滑翔膜（y≈0）→ 小幅滑翔擺動，尾巴蠍尾擺。
+   · 骨蕨懸刺者（spider）：無翅、貼壁爬 → 不拍，只留很小的身體波（TUNE_KDEF）。 */
+const UG=(k,flap,tail)=>({ dir:'enemy/flm_uglake_'+k+'/', file:'mon3d', spanK:0.85, flap, tail });
+const UGNOFLAP={ cut:[0.3,0.6,0.9], amp:[0,0,0], rest:[0,0,0], lag:0, down:0.5 };
+Object.assign(DEF, {
+  uglake_scalewing:  UG('scalewing',  { cut:[0.22,0.48,0.74], amp:[0.16,0.18,0.20], rest:[0.02,0.04,0.05], lag:0.08, down:0.42 }, { from:-0.20, amp:0.10, waves:1.2 }),
+  uglake_twinhead:   UG('twinhead',   { cut:[0.20,0.48,0.74], amp:[0.18,0.20,0.22], rest:[0.02,0.04,0.05], lag:0.08, down:0.42 }, { from:-0.20, amp:0.10, waves:1.2 }),
+  uglake_sicklearm:  UG('sicklearm',  { cut:[0.35,0.58,0.80], amp:[0.16,0.18,0.20], rest:[0.02,0.04,0.05], lag:0.08, down:0.42 }, { from:-0.20, amp:0.06, waves:1.0 }),
+  uglake_wallroot:   UG('wallroot',   { cut:[0.25,0.50,0.75], amp:[0.14,0.16,0.18], rest:[0.02,0.03,0.04], lag:0.08, down:0.45 }, { from:-0.10, amp:0.10, waves:1.2 }),
+  uglake_sewnwing:   UG('sewnwing',   { cut:[0.30,0.55,0.80], amp:[0.16,0.16,0.16], rest:[0.02,0.03,0.03], lag:0.05, down:0.45 }, { from:-0.20, amp:0.05, waves:0.8 }),
+  uglake_swarmling:  UG('swarmling',  { cut:[0.45,0.65,0.85], amp:[0.22,0.20,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:-0.20, amp:0.04, waves:0.8 }),
+  uglake_saccrown:   UG('saccrown',   { cut:[0.40,0.60,0.80], amp:[0.14,0.16,0.18], rest:[0.02,0.03,0.04], lag:0.08, down:0.45 }, { from:0.10, amp:0.04, waves:0.8 }),
+  uglake_shieldscorp:UG('shieldscorp',{ cut:[0.25,0.50,0.75], amp:[0.06,0.07,0.08], rest:[0.01,0.02,0.02], lag:0.10, down:0.50 }, { from:-0.20, amp:0.10, waves:1.0 }),
+  uglake_spider:     UG('spider',     UGNOFLAP, { from:-0.30, amp:0.03, waves:0.6 }),
+});
 const MAXPX=1024;                       // 畫布上限（裝置像素）：一次配好，每禎只換 viewport
 let cv=null, g=null, prog=null, U={}, initErr='';
 const M={};                              // 鍵 → { state:0 未載/1 載入中/2 好了/-1 壞了, vao, nIdx, idxT, span, hinge, bbMin, bbMax, tex, texOK, zMin, zMax }
@@ -393,7 +415,7 @@ let tuneDirty=false;
 (()=>{ try{ const x=new XMLHttpRequest(); x.open('GET','enemy/sky3d_tune.json?v='+Date.now(),false); x.send();   // 同步：第一幀就要用到
   if(x.status===200){ const t=JSON.parse(x.responseText); for(const k in TUNE) if(t[k] && typeof t[k]==='object') TUNE[k]=t[k]; } }catch(e){} })();
 const TUNE_DEF={ engage:null, size:1, count:1, anim:1, speed:1, approach:'', chase:null, gone:3400, bank:45, bankT:350, wave:0.06, waveN:1.0, tent:0, tentY:0.55, tentN:1.2, line:1, lineMin:40 };   // null＝沿用 ENEMY_CFG.engage
-const TUNE_KDEF={ sky_gasjelly:{ tent:0.12 }, pirate:{ wave:0, bank:12 } };   // 空賊船：不扭、轉彎只微傾   // 這一種怪的預設（沒存過才用）
+const TUNE_KDEF={ sky_gasjelly:{ tent:0.12 }, pirate:{ wave:0, bank:12 }, uglake_spider:{ wave:0.02, bank:15 } };   // 空賊船：不扭、轉彎只微傾   // 這一種怪的預設（沒存過才用）
 const tuneOf=(f,k)=>{ if(f==='count' && varAll(k)) return varList(k).length;   // 十艘並排檢查：不動 Ray 存的數量
   const v=TUNE[f][k]; if(v!=null) return v; if(TUNE_KDEF[k] && TUNE_KDEF[k][f]!=null) return TUNE_KDEF[k][f];
   try{ if(f==='engage') return ENEMY_CFG.engage; if(f==='chase') return Math.round(ENEMY_CFG.spawnDist*ENEMY_CFG.chaseAt); }catch(e){ return f==='engage'?300:1680; }
