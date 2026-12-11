@@ -94,7 +94,7 @@ DEF.sky_southlord = Object.assign({}, DEF.sky2_maw, { battle:'li_south' });   //
      那一欄，三節一起繞背上的根擺 ＝ 張合式拍動；swarmling 是蟲翅（快、下拍佔一半）。
    · 囊冠飛魘：翅往後掠（外側 z<-0.5），切點外移。
    · 棘殼滑空蠍蜥：外側是平的滑翔膜（y≈0）→ 小幅滑翔擺動，尾巴蠍尾擺。
-   · 骨蕨懸刺者（spider）：無翅、貼壁爬 → 不拍，只留很小的身體波（TUNE_KDEF）。 */
+   · 骨蕨懸刺者（spider）：無翅 → 不拍；腳走蜘蛛步態（legs.spider，12-11 Ray），身體只留很小的波（TUNE_KDEF）。 */
 const UG=(k,flap,tail,x)=>Object.assign({ dir:'enemy/flm_uglake_'+k+'/', file:'mon3d', spanK:0.85, flap, tail }, x||{});
 /* 昆蟲類（12-11 Ray：「昆蟲類的振翅頻率要高」「腳跟翅分開動」）：翅走蟲翅頻率（index.html 的 wingHz 0.055），
    legs＝腳的範圍（模型單位：y 低於 y、|x| 小於 x、z 大於 z 的頂點）—— 不吃翅的鉸鏈，自己用 hz 的慢時鐘划；
@@ -110,7 +110,7 @@ Object.assign(DEF, {
   uglake_swarmling:  UG('swarmling',  { cut:[0.45,0.65,0.85], amp:[0.22,0.20,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:-0.20, amp:0.04, waves:0.8 }, UGBUG({ y:-0.08, x:0.55, z:-0.25 })),
   uglake_saccrown:   UG('saccrown',   { cut:[0.40,0.60,0.80], amp:[0.20,0.18,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:0.10, amp:0.04, waves:0.8 }, UGBUG({ y:-0.12, x:0.62, z:-1.5 })),
   uglake_shieldscorp:UG('shieldscorp',{ cut:[0.25,0.50,0.75], amp:[0.06,0.07,0.08], rest:[0.01,0.02,0.02], lag:0.10, down:0.50 }, { from:-0.20, amp:0.10, waves:1.0 }),
-  uglake_spider:     UG('spider',     UGNOFLAP, { from:-0.30, amp:0.03, waves:0.6 }),
+  uglake_spider:     UG('spider',     UGNOFLAP, { from:-0.30, amp:0.03, waves:0.6 }, { bodyHz:0.004, legs:{ spider:true, x:0.30, amp:0.07, waves:1.0, hz:0.009 } }),   // 蜘蛛步態：x＝身體半寬（散點圖量的），waves＝每單位 z 差幾拍（前後腳隔約 0.5 ⇒ 半拍）
 });
 const MAXPX=1024;                       // 畫布上限（裝置像素）：一次配好，每禎只換 viewport
 let cv=null, g=null, prog=null, U={}, initErr='';
@@ -131,7 +131,7 @@ uniform vec2 uZr;                       // 模型 z 範圍（min, max）
 uniform vec4 uTent;                     // 觸手蠕動：起點 y、幅度（×半翼展）、波數、相位
 uniform float uYmin;
 uniform vec3 uWave;                     // 全身上下波（像飛鰩）：幅度（×半翼展）、波數、相位
-uniform vec4 uLeg;                      // 腳的範圍（昆蟲類，DEF.legs）：y 上限、|x| 上限、z 下限、開關（1＝有）
+uniform vec4 uLeg;                      // 腳的範圍（DEF.legs）：開關 w＝1 昆蟲類（y 上限、|x| 上限、z 下限）／w＝2 蜘蛛（x＝身體半寬，|x| 以外全是腳）
 uniform vec3 uLegM;                     // 腳自己的動作：幅度（×半翼展）、波數、相位（腳的時鐘，跟翅分開）
 uniform float uRoll;                    // 側傾（rad，繞機身前後軸；正＝右翼往下，轉右彎）
 out vec3 vC; out vec3 vN; out vec3 vP; out vec3 vN0; out float vA;   // vA＜0.5＝這個頂點不吃貼圖（空賊船的帆：bake.py --sail）
@@ -157,7 +157,15 @@ void main(){
   }
   /* 腳（昆蟲類）：不跟著翅的鉸鏈擺，自己划 —— 範圍外 lw＝0。划法同觸手：越往腳尖擺越大，繞中軸的角度錯開相位（每隻腳各划各的） */
   float lw=0.0;
-  if(uLeg.w>0.5){
+  if(uLeg.w>1.5){
+    /* 蜘蛛步態（12-11 Ray：「骨蕨懸刺者的動作綁蜘蛛」）：身體兩側以外都是腳；左右相反、前後每隔約半個身長差半拍（交替四足步態），
+       前後划＋往前划時抬腳，越往腳尖動得越大 */
+    float ax=abs(p.x); lw=smoothstep(uLeg.x-0.03,uLeg.x+0.03,ax);
+    float u=clamp((ax-uLeg.x)/max(uHs-uLeg.x,1e-3),0.0,1.0)*lw;
+    float ph=uLegM.z+(p.x<0.0?3.1416:0.0)+p.z*uLegM.y*6.2832;
+    P.z+=sin(ph)*uLegM.x*uHs*u;
+    P.y+=max(0.0,cos(ph))*uLegM.x*0.6*uHs*u;
+  } else if(uLeg.w>0.5){
     lw=(1.0-smoothstep(uLeg.x-0.03,uLeg.x+0.03,p.y))*(1.0-smoothstep(uLeg.y-0.03,uLeg.y+0.03,abs(p.x)))*smoothstep(uLeg.z-0.03,uLeg.z+0.03,p.z);
     float u=clamp((uLeg.x-p.y)/max(uLeg.x-uYmin,1e-3),0.0,1.0), th=atan(p.z,p.x), w=u*u*lw;
     P.z+=sin(uLegM.z-u*uLegM.y*6.2832+th*3.0)*uLegM.x*uHs*w;
@@ -374,7 +382,7 @@ function draw(o){
   else g.uniform4f(U.uTail,0,0,0,0);
   g.uniform3f(U.uWave, tuneOf('wave',kind), tuneOf('waveN',kind), tb*6.2832);
   { const L=D.legs; if(L){ const tl=((o.now*tuneOf('anim',kind)*L.hz)/(2*Math.PI))%1;
-      g.uniform4f(U.uLeg,L.y,L.x,L.z,1); g.uniform3f(U.uLegM,L.amp,L.waves,tl*6.2832); }
+      if(L.spider) g.uniform4f(U.uLeg,L.x,0,0,2); else g.uniform4f(U.uLeg,L.y,L.x,L.z,1); g.uniform3f(U.uLegM,L.amp,L.waves,tl*6.2832); }
     else { g.uniform4f(U.uLeg,0,0,0,0); g.uniform3f(U.uLegM,0,0,0); } }
   { const y0=R.bbMin[1], y1=R.bbMax[1]; g.uniform1f(U.uYmin,y0);
     g.uniform4f(U.uTent, y0+(y1-y0)*tuneOf('tentY',kind), tuneOf('tent',kind), tuneOf('tentN',kind), tb*6.2832); }
