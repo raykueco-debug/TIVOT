@@ -110,7 +110,7 @@ Object.assign(DEF, {
   uglake_swarmling:  UG('swarmling',  { cut:[0.45,0.65,0.85], amp:[0.22,0.20,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:-0.20, amp:0.04, waves:0.8 }, UGBUG({ y:-0.08, x:0.55, z:-0.25 })),
   uglake_saccrown:   UG('saccrown',   { cut:[0.40,0.60,0.80], amp:[0.20,0.18,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:0.10, amp:0.04, waves:0.8 }, UGBUG({ y:-0.12, x:0.62, z:-1.5 })),
   uglake_shieldscorp:UG('shieldscorp',{ cut:[0.25,0.50,0.75], amp:[0.06,0.07,0.08], rest:[0.01,0.02,0.02], lag:0.10, down:0.50 }, { from:-0.20, amp:0.10, waves:1.0 }),
-  uglake_spider:     UG('spider',     UGNOFLAP, { from:-0.30, amp:0.03, waves:0.6 }, { bodyHz:0.004, legs:{ spider:true, x:0.30, amp:0.38, waves:4.0, hz:0.012, raiseTh:-0.96, raise:1.1 } }),   // 蜘蛛步態：x＝身體半寬（散點圖量的），amp＝每隻腳前後掃的角度（rad，約 ±22°），waves＝方位角的相位倍數（4 ⇒ 相鄰腳差半拍），hz＝一步約 0.5 秒；raiseTh／raise＝方位角低於 −55° 的那一對（最後一對，遊戲視角畫面上最下面）不走、繞髖抬起約 63° 警戒
+  uglake_spider:     UG('spider',     UGNOFLAP, { from:-0.30, amp:0.03, waves:0.6 }, { bodyHz:0.004, legs:{ spider:true, x:0.30, amp:0.38, waves:4.0, hz:0.012, raiseTh:-0.20, raise:1.1 } }),   // 蜘蛛步態：x＝身體半寬（散點圖量的），amp＝每隻腳前後掃的角度（rad，約 ±22°），waves＝方位角的相位倍數（4 ⇒ 相鄰腳差半拍），hz＝一步約 0.5 秒；raiseTh／raise＝方位角低於 −11° 的那一對（最後一對，遊戲視角畫面上最下面；量過分布：這對腳佔 −65°～−25°，−20°～0° 是空隙，門檻切在空隙裡才整隻腳都停）不走、繞髖抬起約 63° 警戒
 });
 const MAXPX=1024;                       // 畫布上限（裝置像素）：一次配好，每禎只換 viewport
 let cv=null, g=null, prog=null, U={}, initErr='';
