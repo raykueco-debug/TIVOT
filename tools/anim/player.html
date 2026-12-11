@@ -11,7 +11,7 @@ select{max-width:420px;font-size:14px}button{padding:5px 12px;font-size:14px}
 .c{width:112px;cursor:pointer;border:3px solid transparent;background:#222}.c.cur{border-color:#fc6}
 .c img{width:112px;height:150px;object-fit:cover;display:block;background:#2a2730}
 .c div{font:11px monospace;color:#bbb;padding:2px 3px;word-break:break-all;line-height:1.25}
-#view{flex:0 0 420px;display:flex;flex-direction:column;min-height:0;text-align:center}#vw{position:relative;flex:1 1 auto;min-height:0;width:420px;max-height:630px;height:630px;background:#2a2730;overflow:hidden}#vw{cursor:move;touch-action:none}#vw img{position:absolute;transform-origin:50% 100%;pointer-events:none;-webkit-user-drag:none}#gh{opacity:.4;pointer-events:none}#xfbar{font:12px monospace;color:#8cf;margin:4px 0}
+#view{flex:0 0 420px;display:flex;flex-direction:column;min-height:0;text-align:center}#vw{position:relative;flex:1 1 auto;min-height:0;width:420px;max-height:630px;height:630px;background:#2a2730;overflow:hidden}#vw{cursor:default;touch-action:none}#vw.xfon{cursor:move}#vw img{position:absolute;transform-origin:50% 100%;pointer-events:none;-webkit-user-drag:none}#gh{opacity:.4;pointer-events:none}#xfbar{font:12px monospace;color:#8cf;margin:4px 0}
 #info{font:15px monospace;color:#fc6;margin:6px 0}
 #strip{flex:1;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;overflow:auto}
 .t{position:relative;width:120px;cursor:pointer;user-select:none;touch-action:none;border:3px solid transparent}
@@ -19,7 +19,7 @@ select{max-width:420px;font-size:14px}button{padding:5px 12px;font-size:14px}
 .t span{position:absolute;left:4px;top:2px;font:bold 15px monospace;color:#fff;text-shadow:0 0 4px #000}
 .t input{position:absolute;right:4px;top:4px;margin:0;width:26px;height:26px;pointer-events:none}
 .t.off::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:bold 64px sans-serif;color:#f44;text-shadow:0 0 6px #000;pointer-events:none}
-.t.off img{opacity:.25}.t.cur{border-color:#fc6}.t.sel{border-color:#4af}
+.t.off img{opacity:.25}.t.cur{border-color:#fc6}.t.sel{border-color:#4af}.t.ext span{background:#a5f;color:#fff}
 .t b{position:absolute;left:4px;bottom:4px;font:bold 18px monospace;color:#000;background:#9f9;padding:0 5px;border-radius:4px;pointer-events:none}.t b.h1{display:none}
 #kept{width:100%;font:12px monospace;background:#222;color:#9f9;border:1px solid #444}
 small{color:#888}
@@ -38,7 +38,7 @@ small{color:#888}
 </div>
 <div id=main><div id=list></div>
  <div id=view><div id=vw><img id=gh><img id=im></div><div id=info></div>
-  <div id=xfbar><label style="color:#fc6"><input type=checkbox id=xfon> 編輯圖（勾了才能拖曳／滾輪縮放／WASDQERC）</label>　<label><input type=checkbox id=bmode> 底圖參照（選中幀半透明）</label> 底圖＝第 <b id=refv>第一幀</b> <button id=refset title="B">目前格當底圖</button><button id=refclr>回到第一幀</button>　<label><input type=checkbox id=ghon> 疊參考格</label> 第 <input id=ghk type=number value=0 style="width:48px"> 格　<span id=xfv></span><br><small>調大小位置（以腳底中心為支點）：預覽框拖曳＝移動、滾輪＝縮放（Shift 細調）・W A S D＝上左下右 1px（Shift 10px）・Q／E＝縮小／放大・R＝這一格歸零・C＝套用前一個調過的格・B＝目前格當底圖・Ctrl+Z 復原／Ctrl+Y 重做・輸出時會照調好的值輸出</small></div>
+  <div id=xfbar><label style="color:#fc6"><input type=checkbox id=xfon> 單幀調整（打勾才可編輯畫面）</label>　<label><input type=checkbox id=bmode> 底圖參照（選中幀半透明）</label> 底圖＝第 <b id=refv>第一幀</b> <button id=refset title="B">目前格當底圖</button><button id=refclr>回到第一幀</button>　<label><input type=checkbox id=ghon> 疊參考格</label> 第 <input id=ghk type=number value=0 style="width:48px"> 格　<span id=xfv></span><br><small>調大小位置（以腳底中心為支點）：預覽框拖曳＝移動、滾輪＝縮放（Shift 細調）・W A S D＝上左下右 1px（Shift 10px）・Q／E＝縮小／放大・R＝這一格歸零・C＝套用前一個調過的格・B＝目前格當底圖・Ctrl+Z 復原／Ctrl+Y 重做・輸出時會照調好的值輸出</small></div>
   <div style="width:420px"><small>保留的格（給程式用）：</small><textarea id=kept rows=4 readonly></textarea></div></div>
  <div id=strip></div>
 </div>
@@ -49,6 +49,7 @@ let refK=null;
 let A=null,off=new Set(),hold={},xf={},seq=[],sel=new Set(),anc=null,clip=null,i=0,timer=null,playing=false,drag=null,left=0;
 const XF=k=>xf[k]||{s:1,dx:0,dy:0};
 const H=k=>hold[k]||1;
+const SRC=sk=>typeof sk==='number'?`${A.dir}/${A.frames[sk]}`:sk;   /* 12-02 跨片貼上：seq 的元素是整數＝這支片的原片格號；字串＝別支片的格（完整路徑 dir/檔名） */
 const FR=p=>A.frames[seq[p]];   /* 位置 p 那一格的圖（12-02：可剪下貼上之後，位置≠原片格號；勾格／停格／大小位置都跟著位置走） */
 document.addEventListener('pointerup',()=>{drag=null});
 const key=()=>'tivot_player_off_'+A.dir;
@@ -57,7 +58,7 @@ let undoS=[],redoS=[],lastSt=null;const snap=()=>JSON.stringify({off:[...off],ho
 function restore(js){const o=JSON.parse(js);off=new Set(o.off);hold=o.hold;xf=o.xf;seq=o.seq||A.frames.map((_,k)=>k);sel=new Set();lastSt=js;build();persist();mark();keptText();show()}
 function save(){const now=snap();if(lastSt!==null&&lastSt!==now){undoS.push(lastSt);if(undoS.length>300)undoS.shift();redoS=[]}lastSt=now;persist()}
 function persist(){try{localStorage.setItem(key(),JSON.stringify([...off]));localStorage.setItem(key()+'_hold',JSON.stringify(hold));localStorage.setItem(key()+'_xf',JSON.stringify(xf));if(seq.length===A.frames.length&&seq.every((v,p)=>v===p))localStorage.removeItem(key()+'_seq');else localStorage.setItem(key()+'_seq',JSON.stringify(seq))}catch(e){}}
-function load(){undoS=[];redoS=[];lastSt=null;sel=new Set();anc=null;seq=A.frames.map((_,k)=>k);try{const q=JSON.parse(localStorage.getItem(key()+'_seq')||'null');if(Array.isArray(q)&&q.length&&q.every(v=>Number.isInteger(v)&&v>=0&&v<A.frames.length))seq=q}catch(e){}try{xf=JSON.parse(localStorage.getItem(key()+'_xf')||'{}')}catch(e){xf={}}try{off=new Set(JSON.parse(localStorage.getItem(key())||'[]'))}catch(e){off=new Set()}let sv=null;try{sv=localStorage.getItem(key()+'_hold')}catch(e){}if(sv){try{hold=JSON.parse(sv)}catch(e){hold={}}}else{hold={};(A.holds||[]).forEach((v,k)=>{if(v>1)hold[k]=v})}lastSt=snap()}
+function load(){undoS=[];redoS=[];lastSt=null;sel=new Set();anc=null;seq=A.frames.map((_,k)=>k);try{const q=JSON.parse(localStorage.getItem(key()+'_seq')||'null');if(Array.isArray(q)&&q.length&&q.every(v=>(Number.isInteger(v)&&v>=0&&v<A.frames.length)||(typeof v==='string'&&v.includes('/'))))seq=q}catch(e){}try{xf=JSON.parse(localStorage.getItem(key()+'_xf')||'{}')}catch(e){xf={}}try{off=new Set(JSON.parse(localStorage.getItem(key())||'[]'))}catch(e){off=new Set()}let sv=null;try{sv=localStorage.getItem(key()+'_hold')}catch(e){}if(sv){try{hold=JSON.parse(sv)}catch(e){hold={}}}else{hold={};(A.holds||[]).forEach((v,k)=>{if(v>1)hold[k]=v})}lastSt=snap()}
 function setHold(k,v){if(v<=1)delete hold[k];else hold[k]=v;save();mark();keptText()}
 function list(){const q=$('q').value.trim().toLowerCase(),L=$('list');L.innerHTML='';let g=null;
  ANIMS.forEach((a,k)=>{if(q&&!a.name.toLowerCase().includes(q))return;if(CAT==='新作'?!a.new:CAT==='空賊之後'?!a.after:(CAT!=='全部'&&(a.cat||'其他')!==CAT))return;if(a.group!==g){g=a.group;const h=document.createElement('h4');h.textContent=g;L.appendChild(h)}
@@ -66,17 +67,17 @@ function list(){const q=$('q').value.trim().toLowerCase(),L=$('list');L.innerHTM
 $('q').oninput=list;
 let CAT='全部';try{CAT=localStorage.getItem('tivot_player_cat')||'全部'}catch(e){}
 const QCAT=new URLSearchParams(location.search).get('cat');if(QCAT)CAT=QCAT;const QQ=new URLSearchParams(location.search).get('q');if(QQ){$('q').value=QQ;CAT='全部'}
-(function(){const C=$('cats');['全部','新作','效能剪幀','倒放R','KF第二輪','空賊之後','空賊A','背景','敵','CI','插畫','其他'].forEach(c=>{const b=document.createElement('button');const n=c==='全部'?ANIMS.length:c==='新作'?ANIMS.filter(a=>a.new).length:c==='空賊之後'?ANIMS.filter(a=>a.after).length:ANIMS.filter(a=>(a.cat||'其他')===c).length;b.textContent=c+'（'+n+'）';b.dataset.c=c;if(c===CAT)b.classList.add('on');
+(function(){const C=$('cats');['全部','新作','守墓者','效能剪幀','倒放R','KF第二輪','空賊之後','空賊A','背景','敵','CI','插畫','其他'].forEach(c=>{const b=document.createElement('button');const n=c==='全部'?ANIMS.length:c==='新作'?ANIMS.filter(a=>a.new).length:c==='空賊之後'?ANIMS.filter(a=>a.after).length:ANIMS.filter(a=>(a.cat||'其他')===c).length;b.textContent=c+'（'+n+'）';b.dataset.c=c;if(c===CAT)b.classList.add('on');
  b.onclick=()=>{CAT=c;try{localStorage.setItem('tivot_player_cat',c)}catch(e){}C.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.c===c));list()};C.appendChild(b)})})();
-function open(k){stop();refK=null;A=ANIMS[k];if(A.fps){const sel=$('base');const v=String(Math.round(A.fps));if(![...sel.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;sel.appendChild(o)}sel.value=v}load();i=first();build();show();document.querySelectorAll('.c.cur').forEach(x=>x.classList.remove('cur'));const cc=$('c'+k);if(cc){cc.classList.add('cur');cc.scrollIntoView({block:'nearest'})}try{localStorage.setItem('tivot_player_last',A.dir)}catch(e){}}
+function open(k){stop();refK=null;A=ANIMS[k];{const sel=$('base');let v='';if(A.fps)v=String(Math.round(A.fps));else{try{v=localStorage.getItem('tivot_player_base')||''}catch(e){}}/* 12-05 Ray：沒自帶 fps 的片回到 Ray 存的基準，不沿用上一支 */if(v){if(![...sel.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;sel.appendChild(o)}sel.value=v}}load();i=first();build();show();document.querySelectorAll('.c.cur').forEach(x=>x.classList.remove('cur'));const cc=$('c'+k);if(cc){cc.classList.add('cur');cc.scrollIntoView({block:'nearest'})}try{localStorage.setItem('tivot_player_last',A.dir)}catch(e){}}
 function kept(){return seq.map((_,k)=>k).filter(k=>!off.has(k))}
 function first(){return kept()[0]??0}
-function build(){const s=$('strip');s.innerHTML='';seq.forEach((sk,k)=>{const f=A.frames[sk];const d=document.createElement('div');d.className='t';d.id='t'+k;
- d.innerHTML=`<img loading=lazy src="${A.dir}/${f}"><span>${sk}</span><input type=checkbox title="勾＝選取（複製／剪下用）"><b></b>`;
+function build(){const s=$('strip');s.innerHTML='';seq.forEach((sk,k)=>{const u=SRC(sk);const d=document.createElement('div');d.className='t'+(typeof sk==='number'?'':' ext');d.id='t'+k;d.title=typeof sk==='number'?'':'外部格：'+sk;
+ d.innerHTML=`<img loading=lazy src="${u}"><span>${typeof sk==='number'?sk:'外'+(sk.match(/(\d+)\.\w+$/)||['',''])[1]}</span><input type=checkbox title="勾＝選取（複製／剪下用）"><b></b>`;
  d.oncontextmenu=e=>{e.preventDefault()};
  d.querySelector('input').checked=sel.has(k);
  d.onpointerdown=e=>{if(e.button!==0&&e.button!==2)return;e.preventDefault();stop();drag=e.button===2?{m:'off',v:!off.has(k)}:{m:'sel',v:!sel.has(k)};paint(k);i=k;show()};
- d.onpointerenter=()=>{if(drag===null)return;paint(k)};s.appendChild(d);new Image().src=`${A.dir}/${f}`});mark()}
+ d.onpointerenter=()=>{if(drag===null)return;paint(k)};s.appendChild(d);new Image().src=u});mark()}
 function paint(k){if(!drag)return;if(drag.m==='off'){if(off.has(k)!==drag.v)tog(k,drag.v)}else{drag.v?sel.add(k):sel.delete(k);mark()}}
 function tog(k,v){v?off.add(k):off.delete(k);save();mark();keptText()}
 function mark(){seq.forEach((_,k)=>{const d=$('t'+k);if(!d)return;d.classList.toggle('sel',sel.has(k));d.classList.toggle('off',off.has(k));d.classList.toggle('cur',k===i);d.querySelector('input').checked=sel.has(k);const b=d.querySelector('b');b.textContent='×'+H(k);b.className='h'+H(k)});keptText()}
@@ -89,8 +90,8 @@ function place(el,src,t){el.onload=()=>{const W=el.naturalWidth,H=el.naturalHeig
  el.style.width=W*r+'px';el.style.height=H*r+'px';el.style.left=(bw-W*r)/2+'px';el.style.top=(bh-H*r)/2+'px';el.dataset.r=r;tf(el,t)};if(el.getAttribute('src')!==src)el.src=src;else if(el.complete)el.onload()}
 function tf(el,t){const r=+el.dataset.r||1;el.style.transform=`translate(${t.dx*r}px,${t.dy*r}px) scale(${t.s})`}
 function drawXf(){tf($('im'),XF(i));const t=XF(i);$('xfv').textContent=`這一格：大小 ${t.s.toFixed(3)}　X ${t.dx}　Y ${t.dy}`+(xf[i]?'':'（原樣）')}
-function show(){place($('im'),`${A.dir}/${FR(i)}`,XF(i));const bm=$('bmode').checked,gk=bm?(refK!==null&&seq[refK]!==undefined?refK:first()):+$('ghk').value;$('refv').textContent=refK!==null?refK:'第一幀';$('gh').style.display=(bm||$('ghon').checked)&&seq[gk]!==undefined?'':'none';$('gh').style.opacity=bm?1:.4;$('im').style.opacity=bm?.5:1;if(seq[gk]!==undefined)place($('gh'),`${A.dir}/${FR(gk)}`,XF(gk));drawXf();const fps=+$('base').value*+$('sp').value;
- $('info').textContent=`${A.dir}　位置 ${i}（原片第 ${seq[i]} 格）/ 0~${seq.length-1}${off.has(i)?'（已勾掉）':''}　停 ×${H(i)}　${fps.toFixed(1)} fps`;mark();
+function show(){place($('im'),SRC(seq[i]),XF(i));const bm=$('bmode').checked,gk=bm?(refK!==null&&seq[refK]!==undefined?refK:first()):+$('ghk').value;$('refv').textContent=refK!==null?refK:'第一幀';$('gh').style.display=(bm||$('ghon').checked)&&seq[gk]!==undefined?'':'none';$('gh').style.opacity=bm?1:.4;$('im').style.opacity=bm?.5:1;if(seq[gk]!==undefined)place($('gh'),SRC(seq[gk]),XF(gk));drawXf();const fps=+$('base').value*+$('sp').value;
+ $('info').textContent=`${A.dir}　位置 ${i}（${typeof seq[i]==='number'?'原片第 '+seq[i]+' 格':'外部格 '+seq[i]}）/ 0~${seq.length-1}${off.has(i)?'（已勾掉）':''}　停 ×${H(i)}　${fps.toFixed(1)} fps`;mark();
  const d=$('t'+i);if(d)d.scrollIntoView({block:'nearest'})}
 function nextIdx(d){const k=kept();if(!k.length)return null;let p=k.findIndex(x=>x>=i);
  if(d>0){const n=k.find(x=>x>i);if(n!==undefined)return n;return $('loop').checked?k[0]:null}
@@ -101,18 +102,23 @@ function tick(){if(--left>0)return;let n;
  if($('bounce').checked){n=nextRaw(pdir);if(n===null){if(pdir>0){pdir=-1;n=nextRaw(-1)}else if($('loop').checked){pdir=1;n=nextRaw(1)}}}
  else n=nextIdx(1);
  if(n===null){stop();return}i=n;left=H(i);show()}
+// 12-03 Ray：「chk總沒法好好從第一格開始放」⇒ 按 ▶／Enter 一律從第一個保留格開始，而且等保留格都解碼好才起跑（不然第一輪會停在還沒載到的格）
+let _warmKey='';
+async function warm(){const k=kept(),key=A.name+'|'+k.join(',');if(_warmKey===key)return;
+ await Promise.all(k.map(x=>{const im=new Image();im.src=SRC(seq[x]);return im.decode().catch(()=>{})}));_warmKey=key}
+async function playStart(){if(!kept().length)return;stop();i=first();show();$('pp').textContent='…載入';await warm();play()}
 function play(){if(!kept().length)return;pdir=1;if($('bounce').checked||off.has(i)||nextIdx(1)===null&&!$('loop').checked)i=first();show();
  left=H(i);playing=true;$('pp').textContent='⏸ 暫停';clearInterval(timer);timer=setInterval(tick,1000/(+$('base').value*+$('sp').value))}
 function stop(){playing=false;clearInterval(timer);timer=null;$('pp').textContent='▶ 播放'}
 function step(d){stop();const n=nextIdx(d);if(n!==null){i=n;show()}}
 
-$('pp').onclick=()=>playing?stop():play();$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
+$('pp').onclick=()=>playing?stop():playStart();$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
 $('sp').oninput=()=>{$('spv').textContent=(+$('sp').value).toFixed(2)+'×';show();if(playing)play()};
 $('base').onchange=()=>{show();keptText();if(playing)play()};
 $('exp').onclick=async()=>{const k=kept();if(!k.length){alert('沒有保留的格');return}
  const name=prompt(`輸出 ${k.length} 張（停格後 ${outN()} 格），資料夾名稱：`,A.name+'_cut');if(!name)return;
  const ex=k.flatMap(x=>Array(H(x)).fill(x));
- const body={dir:A.dir,name,keep:k.map(p=>seq[p]),holds:k.map(H),frames:ex.map(x=>FR(x)),xf:ex.map(x=>xf[x]||null),fps:+$('base').value*+$('sp').value};
+ const body={dir:A.dir,name,keep:k.map(p=>seq[p]),holds:k.map(H),frames:ex.map(x=>FR(x)),paths:ex.map(x=>SRC(seq[x])),xf:ex.map(x=>xf[x]||null),fps:+$('base').value*+$('sp').value};
  if(location.protocol==='file:'){const b=new Blob([JSON.stringify(body,null,1)],{type:'application/json'});const a=document.createElement('a');
   a.href=URL.createObjectURL(b);a.download=name+'.json';a.click();alert('目前是直接開檔，只能下載清單 json。\n要直接輸出成資料夾，請用 http://localhost:8130/player.html 開');return}
  try{const r=await (await fetch('/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
@@ -123,13 +129,13 @@ document.addEventListener('keydown',e=>{if(A&&(e.ctrlKey||e.metaKey)&&e.target.t
  if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z'||e.key==='y'||e.key==='Y')){e.preventDefault();
   const redo=e.key==='y'||e.key==='Y'||e.shiftKey;const from=redo?redoS:undoS,to=redo?undoS:redoS;if(!from.length)return;to.push(snap());restore(from.pop());return}
  if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
- if(e.key==='Enter'){e.preventDefault();playing?stop():play()}
+ if(e.key==='Enter'){e.preventDefault();playing?stop():playStart()}
  else if(e.key===' '||e.key==='x'||e.key==='X'){e.preventDefault();tog(i,!off.has(i));show()}
  else if(e.key==='ArrowRight'){e.preventDefault();step(1)}
  else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}
  else if(/^[1-9]$/.test(e.key)){setHold(i,+e.key);show()}
  else if(e.key==='b'||e.key==='B'){refK=i;$('bmode').checked=true;show()}
- else if($('xfon').checked&&'wasdqerc'.includes(e.key.toLowerCase())&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const st=e.shiftKey?10:1,t={...XF(i)},c=e.key.toLowerCase();
+ else if('wasdqerc'.includes(e.key.toLowerCase())&&!e.ctrlKey&&!e.metaKey&&$('xfon').checked){e.preventDefault();const st=e.shiftKey?10:1,t={...XF(i)},c=e.key.toLowerCase();
   if(c==='w')t.dy-=st;else if(c==='s')t.dy+=st;else if(c==='a')t.dx-=st;else if(c==='d')t.dx+=st;else if(c==='q')t.s=+(t.s/(1+0.004*st)).toFixed(4);else if(c==='e')t.s=+(t.s*(1+0.004*st)).toFixed(4);
   else if(c==='r'){delete xf[i];save();drawXf();return}else if(c==='c'){const p=Object.keys(xf).map(Number).filter(k=>k<i).sort((a,b)=>b-a)[0];if(p===undefined)return;Object.assign(t,xf[p])}
   xf[i]=t;save();drawXf()}});
@@ -138,15 +144,18 @@ document.addEventListener('keydown',e=>{if(A&&(e.ctrlKey||e.metaKey)&&e.target.t
    左鍵＝打勾、右鍵＝打 ✕ 不播，兩個都可以按住拖過去整排標。
    Ctrl+C 複製選取的格（連停格、大小位置）／Ctrl+X 剪下／Ctrl+V 貼在目前格後面／Ctrl+A 全選／Delete 刪掉選取的格／Esc 取消選取。
    順序存在 seq（位置→原片格號）；輸出的 keep 是原片格號、frames 照目前順序。 */
-function ents(ps){return ps.map(p=>({s:seq[p],off:off.has(p),h:hold[p],x:xf[p]?{...xf[p]}:undefined}))}
-function setEnts(E){seq=E.map(e=>e.s);off=new Set();hold={};xf={};E.forEach((e,p)=>{if(e.off)off.add(p);if(e.h>1)hold[p]=e.h;if(e.x)xf[p]=e.x})}
+function ents(ps){return ps.map(p=>({s:SRC(seq[p]),off:off.has(p),h:hold[p],x:xf[p]?{...xf[p]}:undefined}))}
+function fromSrc(u){if(typeof u==='number')return u;const pre=A.dir+'/';if(u.startsWith(pre)){const k=A.frames.indexOf(u.slice(pre.length));if(k>=0)return k}return u}
+function putClip(E){clip=E;try{localStorage.setItem('tivot_player_clip',JSON.stringify(E))}catch(e){}}
+function getClip(){try{const v=JSON.parse(localStorage.getItem('tivot_player_clip')||'null');if(Array.isArray(v)&&v.length)return v}catch(e){}return clip}
+function setEnts(E){seq=E.map(e=>fromSrc(e.s));off=new Set();hold={};xf={};E.forEach((e,p)=>{if(e.off)off.add(p);if(e.h>1)hold[p]=e.h;if(e.x)xf[p]=e.x})}
 function clipOp(c){stop();const ps=[...sel].sort((a,b)=>a-b);const all=ents(seq.map((_,p)=>p));
  if(c==='esc'){sel=new Set();mark();return}
  if(c==='a'){sel=new Set(seq.map((_,p)=>p));anc=0;mark();return}
- if(c==='c'){if(!ps.length)return;clip=ents(ps);$('info').textContent=`已複製 ${clip.length} 格`;return}
- if(c==='x'||c==='del'){if(!ps.length)return;if(ps.length>=seq.length){alert('至少要留一格');return}if(c==='x')clip=ents(ps);
+ if(c==='c'){if(!ps.length)return;putClip(ents(ps));$('info').textContent=`已複製 ${ps.length} 格（可貼到別支片、別的分頁）`;return}
+ if(c==='x'||c==='del'){if(!ps.length)return;if(ps.length>=seq.length){alert('至少要留一格');return}if(c==='x')putClip(ents(ps));
   const keep=all.filter((_,p)=>!sel.has(p));const before=ps.filter(p=>p<i).length;setEnts(keep);i=Math.max(0,Math.min(seq.length-1,i-before));sel=new Set();anc=null;save();build();show();return}
- if(c==='v'){if(!clip||!clip.length)return;const at=Math.min(seq.length,i+1);const ins=clip.map(e=>({...e,x:e.x?{...e.x}:undefined}));
+ if(c==='v'){const cb=getClip();if(!cb||!cb.length)return;const at=Math.min(seq.length,i+1);const ins=cb.map(e=>({...e,x:e.x?{...e.x}:undefined}));
   all.splice(at,0,...ins);setEnts(all);sel=new Set(ins.map((_,j)=>at+j));anc=at;i=at;save();build();show();return}}
 $('ghon').onchange=()=>show();
 /* 滑鼠：在預覽框拖曳＝移動這一格、滾輪＝縮放（以腳底中心為支點）；Shift＋滾輪＝細調 */
@@ -154,7 +163,7 @@ let vd=null;
 $('vw').addEventListener('pointerdown',e=>{if(!A||!$('xfon').checked)return;stop();e.preventDefault();$('vw').setPointerCapture(e.pointerId);const t=XF(i);vd={x:e.clientX,y:e.clientY,dx:t.dx,dy:t.dy,s:t.s}});
 $('vw').addEventListener('pointermove',e=>{if(!vd)return;const r=+$('im').dataset.r||1;xf[i]={s:vd.s,dx:Math.round(vd.dx+(e.clientX-vd.x)/r),dy:Math.round(vd.dy+(e.clientY-vd.y)/r)};drawXf()});
 $('vw').addEventListener('pointerup',()=>{if(vd){vd=null;save()}});
-$('vw').addEventListener('wheel',e=>{if(!A||!$('xfon').checked)return;e.preventDefault();const t={...XF(i)},k=e.shiftKey?0.002:0.01;t.s=+(t.s*(e.deltaY<0?1+k:1/(1+k))).toFixed(4);xf[i]=t;save();drawXf()},{passive:false});$('refset').onclick=()=>{refK=i;$('bmode').checked=true;show()};$('refclr').onclick=()=>{refK=null;show()};$('bmode').onchange=()=>{try{localStorage.setItem('tivot_player_bmode',$('bmode').checked?'1':'')}catch(e){}show()};try{$('bmode').checked=!!localStorage.getItem('tivot_player_bmode')}catch(e){}$('ghk').onchange=()=>show();
+$('vw').addEventListener('wheel',e=>{if(!A||!$('xfon').checked)return;e.preventDefault();const t={...XF(i)},k=e.shiftKey?0.002:0.01;t.s=+(t.s*(e.deltaY<0?1+k:1/(1+k))).toFixed(4);xf[i]=t;save();drawXf()},{passive:false});$('refset').onclick=()=>{refK=i;$('bmode').checked=true;show()};$('refclr').onclick=()=>{refK=null;show()};$('xfon').onchange=()=>$('vw').classList.toggle('xfon',$('xfon').checked);$('bmode').onchange=()=>{try{localStorage.setItem('tivot_player_bmode',$('bmode').checked?'1':'')}catch(e){}show()};try{$('bmode').checked=!!localStorage.getItem('tivot_player_bmode')}catch(e){}$('ghk').onchange=()=>show();
 document.querySelectorAll('.ha').forEach(b=>b.onclick=()=>{const v=+b.dataset.h;hold={};if(v>1)kept().forEach(k=>hold[k]=v);save();mark();keptText()});
 // ⚡ 一鍵快剪（Ray 的剪法，2026-10-18，照 out/export/cecilienemo_s7_mouthlock2_cut 歸納）：
 //   原片隔一抽一（0,2,4…，留最後一格），每 4 張裡第 3 張停 ×2（停格 1,1,2,1 循環），基準切到 24fps。

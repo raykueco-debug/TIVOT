@@ -91,6 +91,7 @@ PERF_CUT = {'gameres/enemy/anim/mon_canyon_%s' % n for n in (
 def cat_of(it):
     d, n = it['dir'], it['name'].lower()
     if d in PERF_CUT: return '效能剪幀'   # 11-24 Ray（效能副理）：卡耶爾長片減幀獨立一頁（player.html?cat=效能剪幀）
+    if n.startswith('gk_') or 'gravekeeper' in n: return '守墓者'   # 12-05 Ray：「把守墓的chk獨立出來」
     if d.startswith('canyon_R/'): return '倒放R'   # 11-16 Ray（3060）：倒放 R 段獨立一頁剪（player.html?cat=倒放R）
     if d.startswith('kf2/'): return 'KF第二輪'   # 11-09 Ray Excel 標注的 8 隻
     if n.endswith('_l17_cut'): return '空賊A'   # 11-09 Ray：空賊攻擊獨立一頁
