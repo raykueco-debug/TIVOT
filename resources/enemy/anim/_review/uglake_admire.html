@@ -41,15 +41,20 @@ const M=[
  ['sicklearm','鐮臂掠飛者','飛行節肢・橘黃'],
  ['swarmling','群飛蟲（單隻）','飛行節肢・琥珀'],
 ];
+const ATK={sicklearm:'Kling 雙鐮劈下→飛遠（32 格，打到第 16 格）',sewnwing:'Kling 尾針螫→往下滑出（35 格，打到第 21 格）'};   // 12-11 交件
 const MOVED=new Set(['scalewing','twinhead','shieldscorp','wallroot']);   // 12-11 Ray：移出地下湖、放入空戰怪池
 const ROWS=M.map(([k,zh,note])=>[`${zh}<br><span style="color:#888">${k}</span><br>${note}${MOVED.has(k)?'<br><span class="k">→ 已移入空戰怪池</span>':''}`,[
   [still('mon_uglake_'+k+'_side.webp','側面')],[mv(k)],
   [ok('mon_uglake_'+k+'_side_idle_v1','側飛待機（Ray 剪過）')],
-  [OWE],[TBD],[TBD],[TBD],[TBD]]]);
+  [ATK[k]?ok('mon_uglake_'+k+'_side_atk_v1',ATK[k]):OWE],[TBD],[TBD],[TBD],[TBD]]]);
 ROWS.push(['骨蕨懸刺者<br><span style="color:#888">spider</span><br>類節肢・原色・不飛（貼洞壁）',[
   [still('mon_uglake_spider_front.webp','正面')],[mv('spider')],
   [ok('mon_uglake_spider_front_crawl_idle_v1','爬牆待機（Ray 剪過 20 格）'),cand('uglake_spider_idle2_breath',48,'idle2 停下呼吸（Wan 原片 48 格，等 Ray 看）')],
   [OWE],[TBD],[TBD],[TBD],[TBD]]]);
+const B2=[['hornbeetle','根角鞘翅甲','類蟲第二批・黑橄欖'],['tailhawk','長軀蜓','類蟲第二批・板岩藍灰'],['rootgnat','吸根蚊','類蟲第二批・灰燼灰＋酒紅囊'],['barkwasp','樹皮巢蜂','類蟲第二批・赭褐'],['budlantern','燈籠蠟蟬','類蟲第二批・苔綠象牙']];
+B2.forEach(([k,zh,note])=>ROWS.push([`${zh}<br><span style="color:#888">${k}</span><br>${note}<br><span class="k">12-11 新怪</span>`,[
+  [still('mon_uglake_'+k+'_side.webp','側面')],[{...mv(k),cap:'Hunyuan3D 提案（_proposals，未交 flight）'}],
+  ['⚠ 欠<br>（Wan 振翅待機跑中）'],[OWE],[TBD],[TBD],[TBD],[TBD]]]));
 const t=document.getElementById('t'), players=[], Z=document.getElementById('zoom');
 Z.onclick=()=>Z.style.display='none';
 const TAG={ok:'已交',cand:'候選',ref:'參考'};
