@@ -500,6 +500,65 @@ function ensureTog(){
   ['pointerdown','touchstart','mousedown'].forEach(e=>t.addEventListener(e,ev=>ev.stopPropagation()));
   t.addEventListener('click',ev=>{ ev.stopPropagation(); setHidden(!uiHidden); });
   document.body.appendChild(t);
+  /* 「圈給我」（12-11 Ray：「弄一個面板 可以讓我把要改的地方圈給你」）：凍結這一刻的畫面、紅筆圈、寫一句備註，
+     送出＝寫進 tools/sky3d/_mark.png＋_mark.json（devserver 白名單），空戰 3D 副理讀那兩個檔。存不了就改成下載到「下載」資料夾。 */
+  const m=document.createElement('button'); m.id='drg3dMarkBtn'; m.textContent='✎ 圈給我';
+  m.style.cssText=t.style.cssText+';left:auto;right:6px;top:calc(env(safe-area-inset-top) + 56px);background:rgba(160,20,20,.75)';
+  ['pointerdown','touchstart','mousedown'].forEach(e=>m.addEventListener(e,ev=>ev.stopPropagation()));
+  m.addEventListener('click',ev=>{ ev.stopPropagation(); markOpen(); });
+  document.body.appendChild(m);
+}
+function markShot(){   // 畫面上所有看得見的 canvas 照疊放順序合成一張（GL 那幾張都開了 preserveDrawingBuffer）
+  const W=innerWidth, H=innerHeight, D=Math.min(2,devicePixelRatio||1), o=document.createElement('canvas');
+  o.width=Math.round(W*D); o.height=Math.round(H*D); const c=o.getContext('2d'); c.scale(D,D); c.fillStyle='#000'; c.fillRect(0,0,W,H);
+  const cs=[...document.querySelectorAll('canvas')].filter(v=>{ const st=getComputedStyle(v); const r=v.getBoundingClientRect();
+    return v.id!=='drg3dMarkCv' && st.display!=='none' && st.visibility!=='hidden' && +st.opacity>0 && r.width>4 && r.height>4; });
+  cs.sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0));
+  for(const v of cs){ const r=v.getBoundingClientRect(); try{ c.drawImage(v,r.left,r.top,r.width,r.height); }catch(e){} }
+  return o;
+}
+function markOpen(){
+  if(document.getElementById('drg3dMark')) return;
+  const shot=markShot(), W=innerWidth, H=innerHeight;
+  const box=document.createElement('div'); box.id='drg3dMark';
+  box.style.cssText='position:fixed;inset:0;z-index:100000;background:#000;touch-action:none;user-select:none';
+  const cv=document.createElement('canvas'); cv.id='drg3dMarkCv'; cv.width=shot.width; cv.height=shot.height;
+  cv.style.cssText='position:absolute;left:0;top:0;width:'+W+'px;height:'+H+'px;cursor:crosshair';
+  const c=cv.getContext('2d'), K=shot.width/W; const strokes=[]; let cur=null;
+  const redraw=()=>{ c.drawImage(shot,0,0); c.lineCap='round'; c.lineJoin='round';
+    for(const st of strokes){ c.strokeStyle='#ff2020'; c.lineWidth=4*K; c.beginPath(); st.forEach(([x,y],i)=>i?c.lineTo(x*K,y*K):c.moveTo(x*K,y*K)); c.stroke(); } };
+  redraw();
+  const stop=e=>{ e.stopPropagation(); };
+  ['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','mousedown','mouseup','click','wheel'].forEach(ev=>box.addEventListener(ev,stop));
+  cv.addEventListener('pointerdown',e=>{ e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(_){} cur=[[e.clientX,e.clientY]]; strokes.push(cur); redraw(); });
+  cv.addEventListener('pointermove',e=>{ if(!cur) return; cur.push([e.clientX,e.clientY]); redraw(); });
+  const up=()=>{ cur=null; }; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+  const bar=document.createElement('div');
+  bar.style.cssText='position:absolute;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;gap:6px;align-items:center;'+
+    'font:600 14px sans-serif;color:#fff;background:rgba(0,0,0,.7);border-radius:14px;padding:6px';
+  const note=document.createElement('input'); note.placeholder='備註（要怎麼改）'; note.style.cssText='flex:1;min-width:0;font:inherit;padding:6px 8px;border-radius:8px;border:0';
+  ['keydown','keyup','keypress'].forEach(ev=>note.addEventListener(ev,e=>e.stopPropagation()));
+  const btn=(t,bg,f)=>{ const b=document.createElement('button'); b.textContent=t; b.style.cssText='font:inherit;color:#fff;border:0;border-radius:8px;padding:6px 10px;background:'+bg; b.addEventListener('click',e=>{ e.stopPropagation(); f(b); }); return b; };
+  const close=()=>box.remove();
+  bar.append(btn('復原','#555',()=>{ strokes.pop(); redraw(); }), btn('清除','#555',()=>{ strokes.length=0; redraw(); }), note,
+    btn('取消','#555',close),
+    btn('送出','#c0392b',async b=>{
+      b.textContent='送出中…'; b.disabled=true;
+      const k=HOLDLIST[holdIx]; let K2=null; try{ K2=ENEMY_KINDS[k]; }catch(e){}
+      const meta={ kind:k, name:(K2&&K2.name)||k, note:note.value, at:new Date().toISOString(), ver:(window.VERSION||((document.querySelector('script[src*="drg3d.js"]')||{}).src||'').split('v=')[1]||''), strokes:strokes.length };
+      const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+      try{
+        const r1=await fetch('/__save/tools/sky3d/_mark.png',{ method:'POST', body:blob }); if(!r1.ok) throw new Error(await r1.text());
+        const r2=await fetch('/__save/tools/sky3d/_mark.json',{ method:'POST', body:JSON.stringify(meta,null,1) }); if(!r2.ok) throw new Error(await r2.text());
+        b.textContent='已送出 ✓'; setTimeout(close,700);
+      }catch(e){
+        console.warn('圈給我：存檔失敗，改下載', e);
+        const dl=(bl,name)=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download=name; document.body.appendChild(a); a.click(); a.remove(); };
+        dl(blob,'sky3d_mark.png'); dl(new Blob([JSON.stringify(meta,null,1)],{type:'application/json'}),'sky3d_mark.json');
+        b.textContent='已下載 ✓'; setTimeout(close,900);
+      }
+    }));
+  box.append(cv,bar); document.body.appendChild(box);
 }
 function holdUi(){
   if(HOLDLIST.length<2) return;

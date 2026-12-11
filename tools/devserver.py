@@ -38,6 +38,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAVE_OK = {
     'flight/map_edits.json',      # 地圖編輯的筆畫（見 flight/index.html 的 MAPEDIT）
     'flight/enemy/sky3d_tune.json',   # 空中怪 3D 的調整值（遭遇測試面板的「儲存」，flight/drg3d.js）
+    'tools/sky3d/_mark.png',      # 空戰 3D「圈給我」：Ray 圈的畫面（flight/drg3d.js 的 markOpen）
+    'tools/sky3d/_mark.json',     # 同上的備註
 }
 
 
