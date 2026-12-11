@@ -3700,3 +3700,42 @@ when	from	to	reason
 20261209-204822	flight/silvermoon_terrain.png	_recycle/flight/silvermoon_terrain.png.20261209-204822	ver -3379 新陸地上色前
 20261209-204822	flight/region_map.png	_recycle/flight/region_map.png.20261209-204822	ver -3379 新陸地上色前
 20261209-204822	flight/region_map.json	_recycle/flight/region_map.json.20261209-204822	ver -3379 新陸地上色前
+20261209-214351	flight/silvermoon_heightmap.png	_recycle/flight/silvermoon_heightmap.png.20261209-214351	ver -3386 高緯樹海前
+20261209-214351	flight/silvermoon_terrain.png	_recycle/flight/silvermoon_terrain.png.20261209-214351	ver -3386 高緯樹海前
+20261209-214351	flight/region_map.png	_recycle/flight/region_map.png.20261209-214351	ver -3386 高緯樹海前
+20261209-214351	flight/region_map.json	_recycle/flight/region_map.json.20261209-214351	ver -3386 高緯樹海前
+20261209-215311	flight/silvermoon_heightmap.png	_recycle/flight/silvermoon_heightmap.png.20261209-215311	ver -3387 伊甸古墓小湖前
+20261209-215311	flight/silvermoon_terrain.png	_recycle/flight/silvermoon_terrain.png.20261209-215311	ver -3387 伊甸古墓小湖前
+20261209-223141	flight/silvermoon_heightmap.png	_recycle/flight/silvermoon_heightmap.png.20261209-223141	ver -3391 三角法則起伏前
+20261209-223141	flight/silvermoon_terrain.png	_recycle/flight/silvermoon_terrain.png.20261209-223141	ver -3391 三角法則起伏前
+20261209-223141	flight/region_map.png	_recycle/flight/region_map.png.20261209-223141	ver -3391 三角法則起伏前
+20261209-223141	flight/region_map.json	_recycle/flight/region_map.json.20261209-223141	ver -3391 三角法則起伏前
+20261209-230242	flight/city/ravnsdal_plan.webp	_recycle/flight/city/ravnsdal_plan.webp	ver -3396 雪都換 GPT 第二版前
+20261209-230242	flight/city/ravnsdal_plan_lo.webp	_recycle/flight/city/ravnsdal_plan_lo.webp	ver -3396 雪都換 GPT 第二版前
+20261209-230242	flight/city/ravnsdal_h.webp	_recycle/flight/city/ravnsdal_h.webp	ver -3396 雪都換 GPT 第二版前
+20261209-230242	flight/city/ravnsdal_mass.webp	_recycle/flight/city/ravnsdal_mass.webp	ver -3396 雪都換 GPT 第二版前
+20261209-230242	flight/city/ravnsdal_mass.json	_recycle/flight/city/ravnsdal_mass.json	ver -3396 雪都換 GPT 第二版前
+20261210-172654	resources/enemy/mon_uglake_scalewing_side.webp	_recycle/resources/enemy/mon_uglake_scalewing_side.webp	地下湖空戰怪改色（Ray：不要全偏紅、深、低彩度），舊的紅色版
+20261210-172654	resources/enemy/anim/mon_uglake_scalewing_side_idle_v1	_recycle/resources/enemy/anim/mon_uglake_scalewing_side_idle_v1	地下湖空戰怪改色（Ray：不要全偏紅、深、低彩度），舊的紅色版
+20261210-172654	resources/enemy/mon_uglake_twinhead_side.webp	_recycle/resources/enemy/mon_uglake_twinhead_side.webp	地下湖空戰怪改色（Ray：不要全偏紅、深、低彩度），舊的紅色版
+20261210-172654	resources/enemy/anim/mon_uglake_twinhead_side_idle_v1	_recycle/resources/enemy/anim/mon_uglake_twinhead_side_idle_v1	地下湖空戰怪改色（Ray：不要全偏紅、深、低彩度），舊的紅色版
+20261210-172654	resources/enemy/mon_uglake_shieldscorp_side.webp	_recycle/resources/enemy/mon_uglake_shieldscorp_side.webp	地下湖空戰怪改色（Ray：不要全偏紅、深、低彩度），舊的紅色版
+20261210-172654	resources/enemy/anim/mon_uglake_shieldscorp_side_idle_v1	_recycle/resources/enemy/anim/mon_uglake_shieldscorp_side_idle_v1	地下湖空戰怪改色（Ray：不要全偏紅、深、低彩度），舊的紅色版
+20261210-172654	resources/enemy/mon_uglake_wallroot_side.webp	_recycle/resources/enemy/mon_uglake_wallroot_side.webp	地下湖空戰怪改色（Ray：不要全偏紅、深、低彩度），舊的紅色版
+20261210-172654	resources/enemy/anim/mon_uglake_wallroot_side_idle_v1	_recycle/resources/enemy/anim/mon_uglake_wallroot_side_idle_v1	地下湖空戰怪改色（Ray：不要全偏紅、深、低彩度），舊的紅色版
+20261210-172654	resources/enemy/mon_uglake_sewnwing_side.webp	_recycle/resources/enemy/mon_uglake_sewnwing_side.webp	地下湖空戰怪改色（Ray：不要全偏紅、深、低彩度），舊的紅色版
+20261210-172654	resources/enemy/anim/mon_uglake_sewnwing_side_idle_v1	_recycle/resources/enemy/anim/mon_uglake_sewnwing_side_idle_v1	地下湖空戰怪改色（Ray：不要全偏紅、深、低彩度），舊的紅色版
+20261210-172654	resources/enemy/mon_uglake_sicklearm_side.webp	_recycle/resources/enemy/mon_uglake_sicklearm_side.webp	地下湖空戰怪改色（Ray：不要全偏紅、深、低彩度），舊的紅色版
+20261210-172654	resources/enemy/anim/mon_uglake_sicklearm_side_idle_v1	_recycle/resources/enemy/anim/mon_uglake_sicklearm_side_idle_v1	地下湖空戰怪改色（Ray：不要全偏紅、深、低彩度），舊的紅色版
+20261210-172654	resources/enemy/mon_uglake_swarmling_side.webp	_recycle/resources/enemy/mon_uglake_swarmling_side.webp	地下湖空戰怪改色（Ray：不要全偏紅、深、低彩度），舊的紅色版
+20261210-172654	resources/enemy/anim/mon_uglake_swarmling_side_idle_v1	_recycle/resources/enemy/anim/mon_uglake_swarmling_side_idle_v1	地下湖空戰怪改色（Ray：不要全偏紅、深、低彩度），舊的紅色版
+20261210-172723	resources/enemy/mon_uglake_spider_side.webp	_recycle/resources/enemy/mon_uglake_spider_side.webp	蜘蛛側面版沒過（Ray 改用正向爬牆）
+20261210-203044	resources/enemy/anim/mon_uglake_swarmling_side_idle_v1	_recycle/resources/enemy/anim/mon_uglake_swarmling_side_idle_v1.20261210-203044	Ray 在 animechk 剪好 _cut，換成剪過的版本（12-10）
+20261210-203044	resources/enemy/anim/mon_uglake_sicklearm_side_idle_v1	_recycle/resources/enemy/anim/mon_uglake_sicklearm_side_idle_v1.20261210-203044	Ray 在 animechk 剪好 _cut，換成剪過的版本（12-10）
+20261210-203044	resources/enemy/anim/mon_uglake_sewnwing_side_idle_v1	_recycle/resources/enemy/anim/mon_uglake_sewnwing_side_idle_v1.20261210-203044	Ray 在 animechk 剪好 _cut，換成剪過的版本（12-10）
+20261210-203044	resources/enemy/anim/mon_uglake_wallroot_side_idle_v1	_recycle/resources/enemy/anim/mon_uglake_wallroot_side_idle_v1.20261210-203044	Ray 在 animechk 剪好 _cut，換成剪過的版本（12-10）
+20261210-203044	resources/enemy/anim/mon_uglake_shieldscorp_side_idle_v1	_recycle/resources/enemy/anim/mon_uglake_shieldscorp_side_idle_v1.20261210-203044	Ray 在 animechk 剪好 _cut，換成剪過的版本（12-10）
+20261210-203044	resources/enemy/anim/mon_uglake_twinhead_side_idle_v1	_recycle/resources/enemy/anim/mon_uglake_twinhead_side_idle_v1.20261210-203044	Ray 在 animechk 剪好 _cut，換成剪過的版本（12-10）
+20261210-203044	resources/enemy/anim/mon_uglake_scalewing_side_idle_v1	_recycle/resources/enemy/anim/mon_uglake_scalewing_side_idle_v1.20261210-203044	Ray 在 animechk 剪好 _cut，換成剪過的版本（12-10）
+20261210-203044	resources/enemy/anim/mon_uglake_saccrown_side_idle_v1	_recycle/resources/enemy/anim/mon_uglake_saccrown_side_idle_v1	Ray 在 animechk 剪好 _cut，換成剪過的版本（12-10）
+20261210-203044	resources/enemy/anim/mon_uglake_spider_front_crawl_idle_v1	_recycle/resources/enemy/anim/mon_uglake_spider_front_crawl_idle_v1	Ray 在 animechk 剪好 _cut，換成剪過的版本（12-10）
