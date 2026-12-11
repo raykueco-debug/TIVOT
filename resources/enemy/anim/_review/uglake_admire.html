@@ -41,7 +41,8 @@ const M=[
  ['sicklearm','鐮臂掠飛者','飛行節肢・橘黃'],
  ['swarmling','群飛蟲（單隻）','飛行節肢・琥珀'],
 ];
-const ROWS=M.map(([k,zh,note])=>[`${zh}<br><span style="color:#888">${k}</span><br>${note}`,[
+const MOVED=new Set(['scalewing','twinhead','shieldscorp','wallroot']);   // 12-11 Ray：移出地下湖、放入空戰怪池
+const ROWS=M.map(([k,zh,note])=>[`${zh}<br><span style="color:#888">${k}</span><br>${note}${MOVED.has(k)?'<br><span class="k">→ 已移入空戰怪池</span>':''}`,[
   [still('mon_uglake_'+k+'_side.webp','側面')],[mv(k)],
   [ok('mon_uglake_'+k+'_side_idle_v1','側飛待機（Ray 剪過）')],
   [OWE],[TBD],[TBD],[TBD],[TBD]]]);

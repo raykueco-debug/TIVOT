@@ -5,6 +5,13 @@
 設計：某座地下湖的空戰怪，寄生／共生植物系（菟絲般的纏繞莖、吸器、傷口花），全空戰。
 三向設定圖與提案在 `resources/enemy/_proposals/`（底線資料夾，遊戲不讀）。
 
+> ⚠⚠ **12-11 Ray：鱗刃風蜥、根角雙首蛇翼、棘殼滑空蠍蜥、攀壁根鱗獸「先移出地下湖，放入空戰怪池」**。
+> 素材照舊（檔名、3D 都不動）；程式端（`flight/index.html` 的 `uglake_*` 那段 rarity/池子）已轉交空戰副理，
+> 地下古城腔室 D／E／F／Q 的主題怪已通知地圖副理待換。地下湖留 5 隻：縫翅刃蟲、囊冠飛魘、鐮臂掠飛者、群飛蟲、骨蕨懸刺者。
+> 同時開第二批類蟲怪：四向圖 5 張在 `_proposals/_3d/4view/mon3d_uglake_<鍵>_4view_v1.png`
+> （hornbeetle 根角鞘翅甲／tailhawk 長軀蜓／rootgnat 吸根蚊／barkwasp 樹皮巢蜂／budlantern 燈籠蠟蟬，名字暫定），
+> 提示詞在 `_proposals/uglake_bug_prompts.md`，等 Ray 審。
+
 ## ✅ 已交：側面飛行圖＋側面飛行待機（8 隻）
 
 - 側面圖：`resources/enemy/mon_uglake_<名>_side.webp`，1536×1024 橫式、真 alpha（GPT 直出／GPT 重製）、頭朝左。
