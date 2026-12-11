@@ -451,7 +451,7 @@ async function tuneWrite(){
 const HOLD=/[?&]drg3dhold/.test(location.search);
 const FIGHT=/[?&]drg3dfight/.test(location.search);   // 遭遇測試：照常追擊，到開戰距離只閃字不進戰鬥，馬上再刷下一隻（調開戰距離用）
 const HOLDARG=((location.search.match(/[?&]drg3dkind=(\w+)/)||[])[1])||'bldragon';
-/* drg3dkind=all：全部空中怪輪流看 —— 畫面上方的「◀ 名字 ▶」或 [ ] 鍵換下一隻（index.html 的掛鉤看到種類變了就收掉重生） */
+/* drg3dkind=all：全部空中怪輪流看 —— 畫面上方的「◀ 名字 ▶」或 [ ]／PgUp PgDn 鍵換上／下一隻（index.html 的掛鉤看到種類變了就收掉重生） */
 const HOLDLIST=HOLDARG==='all' ? Object.keys(DEF) : [HOLDARG];   // 南天的霸王也在（借無面巨首的模型，戰鬥卡 li_south）
 let holdIx=0;
 window.DRG3D={ mode:MODE, hold:HOLD, fight:FIGHT, noFight:(()=>{ try{ return localStorage.getItem('drg3dNoFight')!=='0'; }catch(e){ return true; } })(), fightTimer:1500, engaged, fightTick, get holdKind(){ return HOLDLIST[holdIx]; }, cad:CAD, bench, off, dbg:DBG, def:DEF, models:M, stat, draw,
@@ -491,7 +491,7 @@ function holdUi(){
       b.addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); window.DRG3D.next(d); }); return b; };
     const lab=document.createElement('span'); lab.id='drg3dLab'; lab.style.cssText='min-width:150px;text-align:center';
     bar.append(mk('◀',-1),lab,mk('▶',1)); document.body.appendChild(bar);
-    addEventListener('keydown',e=>{ if(e.key===']') window.DRG3D.next(1); else if(e.key==='[') window.DRG3D.next(-1); });
+    addEventListener('keydown',e=>{ if(e.key===']'||e.key==='PageDown'){ e.preventDefault(); window.DRG3D.next(1); } else if(e.key==='['||e.key==='PageUp'){ e.preventDefault(); window.DRG3D.next(-1); } });   // 12-11 Ray：PgDn 下一隻（PgUp 上一隻）
   }
   const k=HOLDLIST[holdIx]; let K=null; try{ K=ENEMY_KINDS[k]; }catch(e){}
   document.getElementById('drg3dLab').textContent=(holdIx+1)+'/'+HOLDLIST.length+'　'+((K&&K.name)||k);
