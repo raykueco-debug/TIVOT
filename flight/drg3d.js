@@ -95,16 +95,20 @@ DEF.sky_southlord = Object.assign({}, DEF.sky2_maw, { battle:'li_south' });   //
    · 囊冠飛魘：翅往後掠（外側 z<-0.5），切點外移。
    · 棘殼滑空蠍蜥：外側是平的滑翔膜（y≈0）→ 小幅滑翔擺動，尾巴蠍尾擺。
    · 骨蕨懸刺者（spider）：無翅、貼壁爬 → 不拍，只留很小的身體波（TUNE_KDEF）。 */
-const UG=(k,flap,tail)=>({ dir:'enemy/flm_uglake_'+k+'/', file:'mon3d', spanK:0.85, flap, tail });
+const UG=(k,flap,tail,x)=>Object.assign({ dir:'enemy/flm_uglake_'+k+'/', file:'mon3d', spanK:0.85, flap, tail }, x||{});
+/* 昆蟲類（12-11 Ray：「昆蟲類的振翅頻率要高」「腳跟翅分開動」）：翅走蟲翅頻率（index.html 的 wingHz 0.055），
+   legs＝腳的範圍（模型單位：y 低於 y、|x| 小於 x、z 大於 z 的頂點）—— 不吃翅的鉸鏈，自己用 hz 的慢時鐘划；
+   bodyHz＝身體波／尾巴的時鐘（不然跟著 114ms 的翅一起抖）。範圍照 x-z／x-y 散點圖量（尾巴、下排翅尖留在外面）。 */
+const UGBUG=(legs)=>({ bodyHz:0.004, legs:Object.assign({ amp:0.05, waves:0.6, hz:0.005 }, legs) });
 const UGNOFLAP={ cut:[0.3,0.6,0.9], amp:[0,0,0], rest:[0,0,0], lag:0, down:0.5 };
 Object.assign(DEF, {
   uglake_scalewing:  UG('scalewing',  { cut:[0.22,0.48,0.74], amp:[0.16,0.18,0.20], rest:[0.02,0.04,0.05], lag:0.08, down:0.42 }, { from:-0.20, amp:0.10, waves:1.2 }),
   uglake_twinhead:   UG('twinhead',   { cut:[0.20,0.48,0.74], amp:[0.18,0.20,0.22], rest:[0.02,0.04,0.05], lag:0.08, down:0.42 }, { from:-0.20, amp:0.10, waves:1.2 }),
   uglake_sicklearm:  UG('sicklearm',  { cut:[0.35,0.58,0.80], amp:[0.16,0.18,0.20], rest:[0.02,0.04,0.05], lag:0.08, down:0.42 }, { from:-0.20, amp:0.06, waves:1.0 }),
   uglake_wallroot:   UG('wallroot',   { cut:[0.25,0.50,0.75], amp:[0.14,0.16,0.18], rest:[0.02,0.03,0.04], lag:0.08, down:0.45 }, { from:-0.10, amp:0.10, waves:1.2 }),
-  uglake_sewnwing:   UG('sewnwing',   { cut:[0.30,0.55,0.80], amp:[0.16,0.16,0.16], rest:[0.02,0.03,0.03], lag:0.05, down:0.45 }, { from:-0.20, amp:0.05, waves:0.8 }),
-  uglake_swarmling:  UG('swarmling',  { cut:[0.45,0.65,0.85], amp:[0.22,0.20,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:-0.20, amp:0.04, waves:0.8 }),
-  uglake_saccrown:   UG('saccrown',   { cut:[0.40,0.60,0.80], amp:[0.14,0.16,0.18], rest:[0.02,0.03,0.04], lag:0.08, down:0.45 }, { from:0.10, amp:0.04, waves:0.8 }),
+  uglake_sewnwing:   UG('sewnwing',   { cut:[0.30,0.55,0.80], amp:[0.16,0.16,0.16], rest:[0.02,0.03,0.03], lag:0.05, down:0.45 }, { from:-0.20, amp:0.05, waves:0.8 }, UGBUG({ y:-0.08, x:0.50, z:-0.30 })),
+  uglake_swarmling:  UG('swarmling',  { cut:[0.45,0.65,0.85], amp:[0.22,0.20,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:-0.20, amp:0.04, waves:0.8 }, UGBUG({ y:-0.08, x:0.55, z:-0.25 })),
+  uglake_saccrown:   UG('saccrown',   { cut:[0.40,0.60,0.80], amp:[0.20,0.18,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:0.10, amp:0.04, waves:0.8 }, UGBUG({ y:-0.12, x:0.62, z:-1.5 })),
   uglake_shieldscorp:UG('shieldscorp',{ cut:[0.25,0.50,0.75], amp:[0.06,0.07,0.08], rest:[0.01,0.02,0.02], lag:0.10, down:0.50 }, { from:-0.20, amp:0.10, waves:1.0 }),
   uglake_spider:     UG('spider',     UGNOFLAP, { from:-0.30, amp:0.03, waves:0.6 }),
 });
@@ -127,6 +131,8 @@ uniform vec2 uZr;                       // 模型 z 範圍（min, max）
 uniform vec4 uTent;                     // 觸手蠕動：起點 y、幅度（×半翼展）、波數、相位
 uniform float uYmin;
 uniform vec3 uWave;                     // 全身上下波（像飛鰩）：幅度（×半翼展）、波數、相位
+uniform vec4 uLeg;                      // 腳的範圍（昆蟲類，DEF.legs）：y 上限、|x| 上限、z 下限、開關（1＝有）
+uniform vec3 uLegM;                     // 腳自己的動作：幅度（×半翼展）、波數、相位（腳的時鐘，跟翅分開）
 uniform float uRoll;                    // 側傾（rad，繞機身前後軸；正＝右翼往下，轉右彎）
 out vec3 vC; out vec3 vN; out vec3 vP; out vec3 vN0; out float vA;   // vA＜0.5＝這個頂點不吃貼圖（空賊船的帆：bake.py --sail）
 vec2 rot(vec2 q, float a){ float s=sin(a), co=cos(a); return vec2(co*q.x-s*q.y, s*q.x+co*q.y); }
@@ -149,9 +155,17 @@ void main(){
     P.x+=sin(uTent.w-u*uTent.z*6.2832+th*3.0)*uTent.y*uHs*w;
     P.z+=cos(uTent.w*1.3-u*uTent.z*6.2832+th*2.0)*uTent.y*uHs*w;
   }
+  /* 腳（昆蟲類）：不跟著翅的鉸鏈擺，自己划 —— 範圍外 lw＝0。划法同觸手：越往腳尖擺越大，繞中軸的角度錯開相位（每隻腳各划各的） */
+  float lw=0.0;
+  if(uLeg.w>0.5){
+    lw=(1.0-smoothstep(uLeg.x-0.03,uLeg.x+0.03,p.y))*(1.0-smoothstep(uLeg.y-0.03,uLeg.y+0.03,abs(p.x)))*smoothstep(uLeg.z-0.03,uLeg.z+0.03,p.z);
+    float u=clamp((uLeg.x-p.y)/max(uLeg.x-uYmin,1e-3),0.0,1.0), th=atan(p.z,p.x), w=u*u*lw;
+    P.z+=sin(uLegM.z-u*uLegM.y*6.2832+th*3.0)*uLegM.x*uHs*w;
+    P.x+=cos(uLegM.z*1.1-u*uLegM.y*6.2832+th*2.0)*uLegM.x*0.5*uHs*w;
+  }
   float sd=sign(P.x), ax=abs(p.x)/uHs;
   for(int k=2;k>=0;k--){
-    float w=smoothstep(uCut[k]-0.035, uCut[k]+0.035, ax);
+    float w=smoothstep(uCut[k]-0.035, uCut[k]+0.035, ax)*(1.0-lw);
     float a=-sd*uAng[k]*w;              // 往下擺：右翼（x>0）是順時針
     vec2 h=vec2(sd*uCut[k]*uHs, uHy[k]);
     P.xy=rot(P.xy-h,a)+h; N.xy=rot(N.xy,a);
@@ -207,7 +221,7 @@ function init(){
     if(!g) throw new Error('沒有 WebGL2');
     prog=g.createProgram(); g.attachShader(prog,sh(g.VERTEX_SHADER,VS)); g.attachShader(prog,sh(g.FRAGMENT_SHADER,FS)); g.linkProgram(prog);
     if(!g.getProgramParameter(prog,g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(prog));
-    for(const k of ['uS','uOut','uYaw','uO','uF','uHalf','uR','uCut','uHy','uAng','uHs','uTail','uZr','uRoll','uWave','uTent','uYmin','uLit','uLine','uLineC','uTex','uMin','uMax','uUseTex']) U[k]=g.getUniformLocation(prog,k);
+    for(const k of ['uS','uOut','uYaw','uO','uF','uHalf','uR','uCut','uHy','uAng','uHs','uTail','uZr','uRoll','uWave','uTent','uLeg','uLegM','uYmin','uLit','uLine','uLineC','uTex','uMin','uMax','uUseTex']) U[k]=g.getUniformLocation(prog,k);
   }catch(e){ initErr=String(e); g=null; console.warn('[mon3d] GL 建不起來',e); }
   return !!g;
 }
@@ -267,7 +281,9 @@ function loadV(kind,v){
     /* 鉸鏈高：切點那一欄頂點的中位高 */
     const cut=flapOf(kind).cut;
     R.hinge=[0,1,2].map(k=>{ const c=cut[k], ys=[];
-      for(let i=0;i<pos.length;i+=3){ if(Math.abs(Math.abs(pos[i])/hs-c)<0.03) ys.push(pos[i+1]); }
+      const L=D.legs;   // 昆蟲類：腳不算進鉸鏈高（不然翼根被拉到腳那一層）
+      for(let i=0;i<pos.length;i+=3){ if(L && pos[i+1]<L.y && Math.abs(pos[i])<L.x && pos[i+2]>L.z) continue;
+        if(Math.abs(Math.abs(pos[i])/hs-c)<0.03) ys.push(pos[i+1]); }
       ys.sort((a,b)=>a-b); return [c, ys.length? ys[(ys.length*0.5)|0] : 0]; });
     R.tex=g.createTexture(); const im=new Image(); im.onload=()=>{ g.bindTexture(g.TEXTURE_2D,R.tex); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
       g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im); g.generateMipmap(g.TEXTURE_2D);
@@ -350,14 +366,18 @@ function draw(o){
   const tt=((o.now*tuneOf('anim',kind)*(K.wingHz||0.004))/(2*Math.PI))%1;   // 剛體（空賊船）沒有 wingHz：給個慢的，只推尾波／全身波的相位   // 動作速度：遭遇測試的滑桿（預設 1）
   const A3=[0,1,2].map(k=>F.rest[k]-F.amp[k]*flapWave(((tt-F.lag*k)%1+1)%1,F.down));
   g.uniform3f(U.uAng,A3[0],A3[1],A3[2]);
-  /* 尾波：與拍翅同一個週期，相位跟著拍 */
+  /* 尾波：與拍翅同一個週期，相位跟著拍。⚠ 昆蟲類（DEF.bodyHz）翅拍得快，身體與尾巴跟著翅的週期會抖 → 改走自己的慢時鐘 */
+  const tb=D.bodyHz ? ((o.now*tuneOf('anim',kind)*D.bodyHz)/(2*Math.PI))%1 : tt;
   const T=D.tail, zr=[R.bbMin[2],R.bbMax[2]];
   g.uniform2f(U.uZr,zr[0],zr[1]);
-  if(T) g.uniform4f(U.uTail, zr[0]+(zr[1]-zr[0])*(T.from+1)/2, T.amp, T.waves, tt*6.2832);
+  if(T) g.uniform4f(U.uTail, zr[0]+(zr[1]-zr[0])*(T.from+1)/2, T.amp, T.waves, tb*6.2832);
   else g.uniform4f(U.uTail,0,0,0,0);
-  g.uniform3f(U.uWave, tuneOf('wave',kind), tuneOf('waveN',kind), tt*6.2832);
+  g.uniform3f(U.uWave, tuneOf('wave',kind), tuneOf('waveN',kind), tb*6.2832);
+  { const L=D.legs; if(L){ const tl=((o.now*tuneOf('anim',kind)*L.hz)/(2*Math.PI))%1;
+      g.uniform4f(U.uLeg,L.y,L.x,L.z,1); g.uniform3f(U.uLegM,L.amp,L.waves,tl*6.2832); }
+    else { g.uniform4f(U.uLeg,0,0,0,0); g.uniform3f(U.uLegM,0,0,0); } }
   { const y0=R.bbMin[1], y1=R.bbMax[1]; g.uniform1f(U.uYmin,y0);
-    g.uniform4f(U.uTent, y0+(y1-y0)*tuneOf('tentY',kind), tuneOf('tent',kind), tuneOf('tentN',kind), tt*6.2832); }
+    g.uniform4f(U.uTent, y0+(y1-y0)*tuneOf('tentY',kind), tuneOf('tent',kind), tuneOf('tentN',kind), tb*6.2832); }
   g.uniform3fv(U.uLit,o.lit);
   g.uniform3f(U.uMin,R.bbMin[0],R.bbMin[1],R.bbMin[2]); g.uniform3f(U.uMax,R.bbMax[0],R.bbMax[1],R.bbMax[2]);
   g.uniform1f(U.uUseTex,(R.texOK&&!DBG.noTex)?1:0); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D,R.tex); g.uniform1i(U.uTex,0);
