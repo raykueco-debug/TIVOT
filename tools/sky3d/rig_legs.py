@@ -4,11 +4,15 @@
 #   3. 每隻腳一根骨：髖＝最靠中線那一圈的平均；權重沿骨長 smoothstep（髖附近 0→外側 1，接縫不撕）
 #   4. 繞髖的橫軸（x 軸）轉 --deg 度（正＝往後上翻），法線同轉；寫成新檔 <out>.glb／<out>_lo.glb，圖集複製一份
 #   5. 權重寫進頂點色的 alpha（255−w×127，仍 >0.5 ⇒ 照吃貼圖）：drg3d.js 蜘蛛步態讀它，綁過骨的腳不走、不吃身體波（不再用位置猜）
-# 用法：py tools/sky3d/rig_legs.py <資料夾> <新前綴> --deg -110 [--zmax -0.2] [--ymax -0.5] [--preview out.png]
+# 用法：py tools/sky3d/rig_legs.py <資料夾> <新前綴> --deg <角> [--zmin 0.4|--zmax -0.2 挑前／後那對] [--ymax -0.5] [--preview out.png]
+#   --src＝從哪一組讀（可接力：先翻前腳存 A，再 --src A 翻後腳存 B）
+#   骨蕨懸刺者（12-11 Ray「這不是還垂著嗎」：前後兩對垂腳正面看疊在一起，兩對都要舉）：
+#     rig_legs.py D mon3d_rigF --hw 0.2 --zmin 0.4 --deg -150      （前腳往前上舉）
+#     rig_legs.py D mon3d_rig2 --src mon3d_rigF --hw 0.2 --zmax -0.2 --deg 150   （後腳往後上舉）
 import sys, json, struct, shutil, argparse, numpy as np
 ap=argparse.ArgumentParser(); ap.add_argument('dir'); ap.add_argument('out'); ap.add_argument('--deg',type=float,default=-110)
-ap.add_argument('--spread',type=float,default=0); ap.add_argument('--zmax',type=float,default=-0.2); ap.add_argument('--ymax',type=float,default=-0.5)
-ap.add_argument('--hw',type=float,default=0.15); ap.add_argument('--blend',type=float,default=0.10); ap.add_argument('--preview')
+ap.add_argument('--spread',type=float,default=0); ap.add_argument('--zmax',type=float,default=9); ap.add_argument('--zmin',type=float,default=-9); ap.add_argument('--ymax',type=float,default=-0.5)
+ap.add_argument('--hw',type=float,default=0.15); ap.add_argument('--blend',type=float,default=0.10); ap.add_argument('--preview'); ap.add_argument('--src',default='mon3d')
 a=ap.parse_args()
 
 def rd(p):
@@ -40,7 +44,7 @@ def rig(p,outp,log):
         m=R==r
         if m.sum()<30: continue
         c=P[m].mean(0)
-        if c[2]<a.zmax and P[m][:,1].min()<a.ymax: legs.append(m)
+        if a.zmin<c[2]<a.zmax and P[m][:,1].min()<a.ymax: legs.append(m)
     log(f'{p}: 腳 {len(legs)} 隻 '+' '.join(f'n={m.sum()} 質心{P[m].mean(0).round(2)}' for m in legs))
     for m in legs:
         Q=P[m]; ax=np.abs(Q[:,0]); hip=Q[ax<np.quantile(ax,0.1)].mean(0); far=Q[np.argmax(np.linalg.norm(Q-hip,axis=1))]
@@ -67,9 +71,9 @@ def rig(p,outp,log):
 import os
 D=a.dir.rstrip('/')+'/'
 for suf in ('','_lo'):
-    src=D+'mon3d'+suf+'.glb'
+    src=D+a.src+suf+'.glb'
     if os.path.exists(src): Pl=rig(src,D+a.out+suf+'.glb',print)
-if os.path.exists(D+'mon3d_atlas.webp'): shutil.copyfile(D+'mon3d_atlas.webp',D+a.out+'_atlas.webp')
+if os.path.exists(D+'mon3d_atlas.webp') and a.out!=a.src: shutil.copyfile(D+'mon3d_atlas.webp',D+a.out+'_atlas.webp')
 if a.preview:
     from PIL import Image,ImageDraw
     S=300; im=Image.new('RGB',(S*3,S),(30,30,40)); d=ImageDraw.Draw(im)
