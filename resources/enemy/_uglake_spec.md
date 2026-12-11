@@ -99,3 +99,8 @@
   · 爆炸 → `out/enemy_atk/uglake_larva<N>_burst49`。17 格演不出爆開（試兩次都只有一圈淡環），所以改跑 49 格，由 Ray 在 chk 剪成 16+1。
   · A：Kling 4.0，首尾幀都是側面立繪（復歸），原片在 `out/enemy_atk/uglake_saccrown_kling40_spit_v1`（121 格），待 Ray 剪。
   · M：不走 Kling，做法待定。
+  · 12-12 凌晨 9 隻全部跑完（待 Ray 剪）：
+    - idle：每隻 16 格，碰邊 0。
+    - burst49：每隻 48 格，碰邊 21～25 格（都是飛出畫面的血滴）。約第 6 格開始脹大、第 14～24 格炸開血花，之後幼蟲又長回來，所以請剪前段 16+1。
+    - 囊冠飛魘 A（Kling `uglake_saccrown_kling40_spit_v1`）：中段是直接跳到正面特寫（卵噴滿畫面），不是連續轉頭，原片照給 Ray 看。
+    - 以上都還沒開 chk（關機前沒開），Ray 明天開 `localhost:8130` 搜尋 `uglake_larva`／`saccrown_kling40_spit`。
