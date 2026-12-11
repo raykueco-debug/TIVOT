@@ -1,0 +1,67 @@
+<!doctype html><meta charset="utf-8"><title>地下湖空戰怪 ADMIRE：9 隻資源全覽</title>
+<style>
+html,body{margin:0}body{background:#1b1c22;color:#ddd;font-family:"Microsoft JhengHei",sans-serif}
+header{position:sticky;top:0;z-index:2;background:#1b1c22;padding:6px 12px;font-size:13px;line-height:1.5}header b{font-size:16px}
+.k{color:#f0d070}.g{color:#8fd89a}.n{color:#f08080}
+table{border-collapse:separate;border-spacing:6px;width:100%;table-layout:fixed}
+th{font-size:13px;color:#f0d070;font-weight:normal;text-align:center;padding:0;position:sticky;top:52px;background:#1b1c22;z-index:1}
+th.row{width:120px;text-align:left;color:#ddd;font-size:12px;line-height:1.5;position:static;background:none}
+td{background:#24252d;border-radius:6px;vertical-align:top;padding:4px}
+.cell{display:grid;gap:4px;height:210px;grid-auto-rows:minmax(0,1fr)}
+.clip{min-height:0;display:flex;flex-direction:column}
+.pic{flex:1;min-height:40px;background:repeating-conic-gradient(#3a3b44 0 25%,#2c2d35 0 50%) 0 0/14px 14px;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pic.dk{background:#302c3c}
+.pic img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
+.cap{font-size:11px;color:#bbb;line-height:1.35;padding-top:2px;word-break:break-all}
+.tag{display:inline-block;font-size:10px;padding:0 4px;border-radius:3px;margin-right:3px}
+.ok{background:#2f5d3a;color:#bfe8c8}.cand{background:#5a4a2a;color:#f0dca8}.ref{background:#2a4a6a;color:#c8e0f8}
+.empty{flex:1;border:2px dashed #555;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#888;font-size:13px;text-align:center;line-height:1.5}
+.empty.owe{border-color:#8a5a3a;color:#f0b890}
+#zoom{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9}#zoom img{max-width:96vw;max-height:96vh}
+</style>
+<header><b>地下湖空戰怪・ADMIRE 對照表</b>（12-11，準備做攻擊；規格 <span class="k">resources/enemy/_uglake_spec.md</span>）<br>
+<span class="tag ok">已交</span>在 resources/enemy/anim　<span class="tag cand">候選</span>在 chk、還沒剪　<span class="tag ref">參考</span>定稿圖／3D 預覽
+A＝攻擊　D＝延時　M＝點錯　I＝待機　R＝收回　E＝擊敗／撤離　<span class="n">⚠ 欠</span>　<span style="color:#888">？ Ray 未定</span>　點圖放大</header>
+<table id="t"><tr><th class="row"></th><th>定稿圖</th><th>3D 預覽</th><th>I 待機</th><th>A 攻擊</th><th>D 延時</th><th>M 點錯</th><th>R 收回</th><th>E 擊敗／撤離</th></tr></table>
+<div id="zoom"></div>
+<script>
+const ENE='/resources/enemy/', RES=ENE+'anim/', MV=ENE+'_proposals/_3d/mv/', CHK='http://localhost:8130/enemy_atk/';
+const still=(f,cap)=>({kind:'img',src:ENE+f,tag:'ref',cap});
+const mv=(k)=>({kind:'img',src:MV+k+'/preview.jpg',tag:'ref',cap:'flight/enemy/flm_uglake_'+k+'/',dk:1});
+const ok=(d,cap)=>({kind:'anim',src:RES+d+'/',tag:'ok',cap});
+const cand=(d,n,cap)=>({kind:'n',src:CHK+d+'/',n,tag:'cand',cap});
+const OWE='⚠ 欠<br>（準備做）', TBD='？ Ray 未定';
+const M=[
+ ['scalewing','鱗刃風蜥','類爬蟲・深青苔綠'],
+ ['twinhead','根角雙首蛇翼','類爬蟲・藍紫'],
+ ['shieldscorp','棘殼滑空蠍蜥','類爬蟲・鏽褐'],
+ ['wallroot','攀壁根鱗獸','類爬蟲・暗綠・背上骨翼'],
+ ['sewnwing','縫翅刃蟲','飛行節肢・淡紫'],
+ ['saccrown','囊冠飛魘','飛行節肢・原色紅'],
+ ['sicklearm','鐮臂掠飛者','飛行節肢・橘黃'],
+ ['swarmling','群飛蟲（單隻）','飛行節肢・琥珀'],
+];
+const ROWS=M.map(([k,zh,note])=>[`${zh}<br><span style="color:#888">${k}</span><br>${note}`,[
+  [still('mon_uglake_'+k+'_side.webp','側面')],[mv(k)],
+  [ok('mon_uglake_'+k+'_side_idle_v1','側飛待機（Ray 剪過）')],
+  [OWE],[TBD],[TBD],[TBD],[TBD]]]);
+ROWS.push(['骨蕨懸刺者<br><span style="color:#888">spider</span><br>類節肢・原色・不飛（貼洞壁）',[
+  [still('mon_uglake_spider_front.webp','正面')],[mv('spider')],
+  [ok('mon_uglake_spider_front_crawl_idle_v1','爬牆待機（Ray 剪過 20 格）'),cand('uglake_spider_idle2_breath',48,'idle2 停下呼吸（Wan 原片 48 格，等 Ray 看）')],
+  [OWE],[TBD],[TBD],[TBD],[TBD]]]);
+const t=document.getElementById('t'), players=[], Z=document.getElementById('zoom');
+Z.onclick=()=>Z.style.display='none';
+const TAG={ok:'已交',cand:'候選',ref:'參考'};
+ROWS.forEach(([lab,cols])=>{ const tr=document.createElement('tr'); tr.innerHTML=`<th class="row">${lab}</th>`;
+ cols.forEach(items=>{ const td=document.createElement('td'), c=document.createElement('div'); c.className='cell'; c.style.gridTemplateColumns=`repeat(${items.length>1?2:1},minmax(0,1fr))`; td.appendChild(c);
+  items.forEach(it=>{ if(typeof it==='string'){ const e=document.createElement('div'); e.className='empty'+(it.startsWith('⚠')?' owe':''); e.innerHTML=it; c.appendChild(e); return; }
+   const d=document.createElement('div'); d.className='clip'; d.innerHTML=`<div class="pic${it.dk?' dk':''}"><img></div><div class="cap"><span class="tag ${it.tag}">${TAG[it.tag]}</span>${it.cap}</div>`; c.appendChild(d);
+   const img=d.querySelector('img'); img.onclick=()=>{ Z.innerHTML=''; const b=new Image(); b.src=img.src; Z.appendChild(b); Z.style.display='flex'; };
+   if(it.kind==='img'){ img.src=it.src; return; }
+   (it.kind==='n' ? Promise.resolve({frames:it.n,loop:true}) : fetch(it.src+'anim.json',{cache:'no-store'}).then(r=>r.json())).then(j=>{
+     const fr=[...Array(j.frames).keys()].map(k=>{ const im=new Image(); im.src=it.src+'frame_'+String(k).padStart(2,'0')+'.webp'; return im; });
+     players.push({img,fr,i:0,wait:0,loop:!!j.loop}); }).catch(()=>{ img.alt='讀不到'; }); });
+  tr.appendChild(td); });
+ t.appendChild(tr); });
+setInterval(()=>players.forEach(p=>{ if(p.wait>0){p.wait--;return} p.img.src=p.fr[p.i].src; p.i++; if(p.i>=p.fr.length){ p.i=0; if(!p.loop) p.wait=18; } }), 1000/24);
+</script>
