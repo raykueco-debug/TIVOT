@@ -86,3 +86,10 @@
 
 每支 bake 完都跑 `dropbits.py <glb>`（hi、lo 兩支）。
 ⚠ 程式端要接：`flight/drg3d.js` 的 DEF 每隻一列（`dir:'enemy/flm_uglake_<鍵>/', file:'mon3d'`）＋flap 參數。翅膀在背上的（wallroot、sewnwing、swarmling）與無翅的 spider 不適用側翼鉸鏈，要另議。
+
+## 囊冠飛魘（saccrown）的 A／M 與幼蟲（12-11，Ray）
+> 「囊冠飛魘 讓GPT生幼蟲 有點像水母」「M是向前噴出無數卵，然後幼蟲飛進畫面 四到五隻 飄浮 點到就會爆炸血對玩家造成傷害與畫面血跡遮擋」「A是朝玩家噴卵 以及血跡遮擋」
+- 幼蟲設計：GPT 九宮格 `_proposals/_larva/saccrown_larva_grid_v1.png`（真 alpha），**待 Ray 挑**。
+- **M（點錯）**：動畫＝向前噴出無數卵。程式效果：噴完後**幼蟲 4～5 隻飛進畫面、飄浮**；玩家**點到幼蟲就爆炸**（爆血）→ **對玩家造成傷害＋畫面血跡遮擋**。
+- **A（攻擊）**：動畫＝朝玩家噴卵。程式效果：打到時**畫面血跡遮擋**（＋扣血）。
+- 動畫做法待定（預計同鐮臂／縫翅：Kling 4.0 首幀＝側面立繪；一次一支，Ray 點名才送）。程式歸空戰副理，交件時寫進 TO_CODE_attack.md。
