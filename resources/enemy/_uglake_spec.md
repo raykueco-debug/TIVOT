@@ -93,3 +93,9 @@
 - **M（點錯）**：動畫＝向前噴出無數卵。程式效果：噴完後**幼蟲 4～5 隻飛進畫面、飄浮**；玩家**點到幼蟲就爆炸**（爆血）→ **對玩家造成傷害＋畫面血跡遮擋**。
 - **A（攻擊）**：動畫＝朝玩家噴卵。程式效果：打到時**畫面血跡遮擋**（＋扣血）。
 - 動畫做法待定（預計同鐮臂／縫翅：Kling 4.0 首幀＝側面立繪；一次一支，Ray 點名才送）。程式歸空戰副理，交件時寫進 TO_CODE_attack.md。
+- 12-11 晚 Ray：「幼蟲全過 WAN跑IDLE跟爆炸 16+1F就好」「M不用KLING A跑KLING 轉頭噴 然後復歸」
+  · 幼蟲 9 款全過：九宮格切成 `tivot_wan/in_uglake/uglake_larva1~9.png`。
+  · Wan idle（loop，17 格）→ `out/enemy_atk/uglake_larva<N>_idle`。
+  · 爆炸 → `out/enemy_atk/uglake_larva<N>_burst49`。17 格演不出爆開（試兩次都只有一圈淡環），所以改跑 49 格，由 Ray 在 chk 剪成 16+1。
+  · A：Kling 4.0，首尾幀都是側面立繪（復歸），原片在 `out/enemy_atk/uglake_saccrown_kling40_spit_v1`（121 格），待 Ray 剪。
+  · M：不走 Kling，做法待定。
