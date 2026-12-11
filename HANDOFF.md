@@ -141,6 +141,7 @@
 **⚠ 欠（副理可做）**：地下湖 9 隻 3D 模型**還沒接進 `drg3d.js` 的 DEF**（grep `uglake` 為 0）——飛行遭遇照舊不會出 3D；接之前要有對應的飛行遭遇／戰鬥卡（蜘蛛側面待機待重做）。
 
 ### 動畫（tivot-anim）
+**12-08 做完、⚠ 等 Ray 在守墓者三態車輪戰（`gk_test_wheel`）實測**：上棺清盤當下就碎＋踉蹌、不扣血（-3346）；上棺換寫實石板五張 `gk_veil_r1~5`（-3347，去背前 PNG 在 `resources/fx/gk_veil/_cand/`）；上棺落地／點棺／打碎不揚塵；聖印失效龍破棺拿掉兩團 smokeBurst（R 落地揚塵照留）；管理人「爆擊」鈕收掉；coffinseal 發光裂紋例外（-3341，效能副理實測 0 例外）。
 **✔ 不欠**：處決動畫回來（-3146，-3133 誤刪的 `{display:block}`）；withText 插圖同步（-3147）；cut-in 預載好不設底圖（-3128）；MB 不放讚聲（-3107）；處決 CI 影片與戰鬥底圖都是 v2；`offline_list.json` 列的影片逐一查過都在。
 **⚠ 欠／等 Ray**
 - 尼莫彈幕支援 v2（`ci_nemo_barrage_v2.webm`＋`_hevc.mov`）**沒接**，`config.js` 尼莫主動技仍 `cutin:null`；HEVC 沒在 iPhone 測。
