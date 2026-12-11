@@ -59,7 +59,7 @@ ROOMS = {
     # ver -2426（Ray：「把腔室數量 ×1.7」）：10 → 17。擺在既有腔室之間的空地，幾條連成迴圈（不只是死路）。
     # ⚠ 這幾間（NEW）的場景與迴廊**用另一條亂數**（rng2）—— 不然整條亂數序列位移，地下都市的建築／高塔
     #   （連帶地表樹海的樹位，crowns.js）會整個重排。
-    'J': dict(no=11, x=470, y=240, a=85, b=62, rot=5,   floor=290, ceil=1500, pillars=6, name='斷柱迴廊'),   # -3428（Ray：「腔室再大一點 廣大 多柱」）：52×40 → 85×62、頂 1150 → 1500
+    'J': dict(no=11, x=470, y=240, a=105, b=78, rot=5,  floor=290, ceil=1700, pillars=6, name='斷柱迴廊'),   # -3428（Ray：「腔室再大一點 廣大 多柱」）：52×40 → 85×62 → 105×78（-3429「再大一點」）、頂 1150 → 1700
     'K': dict(no=12, x=60,  y=318, a=34, b=40, rot=90,  floor=520, ceil=1350, slit=1, name='裂光側室'),   # -2427：地勢高，水源
     'L': dict(no=13, x=70,  y=75,  a=44, b=40, rot=0,   floor=290, ceil=1250, pores=9, name='星孔廳'),
     'M': dict(no=14, x=712, y=560, a=40, b=52, rot=70,  floor=300, ceil=1150, boulders=10, name='落石坡'),
@@ -652,13 +652,14 @@ for row in (-0.48, 0.48):
     for i_, tu in enumerate(np.linspace(-0.74, 0.74, 7)):
         lu_, lv_ = tu * RJ['a'], row * RJ['b']
         px, py = RJ['x'] + lu_ * cj - lv_ * sj, RJ['y'] + lu_ * sj + lv_ * cj
-        if not _ok(px, py, 3): continue
-        g_ = _gz(px, py); q_ = rng3.random(); rr = round(float(rng3.uniform(0, 90)), 1)
+        q_ = rng3.random(); rr = round(float(rng3.uniform(0, 90)), 1); u2_ = rng3.uniform(150, 205) if 0.50 <= q_ < 0.85 else (rng3.uniform(55, 75) if q_ >= 0.85 else 0)
+        if not _ok(px, py, 3): continue   # -3429：亂數先抽再判（腔室放大後有一格落進岩石被跳過，少抽會讓後面 3 天光裂隙的光束整批移位）
+        g_ = _gz(px, py)
         if q_ < 0.50:
             top_ = float(ceil[int(py), int(px)]) + 120; sc_ = (top_ - g_ + 6) / 3.99   # -3414（Ray：「柱子粗一點高一點 看不到頂」）：柱頂插進天頂，縮放跟著變大＝也變粗
             mdl('Lo_Column_Round', px, py, g_ - 6, rr, sc_); PILLARS.append([round(px * 20), round(py * 20), round(0.33 * sc_ * 1.05), round(top_)])   # 第 4 欄＝柱頂（模型柱沒有高度圖的岩柱可查）
-        elif q_ < 0.85: mdl('Lo_Column_Round_Short', px, py, g_ - 6, rr, rng3.uniform(150, 205))
-        else: mdl('Lo_Bricks', px, py, g_ - 4, rr, rng3.uniform(55, 75))
+        elif q_ < 0.85: mdl('Lo_Column_Round_Short', px, py, g_ - 6, rr, u2_)
+        else: mdl('Lo_Bricks', px, py, g_ - 4, rr, u2_)
 # -3413（Ray：「拱門都破圖了 拿掉」「岩石堆放得太整齊了拿掉」）：6 的入口拱門與 5、11 的岩石模型都撤了；岩石模型仍在 models/ucrocks（build_uc_models.py）可再用
 # 3 天光裂隙（C）：天頂那道縫往下照的光束（種類 16，疊加發光；一束一束、斜度與寬度各不相同）
 RC = ROOMS['C']; cc_, sc_ = math.cos(math.radians(RC['rot'])), math.sin(math.radians(RC['rot']))
