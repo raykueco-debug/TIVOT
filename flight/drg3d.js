@@ -110,7 +110,7 @@ Object.assign(DEF, {
   uglake_swarmling:  UG('swarmling',  { cut:[0.45,0.65,0.85], amp:[0.22,0.20,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:-0.20, amp:0.04, waves:0.8 }, UGBUG({ y:-0.08, x:0.55, z:-0.25 })),
   uglake_saccrown:   UG('saccrown',   { cut:[0.40,0.60,0.80], amp:[0.20,0.18,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:0.10, amp:0.04, waves:0.8 }, UGBUG({ y:-0.12, x:0.62, z:-1.5 })),
   uglake_shieldscorp:UG('shieldscorp',{ cut:[0.25,0.50,0.75], amp:[0.06,0.07,0.08], rest:[0.01,0.02,0.02], lag:0.10, down:0.50 }, { from:-0.20, amp:0.10, waves:1.0 }),
-  uglake_spider:     UG('spider',     UGNOFLAP, { from:-0.30, amp:0.03, waves:0.6 }, { bodyHz:0.004, legs:{ spider:true, x:0.30, amp:0.38, waves:4.0, hz:0.012, raiseZ:0.44, raise:2.3 } }),   // 蜘蛛步態：x＝身體半寬（散點圖量的），amp＝每隻腳前後掃的角度（rad，約 ±22°），waves＝方位角的相位倍數（4 ⇒ 相鄰腳差半拍），hz＝一步約 0.5 秒；raiseZ／raise＝最前面那一對（z > 0.44、髖以下；畫面上最下面）：不走不顫、繞髖橫軸剛性往前上方翻 raise 弧度（約 130°，Ray 圈圖 12-11）
+  uglake_spider:     UG('spider',     UGNOFLAP, { from:-0.30, amp:0.03, waves:0.6 }, { file:'mon3d_rig150', bodyHz:0.004, legs:{ spider:true, x:0.30, amp:0.38, waves:4.0, hz:0.012 } }),   // 蜘蛛步態：x＝身體半寬（散點圖量的），amp＝每隻腳前後掃的角度（rad，約 ±22°），waves＝方位角的相位倍數（4 ⇒ 相鄰腳差半拍），hz＝一步約 0.5 秒；file mon3d_rig150＝後面那一對垂腳綁骨往後上翻 150°（tools/sky3d/rig_legs.py --hw 0.2 --deg 150，Ray 12-11「綁骨架進3D修」），那兩隻不走不顫（權重在頂點 alpha）
 });
 const MAXPX=1024;                       // 畫布上限（裝置像素）：一次配好，每禎只換 viewport
 let cv=null, g=null, prog=null, U={}, initErr='';
@@ -138,15 +138,10 @@ out vec3 vC; out vec3 vN; out vec3 vP; out vec3 vN0; out float vA;   // vA＜0.5
 vec2 rot(vec2 q, float a){ float s=sin(a), co=cos(a); return vec2(co*q.x-s*q.y, s*q.x+co*q.y); }
 void main(){
   vec3 P=p+n*uOut, N=n;
-  /* 蜘蛛的警戒腳（12-11 Ray 圈圖：「這兩條腳一直左右扭 不要動 舉高 保持爪度」）：**最前面那一對**——牠迎面飛來、
-     那對腳朝鏡頭垂下，所以在畫面最下面（照遊戲視角逐對藏起來比對確認的；-3439/-3440 誤抓成最後一對）。
-     用位置抓：髖以下（y < −0.08）、前段（z > uLeg.y）、方位角 > 48°（第三對腳在 40° 以內，同一個框裡要靠它分開）、|x| > 0.17。
-     整隻不吃任何波動、不走，繞髖的橫軸（y −0.08、z uLeg.y+0.16）剛性往前上方翻 uLeg.z 弧度（爪子的彎度不變）。 */
-  float rm=0.0;
-  if(uLeg.w>1.5 && uLeg.z!=0.0){
-    float rth=atan(p.z,abs(p.x));
-    rm=(1.0-smoothstep(-0.12,-0.04,p.y))*smoothstep(uLeg.y-0.03,uLeg.y+0.03,p.z)*smoothstep(0.80,0.88,rth)*smoothstep(0.14,0.20,abs(p.x));
-  }
+  /* 蜘蛛的警戒腳（12-11 Ray 圈圖：「這兩條腳一直左右扭 不要動 舉高 保持爪度」→「綁骨架進3D修吧」）：
+     姿勢在模型裡（tools/sky3d/rig_legs.py：後面那一對綁骨、繞髖往後上翻，存成 mon3d_rig），
+     綁骨的權重寫在頂點色 alpha（255−w×127）。這裡只讀它：rm＝那一隻腳的權重 ⇒ 不走、不吃尾波與身體波。 */
+  float rm=(uLeg.w>1.5) ? clamp((1.0-c.a)*255.0/127.0,0.0,1.0) : 0.0;
   /* 尾波：起點以後的頂點上下擺，越往尾端擺越大、相位越落後 */
   if(uTail.y>0.0){
     float L=max(uTail.x-uZr.x,1e-3), u=clamp((uTail.x-p.z)/L,0.0,1.0);
@@ -180,10 +175,6 @@ void main(){
     vec2 q=vec2(P.x,P.z)-hip; float cs=cos(sw*sd), sn=sin(sw*sd);
     q=vec2(cs*q.x-sn*q.y, sn*q.x+cs*q.y)+hip; P.x=q.x; P.z=q.y;
     P.y+=max(0.0,cos(ph))*uLegM.x*0.45*uHs*u*lw*(1.0-rm);   // 往前掃回的那半拍抬腳
-    if(rm>0.0){                                         // 繞髖的橫軸剛性往前上方翻；不顫
-      float a=uLeg.z*rm, ca=cos(a), sa=sin(a); vec2 pv=vec2(uLeg.y+0.16,-0.08); vec2 q2=vec2(P.z,P.y)-pv;
-      q2=vec2(ca*q2.x-sa*q2.y, sa*q2.x+ca*q2.y)+pv; P.z=q2.x; P.y=q2.y;
-    }
   } else if(uLeg.w>0.5){
     lw=(1.0-smoothstep(uLeg.x-0.03,uLeg.x+0.03,p.y))*(1.0-smoothstep(uLeg.y-0.03,uLeg.y+0.03,abs(p.x)))*smoothstep(uLeg.z-0.03,uLeg.z+0.03,p.z);
     float u=clamp((uLeg.x-p.y)/max(uLeg.x-uYmin,1e-3),0.0,1.0), th=atan(p.z,p.x), w=u*u*lw;
@@ -401,7 +392,7 @@ function draw(o){
   else g.uniform4f(U.uTail,0,0,0,0);
   g.uniform3f(U.uWave, tuneOf('wave',kind), tuneOf('waveN',kind), tb*6.2832);
   { const L=D.legs; if(L){ const tl=((o.now*tuneOf('anim',kind)*L.hz)/(2*Math.PI))%1;
-      if(L.spider) g.uniform4f(U.uLeg,L.x,L.raiseZ!=null?L.raiseZ:-9,L.raise||0,2); else g.uniform4f(U.uLeg,L.y,L.x,L.z,1); g.uniform3f(U.uLegM,L.amp,L.waves,tl*6.2832); }
+      if(L.spider) g.uniform4f(U.uLeg,L.x,0,0,2); else g.uniform4f(U.uLeg,L.y,L.x,L.z,1); g.uniform3f(U.uLegM,L.amp,L.waves,tl*6.2832); }
     else { g.uniform4f(U.uLeg,0,0,0,0); g.uniform3f(U.uLegM,0,0,0); } }
   { const y0=R.bbMin[1], y1=R.bbMax[1]; g.uniform1f(U.uYmin,y0);
     g.uniform4f(U.uTent, y0+(y1-y0)*tuneOf('tentY',kind), tuneOf('tent',kind), tuneOf('tentN',kind), tb*6.2832); }
