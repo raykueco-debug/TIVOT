@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="../orientation.js?v=3429"></script>
-<script src="../script/quests.classic.js?v=3429"></script>   <!-- 任務提示（ver -2886）：與主程式同一份 -->
-<script src="../i18n/ui/langs.classic.js?v=3429"></script>
+<script src="../orientation.js?v=3430"></script>
+<script src="../script/quests.classic.js?v=3430"></script>   <!-- 任務提示（ver -2886）：與主程式同一份 -->
+<script src="../i18n/ui/langs.classic.js?v=3430"></script>
 <script>
 /* 介面字譯文（ver -1909）：這一頁是非模組，程式一開跑就讀字串 —— 所以譯文表要**同步**載
    （document.write，只在選了有譯文的語言時）。
@@ -22,8 +22,8 @@
   }catch(e){} }
   /* 試玩版固定中文（ver -3113，同 i18n.js 的 isDemoBuild 那一行，改一邊要改另一邊）：父頁的 __tivotDemo 或網址 ?demo=1。 */
   try{ if((window.parent && window.parent!==window && window.parent.__tivotDemo===true) || /[?&]demo=1/.test(location.search)) l='zh'; }catch(e){}
-  if(G.script.indexOf(l)>=0) document.write('<script src="../i18n/script/'+l+'.classic.js?v=3429"><\/script>');
-  if(G.ui.indexOf(l)>=0) document.write('<script src="../i18n/ui/'+l+'.classic.js?v=3429"><\/script>');
+  if(G.script.indexOf(l)>=0) document.write('<script src="../i18n/script/'+l+'.classic.js?v=3430"><\/script>');
+  if(G.ui.indexOf(l)>=0) document.write('<script src="../i18n/ui/'+l+'.classic.js?v=3430"><\/script>');
 })();
 function i18nT(s){ var t=window.__TIVOT_TR; return (t && typeof s==='string' && t[s]!=null) ? t[s] : s; }
 document.addEventListener('DOMContentLoaded', function(){
@@ -253,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function(){
   /* ver -2217：門圖含楣（kerberos_gate，＝主遊戲同一張）—— 底圖往上延伸到楣的上緣（--fk-gate-top，負值，layoutFKerb 寫）。
      畫在 ::before：門的子元素（紋章／箭／鉚釘）排在它之後，自然疊在上面。 */
   #fkerbDoor::before{content:'';position:absolute;left:0;right:0;top:var(--fk-gate-top,0px);bottom:0;
-    background-image:url('../resources/vfx/kerberos_gate.webp?v=3429');
+    background-image:url('../resources/vfx/kerberos_gate.webp?v=3430');
     background-repeat:no-repeat;background-size:100% 100%;pointer-events:none;}
   #fkerb.rise #fkerbDoor{transform:translateY(calc(var(--fkerb-rise,0px) * -1));}
   /* 楣與其餘零件：全部是門的子元素＝同一剛體，門上推它們跟著上去
@@ -276,8 +276,8 @@ document.addEventListener('DOMContentLoaded', function(){
       radial-gradient(circle at 50% 22%, rgba(0,0,0,.72) 40%, rgba(0,0,0,0) 78%);
     box-shadow:inset 0 3px 7px rgba(0,0,0,.85);}
   #fkerbGear .fkg-shine{position:absolute;inset:0;mix-blend-mode:screen;opacity:.8;
-    -webkit-mask-image:url("../resources/vfx/kerberos_gear.webp?v=3429");
-    mask-image:url("../resources/vfx/kerberos_gear.webp?v=3429");
+    -webkit-mask-image:url("../resources/vfx/kerberos_gear.webp?v=3430");
+    mask-image:url("../resources/vfx/kerberos_gear.webp?v=3430");
     -webkit-mask-size:100% 100%;mask-size:100% 100%;
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     background:linear-gradient(114deg,
@@ -297,8 +297,8 @@ document.addEventListener('DOMContentLoaded', function(){
     filter:drop-shadow(0 3px 7px rgba(0,0,0,.9)) drop-shadow(0 0 2px rgba(0,0,0,.8));}
   #fkerbPend .fkp-shine{position:absolute;inset:0;pointer-events:none;
     mix-blend-mode:screen;opacity:.85;
-    -webkit-mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3429");
-    mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3429");
+    -webkit-mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3430");
+    mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3430");
     -webkit-mask-size:100% 100%;mask-size:100% 100%;
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     background:linear-gradient(114deg,
@@ -673,23 +673,23 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
        ⚠ 要有，否則交棒那一格齒輪會憑空冒出來（同吊墜的理由）。
        ⚠ 排在 `.fk-plate` 之前 ＝ 團徽之下、槍棺之上。 -->
   <div id="fkerbGear"><i class="fkg-well"></i>
-    <img src="../resources/vfx/kerberos_gear.webp?v=3429" alt=""><i class="fkg-shine"></i></div>
+    <img src="../resources/vfx/kerberos_gear.webp?v=3430" alt=""><i class="fkg-shine"></i></div>
   <div id="fkerbGearSm"><i class="fkg-well"></i>
-    <img src="../resources/vfx/kerberos_gear.webp?v=3429" alt=""></div>
-  <img class="fk-plate" src="../resources/vfx/kerberos_plate.webp?v=3429" alt="">
-  <img class="fk-arrow n" src="../resources/vfx/kerberos_arrow.webp?v=3429" alt="">
-  <img class="fk-arrow e" src="../resources/vfx/kerberos_arrow.webp?v=3429" alt="">
-  <img class="fk-arrow s" src="../resources/vfx/kerberos_arrow.webp?v=3429" alt="">
-  <img class="fk-arrow w" src="../resources/vfx/kerberos_arrow.webp?v=3429" alt="">
-  <img class="fk-rivet r10" src="../resources/vfx/kerberos_rivet.webp?v=3429" alt="">
-  <img class="fk-rivet r2"  src="../resources/vfx/kerberos_rivet.webp?v=3429" alt="">
-  <img class="fk-rivet r4"  src="../resources/vfx/kerberos_rivet.webp?v=3429" alt="">
-  <img class="fk-rivet r8"  src="../resources/vfx/kerberos_rivet.webp?v=3429" alt="">
+    <img src="../resources/vfx/kerberos_gear.webp?v=3430" alt=""></div>
+  <img class="fk-plate" src="../resources/vfx/kerberos_plate.webp?v=3430" alt="">
+  <img class="fk-arrow n" src="../resources/vfx/kerberos_arrow.webp?v=3430" alt="">
+  <img class="fk-arrow e" src="../resources/vfx/kerberos_arrow.webp?v=3430" alt="">
+  <img class="fk-arrow s" src="../resources/vfx/kerberos_arrow.webp?v=3430" alt="">
+  <img class="fk-arrow w" src="../resources/vfx/kerberos_arrow.webp?v=3430" alt="">
+  <img class="fk-rivet r10" src="../resources/vfx/kerberos_rivet.webp?v=3430" alt="">
+  <img class="fk-rivet r2"  src="../resources/vfx/kerberos_rivet.webp?v=3430" alt="">
+  <img class="fk-rivet r4"  src="../resources/vfx/kerberos_rivet.webp?v=3430" alt="">
+  <img class="fk-rivet r8"  src="../resources/vfx/kerberos_rivet.webp?v=3430" alt="">
   <!-- 吊墜（ver -412）：與主遊戲同一套（見 index.html 的 #kerbPend 與 style.css）。
        ⚠ 這一頁**必須也有** —— 遭遇時門是在這裡推上來的，交棒之後主遊戲那一半才接手；
          只有一邊掛吊墜的話，交棒那一格會憑空多出一個東西。 -->
   <div id="fkerbPend"><div class="fkp-swing"><div class="fkp-idle">
-    <img src="../resources/vfx/kerberos_pendant.webp?v=3429" alt=""><i class="fkp-shine"></i>
+    <img src="../resources/vfx/kerberos_pendant.webp?v=3430" alt=""><i class="fkp-shine"></i>
   </div></div></div>
 </div></div>
 <div id="boot">
@@ -711,15 +711,15 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
   <div id="bMsg"><small id="bootMsg"></small></div>
 </div>
 
-<script src="settlement.js?v=3429"></script>
+<script src="settlement.js?v=3430"></script>
 <!-- 閒聊對話的**內容**獨立成一支：方便加台詞、加觸發條件而不必碰引擎。
      ⚠ 一般 <script>（非 module）→ TALKS / talkPeriod / talkPick 是全域，
        而且會在下面這段 inline 之前執行完，所以 inline 內可以直接用。 -->
 <script>if(/[?&]world=undercity/.test(location.search)) document.write('<script src="undercity/world.js?v=0fe340f1"><\/script>');</script>
 <script>if(/[?&]world=sanctum/.test(location.search)) document.write('<script src="sanctum/world.js?v=0b4855bb"><\/script>');</script>   <!-- 卡耶爾山谷 → 聖王廳地宮的地底大空洞（ver -2565，build_sanctum.py 產的） -->
 <script>if(!/[?&]world=/.test(location.search)) document.write('<script src="undercity/crowns.js?v=6a3ae090"><\/script>');</script>   <!-- 地表上地底樹的樹冠（ver -2412，build_uc_crowns.py 產的） -->
-<script src="talks.js?v=3429"></script>
-<script src="drg3d.js?v=3429"></script>   <!-- 空中怪 3D（11-23 Ray：「全部空中怪」接入遊戲）：預設 3D，?drg3d=0 關掉；版號由 bust.py 蓋 -->
+<script src="talks.js?v=3430"></script>
+<script src="drg3d.js?v=3430"></script>   <!-- 空中怪 3D（11-23 Ray：「全部空中怪」接入遊戲）：預設 3D，?drg3d=0 關掉；版號由 bust.py 蓋 -->
 
 <script>
 /* 破圖框一律不畫（ver -1881，同主頁 main.js 那一支，這一頁是另一個 document）。 */
@@ -834,7 +834,7 @@ const COLOR_URL  = 'silvermoon_terrain.png?v=b7f074f3'  + TERRAIN_V;
    以前是手寫的，於是從 -911 起就沒有人記得動它 —— 而 HUD 上的版本號正是 Ray
    在手機上確認「我現在跑的是哪一版」的唯一依據（鐵律 7：一個量一個計算點；
    ver -626：版本號不動就等於沒有版本號）。**不要手改。** */
-const FLIGHT_VER = 'ver -3429';
+const FLIGHT_VER = 'ver -3430';
 const MAP_SCALE  = /[?&]world=(cave|undercity|sanctum)/.test(location.search) ? 10 : 20;   // 地底的圖加密成 1536²（ver -2369，build_cave.py 的 SUPER）：一格 10 世界單位，世界大小不變
 const INV_SCALE  = 1/MAP_SCALE;
 const PEAK_SCALE = 520;   // 高度圖 255 對應的世界高度（越大山越陡）
@@ -16166,14 +16166,16 @@ function snModelInstances(){
    · 形狀＝程式產的粗幾何：圓柱／斷柱＝車床旋轉體（剖面寫在 COL_PROF；斷口高度從 GPT 道具圖量，tools/uc_props_pack.py 寫進 props.json），
      石塊堆＝幾個方塊。表面＝GPT 畫的「均勻平光、可平鋪」石紋（tex.webp：左半柱、右半方石），明暗由這裡用平塗三階加（從哪個角度看都對）。
    · 擺在哪：沿用 world.js 的 models 擺放表 —— 名字對到 UC_PROP_MAP 的那幾件改畫這一套（高度＝原模型的高）。
-     先只換 11 斷柱迴廊（樣本）；16 層岩小廳照舊是 Quaternius 模型，方便並排比較。
+     11 斷柱迴廊、16 層岩小廳都換了（-3430）；兩間都不照擺放表，改成整齊排列（見函式尾）。
    · 同一顆深度緩衝、不透明，跟地形與其他模型的遮擋是免費的。霧照 GL_DRG_FS 那一套。 */
-const UC_PROPS_SAMPLE_ROOM=[470,240,125];   // 樣本範圍：11 斷柱迴廊（中心格座標＋半徑格數）
-const UC_PROP_MAP={ Lo_Column_Round:'col', Lo_Column_Round_Short:'broken', Lo_Bricks:'blocks' };
+const UC_PROPS_ROOMS=[[470,240,125],[228,468,48]];   // 換成這一套的範圍：11 斷柱迴廊、16 層岩小廳（中心格座標＋半徑格數；-3430 起 16 也換）
+const UC_PROP_MAP={ Lo_Column_Round:'col', Lo_Column_Round_Short:'broken', Lo_Bricks:'blocks', Lo_Floor_Standard:'slab' };
+/* 實體障礙物（-3430，Ray：「船不可穿模 為實體障礙物」）：ucPropGeom 建幾何時順手記下每一件的圓形腳印與上下緣，caveSolidAt 問它 */
+let UC_PROP_SOLIDS=[];
 let UC_PROPS=null, ucPropState=0, ucPropTex=[null], ucPropProg=null, ucPropU={}, ucPropVao=null, ucPropN=0;
 function ucPropOf(name,x,y){
   if(!UNDERCITY || ucPropState!==2 || !(name in UC_PROP_MAP)) return null;
-  const R=UC_PROPS_SAMPLE_ROOM; if(Math.hypot(x/20-R[0],y/20-R[1])>R[2]) return null;
+  if(!UC_PROPS_ROOMS.some(R=>Math.hypot(x/20-R[0],y/20-R[1])<=R[2])) return null;
   return UC_PROP_MAP[name];
 }
 const GL_PROP_VS=`#version 300 es
@@ -16213,7 +16215,7 @@ void main(){
   float grime=step(0.62,st)*0.16 + (1.0-smoothstep(0.0,140.0,hgt))*0.22;
   t*=1.0-grime;
   float mz=pnz(vWP.xy*0.035+vWP.z*0.02)*0.65+pnz(vWP.xy*0.11-vWP.z*0.05)*0.35;
-  float mossBias=(1.0-smoothstep(0.0,220.0,hgt))*0.16 + max(N.z,0.0)*0.30;
+  float mossBias=(1.0-smoothstep(0.0,220.0,hgt))*0.16 + max(N.z,0.0)*0.20;   // 朝上的面 0.30 → 0.20（-3430：16 的石板頂一片綠）
   float moss=step(0.80-mossBias, mz);
   t=mix(t, vec3(0.24,0.29,0.15)*(0.9+0.2*step(0.9,mz)), moss*0.85);
   float d=dot(N, normalize(vec3(-0.45,0.35,0.82)));
@@ -16229,7 +16231,9 @@ function ucPropGeom(){
   /* 柱的剖面（t＝高度比例、r＝柱身半徑的倍數）：柱座兩階、柱身略收分、柱頭兩階，台階是硬邊。
      ⚠ 不從 GPT 道具圖的輪廓量 —— 那是略往下看的透視圖，柱座頂面畫成橢圓，量出來是一團圓鼓（-3426 實測像石筍） */
   const COL_PROF=[[0,1.5],[0.05,1.5],[0.05,1.32],[0.09,1.32],[0.09,1.12],[0.11,1.06],[0.11,1.0],[0.88,0.92],[0.88,1.04],[0.91,1.14],[0.91,1.3],[0.95,1.3],[0.95,1.5],[1,1.5]];
+  const SOL=UC_PROP_SOLIDS=[];
   const lathe=(x,y,z,h,R,broken,cell)=>{
+    SOL.push([x,y,R*1.2,z,z+h]);   // 腳印取柱身與柱座之間（柱座外緣 1.5R 只有腳邊一小圈）
     const P=COL_PROF, NS=16, top=cell.top.slice(4,13);
     const topAt=th=>{ if(!broken) return 2; const f=(Math.cos(th)*0.5+0.5)*(top.length-1), k=Math.floor(f), w=f-k; return top[k]*(1-w)+top[Math.min(k+1,top.length-1)]*w; };
     const rAt=t=>{ for(let k=1;k<P.length;k++) if(P[k][0]>=t){ const a=P[k-1], b=P[k], w=(t-a[0])/Math.max(1e-6,b[0]-a[0]); return (a[1]+(b[1]-a[1])*w)*R; } return P[P.length-1][1]*R; };
@@ -16246,7 +16250,7 @@ function ucPropGeom(){
       const ct=broken ? top.reduce((u,v)=>u+v,0)/top.length*0.95 : 1, c=[x,y,z+ct*h,0,0,1,0.5,0.5,0];   // 頂面（斷口從中心往邊緣扇形，中心略低）
       const e=(th,t)=>{ const r=rAt(t); return [x+Math.cos(th)*r, y+Math.sin(th)*r, z+t*h, broken?0.25*Math.cos(th):0, broken?0.25*Math.sin(th):0, 1, (Math.cos(th)*r)/TILE, (Math.sin(th)*r)/TILE, 0]; };
       tri(c, e(a0,ta), e(a1,tb)); } };
-  const box=(cx,cy,z0,sx,sy,sz,rot)=>{ const cs=Math.cos(rot), sn=Math.sin(rot), W=(u,v,w)=>[cx+u*cs-v*sn, cy+u*sn+v*cs, z0+w];
+  const box=(cx,cy,z0,sx,sy,sz,rot)=>{ SOL.push([cx,cy,Math.hypot(sx,sy)*0.42,z0,z0+sz]); const cs=Math.cos(rot), sn=Math.sin(rot), W=(u,v,w)=>[cx+u*cs-v*sn, cy+u*sn+v*cs, z0+w];
     const N=(u,v,w)=>[u*cs-v*sn, u*sn+v*cs, w];
     const F=(a,b,c,d,nn,su,sv)=>{ const q=(P,uu,vv)=>[...P,...nn,uu,vv,1]; const A=q(a,0,0),B=q(b,su/TILE,0),C=q(c,su/TILE,sv/TILE),D=q(d,0,sv/TILE); tri(A,B,C); tri(A,C,D); };
     const hx=sx/2, hy=sy/2;
@@ -16256,7 +16260,7 @@ function ucPropGeom(){
   for(let [file,name,x,y,z,rot,sc] of (snModelData().models||[])){ const kind=ucPropOf(name,x,y); if(!kind) continue;
     const M=(snModelMesh[file]||{})[name]; if(!M) continue;
     const h=(M.mx[1]-M.mn[1])*sc, w=Math.max(M.mx[0]-M.mn[0], M.mx[2]-M.mn[2])*sc;
-    if(kind==='col' || kind==='broken') continue;   // 柱子不照模型的擺放表，改成下面的整齊柱列（-3427）
+    if(kind==='col' || kind==='broken' || kind==='slab' || Math.hypot(x/20-228,y/20-468)<48) continue;   // 11 的柱、16 整間：不照模型的擺放表，改成下面的整齊排列（-3427／-3430）
     else { const r=rot*Math.PI/180, H=(k)=>vineHsh(x+y,k), b=Math.max(h,w*0.5); z=HGT[caveCell(x,y)]-8;   // 貼地表（-3427）   // 石塊堆：底下三塊、上面一塊，尺寸與角度帶一點亂
       const S=[[-0.28,-0.12,0,0.52,0.48,0.42],[0.27,-0.05,0,0.46,0.5,0.38],[0.02,0.3,0,0.5,0.42,0.36],[-0.02,0.02,0.4,0.46,0.44,0.36]];
       S.forEach(([u,v,w0,a,c,d],k)=>{ const j=0.85+0.3*H(k), cs=Math.cos(r), sn=Math.sin(r);
@@ -16276,6 +16280,25 @@ function ucPropGeom(){
       if(!(ce-fl>360)) continue;
       const h=ce-fl+120, broken=vineHsh(x*0.37+y,5)<0.12;   // 斷柱約一成（-3429 Ray：「斷柱少一點」，原本三成）
       lathe(x,y,fl-20, broken ? Math.min(h, 260+vineHsh(x+y,7)*200) : h, R, broken, UC_PROPS.cells[1]); } }
+  /* 16 層岩小廳＝採石場（-3430，Ray：「其他腔室的擺設也照這個做」）：同一套原則 —— 粗幾何＋GPT 方石紋、貼地、整齊間距。
+     沿長軸排兩列石板垛（一垛 1~3 層、每層切好的方板，略錯開），兩列之間留航道；正中一根還沒運走的完整圓柱；
+     靠牆那一側一排石塊堆。腳＝腳印一圈取最低（寧埋不浮）；空間不夠就跳過那一格。 */
+  const RQ=CAVE_ROOMS.find(r=>r[7]===16);
+  if(RQ){ const [,cx,cy,ra,rb,rot]=RQ, c=Math.cos(rot*Math.PI/180), sn=Math.sin(rot*Math.PI/180);
+    const P=(u,v)=>[cx*20+u*c-v*sn, cy*20+u*sn+v*c];
+    const low=(x,y,r)=>{ let f=HGT[caveCell(x,y)]; for(let q=0;q<8;q++) f=Math.min(f,HGT[caveCell(x+Math.cos(q*0.785)*r,y+Math.sin(q*0.785)*r)]); return f; };
+    const open=(x,y,r,need)=>{ const ii=caveCell(x,y); return CAVECEIL[ii]-low(x,y,r)>need; };
+    const SL=150, STEP=250, half=Math.floor(ra*20*0.7/STEP);
+    for(const vk of [-0.42,0.42]) for(let k=-half;k<=half;k++){
+      const [x,y]=P(k*STEP, vk*rb*20); if(!open(x,y,SL*0.7,260)) continue;
+      const z=low(x,y,SL*0.7)-6, n=1+Math.floor(vineHsh(x*0.31+y,3)*3), th=0.28*SL;
+      for(let l=0;l<n;l++){ const j=(vineHsh(x+l*17,l+4)-0.5);
+        box(x+j*14, y-j*10, z+l*th, SL*(1-l*0.06), SL*(0.86-l*0.05), th, (rot*Math.PI/180)+j*0.12); } }
+    { const [x,y]=P(0,0); if(open(x,y,100,600)){ const fl=low(x,y,96), h=Math.min(CAVECEIL[caveCell(x,y)]-fl-160, 640); lathe(x,y,fl-20,h,54,false,UC_PROPS.cells[1]); } }
+    for(let k=-half;k<=half;k++){ const [x,y]=P(k*STEP+STEP/2, 0.8*rb*20); if(!open(x,y,90,200)) continue;
+      const z=low(x,y,90)-8, b=110, r=rot*Math.PI/180, H=q=>vineHsh(x+y,q);
+      const S=[[-0.28,-0.12,0,0.52,0.48,0.42],[0.27,-0.05,0,0.46,0.5,0.38],[0.02,0.3,0,0.5,0.42,0.36],[-0.02,0.02,0.4,0.46,0.44,0.36]];
+      S.forEach(([u,v,w0,a,cc,d],q)=>{ const jj=0.9+0.2*H(q); box(x+(u*c-v*sn)*b, y+(u*sn+v*c)*b, z+w0*b, a*b*jj, cc*b*jj, d*b*jj, r+(H(q+9)-0.5)*0.3); }); } }
   return new Float32Array(V);
 }
 function ucPropsLoad(){
@@ -18626,12 +18649,18 @@ function ucTrunkHit(wx,wy){
 /* 地下古城的風蝕石柱（build_undercity.py 的 pillars；高度圖裡本來就是實心的 —— 這一支只給「撞到柱子」的語音用，-2435） */
 const UC_PILLARS = (UNDERCITY && window.UNDERCITY_DATA && window.UNDERCITY_DATA.pillars) || [];
 function ucPillarHit(wx,wy){   // 這一點是實心、而且是某一根石柱（不是一般岩壁）
-  for(const [x,y,r,top] of UC_PILLARS){ const dx=wx-x, dy=wy-y, R=r*1.6; if(dx*dx+dy*dy<R*R){ if(top) return top>cam.alt-CAVE_CLEAR;   // 模型石柱（-3409）：柱頂高過船就擋
+  if(ucPropHit(wx,wy)) return true;
+  for(const [x,y,r,top] of UC_PILLARS){ if(top && ucPropState===2 && UC_PROPS_ROOMS.some(R=>Math.hypot(x/20-R[0],y/20-R[1])<=R[2])) continue;   // 換掉的那幾根模型柱不在原位了
+    const dx=wx-x, dy=wy-y, R=r*1.6; if(dx*dx+dy*dy<R*R){ if(top) return top>cam.alt-CAVE_CLEAR;   // 模型石柱（-3409）：柱頂高過船就擋
     const ii=caveCell(wx,wy); return HGT[ii]>cam.alt-CAVE_CLEAR || CAVECEIL[ii]<cam.alt+CAVE_CLEAR; } }
   return false;
 }
+function ucPropHit(wx,wy){   // 擺設物（-3430）：腳印圓內、而且船的高度落在它的上下緣之間
+  for(const S of UC_PROP_SOLIDS){ const dx=wx-S[0], dy=wy-S[1]; if(dx*dx+dy*dy<S[2]*S[2] && cam.alt>S[3]-CAVE_CLEAR && cam.alt<S[4]+CAVE_CLEAR) return true; }
+  return false;
+}
 function caveSolidAt(wx,wy){
-  if(ucTrunkHit(wx,wy)) return true;
+  if(ucTrunkHit(wx,wy) || ucPropHit(wx,wy)) return true;
   const ii=caveCell(wx,wy);
   if((BIOME[ii]&15)===9) return false;
   return HGT[ii]>cam.alt-CAVE_CLEAR || CAVECEIL[ii]<cam.alt+CAVE_CLEAR;
