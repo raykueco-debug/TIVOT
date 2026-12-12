@@ -118,7 +118,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.12-3455';
+export const VERSION = 'ver 2026.12.12-3459';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -5942,7 +5942,7 @@ export function ciShownFrames(key){
    編組成員在編輯器勾了「飛行」（✈，`air`）的也晃（那一格同時管不畫影子）。實作只有 enemy 的 `bobOn`／`.eg-bob`。 */
 export const ENEMY_FLY = ['mon_canyon_bonecrow_dark', 'mon_canyon_saintvulture_dark', 'mon_canyon_pilgrimmass_dark'];
 export const ENEMY_IDLE = {
-  mon_uglake_rootgnat_side: 'resources/enemy/anim/mon_uglake_rootgnat_suck_i_v1/',   // 吸根蚊 I（12-12，吸血片的 0～20 格；一般側飛待機 _side_idle_v1 換不換 Ray 未定）
+  mon_uglake_rootgnat_side: 'resources/enemy/anim/mon_uglake_rootgnat_idle_sq_v1/',   // 吸根蚊 I（12-12 Ray：「I還是出框 重跑wan」「讓敵一直處於接近A滿屏的大小」→ Wan 正方原地振翅，Ray 剪 uglake_rootgnat_wan_idle_sq_v1_cut 15 格）：box 放大到蚊子約佔敵窗寬 92%、置中
   /* ⚠ ver -2176（Ray：「人以外的待機全部 f 數減半 freeze x2 交件」→「把敵待機全接上」）：
      怪一律改指 `_idle_v2`（v1 的偶數格，12 格 4fps，總長仍 3 秒）；**人類不改**（米夏照舊 24 格 8fps）。
      v1 資料夾留著，Ray 確認後走 tools/recycle.sh 回收。 */
@@ -6127,7 +6127,7 @@ export const SHIP_TRAIL = {
 /* 空戰撞擊組（12-03 Ray）：船被撞的那一下從這四支隨機挑一支放（clipFx 的 `shipCrash`、exitDive 的 `crash`） */
 export const SHIP_CRASH_SE = ['se_ship_crash_1','se_ship_crash_2','se_ship_crash_3','se_ship_crash_4'];
 export const ENEMY_ATK = {
-  mon_uglake_rootgnat_side: { dir:'resources/enemy/anim/mon_uglake_rootgnat_suck_a_v1/', hit:50, inPlace:true },   // 吸根蚊 A（12-12）：打到第 50 格；之後的吸血循環／清盤 R／飛回由卡上的 `suck` 演（enemy.js suckStart）
+  mon_uglake_rootgnat_side: { dir:'resources/enemy/anim/mon_uglake_rootgnat_suck_a_v1/', hit:50, inPlace:true, cover:{ from:0, rampMs:500 } },   // 吸根蚊 A（12-12）：打到第 50 格；之後的吸血循環／清盤 R／飛回由卡上的 `suck` 演（enemy.js suckStart）
   mon_gravekeeper_many: { dir:'resources/enemy/anim/mon_gravekeeper_many_claw_v1/', hit:14, stepSe:{ se:'se_rockimpact', at:[14] }, fx:[{frame:14,type:'shake',level:'heavy'},{frame:14,type:'groundDust',n:18,ms:650,size:0.5,rise:0.4,spread:0.6},{frame:16,type:'groundDust',n:10,ms:550,size:0.45,rise:0.3,spread:0.5}] },   // 數不清 A（12-06 Ray「gk_many_claw_join_cut　上棺下棺都用這個　加煙塵　震動」；12-06 Ray「爪擊踏地要有重擊音效」⇒ 第 14 格 se_rockimpact，同崩岩巨像拳砸地）：舉爪擊地 36 格，第 14 格爪落地＝打到（下棺：A 命中落數字盤棺封）；光束 beam_v1 改只當破上棺的 crashClip（卡上 coffinVeil）
   mon_gravekeeper_seal_wide: { dir:'resources/enemy/anim/mon_gravekeeper_seal_wide_atk_v3/', hit:3, retractSe:'se_gk_coffin_restore', retractAt:36, fx:[{frame:1,type:'quake',on:1},{frame:36,type:'quake',on:0}] },   /* 12-05 Ray「震動要含動作射棺全程」：起手到棺開始歸位連震，歸位那格接大餘震 */   // 聖印失效 A＋R v3（12-05 Ray「飛棺那幾F的LOOP再長一點」）：v2 的 0~14 ＋ 飛棺 5~14 再一輪 ＋ 15~50 ＝ 61 格；打到＝射棺（3）；棺開始歸位＝36（收回音）。單 A 敵：D／M 共用（v1/v2 留著沒回收）
   mon_dragon_v1_ascendant_wide: { dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_atk_v2/', inPlace:true, orbAt:20, fx:[{ frame:14, type:'enemyShake', ms:300, amp:0.006 }] },   // 王座徘徊者空戰覺醒態 A＝光點攻擊（12-03 Ray：「A用M的前段縮緊的那一段 不會馬上攻擊 會從頭上光點飛出四個光點…沒點掉那個光點就會朝玩家射出光束」）：cut_2 的收翅段 0~20 格＋倒放回中立（41 格）；收到最緊（第 orbAt=20 格）才出四顆圈、每顆由頭上光點飛過去（卡上 orbAssault，defense／enemy.orb*）；傷害在各圈落下、光點射光束那一刻   // 王座徘徊者空戰覺醒態 A（12-03，Ray 剪的 dragon_air_sky_fold_A_AB_cut_2：收翅＋外06~16 展翅，25 格）：原地播（inPlace：不走空中生物的程式劃過；Ray：「不要有撲擊」）；原片第 34 格（第 14 格）起敵人輕震、外06（第 21 格）起震更強；最後一格＝打到＋從頭部放光（holyburst，圓心＝卡上 beamFrom）
@@ -6219,6 +6219,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
 /* ══ 倒地（E，ver -2858，敵人線 TO_CODE：賞金獵人「E也要跑」）══ 鑰匙＝立繪檔名（同其他動畫表）。
    擊敗時（enemy.purgeEnemy，「一隻怪倒下」的唯一入口）播一次、**停在最後一格**接結算，不切回待機；有這一支就不走淨化／其他死法。 */
 export const ENEMY_DOWN = {
+  mon_uglake_rootgnat_side: { dir:'resources/enemy/anim/mon_uglake_rootgnat_burst_e_v1/' },   // 吸根蚊 E（12-12 Ray 剪的 uglake_rootgnat_kling40_burst_v1_cut 30 格：吸飽血肚子脹破爆開）：擊敗時播、停最後一格（空畫面）
   mon_gravekeeper_many: { dir:'resources/enemy/anim/mon_gravekeeper_many_down_v1/' },   // 數不清 倒地（12-06 Ray 剪的 gk_many_down_wan_cut 16 格：聖印失效倒地，Wan 同爪擊生成空間 960×544，box 同 claw_v1）；擊敗時播、停最後一格
   /* 守墓者・聖印失效 新 IAR（12-06 Ray：「倒地也接上」「CRITICAL也接上」）：直式的倒地／爆擊踉蹌搬進橫式生成空間（1344×768，腳底對齊待機、身高等比 ×0.491；frames 原樣、只換 box）。
      倒地＝擊敗時播、停最後一格（取代 deathFx quake 那一下）；`crit`＝被清盤爆擊打中沒死時播一次（不當擊敗前的 pre）。 */

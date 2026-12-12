@@ -1954,9 +1954,12 @@ export function suckRelease(){
     const fps=(clipCache[SU.r].j && clipCache[SU.r].j.fps)||24, se=SU.se||{};
     suckPlay('hit'); if(se.fall) suckTimers.push(setTimeout(()=>suckPlay('fall'), (se.fallAt||0)*1000/fps));
     playActionClip('retract', ()=>{ state.suckHold=false; suckIdle(true); },
-      { clip:{ dir:SU.r, hit:0, flyBack:{ ms:SU.flyMs||1100, waitMs:SU.waitMs||0, se:se.flyin||null } } });
+      { clip:{ dir:SU.r, hit:0, cover:{ from:0 }, flyBack:{ ms:SU.flyMs||1100, waitMs:SU.waitMs||0, se:se.flyin||null } } });
   } else { state.suckHold=false; if(idleEl && idleFr){ idleTakeover(); placeIdle(); runIdle(); } suckIdle(true); }
   return true; }
+/* 蓋滿敵窗的片框（`cover`，12-12）：畫面（px 的比例）取大的那一邊鋪滿 #top、置中，多 15%（受擊震動／漂移會晃十幾 px，邊緣不能退進敵窗） */
+function coverBox(j){ const t=$('top'); if(!t) return null; const W=t.clientWidth, H=t.clientHeight, px=(j && j.px) || (j && j.canvas) || [16,9], ar=px[0]/px[1];
+  const w=Math.max(W, H*ar)*1.15, h=w/ar; return { left:(W-w)/2, top:(H-h)/2, width:w, height:h }; }
 function clipHitMs(c, L){ const fps=L.j.fps||24, N=L.fr.length, hitF=Math.min(N-1, (c.strikes && c.strikes.length) ? Math.max(...c.strikes) : (c.hit!=null) ? c.hit : Math.floor(N*0.4)), pm=c.preMul||1; return hitF*1000/(fps*pm); }   // 與 playActionClip 的 tHit 同一條式子（靠近那段先回報用）
 export function playActionClip(kind, onDone, opts){   // opts.hold：播完停在最後一格、不回待機（交給 onDone 收，ver -2546 蜈蚣的 A 準備動作）
   if(groupCard && groupCard.group && (kind==='delay' || kind==='miss')){ const w=groupAction(kind); if(w>0 && opts && opts.onHit) setTimeout(opts.onHit, w); return w; }   // 群戰：逐人的 D／M（ver -2623）
@@ -1994,9 +1997,16 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   clearTimeout(clipT); clearInterval(idleT); idleT=0; killSettle();
   let el=idleEl; if(!el){ if(!clipEl){ clipEl=document.createElement('img'); clipEl.className='en-idle'; clipEl.alt=''; eImg.after(clipEl); } el=clipEl; }
   eImg.style.visibility='hidden';
-  el.style.left=r.left+'px'; el.style.top=r.top+'px'; el.style.width=r.width+'px'; el.style.height=r.height+'px';
+  if(!(c.cover && c.cover.rampMs>0 && !(c.cover.from>0) && el===idleEl)){ el.style.left=r.left+'px'; el.style.top=r.top+'px'; el.style.width=r.width+'px'; el.style.height=r.height+'px'; }   // cover 從第 0 格放大：從待機當下的框直接放大過去，不先跳到片子自己的框（12-12 吸根蚊）
   /* `from`（12-06）：從第 from 格開播（前面那段不播） */
-  const F0=(c.from>0 && c.from<L.fr.length) ? c.from : 0; let i=F0; el.src=L.fr[i].src; framePad(el, L.j, i, r); if(el===clipEl) applyFar();
+  /* `cover:{from, rampMs}`（12-12 吸根蚊，Ray：「吸血畫面不要切邊 縮放到全畫面」「A整個動作都不能裁框」「全畫面怎麼又跑掉了」）：
+     從第 from 格起片框蓋滿整個敵窗（取大的那一邊，多出去的推到敵窗外）⇒ Kling 畫面的切邊一條都不會落在敵窗裡。
+     rampMs＞0＝從原本的框（＝待機的框）花這麼久放大到滿版，不跳一下（A 開頭蚊子正撲向鏡頭）。下一支片／回待機各自重擺框。 */
+  const CR=c.cover ? coverBox(L.j) : null, cvFrom=CR ? (c.cover.from|0) : -1;
+  const applyCover=()=>{ const ms=c.cover.rampMs|0, set=()=>{ el.style.left=CR.left+'px'; el.style.top=CR.top+'px'; el.style.width=CR.width+'px'; el.style.height=CR.height+'px'; };
+    if(ms>0){ el.style.transition=`left ${ms}ms ease-in, top ${ms}ms ease-in, width ${ms}ms ease-in, height ${ms}ms ease-in`; void el.offsetWidth; set(); setTimeout(()=>{ el.style.transition=''; }, ms+30); } else set();
+    r=CR; };
+  const F0=(c.from>0 && c.from<L.fr.length) ? c.from : 0; let i=F0; el.src=L.fr[i].src; framePad(el, L.j, i, r); if(CR && i>=cvFrom) applyCover(); if(el===clipEl) applyFar();
   if(c.pinBottom && opts && opts.fromRatio>0 && opts.fromRatio<1){ const z=pinZoom(); if(z){   // 第二段：從中間倍率放到滿，片框切邊貼到敵窗邊緣
     el.style.transformOrigin=`${(z.px-r.left).toFixed(1)}px ${(z.py-r.top).toFixed(1)}px`;
     const za=el.animate([{transform:`scale(${opts.fromRatio.toFixed(4)})`},{transform:'none'}],{duration:c.zoomInMs||300,easing:'cubic-bezier(.1,.4,.4,1)'});
@@ -2055,6 +2065,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(c.loopSeg && i===c.loopSeg.to+1 && performance.now()-tHitAbs < c.loopSeg.ms){ t0 += tAt(c.loopSeg.to+1)-tAt(c.loopSeg.from); i=c.loopSeg.from; }   // 撤離：中途那一格就起飛（ver -3159，Ray：「第二下振翅時上飛」）
     if(c.hitFx && c.strikes && i<hitF && c.strikes.indexOf(i)>=0) strikeFx(c.hitFx);   // 前面幾下各補一道特效＋音效（單隻也跟著片子的打擊節奏，ver -2663）
     if(SU && i===N && state.suckHold && SU.loop && SU.loop[0]<N){ t0 += tAt(N)-tAt(SU.loop[0]); i=SU.loop[0]; }   // 吸血循環：播完回 loop[0]，直到清盤（suckRelease 收掉這支）
+    if(CR && i===cvFrom) applyCover();
     if(i<N){ el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
     if(c.topBurst && !ED && !(opts && opts.hold)){   // `topBurst`（12-03，Ray 王座徘徊者一般態 A：「白光用holyburst接 … 圓心在畫面底部 不要遮到數字盤 僅限敵窗」）
       /* 光長滿 → 撐到 totalMs（Ray：「白光持續久一點 1.5秒」）→ 淡出 → 空畫面 emptyMs → 待機從右側重新飛入（Ray：「光退了以後空畫面 重新idle飛入」） */
