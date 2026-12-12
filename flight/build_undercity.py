@@ -47,26 +47,27 @@ CITY = 'Z'
 # 鍵 → 位置／大小／地面／天頂／場景
 ROOMS = {
     'A': dict(no=1, x=90,  y=690, a=46, b=42, rot=0,   floor=260, ceil=950,  name='入口豎井'),   # -2427：水往下流 12→3→2→1，地面跟著一路降
-    'B': dict(no=2, x=240, y=600, a=62, b=48, rot=-20, floor=290, ceil=1050, pillars=11, name='石柱廳'),
-    'C': dict(no=3, x=105, y=440, a=72, b=42, rot=75,  floor=320, ceil=1150, slit=1, name='天光裂隙'),
-    'E': dict(no=4, x=150, y=205, a=60, b=50, rot=10,  floor=200, ceil=1500, strata=1, name='層岩高廳'),
-    'F': dict(no=5, x=360, y=110, a=64, b=46, rot=-10, floor=300, ceil=1100, boulders=14, name='崩落廳'),
+    'B': dict(no=2, x=240, y=600, a=62, b=48, rot=-20, floor=290, ceil=1450, g=(1.2, 1.2), pillars=11, name='石柱廳'),
+    'C': dict(no=3, x=105, y=440, a=92, b=56, rot=75,  floor=320, ceil=1500, slit=1, name='天光裂隙'),   # 12-12（Ray：「3D 地圖照 2D 為參考全改，地形也重做」）樣本：72×42 → 92×56、頂 1150 → 1500（2D 長捲軸＝湖在遠遠的下方、四周一階一階的岩台）
+    'E': dict(no=4, x=150, y=205, a=60, b=50, rot=10,  floor=200, ceil=1500, g=(1.15, 1.15), strata=1, name='層岩高廳'),
+    'F': dict(no=5, x=360, y=110, a=64, b=46, rot=-10, floor=300, ceil=1450, g=(1.2, 1.2), boulders=14, name='崩落廳'),
     'D': dict(no=6, x=585, y=115, a=66, b=44, rot=15,  floor=300, ceil=1300, arch=1, name='障氣沼澤'),   # -3417 由拱門峽改（Ray：「拱門峽改成障氣沼澤 牆上爬滿低彩度藤蔓」）
     'G': dict(no=7, x=690, y=320, a=56, b=52, rot=80,  floor=320, ceil=1150, chasm=1, name='斷橋深谷'),
-    'H': dict(no=8, x=305, y=330, a=50, b=42, rot=30,  floor=280, ceil=1050, pores=7, name='風穴'),
-    'I': dict(no=9, x=430, y=720, a=44, b=40, rot=0,   floor=300, ceil=980,  name='迴廊盡頭'),
+    'H': dict(no=8, x=305, y=330, a=50, b=42, rot=30,  floor=280, ceil=1450, g=(1.2, 1.2), pores=7, name='風穴'),
+    'I': dict(no=9, x=430, y=720, a=44, b=40, rot=0,   floor=300, ceil=1400, g=(1.3, 1.3), name='迴廊盡頭'),
     'Z': dict(no=10, x=470, y=500, a=150, b=128, rot=-8, floor=120, ceil=1650, city=1, holes=5, name='地下都市'),
     # ver -2426（Ray：「把腔室數量 ×1.7」）：10 → 17。擺在既有腔室之間的空地，幾條連成迴圈（不只是死路）。
     # ⚠ 這幾間（NEW）的場景與迴廊**用另一條亂數**（rng2）—— 不然整條亂數序列位移，地下都市的建築／高塔
     #   （連帶地表樹海的樹位，crowns.js）會整個重排。
     'J': dict(no=11, x=470, y=240, a=105, b=78, rot=5,  floor=290, ceil=1700, pillars=6, name='斷柱迴廊'),   # -3428（Ray：「腔室再大一點 廣大 多柱」）：52×40 → 85×62 → 105×78（-3429「再大一點」）、頂 1150 → 1700
-    'K': dict(no=12, x=60,  y=318, a=34, b=40, rot=90,  floor=520, ceil=1350, slit=1, name='裂光側室'),   # -2427：地勢高，水源
-    'L': dict(no=13, x=70,  y=75,  a=44, b=40, rot=0,   floor=290, ceil=1250, pores=9, name='星孔廳'),
-    'M': dict(no=14, x=712, y=560, a=40, b=52, rot=70,  floor=300, ceil=1150, boulders=10, name='落石坡'),
+    'K': dict(no=12, x=60,  y=318, a=34, b=40, rot=90,  floor=520, ceil=1550, g=(1.25, 1.0), slit=1, name='裂光側室'),   # -2427：地勢高，水源
+    'L': dict(no=13, x=70,  y=75,  a=44, b=40, rot=0,   floor=290, ceil=1450, g=(1.2, 1.2), pores=9, name='星孔廳'),
+    'M': dict(no=14, x=712, y=560, a=40, b=52, rot=70,  floor=300, ceil=1400, g=(1.15, 1.15), boulders=10, name='落石坡'),
     'N': dict(no=15, x=640, y=712, a=52, b=36, rot=0,   floor=300, ceil=1200, wind=1, name='無底風穴'),   # -2434（Ray：「15 刪掉改成風穴，無底，有氣流一直往上吹，頂有外部光源…只出不進」）
-    'O': dict(no=16, x=228, y=468, a=40, b=34, rot=20,  floor=290, ceil=1300, strata=1, name='層岩小廳'),
-    'P': dict(no=17, x=712, y=195, a=32, b=40, rot=80,  floor=300, ceil=1200, chasm=1, name='懸崖廊'),
+    'O': dict(no=16, x=228, y=468, a=40, b=34, rot=20,  floor=290, ceil=1450, g=(1.25, 1.25), strata=1, name='層岩小廳'),
+    'P': dict(no=17, x=712, y=195, a=32, b=40, rot=80,  floor=300, ceil=1450, g=(1.15, 1.15), chasm=1, name='懸崖廊'),
 }
+# 12-12 全改（Ray：「照這方向全改」）：g＝形狀放大倍數（只放大腔室的形狀，亂數擺位照舊用 a/b ⇒ 地下都市不重排）、頂拉高
 NEW = {'J', 'K', 'L', 'M', 'N', 'O', 'P'}
 # -2427（Ray：「9 跟 15 不要連結、3 跟 4 不要連結」）：這兩條**亂數照抽、只是不挖** —— 拿掉的話亂數序列位移，地下都市整個重排
 SKIP = {('C', 'E'), ('N', 'I')}
@@ -111,7 +112,8 @@ room_f = {}
 for k, R in ROOMS.items():
     u, v = room_uv(R)
     w = 0.10 if R.get('city') else 0.28
-    room_f[k] = (1 + w * wob + 0.06 * scal - np.sqrt(u * u + v * v)) * R['b']
+    ga, gb = R.get('g', (1.0, 1.0))
+    room_f[k] = (1 + w * wob + 0.06 * scal - np.sqrt((u / ga) ** 2 + (v / gb) ** 2)) * R['b'] * gb
 best = np.full((N, N), -1e9, np.float32); owner = np.full((N, N), '', object)
 for k, f in room_f.items():
     m = f > best; owner[m] = k; best = np.where(m, f, best)
@@ -238,6 +240,22 @@ for k, R in ROOMS.items():
         floor = floor * (1 - cityflat) + (R['floor'] + ZOFF) * cityflat   # 都市的地面是平的（鋪過的）
 
 rng = rng_main
+# 2 石柱廳（B）12-12 照 2D：湖裡站著粗細不一的風蝕砂岩柱、一路頂進黑暗 —— 原本 11 根之外再補 9 根（自己的亂數，不動 rng）
+_rp = np.random.default_rng(SEED + 1212); RB_ = ROOMS['B']; ub_, vb_ = room_uv(RB_)
+_bp = []
+for _ in range(400):
+    a_, r_ = _rp.uniform(0, 6.283), math.sqrt(_rp.uniform(0, 1)) * 0.95
+    cb_, sb_ = math.cos(math.radians(RB_['rot'])), math.sin(math.radians(RB_['rot']))
+    lu_, lv_ = math.cos(a_) * r_ * RB_['a'] * 1.2, math.sin(a_) * r_ * RB_['b'] * 1.2
+    px, py = RB_['x'] + lu_ * cb_ - lv_ * sb_, RB_['y'] + lu_ * sb_ + lv_ * cb_
+    r = _rp.uniform(2.2, 7.0)
+    if not (0 <= px < N and 0 <= py < N) or owner[int(py), int(px)] != 'B' or best[int(py), int(px)] < r + 4: continue
+    if any(math.hypot(px - q[0] / 20, py - q[1] / 20) < q[2] / 20 + r + 9 for q in PILLARS) or any(math.hypot(px - qx, py - qy) < qr + r + 9 for qx, qy, qr in _bp): continue
+    _bp.append((px, py, r))
+    if len(_bp) >= 9: break
+for px, py, r in _bp:
+    pillar_core |= disc(px, py, r * (1 + 0.25 * wob[int(py), int(px)]), 0.3) > 0.5
+    PILLARS.append([round(px * 20), round(py * 20), round(r * 20)])
 floor = np.clip(floor, 40 + ZOFF, ALT - 90)
 chf = 60 + fbm(N, 4, 40, 0.5) * 120              # ⚠ 照抽（亂數序列）
 floor = floor * (1 - chasm) + chf * chasm
@@ -293,6 +311,9 @@ for x_, y_, z_ in stream:
 water &= openm & ~outside
 # 整間的湖：每間一個水面（高的先、一路往下），迴廊的水面沿中心線從上一間的水位降到下一間（照 stream 的線性水位）
 LAKE = {'K': 900, 'C': 715, 'B': 685, 'A': 655}
+# 3 天光裂隙（C）12-12 照 2D 長捲軸：湖在中間，往牆一圈一圈的岩台（stacked rock terraces）往上收
+RC_ = ROOMS['C']; uc_, vc_ = room_uv(RC_); rc_ = np.sqrt(uc_ * uc_ + vc_ * vc_) * (1 + 0.10 * wob)
+C_LAKE = rc_ < 0.60
 lev = np.zeros((N, N), np.float32); lbest = np.full((N, N), 1e9, np.float32)
 fdx = np.zeros((N, N), np.float32); fdy = np.zeros((N, N), np.float32)   # 流向（-2428 Ray：「水要有流向，高至低」）
 for i_, (x_, y_, z_) in enumerate(stream):                  # 迴廊：最近的那一個水道點給水位與流向
@@ -307,6 +328,7 @@ for i_, (x_, y_, z_) in enumerate(stream):                  # 迴廊：最近的
 corr = (lbest < 19) & (tunnel_f > 0) & openm & ~outside
 for k_, L_ in LAKE.items():                                 # 湖：整間同一個水面
     rm = (owner == k_) & (best > 0) & openm
+    if k_ == 'C': rm &= C_LAKE                                # 12-12：3 號的湖只佔中間，外圈是一階一階的岩台（見下）
     lev[rm] = L_; corr |= rm
 water |= corr
 floor = np.where(water, np.minimum(floor, lev - 34), floor)  # 湖底在水面下 34（牆邊的過渡會把岸墊回來）
@@ -321,6 +343,12 @@ for key_ in (('B', 'O'), ('B', 'I')):
 abyss_m = np.zeros((N, N), bool)
 for k_ in ('H', 'P', 'N'):                         # -3414：15 出口風穴同一套（Ray：「出口風穴也是無底洞 牆往下延伸 邊緣黑色羽化」）                              # -3410（Ray：「風穴應該是牆往下延伸羽化」）：整間到牆腳都挖空 ⇒ 岩壁直接往下延伸，不留一圈平台
     abyss_m |= (owner == k_) & (best > -1)
+_up_, _vp_ = room_uv(ROOMS['P']); P_RIDGE = (owner == 'P') & (np.abs(_vp_) < 0.10 * (1 + 0.3 * wob)) & (best > -1)
+abyss_m &= ~P_RIDGE                                # 12-12 照 2D：17 懸崖廊是「無底深淵上一道細石脊」—— 石脊不挖（舊版整間挖空、石脊沒了）
+# 8 風穴（H）12-12 照 2D：深坑的牆上幾段沿壁的岩架（上面有小石屋殘跡，模型見後）
+_uh_, _vh_ = room_uv(ROOMS['H']); _th_ = np.arctan2(_vh_, _uh_)
+H_LEDGE = (owner == 'H') & openm & (dist < WALL_W + 8) & (np.sin(_th_ * 3 + 0.8) + 0.25 * wob > 0.35)
+abyss_m &= ~H_LEDGE
 # 6 障氣沼澤（-3417）：整間壓成一片低平的泥地，泥裡一窪一窪的死水（geo 7＝沼澤水；飛行頁染成混濁的黃綠）
 #   ⚠ 自己的亂數（SEED+3417），不碰 rng／fbm —— 那兩個一動，整城重排
 _rs = np.random.default_rng(SEED + 3417)
@@ -343,7 +371,7 @@ gi, gj = np.floor(le), np.floor(we); fe, ge = le - gi, we - gj
 hv = np.vectorize(h2)(gi, gj).astype(np.float32)
 rr_e = np.sqrt(ue * ue + ve * ve)
 lvl = np.clip(np.floor((rr_e - 0.22) * 6.0 + hv * 1.6), 0, 5)
-house = (fe > 0.17) & (fe < 0.90) & (ge > 0.15) & (ge < 0.88) & (rr_e > 0.18) & (hv > 0.10)
+house = (fe > 0.17) & (fe < 0.90) & (ge > 0.15) & (ge < 0.88) & (rr_e > 0.50) & (hv > 0.10)   # 12-12 照 2D：村子貼著遠牆一階階往上，中間留成空的低地（原 0.18）
 E_HOUSE = house & (owner == 'E') & (best > 2)
 e_base = RE['floor'] + ZOFF + 40
 floor = np.where((owner == 'E') & (best > 0), e_base + lvl * 46 * 0.6, floor)   # -3431：高度圖只留階梯巷道，土屋本身改成擺放表（飛行頁畫成夯土方塊）
@@ -372,6 +400,8 @@ RO = ROOMS['O']; uo, vo = room_uv(RO)
 qo = np.maximum(np.abs(uo) * 1.05, np.abs(vo))
 O_BENCH = (owner == 'O') & (best > 0)
 floor = np.where(O_BENCH, RO['floor'] + ZOFF - 150 + np.clip(np.floor(qo * 4.5), 0, 4) * 58, floor)
+C_TERR = (owner == 'C') & (best > 0) & ~C_LAKE & ~water        # 12-12：3 號外圈的岩台 —— 水面上 24 起，一階高 60、五階收到牆腳（流進來的水道照樣切過岩台）
+floor = np.where(C_TERR, LAKE['C'] + 24 + np.clip(np.floor((rc_ - 0.60) / 0.085), 0, 4) * 60, floor)
 # 5 崩落廳（F）與 11 斷柱迴廊（J）：地上的亂石堆（高度圖，跟洞壁同一種岩）—— 大塊夾小塊、一路堆到牆腳
 for k_, nbig, nsmall in (('F', 12, 0), ('J', 6, 0)):            # -3411：小塊改成 Poly Haven 的岩石模型（見 MODELS），高度圖只留大石堆
     R_ = ROOMS[k_]; c_, s_ = math.cos(math.radians(R_['rot'])), math.sin(math.radians(R_['rot']))
@@ -387,6 +417,9 @@ for k_, nbig, nsmall in (('F', 12, 0), ('J', 6, 0)):            # -3411：小塊
             floor = np.maximum(floor, np.where(bump > 0, floor + bump * rng3.uniform(hlo, hhi) * (owner == k_), floor))
 floor = np.where((owner == 'F') | (owner == 'J'), np.minimum(floor, ALT - 150), floor)   # 石堆疊起來也不准頂到船
 floor[abyss_m] = 30
+floor[H_LEDGE] = 640 + 30 * wob[H_LEDGE]          # 12-12：8 風穴沿壁的岩架（離船 400 多，從船上往下看得到）
+I_FLAT = (owner == 'I') & (best > 0)               # 12-12 照 2D：9 迴廊盡頭＝空曠的砂岩腔室、底下一條平的黃土地
+floor = np.where(I_FLAT, ROOMS['I']['floor'] + ZOFF + 6 * wob, floor)
 t = np.clip(dist / WALL_W, 0, 1); t = t * t * (3 - 2 * t)
 floor = SOLID * (1 - t) + floor * t
 ceil = SOLID * (1 - t) + ceil * t
@@ -521,6 +554,9 @@ bcol = stone * np.where(blk[..., None], 0.72, 1.0)
 bcol = bcol * (1 - mossk * 0.7) + np.array([88, 112, 56], np.float32) * mossk * 0.7
 col[bridge_m] = bcol[bridge_m]; col[bridge_par] = bcol[bridge_par] * 1.12
 col[solid] = sandB * 0.85
+_kw = (owner == 'K') & ~solid & ~water & (dist < WALL_W + 6)     # 12-12 照 2D：12 裂光側室的岩壁長滿苔（牆腳一圈染綠，一塊一塊）
+_kmo = np.clip((ovn - 0.30) * 3, 0, 1)[..., None]
+col[_kw] = (col * (1 - _kmo * 0.8) + np.array([78, 118, 60], np.float32) * _kmo * 0.8)[_kw]
 col[water] = col[water] * 0.35 + np.array([40, 70, 96], np.float32) * 0.65   # 水底
 _mud = np.array([74, 70, 48], np.float32) * (0.82 + 0.10 * np.clip(_blob(4.0), -2, 2))[..., None]   # 泥：暗的橄欖褐
 col = np.where((~solid)[..., None], col * (1 - SW_W[..., None]) + _mud * SW_W[..., None], col)   # 泥色也照權重往外淡（-3418）
@@ -692,6 +728,33 @@ for px, py in _in(RO_, 9, 0.85, 7.0):
     for lv in range(int(rng3.integers(1, 4))): mdl('Lo_Floor_Standard', px, py, g_ + lv * 0.29 * sc - 2, rr + rng3.uniform(-6, 6), sc)
 for px, py in _in(RO_, 6, 0.85, 6.0): mdl('Lo_Bricks', px, py, _gz(px, py) - 4, rng3.uniform(0, 90), rng3.uniform(50, 70))
 for px, py in _in(RO_, 1, 0.30, 1.0): mdl('Lo_Column_Round', px, py, _gz(px, py) - 6, 0, 110)
+# ══ 12-12 全改的模型（自己的亂數 rng4、接在最後，前面一筆都不動）══
+rng4 = np.random.default_rng(SEED + 1213)
+# 5 崩落廳（F）照 2D：遠遠一排古石拱廊 —— 沿北側長牆一列圓柱（多數立著頂到洞頂、幾根斷成短柱、倒掉的剩碎磚）
+RF_ = ROOMS['F']; cf_, sf_ = math.cos(math.radians(RF_['rot'])), math.sin(math.radians(RF_['rot']))
+for tu in np.linspace(-0.80, 0.80, 11):
+    lu_, lv_ = tu * RF_['a'] * 1.2, -0.70 * RF_['b'] * 1.2
+    px, py = RF_['x'] + lu_ * cf_ - lv_ * sf_, RF_['y'] + lu_ * sf_ + lv_ * cf_
+    q_ = rng4.random(); rr = round(float(rng4.uniform(0, 90)), 1); u2_ = rng4.uniform(150, 205)
+    if not _ok(px, py, 3) or owner[int(py), int(px)] != 'F': continue
+    g_ = _gz(px, py)
+    if q_ < 0.62:
+        top_ = float(ceil[int(py), int(px)]) + 120; sc_ = (top_ - g_ + 6) / 3.99
+        mdl('Lo_Column_Round', px, py, g_ - 6, rr, sc_); PILLARS.append([round(px * 20), round(py * 20), round(0.33 * sc_ * 1.05), round(top_)])
+    elif q_ < 0.88: mdl('Lo_Column_Round_Short', px, py, g_ - 6, rr, u2_)
+    else: mdl('Lo_Bricks', px, py, g_ - 4, rr, rng4.uniform(55, 75))
+# 8 風穴（H）照 2D：岩架上的小石屋殘跡（切石疊幾層＋碎磚）
+_hy_, _hx_ = np.nonzero(H_LEDGE & (dist > WALL_W + 2) & ~solid)
+_hn_ = 0
+for q in (rng4.permutation(len(_hx_))[:400] if len(_hx_) else []):
+    px, py = float(_hx_[q]) + 0.5, float(_hy_[q]) + 0.5
+    if any(math.hypot(px - m[2] / 20, py - m[3] / 20) < 9 for m in MODELS[-40:] if m[1] in ('Lo_Floor_Standard', 'Lo_Bricks')): continue
+    g_ = _gz(px, py); rr = round(float(rng4.uniform(0, 90)), 1); sc = rng4.uniform(38, 52)
+    if rng4.random() < 0.6:
+        for lv in range(int(rng4.integers(2, 5))): mdl('Lo_Floor_Standard', px, py, g_ + lv * 0.29 * sc - 2, rr, sc)
+    else: mdl('Lo_Bricks', px, py, g_ - 4, rr, rng4.uniform(50, 70))
+    _hn_ += 1
+    if _hn_ >= 14: break
 ax, ay, bx, by = ROOMS['A']['x'], ROOMS['A']['y'], ROOMS['B']['x'], ROOMS['B']['y']
 # ══ 6 障氣沼澤的藤（-3418，Ray：「太扯了 藤蔓是立體的 參考最終腔室的樹蔓」）══
 #   不是畫在牆上的花紋，是一條條真的管子（飛行頁用藤蔓樹那一支 vineTube 鋪）：從天頂與牆頂垂下來，貼著岩壁往下爬，

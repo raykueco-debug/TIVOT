@@ -1,5 +1,5 @@
 {
- "_note": "每間 [場景, [k=1..6 的變化], 收環中段]；k=7 用預設的平常延續。英文提示詞（Ray：產圖提示詞一律英文）。12-11 Ray：長度加倍、所有光效果拿掉（室外光由程式跑）。　12-11 Ray：「這是空戰用的 景物要遠要小 地面佔比要小」→ 構圖原則見 _spec.md 與 strip_step.py 的 COMPOSE；3/4/5 依此重畫（舊版移到 strip<間>/_v1_near/），變化描述改寫成遠景版。　12-12 Ray：「其他地圖照做」→ 2、6～17 也改寫成遠景版（2 號原本是四張接的舊版）；Ray 看過「分層試捲」，之後每間接完都拆成四層。",
+ "_note": "每間 [場景, [k=1..6 的變化], 收環中段]；k=7 用預設的平常延續。英文提示詞（Ray：產圖提示詞一律英文）。12-11 Ray：長度加倍、所有光效果拿掉（室外光由程式跑）。　12-11 Ray：「這是空戰用的 景物要遠要小 地面佔比要小」→ 構圖原則見 _spec.md 與 strip_step.py 的 COMPOSE；3/4/5 依此重畫（舊版移到 strip<間>/_v1_near/），變化描述改寫成遠景版。　12-12 Ray：「其他地圖照做」→ 2、6～17 也改寫成遠景版（2 號原本是四張接的舊版）；Ray 看過「分層試捲」，之後每間接完都拆成四層。　12-12 晚 Ray：「重跑 16 號、瀑布大一點」→ 16 第 4～6 段改成保留採石平台與地面條（原版後半漂成空岩層），12 號瀑布改寬（從 p0 重畫）。　12 號 p0 用的場景句是「a round opening in the far ceiling, a wide, heavy waterfall (a broad thick column of white water, clearly the largest feature of the scene) pours from it far away and drops into a calm underground lake」；延伸段改成不准再畫大瀑布。",
  "2": [
   "\"Pillar Hall\": a vast cavern above a calm underground lake, distant wind-eroded natural ochre sandstone pillars of varied thickness rising from the far water up into the darkness",
   [
@@ -109,7 +109,7 @@
   "the distant rows of stone pillars"
  ],
  "12": [
-  "\"Light-Crack Side Chamber\": a vast cavern, a round opening in the far ceiling, a thin waterfall far away drops into a calm underground lake at the bottom, tiny remains of ancient arched windows on the distant mossy walls",
+  "\"Light-Crack Side Chamber\": a vast cavern with a calm underground lake at the bottom and distant mossy rock walls with tiny remains of ancient arched windows (the one wide, heavy waterfall from a round ceiling opening belongs to the first segment only; do not paint another big waterfall)",
   [
    "the far lake continues with tiny mossy rocks",
    "a row of tiny ancient arched windows on the distant wall",
@@ -150,11 +150,11 @@
    "more tiny stepped platforms on the far wall",
    "tiny stacks of cut stone slabs in the distance",
    "a tiny half-cut stone block still attached to the distant wall",
-   "the far steps descend lower",
-   "plain distant cut rock faces",
-   "plain distant strata"
+   "the far steps descend lower; the flat cut-stone quarry floor strip at the bottom continues",
+   "more tiny stepped platforms and a few tiny cut stone blocks on the far wall; the quarry floor strip at the bottom continues",
+   "the far stepped quarry walls continue with tiny stone slabs; the quarry floor strip at the bottom continues"
   ],
-  "the distant cut stone steps"
+  "the distant cut stone steps and the quarry floor strip at the bottom"
  ],
  "17": [
   "\"Cliff Corridor\": a vast cavern seen from mid-air, a thin narrow stone ridge far away runs across the image, bottomless abyss below dissolving into pure black, steep far rock walls",
