@@ -341,7 +341,8 @@ for key_ in (('B', 'O'), ('B', 'I')):
 # ══ -3409（Ray 逐間指定）══════════════════════════════════════════════
 # 8 風穴（H）與 17 懸崖廊（P）：無底（同無底風穴那一套：地面 30、geo 14）
 abyss_m = np.zeros((N, N), bool)
-for k_ in ('H', 'P', 'N'):                         # -3414：15 出口風穴同一套（Ray：「出口風穴也是無底洞 牆往下延伸 邊緣黑色羽化」）                              # -3410（Ray：「風穴應該是牆往下延伸羽化」）：整間到牆腳都挖空 ⇒ 岩壁直接往下延伸，不留一圈平台
+for k_ in ('H', 'P', 'N', 'L'):   # 12-12：13 星孔廳也無底（Ray）
+                            # -3414：15 出口風穴同一套（Ray：「出口風穴也是無底洞 牆往下延伸 邊緣黑色羽化」）                              # -3410（Ray：「風穴應該是牆往下延伸羽化」）：整間到牆腳都挖空 ⇒ 岩壁直接往下延伸，不留一圈平台
     abyss_m |= (owner == k_) & (best > -1)
 _up_, _vp_ = room_uv(ROOMS['P']); P_RIDGE = (owner == 'P') & (np.abs(_vp_) < 0.10 * (1 + 0.3 * wob)) & (best > -1)
 abyss_m &= ~P_RIDGE                                # 12-12 照 2D：17 懸崖廊是「無底深淵上一道細石脊」—— 石脊不挖（舊版整間挖空、石脊沒了）
@@ -372,9 +373,14 @@ hv = np.vectorize(h2)(gi, gj).astype(np.float32)
 rr_e = np.sqrt(ue * ue + ve * ve)
 lvl = np.clip(np.floor((rr_e - 0.22) * 6.0 + hv * 1.6), 0, 5)
 house = (fe > 0.17) & (fe < 0.90) & (ge > 0.15) & (ge < 0.88) & (rr_e > 0.50) & (hv > 0.10)   # 12-12 照 2D：村子貼著遠牆一階階往上，中間留成空的低地（原 0.18）
-E_HOUSE = house & (owner == 'E') & (best > 2)
+E_HOUSE = house & (owner == 'E') & (best > 2) & False   # 12-12（Ray：「排成四方行、長得像沙包的東西拿掉」「房子不要那麼大也不用重繪 用地形表現」）：土屋方塊整批撤，改環形梯田（下面）
 e_base = RE['floor'] + ZOFF + 40
-floor = np.where((owner == 'E') & (best > 0), e_base + lvl * 46 * 0.6, floor)   # -3431：高度圖只留階梯巷道，土屋本身改成擺放表（飛行頁畫成夯土方塊）
+# 12-12（Ray：「整體應該呈環形梯田狀……像天光裂隙那樣」）：中間一塊低地，往牆一圈一圈的梯田（七階、一階 40，最高離航道還有 200 多），田埂上零星幾戶小土屋（高度圖裡的小方墩，不另畫模型）
+e_ring = np.clip(np.floor((rr_e * (1 + 0.08 * wob) - 0.30) / 0.10), 0, 6)
+_eg = (np.floor(le * 2.2) + np.floor(we * 2.2) * 7) % 13
+_ef, _eh = (le * 2.2) % 1.0, (we * 2.2) % 1.0
+e_hut = (rr_e > 0.42) & (np.vectorize(h2)(np.floor(le * 2.2), np.floor(we * 2.2) + 50).astype(np.float32) > 0.80) & (_ef > 0.30) & (_ef < 0.72) & (_eh > 0.30) & (_eh < 0.72)
+floor = np.where((owner == 'E') & (best > 0), e_base + e_ring * 40 + e_hut * 30, floor)
 HOUSES = []   # 土屋：[x, y, 長（沿長軸）, 寬, 屋頂高（絕對）, 轉向度]（世界座標）
 _hy, _hx = np.nonzero(E_HOUSE)
 _hk = {}
@@ -709,7 +715,9 @@ for row in (-0.48, 0.48):
         if q_ < 0.50:
             top_ = float(ceil[int(py), int(px)]) + 120; sc_ = (top_ - g_ + 6) / 3.99   # -3414（Ray：「柱子粗一點高一點 看不到頂」）：柱頂插進天頂，縮放跟著變大＝也變粗
             mdl('Lo_Column_Round', px, py, g_ - 6, rr, sc_); PILLARS.append([round(px * 20), round(py * 20), round(0.33 * sc_ * 1.05), round(top_)])   # 第 4 欄＝柱頂（模型柱沒有高度圖的岩柱可查）
-        elif q_ < 0.85: mdl('Lo_Column_Round_Short', px, py, g_ - 6, rr, u2_)
+        elif q_ < 0.85:                                 # 12-12（Ray：「石柱沒斷的都要頂天」）：原本的短柱是完整的一根矮柱 ⇒ 改成頂到洞頂（亂數照抽，u2_ 不用）
+            top_ = float(ceil[int(py), int(px)]) + 120; sc_ = (top_ - g_ + 6) / 3.99
+            mdl('Lo_Column_Round', px, py, g_ - 6, rr, sc_); PILLARS.append([round(px * 20), round(py * 20), round(0.33 * sc_ * 1.05), round(top_)])
         else: mdl('Lo_Bricks', px, py, g_ - 4, rr, u2_)
 # -3413（Ray：「拱門都破圖了 拿掉」「岩石堆放得太整齊了拿掉」）：6 的入口拱門與 5、11 的岩石模型都撤了；岩石模型仍在 models/ucrocks（build_uc_models.py）可再用
 # 3 天光裂隙（C）：天頂那道縫往下照的光束（種類 16，疊加發光；一束一束、斜度與寬度各不相同）
@@ -738,10 +746,9 @@ for tu in np.linspace(-0.80, 0.80, 11):
     q_ = rng4.random(); rr = round(float(rng4.uniform(0, 90)), 1); u2_ = rng4.uniform(150, 205)
     if not _ok(px, py, 3) or owner[int(py), int(px)] != 'F': continue
     g_ = _gz(px, py)
-    if q_ < 0.62:
+    if q_ < 0.88:                                   # 12-12（Ray：「石柱沒斷的都要頂天」）：立著的一律頂到洞頂，倒掉的只剩碎磚
         top_ = float(ceil[int(py), int(px)]) + 120; sc_ = (top_ - g_ + 6) / 3.99
         mdl('Lo_Column_Round', px, py, g_ - 6, rr, sc_); PILLARS.append([round(px * 20), round(py * 20), round(0.33 * sc_ * 1.05), round(top_)])
-    elif q_ < 0.88: mdl('Lo_Column_Round_Short', px, py, g_ - 6, rr, u2_)
     else: mdl('Lo_Bricks', px, py, g_ - 4, rr, rng4.uniform(55, 75))
 # 8 風穴（H）照 2D：岩架上的小石屋殘跡（切石疊幾層＋碎磚）
 _hy_, _hx_ = np.nonzero(H_LEDGE & (dist > WALL_W + 2) & ~solid)
@@ -839,6 +846,15 @@ for _, lu, lz in SWAMP_LEAVES:
 SWAMP_LEAVES = _lv
 print('沼澤的藤', len(SWAMP_VINES), '葉叢', len(SWAMP_LEAVES))
 RD_ = ROOMS['D']
+# 12-12（Ray：「障氣沿伸到斷柱迴廊」）：6 → 11 那條迴廊與 11 整間也鋪貼地瘴氣（同一套層，各自一個橢圓、各自貼自己的地面高度）
+RJ_ = ROOMS['J']; _dj = link_dt(('D', 'J'))
+_cm = (_dj[0] < 10) & (_dj[1] > 0.05) & (_dj[1] < 0.95) & openm
+_mx, _my = (RD_['x'] + RJ_['x']) / 2, (RD_['y'] + RJ_['y']) / 2; _ml = math.hypot(RJ_['x'] - RD_['x'], RJ_['y'] - RD_['y'])
+MIASMA_MORE = [
+    [round(_mx * 20), round(_my * 20), round(_ml * 0.55 * 20), round(16 * 20), round(math.degrees(math.atan2(RJ_['y'] - RD_['y'], RJ_['x'] - RD_['x'])), 1), round(float(np.median(floor[_cm])))],
+    [RJ_['x'] * 20, RJ_['y'] * 20, RJ_['a'] * 20, RJ_['b'] * 20, RJ_['rot'], round(float(np.median(floor[(owner == 'J') & (best > 3)])))],
+]
+print('瘴氣延伸', MIASMA_MORE, 'SW_L', round(SW_L))
 data = {
     'v': {'hm': paths['cave_hm.png'], 'aux': paths['cave_aux.png'], 'col': paths['cave_col.png']},
     # 起點（-2431）：從地表崖壁的入口進來 ⇒ 落在出口迴廊裡、面朝 1 號（往東）
@@ -858,7 +874,8 @@ data = {
     'forest': FOREST,                                       # 斷橋深谷底下往 10 延伸的樹海：[x, y, 樹冠頂, 黑暗×100]（-2434）
     'swampVines': SWAMP_VINES,
     'swampLeaves': SWAMP_LEAVES,                            # 藤上的葉叢 [x,y,z,半徑]                              # 6 障氣沼澤的立體藤（-3418）
-    'miasma': [RD_['x'] * 20, RD_['y'] * 20, RD_['a'] * 20, RD_['b'] * 20, RD_['rot'], round(SW_L)],   # 6 障氣沼澤的貼地瘴氣（-3417）
+    'miasma': [RD_['x'] * 20, RD_['y'] * 20, RD_['a'] * 20, RD_['b'] * 20, RD_['rot'], round(SW_L)],
+    'miasmaMore': MIASMA_MORE,                              # 12-12：瘴氣延伸到 11（迴廊＋11 整間），格式同 miasma   # 6 障氣沼澤的貼地瘴氣（-3417）
     'wind': [ROOMS['N']['x'] * 20, ROOMS['N']['y'] * 20, round(ROOMS['N']['b'] * 0.62 * 20)],   # 無底風穴：飛進這一圈就被氣流往上送出去（只出不進）                                     # 流向網格（同 wlev 的角點；每點 [dx,dy]×100，往下游）                                       # 水位網格（768² 每 8 格一個角點＝97×97；0＝沒水）：飛行頁的水膜照它鋪
 }
 js = 'window.UNDERCITY_DATA=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
