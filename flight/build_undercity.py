@@ -573,7 +573,7 @@ _kmo = np.clip((ovn - 0.30) * 3, 0, 1)[..., None]
 col[_kw] = (col * (1 - _kmo * 0.8) + np.array([78, 118, 60], np.float32) * _kmo * 0.8)[_kw]
 col[water] = col[water] * 0.35 + np.array([40, 70, 96], np.float32) * 0.65   # 水底
 _bw = (owner == 'B') & ~water & (best > -WALL_W - 4)   # 12-12 晚（照 2D）：2 石柱廳的岩壁與洞頂＝赭紅砂岩（一層一層）
-col[_bw] = (np.array([150, 82, 66], np.float32) * (0.85 + 0.25 * tone))[_bw]
+col[_bw] = (np.array([108, 62, 66], np.float32) * (0.85 + 0.25 * tone))[_bw]
 _mud = np.array([74, 70, 48], np.float32) * (0.82 + 0.10 * np.clip(_blob(4.0), -2, 2))[..., None]   # 泥：暗的橄欖褐
 col = np.where((~solid)[..., None], col * (1 - SW_W[..., None]) + _mud * SW_W[..., None], col)   # 泥色也照權重往外淡（-3418）
 col[outside] = sandB * 0.85                                                    # 洞外邊上那一圈＝崖壁（雲海那幾格飛行頁另外依時段上色）
@@ -655,7 +655,7 @@ k_ = np.clip(1 + 0.10 * mott + 0.05 * silt + 0.20 * np.clip(peb, 0, 1), 0.6, 1.5
 bed = np.array([66, 88, 80], np.float32)[None, None, :] * k_[..., None]
 col2[water2] = bed[water2]
 _bwl2 = water2 & (up(np.sqrt(ub_ * ub_ + vb_ * vb_), cv2.INTER_LINEAR) < 2.3) & (tt < 0.9)   # 牆那一圈不一定歸 B（出口迴廊的牆），用離 B 的橢圓距離圈   # 12-12 晚（照 2D）：2 石柱廳整間是湖、水底色一路塗上牆 ⇒ 牆那一圈改回赭紅砂岩
-col2[_bwl2] = (np.array([150, 82, 66], np.float32)[None, None, :] * (0.85 + 0.25 * up(tone[..., 0])[..., None]) * shade)[_bwl2]
+col2[_bwl2] = (np.array([108, 62, 66], np.float32)[None, None, :] * (0.85 + 0.25 * up(tone[..., 0])[..., None]) * shade)[_bwl2]
 _pool2 = upn(pool_m).astype(bool); col2[_pool2] = (np.array([44, 46, 28], np.float32)[None, None, :] * k_[..., None])[_pool2]   # 沼澤水底：爛泥
 col2 = np.clip(col2, 0, 255).astype(np.uint8)
 
