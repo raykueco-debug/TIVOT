@@ -116,15 +116,17 @@ else:  # pop
         am = (a0 + a1) / 2
         pieces.append((pc, math.cos(am), math.sin(am), random.uniform(-70, 70), random.uniform(0.8, 1.2)))
     rest = N - POP
+    FLY = 4                           # Ray 12-12「爆炸以後要消失」：碎片 3 格內飛散淡光，之後全空
     for q in range(rest):
-        t = (q + 1) / rest
+        t = (q + 1) / FLY
         fr = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        if t > 1: save(fr, POP + q); continue
         for pc, ux, uy, rot, sp in pieces:
             d = 0.95 * w * sp * (1 - (1 - t) ** 2)            # 一開始最快，越飛越慢
             sc = 1 - 0.35 * t
             g = pc.rotate(rot * t, center=(cx, bcy), resample=Image.BICUBIC)
             g = g.resize((max(1, int(W * sc)), max(1, int(H * sc))), Image.BICUBIC)
-            al = g.getchannel('A').point(lambda v, f=max(0.0, 1 - t * t): int(v * f)); g.putalpha(al)
+            al = g.getchannel('A').point(lambda v, f=max(0.0, 1 - t) ** 0.7: int(v * f)); g.putalpha(al)
             ox = int(cx - cx * sc + ux * d); oy = int(bcy - bcy * sc + uy * d + 0.10 * h * t * t)   # 碎片受重力往下掉一點
             tmp = Image.new('RGBA', (W, H), (0, 0, 0, 0)); tmp.paste(g, (ox, oy), g); fr.alpha_composite(tmp)
         save(fr, POP + q)
