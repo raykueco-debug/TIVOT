@@ -662,6 +662,10 @@ cell = np.random.default_rng(SEED + 7).uniform(0.88, 1.10, lab.max() + 2)[lab]
 water2 = upn(water).astype(bool)
 ground = (1 - up(SW_W, cv2.INTER_LINEAR)) * (1 - bandw) * (1 - np.clip(up(over, cv2.INTER_LINEAR) * 1.4, 0, 1)) * (~water2) * (~upn(forest_m | bridge_m).astype(bool))   # 樹海的地面、石橋也不上龜裂（-2434）   # 牆帶、長草、水底都不上龜裂（-2428 Ray：「有水就不該是乾裂地」）
 soil = (cell * (0.86 + 0.24 * clod)) * (1 - 0.38 * np.clip(edge * 1.6, 0, 1))
+# 12-12 晚（Ray：「全照 2D 除了最終腔室跟星孔都改」）：2D 的地面沒有龜裂格 ⇒ 只有 10 地下都市、13 星孔廳、16 層岩小廳（沒有 2D）留龜裂；
+#   其餘（含迴廊）改成只有大小土塊的深淺斑駁（clod），不畫 Voronoi 的格與縫
+_keepCrack = upn(np.isin(owner, [CITY, 'L', 'O'])).astype(bool)
+soil = np.where(_keepCrack, soil, 0.92 + 0.16 * clod)
 col2 = col2 * (1 + (soil[..., None] - 1) * ground[..., None])
 # 河床（-2429 Ray：「地下河的地表底圖要換」）：⚠ 不准借龜裂那張 Voronoi —— 格子＋暗縫讀起來就是乾裂的泥。
 #   改成：淤泥色的底＋大小兩層的斑駁（水流沖出來的深淺）＋稀疏的小卵石（亮點，不畫縫）
