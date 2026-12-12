@@ -685,9 +685,11 @@ _isB2 = up(np.sqrt(ub_ * ub_ + vb_ * vb_), cv2.INTER_LINEAR) < 2.3              
 _wm2 = (tt < 0.9) & (~water2 | _isB2)
 _wall2 = _wc2 * (0.85 + 0.25 * up(tone[..., 0])[..., None]) * shade
 col2 = np.where(_wm2[..., None], col2 * (1 - _wk2[..., None]) + _wall2 * _wk2[..., None], col2)
-# 地面照 2D：9 迴廊盡頭＝平的黃土（不畫龜裂格）
-_fI = upn(_rid == _keys.index('I')).astype(bool) & (tt >= 0.9) & ~water2
-col2[_fI] = (np.array([176, 138, 72], np.float32)[None, None, :] * (0.90 + 0.18 * up(tone[..., 0])[..., None]))[_fI]
+# 地面照 2D（不畫龜裂格，改大片的深淺斑駁）：9 迴廊盡頭＝平的黃土、11 斷柱迴廊＝灰褐砂地、14 落石坡＝紅褐塵土
+FLOORC = {'I': (176, 138, 72), 'J': (124, 104, 84), 'M': (150, 96, 72)}
+for k_r, c_r in FLOORC.items():
+    _f = upn(_rid == _keys.index(k_r)).astype(bool) & (tt >= 0.9) & ~water2
+    col2[_f] = (np.array(c_r, np.float32)[None, None, :] * (0.90 + 0.18 * up(tone[..., 0])[..., None]) * (1 + 0.06 * mott[..., None]))[_f]
 _pool2 = upn(pool_m).astype(bool); col2[_pool2] = (np.array([44, 46, 28], np.float32)[None, None, :] * k_[..., None])[_pool2]   # 沼澤水底：爛泥
 col2 = np.clip(col2, 0, 255).astype(np.uint8)
 
