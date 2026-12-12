@@ -217,6 +217,7 @@ export const state = {
   installReloadPending: false,
   energyBoostUntil: 0,   // 破防值累積加速（×N）的結束時刻（ms）；addEnergy 讀它
   enemyAtkSuppressUntil: 0,
+  suckHold: false,   // 吸根蚊吸血中（12-12，擁有者 enemy.js 的 suckBegin／suckRelease／suckStop）
 
   /* ── 3.6 評價/流程（擁有者：inspector；counterFired/Damage 允許 weapon 累加） ── */
   /* ⚠⚠ **「反擊開火了」不等於「完美反擊」**（ver -721/-722，Ray：「只有紅圈叫完美

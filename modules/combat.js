@@ -335,7 +335,7 @@ export function setup(){
   // 敵人：換敵刷血條（updateBars）等注入（Boss 亂入的 startIntruderFight 已隨挑戰撤，ver -3133）。
   /* ⚠ `screenShake` 給「降臨」的著地那一拍用（ver -640）——
      震動的實作只有 combat 這一支（鐵律 8），enemy 不自己加 class。 */
-  enemy.init({ admBeam: ()=>coffin.veilBeamNow(), updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
+  enemy.init({ lifeSteal, stealFloat:n=>floatDmg('+'+n, '50%', '22%', false, 'heal'),   /* 吸血（12-12 吸根蚊） */ admBeam: ()=>coffin.veilBeamNow(), updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
     /* ══ 放光（光砲）那一段的整套處理（ver -1449 清圈；-1666 補齊）══
        清畫面上的圈 ＋ 取消這一波還沒出的 ＋ 光退了才從頭算下一次攻擊 ——
        **三件事在 defense 那一支裡**（它才擁有 threats 與排程，鐵律 7/8），
@@ -1069,6 +1069,7 @@ function clearBoard(opts){
   const wasAlive = state.enemyHp>0;   // overkill 那一盤不算進五連完美清盤（ver -3045）
   SFX.clear();                      // 清盤：神聖鈴響
   enemy.clearFeathers();            // 羽蛇封窗的羽毛：清盤吹走（ver -2792）
+  enemy.suckRelease();              // 吸根蚊吸血中：清盤＝擊退（放 R，12-12）
   if(!state.saintMode && !state.niMode) coffin.veilBreakNow();   // 12-08 Ray「上棺落下 清盤時會直接破碎」：清盤**那一刻**就碎（-3345 掛在 buildGrid＝RELOADING 900ms／MB cut-in 之後，這段空檔裡時限條照走、發光破棺照樣扣血）
   /* 六角護罩（ver -2120～-2122）：清盤那一刻護罩碎掉，把**這一盤擋下的傷害（`shieldBank`）全部**打進去
      （Ray -2122：「25% 拿掉，清盤就給全傷」；卡上 `shieldClearPct` 可以打折，沒寫＝1）。
@@ -2034,6 +2035,21 @@ export function healPlayer(amount){
    ⚠ 也**不可以走 `enemyAttack`**：那是「被打到」—— 會記失誤、破無傷、震畫面。
      惡夢化的失血是**它自己的代價**，不是敵人造成的。
    ⚠ 夾在 1：抽到 0 是陣亡，而規格是「剩 hp1 熔斷」。 */
+/* ══ 吸血（12-12，吸根蚊；Ray：「在蚊子被擊退前會一直吸取玩家HP並轉成自己HP」）══
+   玩家扣多少、敵人就回多少（回滿為止）。回傳實際吸到的量。
+   ⚠ 不走 `enemyAttack`（那是「被打到」：記失誤、破無傷、震畫面）——吸血是持續的狀態，不是一擊。
+   ⚠ 鎖血（測試）時**照樣吸**，吸到 `lockFloor`×上限就停住（Ray：「看得到 HP 被吸走、蚊子 HP 上升」）；
+     沒鎖血時夾在 1（不會被吸死，要不要吸死等 Ray 定）。 */
+function lifeSteal(n, lockFloor){
+  if(state.over || !(state.enemyHp>0) || !(n>0)) return 0;
+  const floor=state.hpLock ? Math.max(1, Math.ceil(state.playerMax*(lockFloor!=null ? lockFloor : 0.2))) : 1;
+  const cut=Math.max(0, Math.min(n, state.playerHp-floor));
+  if(cut<=0) return 0;
+  state.playerHp-=cut;
+  state.enemyHp=Math.min(state.enemyMax, state.enemyHp+cut);
+  updateBars(); tutorial.onHpChange();
+  return cut;
+}
 export function drainPlayer(amount){
   const cut=Math.max(0, amount||0);
   /* ⚠ 鎖血（管理人測試）**這一條也要吃**（ver -1611）：它是「玩家的血不會掉」，
@@ -3063,6 +3079,7 @@ function stopAll(){ owedMiss=null; prog.setBattleAllStars(null);
   enemy.stopSkyBattle(); // 空戰的視差背景（ver -2444）：一個 rAF＋四層 DOM
   clearTimeout(grappleT); grappleT=0; enemy.clearGrapple();   // 勾索（ver -2545）：任何結束路徑都收
   enemy.stopEntranceSe(); // 登場音（龍吟／詠唱）在結束時淡出（ver -1881）
+  enemy.suckStop();       // 吸根蚊的吸血／嗡嗡聲（12-12）：任何結束路徑都收
   stopLastStand();       // 米夏的 NI 回血計時（ver -1964）
   brShotN=0; brVoiceOk=false;   // BR 受創語音計數（ver -1969）：戰鬥中途收場也歸零
 }

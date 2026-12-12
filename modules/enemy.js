@@ -1916,6 +1916,47 @@ function flyBackIn(el, base){ if(!el) return 0; const host=$('top'), hr=host && 
   el.style.transformOrigin='50% 50%';
   el.animate([{transform:`translate(${tx.toFixed(0)}px, ${ty.toFixed(0)}px) scale(${s0.toFixed(2)})`,easing:'cubic-bezier(.25,.6,.3,1)'},{transform:'none'}],{duration:ms});
   return ms; }
+/* ══ 吸血（12-12，吸根蚊；Ray：「A 是到 120 為止 然後一直 loop 118 119 120 直到清盤觸發 R」
+     「R 播完一秒後再從畫面外飛入」「在蚊子被擊退前會一直吸取玩家HP並轉成自己HP」）══
+   卡上 `suck:{ loop:[a,b], from, perSec, lockFloor, r, waitMs, flyMs, se:{…} }`：
+   · A 開播：停 I 的嗡嗡聲、放 dive；打到那一格放 stab；第 `from` 格起吸血（suck 音循環＋每秒吸 perSec）
+   · A 播完在 loop[a..b] 循環（playActionClip 的 step 裡），期間 `state.suckHold` 擋住新的攻擊圈（defense 排程那一支）
+   · **清盤**（combat.clearBoard → suckRelease）：停吸、放 R（hit／fall 音），R 播完藏 waitMs → 從畫面外飛回（flyin 音）→ 接回 I
+   ⚠ 清盤只有在**已經開始吸**之後才算擊退（A 還在撲的途中清盤不觸發 R）。
+   ⚠ 所有計時器／循環音收在 suckStop 一支（stopAll／換怪都叫它，鐵律 8）。 */
+let suckOn=false, suckCfg=null, suckTimers=[], suckSnd=null, suckIdleSnd=null, suckDrainT=0;
+function suckSe(k){ return (suckCfg && suckCfg.se && suckCfg.se[k]) || null; }
+function suckPlay(k){ const key=suckSe(k); if(key) SFX.play(asset(key), sfxGain(key)); }
+function suckIdle(on){
+  if(suckIdleSnd){ try{ suckIdleSnd.stop(200); }catch(_){} suckIdleSnd=null; }
+  const key=on && suckSe('idle'); if(key && !state.over) suckIdleSnd=SFX.playLoop(asset(key), sfxGain(key)); }
+function suckClear(){ suckTimers.forEach(clearTimeout); suckTimers=[]; clearInterval(suckDrainT); suckDrainT=0;
+  if(suckSnd){ try{ suckSnd.stop(150); }catch(_){} suckSnd=null; } }
+export function suckStop(){ suckClear(); suckIdle(false); suckOn=false; suckCfg=null; state.suckHold=false; }
+/* 換怪那一刻：這一隻有 suck 就開 I 的嗡嗡聲 */
+function suckArm(en){ suckStop(); if(en && en.suck){ suckCfg=en.suck; suckIdle(true); } }
+function suckBegin(SU, tHit, tFrom){
+  suckCfg=SU; suckClear(); suckIdle(false); state.suckHold=true; suckPlay('dive');
+  suckTimers.push(setTimeout(()=>suckPlay('stab'), tHit));
+  suckTimers.push(setTimeout(()=>{ if(state.over) return; suckOn=true;
+    const key=suckSe('suck'); if(key) suckSnd=SFX.playLoop(asset(key), sfxGain(key));
+    let acc=0, shown=0, lastShow=performance.now(); const TICK=250;
+    suckDrainT=setInterval(()=>{ if(!suckOn || state.over || !(state.enemyHp>0)){ clearInterval(suckDrainT); suckDrainT=0; return; }
+      acc+=(SU.perSec||4)*TICK/1000; const n=Math.floor(acc); if(n<1) return; acc-=n;
+      const got=api.lifeSteal ? api.lifeSteal(n, SU.lockFloor) : 0; shown+=got;
+      if(shown>0 && performance.now()-lastShow>=1000){ if(api.stealFloat) api.stealFloat(shown); shown=0; lastShow=performance.now(); } }, TICK);
+  }, tFrom)); }
+export function suckRelease(){
+  if(!suckOn || !suckCfg) return false;
+  const SU=suckCfg; suckOn=false; suckClear();
+  clearTimeout(clipT); clipT=0; clipKind=null;
+  if(SU.r && clipCache[SU.r] && clipCache[SU.r].fr){
+    const fps=(clipCache[SU.r].j && clipCache[SU.r].j.fps)||24, se=SU.se||{};
+    suckPlay('hit'); if(se.fall) suckTimers.push(setTimeout(()=>suckPlay('fall'), (se.fallAt||0)*1000/fps));
+    playActionClip('retract', ()=>{ state.suckHold=false; suckIdle(true); },
+      { clip:{ dir:SU.r, hit:0, flyBack:{ ms:SU.flyMs||1100, waitMs:SU.waitMs||0, se:se.flyin||null } } });
+  } else { state.suckHold=false; if(idleEl && idleFr){ idleTakeover(); placeIdle(); runIdle(); } suckIdle(true); }
+  return true; }
 function clipHitMs(c, L){ const fps=L.j.fps||24, N=L.fr.length, hitF=Math.min(N-1, (c.strikes && c.strikes.length) ? Math.max(...c.strikes) : (c.hit!=null) ? c.hit : Math.floor(N*0.4)), pm=c.preMul||1; return hitF*1000/(fps*pm); }   // 與 playActionClip 的 tHit 同一條式子（靠近那段先回報用）
 export function playActionClip(kind, onDone, opts){   // opts.hold：播完停在最後一格、不回待機（交給 onDone 收，ver -2546 蜈蚣的 A 準備動作）
   if(groupCard && groupCard.group && (kind==='delay' || kind==='miss')){ const w=groupAction(kind); if(w>0 && opts && opts.onHit) setTimeout(opts.onHit, w); return w; }   // 群戰：逐人的 D／M（ver -2623）
@@ -1990,7 +2031,9 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
       const off=t=>Math.max(0,Math.min(1,t/T)), hold=Math.min(T, tHit+(c.nearHold>0?c.nearHold:60)),   /* `nearHold`＝撲到最近停多久（ms，預設 60；ver -2915） */ back=Math.min(T, c.nearOut>0 ? hold+c.nearOut : tHit+Math.max(120,(T-tHit)*0.7));   // `nearOut`＝打到停留之後幾毫秒退回原位（ver -2846，Ray：「位移不要太多幀」）；不寫＝照舊跟著收回段慢慢退
       const n=String(c.near || 1), kf = (kind==='atk' || c.near) ? [{scale:String(k),offset:0}, ...(c.nearIn>0 && tHit>c.nearIn ? [{scale:String(k),offset:off(tHit-c.nearIn)}] : []), {scale:n,offset:off(tHit)},{scale:n,offset:off(hold)},{scale:String(k),offset:off(back)},{scale:String(k),offset:1}] : [{scale:String(k)},{scale:String(k)}];
       const na=el.animate(kf.map(q=>({...q, easing: c.nearSteps>0 ? `steps(${c.nearSteps},end)` : 'ease-in-out'})),{duration:T}); if(c.nearOrigin) na.onfinish=()=>{ el.style.transformOrigin=FAR_ORIGIN; }; } }   /* `nearSteps`＝位移每一段只跳這幾格（ver -2913，Ray：「位移少幀」——像手繪抽格，不平滑補間） */   /* ease 逐段套，峰值才準準落在 hit 那一格（-2485） */
-  let t0=performance.now()-tAt(F0); const tHitAbs=t0+tHit;   // t0 可平移：`loopSeg` 循環時把時間軸往後推（ver -3163）
+  let t0=performance.now()-tAt(F0); const tHitAbs=t0+tHit;
+  const SU=(kind==='atk' && !(opts && opts.clip) && !(opts && opts.hold)) ? (curCard()||{}).suck : null;   // 吸血（12-12，吸根蚊）：A 接手吸血流程
+  if(SU) suckBegin(SU, tHit, Math.max(0, tAt(Math.min(N-1, SU.from||hitF+1))-tAt(F0)));   // t0 可平移：`loopSeg` 循環時把時間軸往後推（ver -3163）
   /* 出場片的起手音一隻怪只放一次（ver -3002，Ray 訓練用聖徒：「出場音跑一次就好」）—— 出場片可能被重叫（立繪重載、門開），音不跟著重來 */
   if(kind!=='enter' || enterSeDone!==enemySeq){ if(kind==='enter') enterSeDone=enemySeq; windupSe(c.windupSe, c.windupMs, ()=>clipT || i<N, c.windupFit); }
   stepSes(c, fps, ()=>!!clipT);
@@ -2011,6 +2054,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(SK && i===SK.after+1){ t0 -= skMs; i=SK.to; }
     if(c.loopSeg && i===c.loopSeg.to+1 && performance.now()-tHitAbs < c.loopSeg.ms){ t0 += tAt(c.loopSeg.to+1)-tAt(c.loopSeg.from); i=c.loopSeg.from; }   // 撤離：中途那一格就起飛（ver -3159，Ray：「第二下振翅時上飛」）
     if(c.hitFx && c.strikes && i<hitF && c.strikes.indexOf(i)>=0) strikeFx(c.hitFx);   // 前面幾下各補一道特效＋音效（單隻也跟著片子的打擊節奏，ver -2663）
+    if(SU && i===N && state.suckHold && SU.loop && SU.loop[0]<N){ t0 += tAt(N)-tAt(SU.loop[0]); i=SU.loop[0]; }   // 吸血循環：播完回 loop[0]，直到清盤（suckRelease 收掉這支）
     if(i<N){ el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
     if(c.topBurst && !ED && !(opts && opts.hold)){   // `topBurst`（12-03，Ray 王座徘徊者一般態 A：「白光用holyburst接 … 圓心在畫面底部 不要遮到數字盤 僅限敵窗」）
       /* 光長滿 → 撐到 totalMs（Ray：「白光持續久一點 1.5秒」）→ 淡出 → 空畫面 emptyMs → 待機從右側重新飛入（Ray：「光退了以後空畫面 重新idle飛入」） */
@@ -2026,9 +2070,12 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
       }, Math.max(0, TG-pre));
       return; }
     if(c.flyBack && !ED && !(opts && opts.hold)){   // `flyBack:{ms}`（12-03 一般態 D：片尾龍已飛出畫面）：回待機時從右側畫面外飛回定位，演完才算結束
-      if(idleEl && idleFr){ idleTakeover(); placeIdle(); runIdle(); } else { if(clipEl){ clipEl.remove(); clipEl=null; } eImg.style.visibility=''; }
-      const fbMs=flyBackIn(idleEl || eImg, c.flyBack.ms||1100);   // 從任意方向、由近到遠飛回（12-03 Ray）
-      clipT=setTimeout(()=>{ clipT=0; clipKind=null; if(onDone) onDone(); nextActQ(); }, fbMs);
+      /* `waitMs`＝片尾空畫面先停多久才飛回、`se`＝飛回那一刻的音（12-12 吸根蚊：「R 播完一秒後再從畫面外飛入」） */
+      const goBack=()=>{ if(c.flyBack.se) SFX.play(asset(c.flyBack.se), sfxGain(c.flyBack.se));
+        if(idleEl && idleFr){ idleEl.style.visibility=''; idleTakeover(); placeIdle(); runIdle(); } else { if(clipEl){ clipEl.remove(); clipEl=null; } eImg.style.visibility=''; }
+        const fbMs=flyBackIn(idleEl || eImg, c.flyBack.ms||1100);   // 從任意方向、由近到遠飛回（12-03 Ray）
+        clipT=setTimeout(()=>{ clipT=0; clipKind=null; if(onDone) onDone(); nextActQ(); }, fbMs); };
+      if(c.flyBack.waitMs>0){ el.style.visibility='hidden'; clipT=setTimeout(goBack, c.flyBack.waitMs); } else goBack();
       return; }
     if(ED){   // 衝出畫面之後：撞 → 從右側飛回 → 才算演完（clipT 一路佔著，A／D／M 照排隊）
       if(ED.sweepImgs && ED.sweepImgs.length) topRamSweep(ED);   // 畫面外撞回來：俯視圖兩張輪播、隨機角度劃過敵窗（12-03 Ray：「把他做成輪播 然後衝撞時用那個 角度隨機」）；劃到一半＝ramMs＝打到
@@ -4278,6 +4325,7 @@ export function preloadBattleCard(en){
     for(const d of [].concat(v||[])) if(d) need.push(loadClip(typeof d==='string' ? d : d.dir));   // 陣列（多版本待機）全收：開打那一刻才抽哪一版
   }
   try{ preloadActionClips(en); preloadDodge(en); preloadSpawn(en); }catch(_){}
+  if(en.suck && en.suck.r) need.push(loadClip(en.suck.r));   // 吸血的 R（12-12 吸根蚊）：清盤那一刻要接得上
   const ls=en.lastStand; if(ls) [ls.image, ls.ci].forEach(k=>{ const p=k && asset(k); if(p) warmImg(p); });
   return Promise.all(need);
 }
@@ -5349,6 +5397,7 @@ export function setEnemy(key, opts){
   if(!en.group) dropCardClips(curCard(), en);   // 換卡放掉上一張卡的動檔（12-04 效能副理）
   if(en.formPurge) purgeOtherForms(en);          // 守墓者三態：一態上場，前面所有態的動檔全放（12-08）
   clearFeathers(true);                          // 羽蛇的封窗羽毛不帶到下一隻（ver -2792）
+  suckArm(en); if(en.suck && en.suck.r) loadClip(en.suck.r);   // 吸血（12-12 吸根蚊）：上一隻的吸血全收、這一隻有就開 I 的嗡嗡聲、R 先載
   diveFor=null;                                 // 擊敗演出 deathFx:'dive' 的冪等鎖：每開一場／換一隻就放（ver -3066；同一隻怪重打要再演）
   if(en && en.featherBlock) loadFeathers(en);
   { const mc=ENEMY_MISS[imgStem(en)]; if(mc && (mc.fx||[]).some(f=>f.type==='bloodHand')) loadHands(); }   // 血手印圖（12-07）    // 羽毛圖在這一場開打時就抓（16 張小圖）

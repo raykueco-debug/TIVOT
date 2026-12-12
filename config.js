@@ -118,7 +118,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.12-3451';
+export const VERSION = 'ver 2026.12.12-3452';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2885,6 +2885,7 @@ export const GAME_CONFIG = {
     tomb_test_iron_maiden: { enemy:'iron_maiden' },
     /* 夏爾三區重做車輪戰測試（ver -2957 交件那 12 隻，Ray 11-24：「開目前接上的車輪戰給我測」） */
     shinier_test_wheel: { enemy:['sf_bear_husk','sv_beast_organ','sv_bear','sv_reliquary','sv_beast_shackle','ruins_halo_ring','ruins_bellreacher','ruins_bellwalker','ruins_heartripper','ruins_saint_temperance','ruins_temperance_spawn','ruins_saint_inspector','ruins_saint_thug','sv_stag'] },
+    test_rootgnat: { enemy:'uglake_rootgnat', ship:true, hpLock:1, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 吸根蚊吸血測試戰（12-12 Ray：「開遊戲鎖血給我測」）；不進任何怪池
     gk_test_wheel: { wheelSeq:1, hpLock:1, enemy:['gk_seal','gk_many','gk_crypt'], partner:'anya', partners:['anya','sorana'] },   // 守墓者三態車輪戰（12-07 Ray：「開三態車輪給我測」）
     tomb_test_pallid_stag: { enemy:'pallid_stag' },
     tomb_test_bellfounder: { enemy:'bellfounder' },
@@ -4936,6 +4937,7 @@ export const ASSETS = {
   /* 空戰側面飛行圖（ver -2471，Ray：「把空中戰的敵人全部畫成側面飛行圖」；美術 6468d3ce，1536×1024 橫式、頭朝左）。
      ⚠ 另開 *_side 鍵、不改舊鍵：舊檔還有別人在用（飛行頁的王座徘徊者 sprite 就是 enemy_bl_dragon_front 那張）。 */
   enemy_sky_twinwyvern_side: "resources/enemy/mon_sky_twinwyvern_side.webp",
+  enemy_uglake_rootgnat_side: "resources/enemy/mon_uglake_rootgnat_side.webp",   // 吸根蚊（地下湖，12-12 測試卡 test_rootgnat）
   enemy_sky_boneray_side: "resources/enemy/mon_sky_boneray_side.webp",
   enemy_sky_ribwhale_side: "resources/enemy/mon_sky_ribwhale_side.webp",
   enemy_sky_mawbat_side: "resources/enemy/mon_sky_mawbat_side.webp",
@@ -5229,6 +5231,14 @@ export const ASSETS = {
   se_enemy_bite:      "resources/audio/se/se_enemy_bite.m4a",   // 喪鐘蠕蟲咬下（ver -2677）
   se_chain_heavy:     "resources/audio/se/se_chain_heavy.m4a",       // 鐵衣苦修者出手／收回的鐵鏈聲（ver -2680）
   se_dragon_beam:      "resources/audio/se/se_dragon_beam.mp3",
+  /* 吸根蚊（地下湖）吸血動作音（12-12，Ray：「都用 #1」；ElevenLabs，候選在 se/_cand_rootgnat/） */
+  se_rootgnat_idle:  "resources/audio/se/se_rootgnat_idle.mp3",    // I 期間循環
+  se_rootgnat_dive:  "resources/audio/se/se_rootgnat_dive.mp3",    // A 第 0 格
+  se_rootgnat_stab:  "resources/audio/se/se_rootgnat_stab.mp3",    // A 第 50 格（打到）
+  se_rootgnat_suck:  "resources/audio/se/se_rootgnat_suck.mp3",    // 吸血循環
+  se_rootgnat_hit:   "resources/audio/se/se_rootgnat_hit.mp3",     // R 第 0 格
+  se_rootgnat_fall:  "resources/audio/se/se_rootgnat_fall.mp3",    // R 第 3 格
+  se_rootgnat_flyin: "resources/audio/se/se_rootgnat_flyin.mp3",   // 飛回開始
   se_crypt_shroudheavy_1: "resources/audio/se/se_crypt_shroudheavy_1.m4a",   // 守墓者墓穴突襲型 D 射布第三版（12-07 ElevenLabs 可商用；Ray「新的音效太爛了 聽起來像鞭子」→ 厚重、低沉、無鞭響）
   se_crypt_shroudheavy_2: "resources/audio/se/se_crypt_shroudheavy_2.m4a",
   se_crypt_shroudheavy_3: "resources/audio/se/se_crypt_shroudheavy_3.m4a",
@@ -5932,6 +5942,7 @@ export function ciShownFrames(key){
    編組成員在編輯器勾了「飛行」（✈，`air`）的也晃（那一格同時管不畫影子）。實作只有 enemy 的 `bobOn`／`.eg-bob`。 */
 export const ENEMY_FLY = ['mon_canyon_bonecrow_dark', 'mon_canyon_saintvulture_dark', 'mon_canyon_pilgrimmass_dark'];
 export const ENEMY_IDLE = {
+  mon_uglake_rootgnat_side: 'resources/enemy/anim/mon_uglake_rootgnat_suck_i_v1/',   // 吸根蚊 I（12-12，吸血片的 0～20 格；一般側飛待機 _side_idle_v1 換不換 Ray 未定）
   /* ⚠ ver -2176（Ray：「人以外的待機全部 f 數減半 freeze x2 交件」→「把敵待機全接上」）：
      怪一律改指 `_idle_v2`（v1 的偶數格，12 格 4fps，總長仍 3 秒）；**人類不改**（米夏照舊 24 格 8fps）。
      v1 資料夾留著，Ray 確認後走 tools/recycle.sh 回收。 */
@@ -6116,6 +6127,7 @@ export const SHIP_TRAIL = {
 /* 空戰撞擊組（12-03 Ray）：船被撞的那一下從這四支隨機挑一支放（clipFx 的 `shipCrash`、exitDive 的 `crash`） */
 export const SHIP_CRASH_SE = ['se_ship_crash_1','se_ship_crash_2','se_ship_crash_3','se_ship_crash_4'];
 export const ENEMY_ATK = {
+  mon_uglake_rootgnat_side: { dir:'resources/enemy/anim/mon_uglake_rootgnat_suck_a_v1/', hit:50 },   // 吸根蚊 A（12-12）：打到第 50 格；之後的吸血循環／清盤 R／飛回由卡上的 `suck` 演（enemy.js suckStart）
   mon_gravekeeper_many: { dir:'resources/enemy/anim/mon_gravekeeper_many_claw_v1/', hit:14, stepSe:{ se:'se_rockimpact', at:[14] }, fx:[{frame:14,type:'shake',level:'heavy'},{frame:14,type:'groundDust',n:18,ms:650,size:0.5,rise:0.4,spread:0.6},{frame:16,type:'groundDust',n:10,ms:550,size:0.45,rise:0.3,spread:0.5}] },   // 數不清 A（12-06 Ray「gk_many_claw_join_cut　上棺下棺都用這個　加煙塵　震動」；12-06 Ray「爪擊踏地要有重擊音效」⇒ 第 14 格 se_rockimpact，同崩岩巨像拳砸地）：舉爪擊地 36 格，第 14 格爪落地＝打到（下棺：A 命中落數字盤棺封）；光束 beam_v1 改只當破上棺的 crashClip（卡上 coffinVeil）
   mon_gravekeeper_seal_wide: { dir:'resources/enemy/anim/mon_gravekeeper_seal_wide_atk_v3/', hit:3, retractSe:'se_gk_coffin_restore', retractAt:36, fx:[{frame:1,type:'quake',on:1},{frame:36,type:'quake',on:0}] },   /* 12-05 Ray「震動要含動作射棺全程」：起手到棺開始歸位連震，歸位那格接大餘震 */   // 聖印失效 A＋R v3（12-05 Ray「飛棺那幾F的LOOP再長一點」）：v2 的 0~14 ＋ 飛棺 5~14 再一輪 ＋ 15~50 ＝ 61 格；打到＝射棺（3）；棺開始歸位＝36（收回音）。單 A 敵：D／M 共用（v1/v2 留著沒回收）
   mon_dragon_v1_ascendant_wide: { dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_atk_v2/', inPlace:true, orbAt:20, fx:[{ frame:14, type:'enemyShake', ms:300, amp:0.006 }] },   // 王座徘徊者空戰覺醒態 A＝光點攻擊（12-03 Ray：「A用M的前段縮緊的那一段 不會馬上攻擊 會從頭上光點飛出四個光點…沒點掉那個光點就會朝玩家射出光束」）：cut_2 的收翅段 0~20 格＋倒放回中立（41 格）；收到最緊（第 orbAt=20 格）才出四顆圈、每顆由頭上光點飛過去（卡上 orbAssault，defense／enemy.orb*）；傷害在各圈落下、光點射光束那一刻   // 王座徘徊者空戰覺醒態 A（12-03，Ray 剪的 dragon_air_sky_fold_A_AB_cut_2：收翅＋外06~16 展翅，25 格）：原地播（inPlace：不走空中生物的程式劃過；Ray：「不要有撲擊」）；原片第 34 格（第 14 格）起敵人輕震、外06（第 21 格）起震更強；最後一格＝打到＋從頭部放光（holyburst，圓心＝卡上 beamFrom）

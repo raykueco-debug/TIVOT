@@ -2056,6 +2056,45 @@ export const ENEMIES = {
       },
       loot:[],
     },
+    /* ══ 吸根蚊（地下湖，12-12 敵人副理交件；Ray：「在蚊子被擊退前會一直吸取玩家HP並轉成自己HP」）══
+       I＝suck_i（ENEMY_IDLE）、A＝suck_a（ENEMY_ATK，打到第 50 格）；之後由 `suck` 接手（enemy.js 的 suckStart）：
+       A 播完在第 97～99 格循環 → **清盤**才放 R（suck_r，中彈掉出畫面）→ 等 1 秒 → 從畫面外飛回原位 → 接回 I。
+       吸血：打到之後（第 51 格起）每秒吸 `perSec` 點，玩家扣多少吸根蚊就回多少，R 那一刻停（combat.lifeSteal）。
+       ⚠ 數值整組照羽蛇暫填（同空中怪 16 隻）；現在只有測試戰 `test_rootgnat` 叫得出來，不進任何怪池。 */
+    uglake_rootgnat: {
+      name:'吸根蚊',
+      story:0, counterStagger:1, boss:0,
+      Ganymede:-0.2,
+      weaponMod:{ '重機槍':[1,0.3], '霰彈槍':[1.5,-0.5], '萊福槍':[1,0] },   // ＝羽蛇（暫填）
+      openAssault:[1,2],
+      ult:{ on:0, hp:40, count:4, atk:20, gap:0.4, cd:4 },   // 吸血是牠的招，大絕不開
+      kind:'aerial',
+      riseFx:0,
+      hitSe:null,
+      tier:'B',
+      atype:'S',
+      stageScale:1,
+      stack:0,   // 一次一顆圈
+      image:'enemy_uglake_rootgnat_side',
+      bg:'undercity_skybattle/uc_room_16',   // 16 號腔室（_uglake_spec 吸根蚊那一列）的空戰底圖
+      fit:{ mode:'contain', pos:'center center' },
+      hp:270,   // ＝羽蛇（暫填）
+      attack:17,   // ＝羽蛇（暫填）
+      atkInterval:3,
+      assaultEvery:[2,4],
+      assault:{ count:1, gap:0 },
+      noStack:true,
+      special:[],
+      boardGrids:[9,9,9,16,16],   // ＝羽蛇（暫填）
+      delayPenalty:{ seconds:5, damage:10 },
+      wrongPenalty:{ damage:5 },
+      hitFx:{ delay:'claw1', wrong:'blunt', assault:'bite' },
+      loot:[],
+      suck:{ loop:[97,99], from:51, perSec:4, lockFloor:0.2,   // 鎖血測試時吸到 20% 就停住（看得到在吸，又不會一直空吸）
+             r:'resources/enemy/anim/mon_uglake_rootgnat_suck_r_v1/', waitMs:1000, flyMs:1100,
+             se:{ idle:'se_rootgnat_idle', dive:'se_rootgnat_dive', stab:'se_rootgnat_stab', suck:'se_rootgnat_suck',
+                  hit:'se_rootgnat_hit', hitAt:0, fall:'se_rootgnat_fall', fallAt:3, flyin:'se_rootgnat_flyin' } },
+    },
     sky_boneray: {
       name:'骨刺飛鰩_A',
       story:0, counterStagger:1, boss:0,   // 劇情戰／反擊硬直（ver -495，統一欄位，見 enemies 檔頭）
