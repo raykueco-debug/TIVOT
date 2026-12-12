@@ -1997,7 +1997,11 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   clearTimeout(clipT); clearInterval(idleT); idleT=0; killSettle();
   let el=idleEl; if(!el){ if(!clipEl){ clipEl=document.createElement('img'); clipEl.className='en-idle'; clipEl.alt=''; eImg.after(clipEl); } el=clipEl; }
   eImg.style.visibility='hidden';
-  if(!(c.cover && c.cover.rampMs>0 && !(c.cover.from>0) && el===idleEl)){ el.style.left=r.left+'px'; el.style.top=r.top+'px'; el.style.width=r.width+'px'; el.style.height=r.height+'px'; }   // cover 從第 0 格放大：從待機當下的框直接放大過去，不先跳到片子自己的框（12-12 吸根蚊）
+  if(c.cover && c.cover.rampMs>0 && !(c.cover.from>0) && el===idleEl){   // cover 從第 0 格放大：從待機當下的框起算，不先跳到片子自己的框（12-12 吸根蚊）
+    /* `cover.match:[x,y,w,h]`（12-12 Ray：「I跟A的接點不對」）＝片子第 0 格的整張畫面，相對待機框的比例位置 —— 讓 A 第 0 格的蚊子正好疊在待機那隻上，再從那裡放大到滿版 */
+    const m=c.cover.match; if(m){ const L0=parseFloat(el.style.left)||0, T0=parseFloat(el.style.top)||0, W0=parseFloat(el.style.width)||r.width, H0=parseFloat(el.style.height)||r.height;
+      el.style.left=(L0+m[0]*W0)+'px'; el.style.top=(T0+m[1]*H0)+'px'; el.style.width=(m[2]*W0)+'px'; el.style.height=(m[3]*H0)+'px'; } }
+  else { el.style.left=r.left+'px'; el.style.top=r.top+'px'; el.style.width=r.width+'px'; el.style.height=r.height+'px'; }
   /* `from`（12-06）：從第 from 格開播（前面那段不播） */
   /* `cover:{from, rampMs}`（12-12 吸根蚊，Ray：「吸血畫面不要切邊 縮放到全畫面」「A整個動作都不能裁框」「全畫面怎麼又跑掉了」）：
      從第 from 格起片框蓋滿整個敵窗（取大的那一邊，多出去的推到敵窗外）⇒ Kling 畫面的切邊一條都不會落在敵窗裡。
