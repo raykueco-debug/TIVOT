@@ -259,6 +259,19 @@ for px, py, r in _bp:
     PILLARS.append([round(px * 20), round(py * 20), round(r * 20)])
     HOODOOS.append([round(px * 20), round(py * 20), round(r * 20)])
     fl = disc(px, py, r * 2.3, 1.0) ** 2; floor = floor + fl * _rp.uniform(60, 140); ceil = ceil - fl * _rp.uniform(80, 180)   # 腳下的岩台／頭上的鐘乳（同原本 11 根）
+# 9 迴廊盡頭的岩塔（12-12 晚，照 2D：靠牆幾座高聳的風蝕砂岩塔，一階一階收尖；飛行頁照石柱廳那一套畫成平滑車床體）。自己的亂數、不動 rng
+SPIRES = []
+_rs = np.random.default_rng(SEED + 1209); RI_ = ROOMS['I']; gIx, gIy = RI_['g']
+_toB = math.atan2(ROOMS['B']['y'] - RI_['y'], ROOMS['B']['x'] - RI_['x'])
+for _ in range(300):
+    a_ = _rs.uniform(0, 6.283)
+    if abs((a_ - _toB + math.pi) % (2 * math.pi) - math.pi) < 0.75: continue     # 往 2 的出口那一側不放（不擋航道）
+    rr_ = _rs.uniform(0.55, 0.80)
+    px, py = RI_['x'] + math.cos(a_) * rr_ * RI_['a'] * gIx, RI_['y'] + math.sin(a_) * rr_ * RI_['b'] * gIy
+    r_ = _rs.uniform(5.5, 9.5)
+    if any(math.hypot(px - q[0] / 20, py - q[1] / 20) < q[2] / 20 + r_ + 10 for q in SPIRES): continue
+    SPIRES.append([round(px * 20), round(py * 20), round(r_ * 20), round(float(_rs.uniform(0, 1)), 3)])
+    if len(SPIRES) >= 5: break
 floor = np.clip(floor, 40 + ZOFF, ALT - 90)
 chf = 60 + fbm(N, 4, 40, 0.5) * 120              # ⚠ 照抽（亂數序列）
 floor = floor * (1 - chasm) + chf * chasm
@@ -654,8 +667,27 @@ peb = cv2.GaussianBlur(peb, (0, 0), 0.9) * 6
 k_ = np.clip(1 + 0.10 * mott + 0.05 * silt + 0.20 * np.clip(peb, 0, 1), 0.6, 1.5)
 bed = np.array([66, 88, 80], np.float32)[None, None, :] * k_[..., None]
 col2[water2] = bed[water2]
-_bwl2 = water2 & (up(np.sqrt(ub_ * ub_ + vb_ * vb_), cv2.INTER_LINEAR) < 2.3) & (tt < 0.9)   # 牆那一圈不一定歸 B（出口迴廊的牆），用離 B 的橢圓距離圈   # 12-12 晚（照 2D）：2 石柱廳整間是湖、水底色一路塗上牆 ⇒ 牆那一圈改回赭紅砂岩
-col2[_bwl2] = (np.array([108, 62, 66], np.float32)[None, None, :] * (0.85 + 0.25 * up(tone[..., 0])[..., None]) * shade)[_bwl2]
+# 12-12 晚（Ray：「其他腔室也照 2D 修」）：各間岩壁照 2D 的岩色（只取岩石本身的色相，不取 2D 的大氣色調）。
+#   牆帶＝tt<0.9（牆往地面的過渡＋牆本身）；歸屬＝離哪一間的橢圓最近（迴廊的牆也算進去）；顏色圖先模糊 ⇒ 迴廊裡兩間交界不會一刀切。
+#   B 石柱廳整間是湖、水底色一路塗上牆 ⇒ 牆帶連水底那幾格也蓋（其他間只蓋非水）。12 裂光側室牆上有苔、13 全黑、16 沒有 2D ⇒ 不動。
+WALLC = {'B': (108, 62, 66), 'C': (150, 108, 68), 'E': (142, 72, 66), 'F': (96, 102, 112), 'D': (98, 96, 94), 'G': (92, 98, 112),
+         'H': (92, 66, 72), 'I': (128, 96, 64), 'J': (112, 92, 80), 'M': (132, 82, 62), 'P': (110, 76, 62)}
+_nrm = np.full((N, N), 99.0, np.float32); _rid = np.full((N, N), -1, np.int16); _keys = list(ROOMS)
+for i_, k_r in enumerate(_keys):
+    R_ = ROOMS[k_r]; gx_, gy_ = R_.get('g', (1, 1)); u_, v_ = room_uv(R_); n_ = np.sqrt((u_ / gx_) ** 2 + (v_ / gy_) ** 2)
+    _rid = np.where(n_ < _nrm, i_, _rid); _nrm = np.minimum(_nrm, n_)
+_wc = np.zeros((N, N, 3), np.float32); _wk = np.zeros((N, N), np.float32)
+for i_, k_r in enumerate(_keys):
+    if k_r in WALLC: m_ = (_rid == i_) & (_nrm < 2.4); _wc[m_] = WALLC[k_r]; _wk[m_] = 1.0
+_wc = cv2.GaussianBlur(_wc, (0, 0), 5); _wk = cv2.GaussianBlur(_wk, (0, 0), 5); _wc = _wc / np.maximum(_wk[..., None], 1e-3)
+_wc2 = up(_wc); _wk2 = np.clip(up(_wk, cv2.INTER_LINEAR), 0, 1)
+_isB2 = up(np.sqrt(ub_ * ub_ + vb_ * vb_), cv2.INTER_LINEAR) < 2.3                               # 同 -3470 的那一圈   # ⚠ 只認石柱廳那一圈牆（12-12 晚 Ray：「入口的水怎麼不見了」—— 用「最近的腔室」去認，B 會吃到往 1 的水道，水底被塗成岩壁色）
+_wm2 = (tt < 0.9) & (~water2 | _isB2)
+_wall2 = _wc2 * (0.85 + 0.25 * up(tone[..., 0])[..., None]) * shade
+col2 = np.where(_wm2[..., None], col2 * (1 - _wk2[..., None]) + _wall2 * _wk2[..., None], col2)
+# 地面照 2D：9 迴廊盡頭＝平的黃土（不畫龜裂格）
+_fI = upn(_rid == _keys.index('I')).astype(bool) & (tt >= 0.9) & ~water2
+col2[_fI] = (np.array([176, 138, 72], np.float32)[None, None, :] * (0.90 + 0.18 * up(tone[..., 0])[..., None]))[_fI]
 _pool2 = upn(pool_m).astype(bool); col2[_pool2] = (np.array([44, 46, 28], np.float32)[None, None, :] * k_[..., None])[_pool2]   # 沼澤水底：爛泥
 col2 = np.clip(col2, 0, 255).astype(np.uint8)
 
@@ -888,6 +920,7 @@ data = {
     'falls': [[RK['x'] * 20 + ox, RK['y'] * 20 + oy, fr_, round(float(lev[RK['y'], RK['x']] or floor[RK['y'], RK['x']])), SOLID] for ox, oy, fr_ in ((0, 0, SKYFALL['fall_r']), (150, -70, 120), (-120, 90, 105))],   # 12 的大瀑布：[x, y, 半徑, 落點（水面）, 頂]（飛行頁同大溶谷那一套 3D 水柱＋水花＋瀑布聲）
     'wflow': wflow_grid,
     'pillars': PILLARS,
+    'spires': SPIRES,                                       # 9 迴廊盡頭的岩塔（12-12 晚）：飛行頁 ucPropGeom 畫、實體障礙物
     'hoodoos': HOODOOS,                                     # 2 石柱廳的風蝕砂岩柱（12-12 晚）：飛行頁 ucPropGeom 畫、也是實體障礙物
     'boulders': BOULDERS,                                   # 落石（-3431）：飛行頁 ucPropGeom 畫成多面岩塊、也是實體障礙物
     'houses': HOUSES,                                       # 4 的土屋（-3431）：飛行頁畫成夯土方塊                                     # 風蝕石柱（-2435）：撞到它跟撞到樹柱一樣，索菈娜會吐槽
