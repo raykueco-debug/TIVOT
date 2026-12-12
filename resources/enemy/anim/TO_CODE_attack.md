@@ -409,3 +409,13 @@ Ray「飛棺震動幅度在手機上太大　縮一點　並只限敵窗」
   · **打到＝第 21 格**（尾針刺到最近、整片最大那一格，第 21～23 格尾針貼鏡頭）。
   · 第 0 格已是起飛中（原片第 16 格，非中立）。
   · 還沒接進遊戲：地下湖的程式在 `flight/index.html`，歸空戰副理。
+
+## 12-12 地下湖類蟲第二批：側飛待機 5 支（敵人副理）
+- `mon_uglake_{hornbeetle,tailhawk,rootgnat,barkwasp,budlantern}_side_idle_v1/` 共 5 支，Ray 剪過，24fps，loop:true。
+- 格式與既有那 8 隻 `_side_idle_v1` 相同：canvas 1536×1024，anim.json 帶 box／px。
+- 程式端要接：
+  - 建敵人卡；
+  - ASSETS 指向 `mon_uglake_<名>_side`；
+  - `ENEMY_IDLE` 加一列；
+  - 逐隻量取景。
+- 詳見 `_uglake_spec.md` 的「類蟲第二批的側面飛行待機」。

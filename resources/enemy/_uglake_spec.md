@@ -57,6 +57,26 @@
 - 待機：`resources/enemy/anim/mon_uglake_spider_front_crawl_idle_v1/`（貼在洞壁上原地爬，Ray 剪過 20 格 24fps，FITCANVAS ×0.90）
 - 程式端：ASSETS 指向 `mon_uglake_spider_front`，`ENEMY_IDLE` 加 `mon_uglake_spider_front` 一列（資料夾名是 `_crawl_idle_v1`，不是 `_side_idle_v1`）。
 
+## ✅ 已交：類蟲第二批的側面飛行待機（12-12，5 隻）
+
+- 側面圖：`resources/enemy/mon_uglake_<名>_side.webp`（12-11 已交）。
+- 待機：`resources/enemy/anim/mon_uglake_<名>_side_idle_v1/`。
+  - 用 Wan 寬畫布振翅模式跑：960×704、FIT 0.62、OY 0.95。
+  - **Ray 剪過**（`out/export/uglake_<名>_idle_cut`）：24fps、loop。
+  - 交件做法：用 deliver_idle_lite，scale 1.0，加 FITCANVAS。
+
+| 鍵 | 中文名（暫定） | 格數 | FITCANVAS | 備註 |
+|---|---|---|---|---|
+| hornbeetle | 根角鞘翅甲 | 16 | — | |
+| tailhawk | 長軀蜓 | 16 | ×0.95 | |
+| rootgnat | 吸根蚊 | 16 | ×0.77 | |
+| barkwasp | 樹皮巢蜂 | 28 | — | |
+| budlantern | 燈籠蠟蟬 | 14 | ×0.81 | |
+
+- 程式端要接：同上面那 8 隻的三條。建敵人卡；`ENEMY_IDLE` 加 `mon_uglake_<名>_side` 一列；逐隻量取景。
+- 3D：只有提案，在 `_proposals/_3d/mv/<名>/`，還沒交進 flight。
+- Ray 問：程式能不能讓足部有昆蟲動作？見下一段。
+
 ## ⚠ 未交
 - 類節肢 v2 其餘三隻、類兩棲四宮格：未決。
 
