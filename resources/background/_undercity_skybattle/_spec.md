@@ -102,3 +102,13 @@ Ray：「3D 地圖照 2D 為參考全改」「地形也重做」→ 看過 3 號
 - `tools/uc_starhole_strip.py`：全黑底＋四層視差發光蟲（藍綠為主、少數黃綠，圓芯＋柔光暈，不畫星芒），上半密、左右無縫；輸出 strip13/strip.png 與 layers/L0~L3。
 - GPT 舊版搬進 `strip13/_gpt_v1/`（沒刪）。線上的 `undercity_skybattle/uc_room_13.webp` 還沒換，等 Ray 看過。
 - 再改（同晚，Ray：「應該是黑幕 然後光點用程式跑 顏色都偏黃」）：13 不用圖了 —— config `skyBattle.undercity.rooms[13]={black:true,bugs:{n:150}}`，`modules/enemy.js` 的 setSkyBattle 鋪黑幕、收中景樹與落葉，改畫三層視差的黃色發光蟲（大小不一、各自明滅，光暈預畫成一張小圖再縮放貼）。近景樹照留（龍的攻擊演出靠它遮）。`tools/uc_starhole_strip.py` 那條圖用不到了（留著）。
+
+## 12-12 晚：2 石柱廳 3D 照 2D 改（ver -3470）
+
+Ray：「石柱廳的 3D 要修得跟 2D 像一點 形狀跟色調都是」。
+- 柱：不再進高度圖（直筒、頂天、暗灰綠）。`build_undercity.py` 把 B 的 20 根寫進 `world.js` 的 `hoodoos`，
+  飛行頁 `ucPropGeom` 畫成風蝕砂岩柱：獨立站在湖裡、不頂天（三成到洞頂下約兩成、其餘半高～七成），
+  3～5 節一節一節疊（節腰細、節口外擴一圈岩簷）、頂上外擴的岩帽、腳下兩階岩台；斷面不圓、往上慢慢轉。實體障礙物（UC_PROP_SOLIDS）。
+- 色：材質格 5＝程式上色的赭紅岩層，朝上的台階亮一階、背光偏紫（2D 的紫藍環境光）。
+- 牆：B 整間是湖，水底色一路塗上牆 ⇒ 牆那一圈（離 B 橢圓 2.3 倍內、牆帶 tt<0.9）改赭紅；著色器的灰岩替換跳過這種紅牆。
+- 亂數照抽（rng 序列不變），cityhash 不變。3d/room2.jpg 已重拍（舊的進回收區）。

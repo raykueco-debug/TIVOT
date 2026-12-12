@@ -167,6 +167,7 @@ ceil = ceil - fbm(N, 4, 24, 0.55) * 90 * roomness
 
 pillar_core = np.zeros((N, N), bool)
 PILLARS = []                                       # 風蝕石柱 [x, y, 半徑]（世界座標）
+HOODOOS = []                                       # 12-12 晚（Ray：「石柱廳的 3D 要修得跟 2D 像一點 形狀跟色調都是」）：2 石柱廳的柱不進高度圖（直筒），由飛行頁 ucPropGeom 畫成一節一節的風蝕砂岩柱
 holes = []
 chasm = np.zeros((N, N), np.float32)
 chasm_g = np.zeros((N, N), np.float32)            # 斷橋深谷那一間的谷底（樹海）
@@ -196,7 +197,8 @@ for k, R in ROOMS.items():
         holes.append((R['x'], R['y'], R['b'] * 0.46))
     for px, py in inside(R.get('pillars', 0), 0.78, 13):     # 風蝕石柱：腰細頭粗的岩柱（高度圖裡是實心柱＋腳下的岩裙）
         r = rng.uniform(3.2, 6.5)
-        if k != 'J': pillar_core |= disc(px, py, r * (1 + 0.25 * wob[int(py), int(px)]), 0.3) > 0.5   # -3409：11 斷柱迴廊的柱改成模型（亂數照抽）
+        if k not in ('J', 'B'): pillar_core |= disc(px, py, r * (1 + 0.25 * wob[int(py), int(px)]), 0.3) > 0.5   # -3409：11 斷柱迴廊的柱改成模型（亂數照抽）；12-12：2 石柱廳改由飛行頁畫成風蝕岩柱（HOODOOS）
+        if k == 'B': HOODOOS.append([round(px * 20), round(py * 20), round(r * (1 + 0.25 * wob[int(py), int(px)]) * 20)])
         if k != 'J': PILLARS.append([round(px * 20), round(py * 20), round(r * (1 + 0.25 * wob[int(py), int(px)]) * 20)])   # 飛行頁：撞到石柱的語音（-2435）
         fl = disc(px, py, r * 2.3, 1.0) ** 2 * (k != 'J')
         floor = floor + fl * rng.uniform(60, 140); ceil = ceil - fl * rng.uniform(80, 180)
@@ -254,8 +256,9 @@ for _ in range(400):
     _bp.append((px, py, r))
     if len(_bp) >= 9: break
 for px, py, r in _bp:
-    pillar_core |= disc(px, py, r * (1 + 0.25 * wob[int(py), int(px)]), 0.3) > 0.5
     PILLARS.append([round(px * 20), round(py * 20), round(r * 20)])
+    HOODOOS.append([round(px * 20), round(py * 20), round(r * 20)])
+    fl = disc(px, py, r * 2.3, 1.0) ** 2; floor = floor + fl * _rp.uniform(60, 140); ceil = ceil - fl * _rp.uniform(80, 180)   # 腳下的岩台／頭上的鐘乳（同原本 11 根）
 floor = np.clip(floor, 40 + ZOFF, ALT - 90)
 chf = 60 + fbm(N, 4, 40, 0.5) * 120              # ⚠ 照抽（亂數序列）
 floor = floor * (1 - chasm) + chf * chasm
@@ -569,6 +572,8 @@ _kw = (owner == 'K') & ~solid & ~water & (dist < WALL_W + 6)     # 12-12 照 2D�
 _kmo = np.clip((ovn - 0.30) * 3, 0, 1)[..., None]
 col[_kw] = (col * (1 - _kmo * 0.8) + np.array([78, 118, 60], np.float32) * _kmo * 0.8)[_kw]
 col[water] = col[water] * 0.35 + np.array([40, 70, 96], np.float32) * 0.65   # 水底
+_bw = (owner == 'B') & ~water & (best > -WALL_W - 4)   # 12-12 晚（照 2D）：2 石柱廳的岩壁與洞頂＝赭紅砂岩（一層一層）
+col[_bw] = (np.array([150, 82, 66], np.float32) * (0.85 + 0.25 * tone))[_bw]
 _mud = np.array([74, 70, 48], np.float32) * (0.82 + 0.10 * np.clip(_blob(4.0), -2, 2))[..., None]   # 泥：暗的橄欖褐
 col = np.where((~solid)[..., None], col * (1 - SW_W[..., None]) + _mud * SW_W[..., None], col)   # 泥色也照權重往外淡（-3418）
 col[outside] = sandB * 0.85                                                    # 洞外邊上那一圈＝崖壁（雲海那幾格飛行頁另外依時段上色）
@@ -649,6 +654,8 @@ peb = cv2.GaussianBlur(peb, (0, 0), 0.9) * 6
 k_ = np.clip(1 + 0.10 * mott + 0.05 * silt + 0.20 * np.clip(peb, 0, 1), 0.6, 1.5)
 bed = np.array([66, 88, 80], np.float32)[None, None, :] * k_[..., None]
 col2[water2] = bed[water2]
+_bwl2 = water2 & (up(np.sqrt(ub_ * ub_ + vb_ * vb_), cv2.INTER_LINEAR) < 2.3) & (tt < 0.9)   # 牆那一圈不一定歸 B（出口迴廊的牆），用離 B 的橢圓距離圈   # 12-12 晚（照 2D）：2 石柱廳整間是湖、水底色一路塗上牆 ⇒ 牆那一圈改回赭紅砂岩
+col2[_bwl2] = (np.array([150, 82, 66], np.float32)[None, None, :] * (0.85 + 0.25 * up(tone[..., 0])[..., None]) * shade)[_bwl2]
 _pool2 = upn(pool_m).astype(bool); col2[_pool2] = (np.array([44, 46, 28], np.float32)[None, None, :] * k_[..., None])[_pool2]   # 沼澤水底：爛泥
 col2 = np.clip(col2, 0, 255).astype(np.uint8)
 
@@ -881,6 +888,7 @@ data = {
     'falls': [[RK['x'] * 20 + ox, RK['y'] * 20 + oy, fr_, round(float(lev[RK['y'], RK['x']] or floor[RK['y'], RK['x']])), SOLID] for ox, oy, fr_ in ((0, 0, SKYFALL['fall_r']), (150, -70, 120), (-120, 90, 105))],   # 12 的大瀑布：[x, y, 半徑, 落點（水面）, 頂]（飛行頁同大溶谷那一套 3D 水柱＋水花＋瀑布聲）
     'wflow': wflow_grid,
     'pillars': PILLARS,
+    'hoodoos': HOODOOS,                                     # 2 石柱廳的風蝕砂岩柱（12-12 晚）：飛行頁 ucPropGeom 畫、也是實體障礙物
     'boulders': BOULDERS,                                   # 落石（-3431）：飛行頁 ucPropGeom 畫成多面岩塊、也是實體障礙物
     'houses': HOUSES,                                       # 4 的土屋（-3431）：飛行頁畫成夯土方塊                                     # 風蝕石柱（-2435）：撞到它跟撞到樹柱一樣，索菈娜會吐槽
     'forest': FOREST,                                       # 斷橋深谷底下往 10 延伸的樹海：[x, y, 樹冠頂, 黑暗×100]（-2434）
