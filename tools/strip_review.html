@@ -52,7 +52,10 @@ for(const n of ROOMS){
       d.style.backgroundImage=`url("${src}")`; d.style.backgroundPosition=pos; d.style.aspectRatio=`${w/2}/${h}`; }
     const sc=s.querySelector('.scroll'); sc.style.backgroundImage=`url("${src}")`;
     items.push({sc,w,h,x:0});
-  }; img.onerror=()=>s.remove(); img.src=src;
+  }; img.onerror=()=>{ // 長捲軸還沒接完：留 3D 截圖，捲軸那幾塊拿掉
+    s.querySelector('.sz').textContent='（長捲軸還沒接完）';
+    s.querySelectorAll('.half,.scroll').forEach(e=>e.remove()); [...s.querySelectorAll('.lab')].slice(1).forEach(e=>e.remove());
+    if(!s.querySelector('img.shot3d')) s.remove(); }; img.src=src;
 }
 const PL={names:['L0_wall','L1_mid','L2_floor','L3_ceil'],k:[0.4,0.65,1.0,1.25]};
 const para=document.getElementById('para'); let players=[];
