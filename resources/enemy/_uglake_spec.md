@@ -164,5 +164,5 @@
 ## ✅ 已交：吸根蚊吸血攻擊 I／A／R ＋ 音效候選（12-12）
 - 退件：Wan 受擊三版（v1 LoRA／motionfix／1022 LoRA，17、33 格）—— 沒有被打的感覺，33 格頭變灰碎片。改用 Kling 4.0。
 - 交件 `anim/mon_uglake_rootgnat_suck_{i,a,r}_v1/`：I 21 格 loop；A 100 格、打到第 50 格、第 97～99 格循環到清盤；R 13 格（中彈→掉出畫面）。播完 1 秒程式讓牠從畫面外飛回。
-- 音效 7 組 ×3～4 版：`resources/audio/se/_cand_rootgnat/`，試聽 `tools/rootgnat_sfx_pick.html`。Ray 未挑，先用 #1。⚠ ElevenLabs 免費帳號，無商用授權。
+- 音效 7 組 ×3～4 版：`resources/audio/se/_cand_rootgnat/`，試聽 `tools/rootgnat_sfx_pick.html`。Ray 未挑，先用 #1。（ElevenLabs，Ray 的付費帳號）
 - 程式：TO_CODE_attack.md「12-12 吸根蚊」，交空戰副理（地下湖程式歸他）。
