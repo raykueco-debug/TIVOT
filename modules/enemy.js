@@ -1935,6 +1935,8 @@ function suckClear(){ suckTimers.forEach(clearTimeout); suckTimers=[]; clearInte
 export function suckStop(){ if(suckCfg && driftPin) driftPin=downNear; suckClear(); suckIdle(false); suckOn=false; suckCfg=null; state.suckHold=false; }
 /* 換怪那一刻：這一隻有 suck 就開 I 的嗡嗡聲 */
 function suckArm(en){ suckStop(); if(en && en.suck){ suckCfg=en.suck; suckIdle(true); } }
+/* 被吸那一下的手感：整個畫面抖一下＋紅暈一閃（每扣一次血一次） */
+function suckFeel(){ screenShakeLite(); const rf=$('redFlash'); if(rf){ rf.style.opacity='.3'; clearTimeout(suckFeel.t); suckFeel.t=setTimeout(()=>{ rf.style.opacity='0'; }, 110); } }
 function suckBegin(SU, tHit, tFrom){
   suckCfg=SU; suckClear(); suckIdle(false); state.suckHold=true; suckPlay('dive');
   suckTimers.push(setTimeout(()=>suckPlay('stab'), tHit));
@@ -1944,6 +1946,7 @@ function suckBegin(SU, tHit, tFrom){
     suckDrainT=setInterval(()=>{ if(!suckOn || state.over || !(state.enemyHp>0)){ clearInterval(suckDrainT); suckDrainT=0; return; }
       acc+=(SU.perSec||4)*TICK/1000; const n=Math.floor(acc); if(n<1) return; acc-=n;
       const got=api.lifeSteal ? api.lifeSteal(n, SU.lockFloor) : 0; shown+=got;
+      if(got>0) suckFeel();   // 12-12 Ray：「吸血時玩家畫面要有被吸血的效果 每扣一次血抖一下」
       if(shown>0 && performance.now()-lastShow>=1000){ if(api.stealFloat) api.stealFloat(shown); shown=0; lastShow=performance.now(); } }, TICK);
   }, tFrom)); }
 export function suckRelease(){
@@ -2845,6 +2848,8 @@ function setSkyBattle(key){
   stopSkyBattle(true);
   { const e0=$('enemyImg'); if(e0) e0.style.opacity=''; }   // 上一場空戰戰敗藏起來的龍（skyDefeatHide，ver -2460）；這一場是空戰的話下面會再藏
   let C=key && ((GAME_CONFIG.tuning||{}).skyBattle||{})[key]; if(!C) return;
+  /* 卡上 `skyDir:-1`（12-12 Ray 吸根蚊：「背景的捲動方向錯了 要跟怪的頭朝向相反」）：頭朝左的怪＝世界往右捲（底圖／中景／近景樹／落葉／光點全部反向）；不寫＝往左捲（龍頭朝右） */
+  const DIR=((curCard()||{}).skyDir===-1) ? -1 : 1;
   /* 地下古城：底圖換成「最後進過的那一間」（-3423，Ray：「把各腔室都生空戰背景然後接上」）——
      飛行頁交棒時帶來（state.ucRoom，腔室編號）；C.rooms 有那一間的圖就換底圖，中景樹／近景樹照舊（龍的攻擊演出靠近景樹遮）。
      沒有那一間（地下都市、還沒生的）＝原本那張 */
@@ -2885,14 +2890,14 @@ function setSkyBattle(key){
     const H=top.clientHeight, W=top.clientWidth, tw=H*(C.aspect||1.5), t=(now-sky.t0)/1000;
     const bw=H*(C.baseAspect||C.aspect||1.5);   // 底圖一圈的寬（長條＝好幾張接起來）
     base.style.backgroundSize=`${bw}px ${H}px`; mid.style.backgroundSize=`${tw}px ${H}px`;
-    base.style.backgroundPositionX=`${-((t/C.baseSec)%1)*bw}px`;
-    mid.style.backgroundPositionX=`${-((t/C.midSec)%1)*tw}px`;
+    base.style.backgroundPositionX=`${-DIR*((t/C.baseSec)%1)*bw}px`;
+    mid.style.backgroundPositionX=`${-DIR*((t/C.midSec)%1)*tw}px`;
     /* 近景樹：每 nearEvery 秒挑一根，從右往左掃過（攻擊演出期間暫停，結束後重新排） */
     /* （攻擊演出那一根由 onAssaultLand 直接刷） */
     if(!sky.nearPause && sky.nearT<0 && now>=sky.nearAt){ const im=nearImgs[(Math.random()*nearImgs.length)|0]; near.src=im.src; sky.nearT=now; }
     if(sky.nearT>=0){ const k=(now-sky.nearT)/(C.nearSweep*1000), ns=C.nearScale||1, nh=H*ns, nw=nh*(C.nearAspect||0.36);   // 粗一點＝整根放大（ver -2446），上下超出畫面
       near.style.height=nh+'px'; near.style.width=nw+'px'; near.style.top=(-(nh-H)/2)+'px'; near.style.opacity='1';
-      const nx=W+nw*0.2-(W+nw*1.4)*k; near.style.transform=`translateX(${nx}px)`;
+      const nx0=W+nw*0.2-(W+nw*1.4)*k, nx=DIR<0 ? W-nw-nx0 : nx0; near.style.transform=`translateX(${nx}px)`;
       /* 攻擊演出那一根：龍「被樹幹掃掉」—— 樹幹中線以右的龍一律不畫（樹幹本身蓋著中線以左那半根），
          樹幹掃過去的地方龍就不見了，不會露出「龍突然消失」那一瞬（-2448 Ray：「不要露餡」） */
       if(sky.vanishEl){ const el=sky.vanishEl, tr=top.getBoundingClientRect(), r=el.getBoundingClientRect();
@@ -2903,12 +2908,12 @@ function setSkyBattle(key){
     if(lv.width!==W || lv.height!==H){ lv.width=W; lv.height=H; }
     const cx=lv.getContext('2d'); cx.clearRect(0,0,W,H);
     if(bugs){ const bs=Math.min(W,H)/360;
-      for(const b of bugs){ b.x-=dt*0.000018*(0.3+b.z*1.7); if(b.x<-0.03){ b.x=1.03; b.y=Math.pow(Math.random(),1.5)*0.95; }
+      for(const b of bugs){ b.x-=DIR*dt*0.000018*(0.3+b.z*1.7); if(b.x<-0.03 || b.x>1.03){ b.x=DIR>0 ? 1.03 : -0.03; b.y=Math.pow(Math.random(),1.5)*0.95; }
         const px=b.x*W, py=b.y*H+Math.sin(now*0.0004*b.f+b.ph)*4*b.z, a=0.35+0.65*Math.pow(0.5+0.5*Math.sin(now*0.0011*b.f+b.ph),2);
         const r=(2.5+b.z*9)*b.s*bs; cx.globalAlpha=a*(0.45+0.55*b.z); cx.drawImage(glow,px-r,py-r,r*2,r*2); }
       cx.globalAlpha=1; }
-    else for(const l of leaves){ l.x-=dt*0.00010*(0.6+l.z*1.6); l.y+=dt*0.000035*(0.4+l.z); l.r+=dt*0.003*l.w;
-      if(l.x<-0.05){ l.x=1.05; l.y=Math.random()*0.9; } if(l.y>1.05) l.y=-0.05;
+    else for(const l of leaves){ l.x-=DIR*dt*0.00010*(0.6+l.z*1.6); l.y+=dt*0.000035*(0.4+l.z); l.r+=DIR*dt*0.003*l.w;
+      if(l.x<-0.05 || l.x>1.05){ l.x=DIR>0 ? 1.05 : -0.05; l.y=Math.random()*0.9; } if(l.y>1.05) l.y=-0.05;
       const px=l.x*W, py=l.y*H+Math.sin(now*0.001+l.r*3)*6;
       if(l.g){ const a=0.35+0.35*Math.sin(now*0.003+l.r*5); cx.fillStyle=`rgba(170,255,150,${a.toFixed(2)})`; cx.beginPath(); cx.arc(px,py,1.2+l.z*1.6,0,6.283); cx.fill(); }
       else { cx.save(); cx.translate(px,py); cx.rotate(l.r); cx.fillStyle=`rgba(${(90+40*l.z)|0},${(120+30*l.z)|0},${(40+15*l.z)|0},${(0.55+0.35*l.z).toFixed(2)})`;
