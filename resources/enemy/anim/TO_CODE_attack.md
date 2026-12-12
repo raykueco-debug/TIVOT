@@ -436,6 +436,9 @@ Ray：「把I跟A分開來 I是0到20 A是到120為止 然後一直loop 118 119 
 - ⚠ `holdLoop` 是新欄位（播放器目前沒有）：要嘛播放器支援，要嘛程式自己在第 99 格之後回到 97。
 - ⚠ 這組取代不了既有的 `mon_uglake_rootgnat_side_idle_v1`（一般側飛待機）—— 要不要用 I 換掉它，Ray 沒講。
 
+- **吸血（12-12 Ray：「在蚊子被擊退前會一直吸取玩家HP並轉成自己HP」）**：A 第 50 格扎到之後到清盤觸發 R 之前，持續扣玩家 HP，扣多少就給吸根蚊回多少 HP。被擊退（R）就停。吸取速率由程式訂。
+- 音效 Ray 定案：**都用 #1**。
+
 **音效（ElevenLabs，候選在 `resources/audio/se/_cand_rootgnat/`，試聽頁 `tools/rootgnat_sfx_pick.html`）**——Ray 還沒挑，先接每組 #1：
 
 | 時機 | 檔 | 備註 |
