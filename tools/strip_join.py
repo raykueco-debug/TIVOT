@@ -7,7 +7,6 @@ GPT 的輸入＝左邊 ov 寬是上一段的右緣、其餘空白；它會把那
 import sys, numpy as np
 from PIL import Image
 L = np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(np.float32)
-G = np.asarray(Image.open(sys.argv[2]).convert('RGB').resize((1536, 1024), Image.LANCZOS)).astype(np.float32)
 ov = int(sys.argv[3]); H = L.shape[0]
 Lt = L[:, -ov:]
 
@@ -27,24 +26,42 @@ def tone_match(G, ref, ov, m=48, win=129):
     w = np.clip(1 - (np.arange(G.shape[1]) - ov) / 1024, 0, 1)[None, :, None]
     corr = (G - mg[:, None, :]) * gain + mr[:, None, :]
     return G * (1 - w) + corr * w, gain, float(np.abs(mr - mg).mean())
-def shift(a, dx, dy):   # 平移、出界側邊緣延伸（⚠ 不用 roll：會把底部水面捲到頂端，留下一條藍綠邊）
-    h, w = a.shape[:2]; P = np.pad(a, ((abs(dy), abs(dy)), (abs(dx), abs(dx)), (0, 0)), mode='edge')
-    return P[abs(dy) - dy:abs(dy) - dy + h, abs(dx) - dx:abs(dx) - dx + w]
-# 位移搜尋（±40 像素；12-12 實測 GPT 偏到 26 以上）：GPT 重畫的那一段可能整體偏一點
+_CACHE = {}
+def place(Gimg, sc, ox, oy):
+    """縮放 sc 後取 (ox,oy) 起的 1536×1024（新像素 (x,y)＝縮放圖 (x+ox, y+oy)）；出界側邊緣延伸。
+    ⚠ 不用 roll：會把底部水面捲到頂端，留下一條藍綠邊。"""
+    if sc not in _CACHE:
+        w, h = int(round(1536 * sc)), int(round(1024 * sc))
+        _CACHE[sc] = np.asarray(Gimg.resize((w, h), Image.LANCZOS)).astype(np.float32) if sc != 1 else np.asarray(Gimg).astype(np.float32)
+    A = _CACHE[sc]; h, w = A.shape[:2]
+    ys = np.clip(np.arange(1024) + oy, 0, h - 1); xs = np.clip(np.arange(1536) + ox, 0, w - 1)
+    return A[ys][:, xs]
+# 位移＋縮放搜尋（12-12：2 號 GPT 每段都把景物畫小一點，純位移對不上 —— dy 一路 +32/+16/+24、dx 撞到 42）
+# 先 1/4 解析度粗搜（縮放 0.88~1.12、位移 ±64），再全解析度細修位移 ±3。縮放要比 1.0 好 5% 以上才採用。
+Gimg = Image.open(sys.argv[2]).convert('RGB').resize((1536, 1024), Image.LANCZOS)
+R = Lt[48:-48:4, 48:ov - 48:4]
+def err_small(A, sc, ox, oy):
+    h, w = A.shape[:2]
+    ys = np.clip(np.arange(48, 1024 - 48, 4) + oy, 0, h - 1); xs = np.clip(np.arange(48, ov - 48, 4) + ox, 0, w - 1)
+    return float(np.abs(A[ys][:, xs] - R).mean())
+cands = []
+for sc in [round(1 + i * 0.01, 2) for i in range(-12, 13)]:
+    w, h = int(round(1536 * sc)), int(round(1024 * sc))
+    A = np.asarray(Gimg.resize((w, h), Image.BILINEAR)).astype(np.float32)
+    cy, cx = (h - 1024) // 2, 0
+    best = min((err_small(A, sc, ox, oy), ox, oy) for oy in range(cy - 64, cy + 65, 4) for ox in range(cx - 64, cx + 65, 4))
+    cands.append((best[0], sc, best[1], best[2]))
+one = min(c for c in cands if c[1] == 1.0); top = min(cands)
+e0, sc, ox, oy = top if top[0] < one[0] * 0.95 else one
 best = None
-for dy in range(-40, 41, 2):
-    for dx in range(-40, 41, 2):
-        g = shift(G, dx, dy)[:, :ov]
-        e = np.abs(g[48:-48, 48:-48] - Lt[48:-48, 48:-48]).mean()
-        if best is None or e < best[0]: best = (e, dx, dy)
+for dy2 in range(oy - 4, oy + 5):
+    for dx2 in range(ox - 4, ox + 5):
+        g = place(Gimg, sc, dx2, dy2)[:, :ov]
+        e2 = float(np.abs(g[48:-48, 48:-48] - Lt[48:-48, 48:-48]).mean())
+        if best is None or e2 < best[0]: best = (e2, dx2, dy2)
 e, dx, dy = best
-for dy2 in range(dy - 2, dy + 3):
-    for dx2 in range(dx - 2, dx + 3):
-        g = shift(G, dx2, dy2)[:, :ov]
-        e2 = np.abs(g[48:-48, 48:-48] - Lt[48:-48, 48:-48]).mean()
-        if e2 < best[0]: best = (e2, dx2, dy2)
-e, dx, dy = best
-G = shift(G, dx, dy)
+G = place(Gimg, sc, dx, dy)
+print(f'縮放 {sc}（1.0 時粗搜差 {one[0]:.1f}、最佳 {top[0]:.1f}）')
 print(f'對齊 dx={dx} dy={dy} 重疊區平均差={e:.1f}')
 G, gain, d0 = tone_match(G, Lt, ov)
 print(f'色調對齊 平均差 {d0:.1f} → 調整後重疊區差 {np.abs(G[:, 48:ov-48]-Lt[:, 48:ov-48]).mean():.1f}  對比 {np.round(gain,3).tolist()}')

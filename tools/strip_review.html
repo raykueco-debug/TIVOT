@@ -22,7 +22,7 @@ h2 small{color:#999;font-weight:normal}
   <label>速度 <input id=sp type=range min=20 max=600 value=120> <span id=spv>120</span> px/s</label>
   <button id=pause>暫停</button>
 </header>
-<section id=paraSec><h2>分層試捲 <small>樣本：3 號（遠壁 ×0.4／中景 ×0.65／水面 ×1.0／洞頂 ×1.25）</small></h2>
+<section id=paraSec><h2>分層試捲 <select id=plSel></select> <small>（遠壁 ×0.4／中景 ×0.65／水面 ×1.0／洞頂 ×1.25）</small></h2>
   <div class=para id=para></div>
   <div class=lays><div class=lab>各層單獨看（洋紅＝透明）：
     <label><input type=checkbox data-l=0 checked>遠壁</label><label><input type=checkbox data-l=1 checked>中景</label>
@@ -30,7 +30,7 @@ h2 small{color:#999;font-weight:normal}
   <div id=layStatic></div></div></section>
 <div id=list></div>
 <script>
-const ROOMS=[3,4,5];
+const ROOMS=[2,3,4,5,6,7,8,9,11,12,13,14,16,17];   // 還沒接完的間會讀不到 strip.png，整段自動拿掉
 const WK='../resources/background/_undercity_skybattle/';
 const V=Date.now();
 const L=document.getElementById('list'); const items=[];
@@ -48,14 +48,21 @@ for(const n of ROOMS){
       d.style.backgroundImage=`url("${src}")`; d.style.backgroundPosition=pos; d.style.aspectRatio=`${w/2}/${h}`; }
     const sc=s.querySelector('.scroll'); sc.style.backgroundImage=`url("${src}")`;
     items.push({sc,w,h,x:0});
-  }; img.src=src;
+  }; img.onerror=()=>s.remove(); img.src=src;
 }
-const PL={n:3,names:['L0_wall','L1_mid','L2_floor','L3_ceil'],k:[0.4,0.65,1.0,1.25]};
-const para=document.getElementById('para'); const players=[];
-PL.names.forEach((nm,i)=>{const u=WK+'strip'+PL.n+'/layers/'+nm+'.png?v='+V;
+const PL={names:['L0_wall','L1_mid','L2_floor','L3_ceil'],k:[0.4,0.65,1.0,1.25]};
+const para=document.getElementById('para'); let players=[];
+function loadPL(n){ para.innerHTML=''; layStatic.innerHTML=''; players=[];
+ PL.names.forEach((nm,i)=>{const u=WK+'strip'+n+'/layers/'+nm+'.png?v='+V;
   const d=document.createElement('div'); d.style.backgroundImage=`url("${u}")`; para.appendChild(d);
   const st=document.createElement('div'); st.className='lay'; st.style.backgroundImage=`url("${u}")`; st.style.backgroundRepeat='no-repeat'; st.style.backgroundSize='100% 100%'; layStatic.appendChild(st);
   const im=new Image(); im.onload=()=>players.push({d,w:im.naturalWidth,h:im.naturalHeight,k:PL.k[i],x:0}); im.src=u;});
+ document.querySelectorAll('.lays input').forEach(c=>{para.children[+c.dataset.l].style.display=c.checked?'':'none'}); }
+for(const n of ROOMS){ const im=new Image(); im.onload=()=>{ const o=new Option(n+' 號',n);
+  const opts=[...plSel.options].map(x=>+x.value); const i=opts.findIndex(v=>v>n); plSel.add(o,i<0?null:i);
+  if(n===3){plSel.value='3'; loadPL(3);} else if(!players.length&&!plSel.value) loadPL(n); };
+  im.src=WK+'strip'+n+'/layers/L0_wall.png?v='+V; }
+plSel.onchange=()=>loadPL(+plSel.value);
 document.querySelectorAll('.lays input').forEach(c=>c.onchange=()=>{para.children[+c.dataset.l].style.display=c.checked?'':'none'});
 let speed=120,paused=false,last=performance.now();
 sp.oninput=()=>{speed=+sp.value;spv.textContent=speed};
