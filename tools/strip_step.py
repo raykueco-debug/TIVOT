@@ -11,8 +11,12 @@ PLAN = json.load(open(os.path.join(SB, 'strip_plan.json'), encoding='utf8'))
 DL = os.path.expanduser('~/Downloads')
 EXT = 7   # 往右延伸幾次（12-11 Ray：「長度還是不夠 再加一倍變化」—— 3 → 7）
 NOLIGHT = ('No light effects at all: no light beams, no light shafts, no god rays, no glow, no sparkles, '
-           'no lens flare, no shining highlights on water. Even, dim ambient cave lighting only '
-           '(lighting is added later by the game engine).')
+           'no lens flare, no shining highlights on water. '
+           # 12-13 Ray：「GPT 要出正常色調的背景 光線跟飽和給程式調整」—— 不要暗、不要整片罩藍紫，程式會再壓暗、上色
+           'Neutral, even, flat lighting at normal brightness: every surface clearly readable in its own natural colors '
+           '(ochre sandstone, grey stone, green moss, blue-green water) at normal saturation. Not dark, not a night scene, '
+           'no blue or purple color cast, no fog or haze darkening the distance '
+           '(darkness, color grading and lighting are all added later by the game engine).')
 # 12-11 Ray：「這是空戰用的 景物要遠要小 地面佔比要小」—— 構圖原則，每一則都帶（見 _spec.md「空戰長捲軸構圖原則」）
 COMPOSE = ('Composition for an aerial-combat background: the camera floats in mid-air in the middle of a vast cavern, '
            'looking straight ahead (not standing on the ground). Ground or water only in the bottom 15% of the image; '
