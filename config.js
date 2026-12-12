@@ -118,7 +118,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.12-3450';
+export const VERSION = 'ver 2026.12.12-3451';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -3420,9 +3420,10 @@ export const GAME_CONFIG = {
                    mid:'resources/background/undercity_skybattle/uc_layer2_mid_dark.webp',
                    near:['resources/background/undercity_skybattle/uc_near_trunk_a.webp?v=c342e024','resources/background/undercity_skybattle/uc_near_trunk_b.webp?v=6822ab4d'],
                    /* 各腔室的底圖（-3423，Ray：「把各腔室都生空戰背景然後接上」）：鍵＝腔室編號；飛行頁交棒時記下最後進過的那一間（tivot_uc_room_v1），
-                      enemy.setSkyBattle 換底圖。沒列的（10 地下都市、1 入口、15 出口）＝上面那張 base */
+                      enemy.setSkyBattle 換底圖。沒列的（10 地下都市、1 入口、15 出口）＝上面那張 base
+                      `{ black:true, bugs:{n} }`＝黑幕＋程式跑的發光蟲（13 星孔廳，12-12 Ray：「應該是黑幕 然後光點用程式跑 顏色都偏黃」）：不用底圖、中景樹與落葉也不出，只留近景樹（龍的攻擊演出靠它遮） */
                    rooms:{ 2:{ src:'resources/background/undercity_skybattle/uc_room_2.webp?v=4321366a', aspect:5 },   /* -3424 樣本：四張接成一條 5120×1024（一圈約 233 秒） */
-                           3:'resources/background/undercity_skybattle/uc_room_3.webp', 4:'resources/background/undercity_skybattle/uc_room_4.webp', 5:'resources/background/undercity_skybattle/uc_room_5.webp', 6:'resources/background/undercity_skybattle/uc_room_6.webp', 7:'resources/background/undercity_skybattle/uc_room_7.webp', 8:'resources/background/undercity_skybattle/uc_room_8.webp', 9:'resources/background/undercity_skybattle/uc_room_9.webp', 11:'resources/background/undercity_skybattle/uc_room_11.webp', 12:'resources/background/undercity_skybattle/uc_room_12.webp', 13:'resources/background/undercity_skybattle/uc_room_13.webp', 14:'resources/background/undercity_skybattle/uc_room_14.webp', 16:'resources/background/undercity_skybattle/uc_room_16.webp', 17:'resources/background/undercity_skybattle/uc_room_17.webp' },
+                           3:'resources/background/undercity_skybattle/uc_room_3.webp', 4:'resources/background/undercity_skybattle/uc_room_4.webp', 5:'resources/background/undercity_skybattle/uc_room_5.webp', 6:'resources/background/undercity_skybattle/uc_room_6.webp', 7:'resources/background/undercity_skybattle/uc_room_7.webp', 8:'resources/background/undercity_skybattle/uc_room_8.webp', 9:'resources/background/undercity_skybattle/uc_room_9.webp', 11:'resources/background/undercity_skybattle/uc_room_11.webp', 12:'resources/background/undercity_skybattle/uc_room_12.webp', 13:{ black:true, bugs:{ n:150 } }, 14:'resources/background/undercity_skybattle/uc_room_14.webp', 16:'resources/background/undercity_skybattle/uc_room_16.webp', 17:'resources/background/undercity_skybattle/uc_room_17.webp' },
                    aspect:1.5, nearAspect:0.357, nearScale:1.8, baseSec:70, midSec:16, nearEvery:[10,12], nearSweep:1.1, leaves:46 },   // nearScale：近樹整根放大幾倍（ver -2446 Ray：「近樹粗一點」）
     },
     /* 清過的格子再出怪的機率（ver -924，Ray：「已經擊敗敵人的區域，

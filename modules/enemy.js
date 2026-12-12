@@ -2789,11 +2789,13 @@ function setSkyBattle(key){
     /* 長條（-3424，Ray：「單張接圖不行 要好幾張接一起 不然重復太快」）：{src, aspect}＝好幾張接成一條；
        捲動速度不變（一張的寬走 baseSec 秒），所以一圈的秒數照長條比例拉長 */
     if(typeof R==='string') C={ ...C, base:R };
+    else if(R.black) C={ ...C, base:null, black:true, bugs:R.bugs||{} };   // 黑幕＋發光蟲（13 星孔廳，見 config 的 rooms 註解）
     else C={ ...C, base:R.src, baseAspect:R.aspect, baseSec:C.baseSec*R.aspect/(C.aspect||1.5) }; }
   const top=$('top'), eImg=$('enemyImg'), vig=$('topVignette'); if(!top || !eImg) return;
   const mk=(cls,before)=>{ const d=document.createElement('div'); d.className='sky-l '+cls; top.insertBefore(d,before); return d; };
   const base=mk('sky-base', top.firstChild), mid=mk('sky-mid', $('enemyShadow')||eImg);
-  base.style.backgroundImage=`url("${C.base}")`; mid.style.backgroundImage=`url("${C.mid}")`;
+  if(C.black){ base.style.background='#000'; mid.style.display='none'; }
+  else { base.style.backgroundImage=`url("${C.base}")`; mid.style.backgroundImage=`url("${C.mid}")`; }
   const near=document.createElement('img'); near.className='sky-near'; near.alt=''; top.insertBefore(near, vig||null);
   const lv=document.createElement('canvas'); lv.className='sky-leaves'; top.insertBefore(lv, vig||null);
   top.classList.add('sky-on');
@@ -2805,6 +2807,14 @@ function setSkyBattle(key){
   const nearImgs=C.near.map(u=>{ const im=new Image(); im.src=u; return im; });
   const rnd=(a,b)=>a+Math.random()*(b-a);
   const leaves=Array.from({length:C.leaves||40},()=>({ x:Math.random(), y:Math.random(), z:rnd(0.3,1), r:Math.random()*6.28, w:rnd(-1,1), g:Math.random()<0.25 }));
+  /* 發光蟲（黑幕那幾間）：三層視差（z 越大越近：越大、越亮、捲得越快），大小不一、各自慢慢明滅；偏黃。
+     光暈先畫成一張小圖（徑向漸層一次），每一隻只是縮放貼上 —— 手機上一禎一百多隻也不必逐隻建漸層。 */
+  let bugs=null, glow=null;
+  if(C.bugs){ glow=document.createElement('canvas'); glow.width=glow.height=64; const g=glow.getContext('2d'), gr=g.createRadialGradient(32,32,0,32,32,32);
+    gr.addColorStop(0,'rgba(255,246,200,1)'); gr.addColorStop(0.12,'rgba(255,226,120,0.95)'); gr.addColorStop(0.35,'rgba(255,196,70,0.35)'); gr.addColorStop(1,'rgba(255,170,40,0)');
+    g.fillStyle=gr; g.fillRect(0,0,64,64);
+    bugs=Array.from({length:C.bugs.n||150},()=>{ const z=Math.random()<0.6?rnd(0.15,0.4):Math.random()<0.75?rnd(0.4,0.75):rnd(0.75,1);
+      return { x:Math.random(), y:Math.pow(Math.random(),1.5)*0.95, z, s:rnd(0.7,1.4)*(Math.random()<0.08?1.8:1), ph:Math.random()*6.283, f:rnd(0.4,1.2) }; }); }
   sky={ C, showT, els:[base,mid,near,lv], raf:0, t0:performance.now(), last:performance.now(), nearAt:performance.now()+rnd(3,6)*1000, nearT:-1, nearPause:false, lunge:null };
   const tick=now=>{
     if(!sky) return;
@@ -2829,7 +2839,12 @@ function setSkyBattle(key){
     /* 落葉／光點：往左下飄（世界往左捲）、慢慢翻 */
     if(lv.width!==W || lv.height!==H){ lv.width=W; lv.height=H; }
     const cx=lv.getContext('2d'); cx.clearRect(0,0,W,H);
-    for(const l of leaves){ l.x-=dt*0.00010*(0.6+l.z*1.6); l.y+=dt*0.000035*(0.4+l.z); l.r+=dt*0.003*l.w;
+    if(bugs){ const bs=Math.min(W,H)/360;
+      for(const b of bugs){ b.x-=dt*0.000018*(0.3+b.z*1.7); if(b.x<-0.03){ b.x=1.03; b.y=Math.pow(Math.random(),1.5)*0.95; }
+        const px=b.x*W, py=b.y*H+Math.sin(now*0.0004*b.f+b.ph)*4*b.z, a=0.35+0.65*Math.pow(0.5+0.5*Math.sin(now*0.0011*b.f+b.ph),2);
+        const r=(2.5+b.z*9)*b.s*bs; cx.globalAlpha=a*(0.45+0.55*b.z); cx.drawImage(glow,px-r,py-r,r*2,r*2); }
+      cx.globalAlpha=1; }
+    else for(const l of leaves){ l.x-=dt*0.00010*(0.6+l.z*1.6); l.y+=dt*0.000035*(0.4+l.z); l.r+=dt*0.003*l.w;
       if(l.x<-0.05){ l.x=1.05; l.y=Math.random()*0.9; } if(l.y>1.05) l.y=-0.05;
       const px=l.x*W, py=l.y*H+Math.sin(now*0.001+l.r*3)*6;
       if(l.g){ const a=0.35+0.35*Math.sin(now*0.003+l.r*5); cx.fillStyle=`rgba(170,255,150,${a.toFixed(2)})`; cx.beginPath(); cx.arc(px,py,1.2+l.z*1.6,0,6.283); cx.fill(); }

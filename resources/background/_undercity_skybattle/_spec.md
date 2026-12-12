@@ -101,3 +101,4 @@ Ray：「3D 地圖照 2D 為參考全改」「地形也重做」→ 看過 3 號
 - Ray：「星孔廳就是全黑跟大小不一的光點 應該用程式跑就行了 那些光點是發光的蟲」（只改 2D，3D 不動）。
 - `tools/uc_starhole_strip.py`：全黑底＋四層視差發光蟲（藍綠為主、少數黃綠，圓芯＋柔光暈，不畫星芒），上半密、左右無縫；輸出 strip13/strip.png 與 layers/L0~L3。
 - GPT 舊版搬進 `strip13/_gpt_v1/`（沒刪）。線上的 `undercity_skybattle/uc_room_13.webp` 還沒換，等 Ray 看過。
+- 再改（同晚，Ray：「應該是黑幕 然後光點用程式跑 顏色都偏黃」）：13 不用圖了 —— config `skyBattle.undercity.rooms[13]={black:true,bugs:{n:150}}`，`modules/enemy.js` 的 setSkyBattle 鋪黑幕、收中景樹與落葉，改畫三層視差的黃色發光蟲（大小不一、各自明滅，光暈預畫成一張小圖再縮放貼）。近景樹照留（龍的攻擊演出靠它遮）。`tools/uc_starhole_strip.py` 那條圖用不到了（留著）。
