@@ -380,7 +380,12 @@ e_ring = np.clip(np.floor((rr_e * (1 + 0.08 * wob) - 0.30) / 0.10), 0, 6)
 _eg = (np.floor(le * 2.2) + np.floor(we * 2.2) * 7) % 13
 _ef, _eh = (le * 2.2) % 1.0, (we * 2.2) % 1.0
 e_hut = (rr_e > 0.42) & (np.vectorize(h2)(np.floor(le * 2.2), np.floor(we * 2.2) + 50).astype(np.float32) > 0.80) & (_ef > 0.30) & (_ef < 0.72) & (_eh > 0.30) & (_eh < 0.72)
-floor = np.where((owner == 'E') & (best > 0), e_base + e_ring * 40 + e_hut * 30, floor)
+# 12-12（Ray：「層岩高廳中間有一些城市遺跡」）：中間那塊低地＝一片古城殘跡 —— 一格一格的矮牆基（只剩幾段，高 44）
+_rf, _rh = (le * 1.4) % 1.0, (we * 1.4) % 1.0
+_rk = np.vectorize(h2)(np.floor(le * 1.4) + 30, np.floor(we * 1.4)).astype(np.float32)
+_rk2 = np.vectorize(h2)(np.floor(le * 1.4), np.floor(we * 1.4) + 80).astype(np.float32)
+e_ruin = (rr_e < 0.30) & (_rk > 0.25) & (((_rf < 0.16) & (_rk2 > 0.35)) | ((_rh < 0.16) & (_rk2 < 0.75)))
+floor = np.where((owner == 'E') & (best > 0), e_base + e_ring * 40 + e_hut * 30 + e_ruin * 44, floor)
 HOUSES = []   # 土屋：[x, y, 長（沿長軸）, 寬, 屋頂高（絕對）, 轉向度]（世界座標）
 _hy, _hx = np.nonzero(E_HOUSE)
 _hk = {}
@@ -762,6 +767,18 @@ for q in (rng4.permutation(len(_hx_))[:400] if len(_hx_) else []):
     else: mdl('Lo_Bricks', px, py, g_ - 4, rr, rng4.uniform(50, 70))
     _hn_ += 1
     if _hn_ >= 14: break
+# 4 層岩高廳（E）中間的古城殘跡：倒塌的切石疊＋碎磚（不放完整的短柱 —— Ray：「沒斷的都要頂天」）
+_ey_, _ex_ = np.nonzero((owner == 'E') & (rr_e < 0.30) & ~solid & (dist > 3))
+_ep = []
+for q in (rng4.permutation(len(_ex_)) if len(_ex_) else []):
+    px, py = float(_ex_[q]) + 0.5, float(_ey_[q]) + 0.5
+    if any(math.hypot(px - qx, py - qy) < 6 for qx, qy in _ep): continue
+    _ep.append((px, py)); g_ = _gz(px, py); rr = round(float(rng4.uniform(0, 90)), 1)
+    if rng4.random() < 0.55:
+        sc = rng4.uniform(36, 50)
+        for lv in range(int(rng4.integers(1, 4))): mdl('Lo_Floor_Standard', px, py, g_ + lv * 0.29 * sc - 2, rr + rng4.uniform(-8, 8), sc)
+    else: mdl('Lo_Bricks', px, py, g_ - 4, rr, rng4.uniform(45, 65))
+    if len(_ep) >= 18: break
 ax, ay, bx, by = ROOMS['A']['x'], ROOMS['A']['y'], ROOMS['B']['x'], ROOMS['B']['y']
 # ══ 6 障氣沼澤的藤（-3418，Ray：「太扯了 藤蔓是立體的 參考最終腔室的樹蔓」）══
 #   不是畫在牆上的花紋，是一條條真的管子（飛行頁用藤蔓樹那一支 vineTube 鋪）：從天頂與牆頂垂下來，貼著岩壁往下爬，
