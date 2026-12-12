@@ -15,6 +15,7 @@ h2 small{color:#999;font-weight:normal}
 .para>div{position:absolute;inset:0;background-repeat:repeat-x;background-size:auto 100%}
 .lay{width:100%;height:12vh;background-repeat:repeat-x;background-size:auto 100%;margin-bottom:4px;
  background-color:#f0f;}
+.shot3d{display:block;width:min(100%,840px);margin-bottom:6px;border:1px solid #333}
 .lays label{color:#999;margin-right:12px}
 </style></head><body>
 <header>
@@ -32,12 +33,15 @@ h2 small{color:#999;font-weight:normal}
 <script>
 const ROOMS=[2,3,4,5,6,7,8,9,11,12,13,14,16,17];   // 還沒接完的間會讀不到 strip.png，整段自動拿掉
 const WK='../resources/background/_undercity_skybattle/';
+const NAME={1:'入口豎井',2:'石柱廳',3:'天光裂隙',4:'層岩高廳',5:'崩落廳',6:'障氣沼澤',7:'斷橋深谷',8:'風穴',9:'迴廊盡頭',10:'地下都市',11:'斷柱迴廊',12:'裂光側室',13:'星孔廳',14:'落石坡',15:'無底風穴',16:'層岩小廳',17:'懸崖廊'};   // 照 flight/build_undercity.py 的 ROOMS
+const NM=n=>n+' 號　'+(NAME[n]||'');
 const V=Date.now();
 const L=document.getElementById('list'); const items=[];
 for(const n of ROOMS){
   const src=WK+'strip'+n+'/strip.png?v='+V;
   const s=document.createElement('section');
-  s.innerHTML=`<h2>${n} 號 <small class=sz>讀取中…</small></h2>
+  s.innerHTML=`<h2>${NM(n)} <small class=sz>讀取中…</small></h2>
+    <div class=lab>3D 地圖現況（飛行頁同一間腔室的截圖）</div><img class=shot3d src="${WK}3d/room${n}.jpg?v=${V}" onerror="this.previousElementSibling.remove();this.remove()">
     <div class=lab>靜態全景（整條切成上下兩半：上＝前半、下＝後半）</div>
     <div class=half><div class=a></div></div><div class=half><div class=b></div></div>
     <div class=lab>試捲（左右無縫循環）</div><div class=scroll></div>`;
@@ -58,7 +62,7 @@ function loadPL(n){ para.innerHTML=''; layStatic.innerHTML=''; players=[];
   const st=document.createElement('div'); st.className='lay'; st.style.backgroundImage=`url("${u}")`; st.style.backgroundRepeat='no-repeat'; st.style.backgroundSize='100% 100%'; layStatic.appendChild(st);
   const im=new Image(); im.onload=()=>players.push({d,w:im.naturalWidth,h:im.naturalHeight,k:PL.k[i],x:0}); im.src=u;});
  document.querySelectorAll('.lays input').forEach(c=>{para.children[+c.dataset.l].style.display=c.checked?'':'none'}); }
-for(const n of ROOMS){ const im=new Image(); im.onload=()=>{ const o=new Option(n+' 號',n);
+for(const n of ROOMS){ const im=new Image(); im.onload=()=>{ const o=new Option(NM(n),n);
   const opts=[...plSel.options].map(x=>+x.value); const i=opts.findIndex(v=>v>n); plSel.add(o,i<0?null:i);
   if(n===3){plSel.value='3'; loadPL(3);} else if(!players.length&&!plSel.value) loadPL(n); };
   im.src=WK+'strip'+n+'/layers/L0_wall.png?v='+V; }

@@ -740,7 +740,9 @@ for px, py in _in(RO_, 9, 0.85, 7.0):
     g_ = _gz(px, py); rr = round(float(rng3.uniform(0, 90)), 1); sc = rng3.uniform(40, 55)
     for lv in range(int(rng3.integers(1, 4))): mdl('Lo_Floor_Standard', px, py, g_ + lv * 0.29 * sc - 2, rr + rng3.uniform(-6, 6), sc)
 for px, py in _in(RO_, 6, 0.85, 6.0): mdl('Lo_Bricks', px, py, _gz(px, py) - 4, rng3.uniform(0, 90), rng3.uniform(50, 70))
-for px, py in _in(RO_, 1, 0.30, 1.0): mdl('Lo_Column_Round', px, py, _gz(px, py) - 6, 0, 110)
+for px, py in _in(RO_, 1, 0.30, 1.0):              # 12-12（Ray：「沒斷的都要頂天」）：這根也頂到洞頂
+    g_ = _gz(px, py); top_ = float(ceil[int(py), int(px)]) + 120; sc_ = (top_ - g_ + 6) / 3.99
+    mdl('Lo_Column_Round', px, py, g_ - 6, 0, sc_); PILLARS.append([round(px * 20), round(py * 20), round(0.33 * sc_ * 1.05), round(top_)])
 # ══ 12-12 全改的模型（自己的亂數 rng4、接在最後，前面一筆都不動）══
 rng4 = np.random.default_rng(SEED + 1213)
 # 5 崩落廳（F）照 2D：遠遠一排古石拱廊 —— 沿北側長牆一列圓柱（多數立著頂到洞頂、幾根斷成短柱、倒掉的剩碎磚）
@@ -768,6 +770,10 @@ for q in (rng4.permutation(len(_hx_))[:400] if len(_hx_) else []):
     _hn_ += 1
     if _hn_ >= 14: break
 # 4 層岩高廳（E）中間的古城殘跡：只用地形的矮牆基表現（12-12 晚 Ray：「古城殘骸為什麼又出現沙包？拿掉」—— 切石疊／碎磚模型一律不放）
+# 12-12 晚（Ray：「其他沙包也都拿掉」）：切石疊（Lo_Floor_Standard）與碎磚（Lo_Bricks）在畫面上就是沙包 ⇒ 全圖一件不留。
+#   ⚠ 只在這裡濾掉、上面的亂數照抽 —— 不然 rng3／rng4 後面的東西（光束、柱子）會整批移位。
+MODELS = [m for m in MODELS if m[1] not in ('Lo_Floor_Standard', 'Lo_Bricks')]
+BOULDERS = []   # 同上：5、14 號長青苔的多面岩塊看起來也是沙包 ⇒ 拿掉（亂數在上面照抽，不影響別的東西）
 ax, ay, bx, by = ROOMS['A']['x'], ROOMS['A']['y'], ROOMS['B']['x'], ROOMS['B']['y']
 # ══ 6 障氣沼澤的藤（-3418，Ray：「太扯了 藤蔓是立體的 參考最終腔室的樹蔓」）══
 #   不是畫在牆上的花紋，是一條條真的管子（飛行頁用藤蔓樹那一支 vineTube 鋪）：從天頂與牆頂垂下來，貼著岩壁往下爬，
