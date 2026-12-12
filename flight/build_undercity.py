@@ -443,6 +443,14 @@ for k_, nbig, nsmall in (('F', 12, 0), ('J', 6, 0)):            # -3411：小塊
             bump = np.clip(1 - (du * du + dv * dv) * (1 + 0.35 * scal), 0, 1) ** 0.45
             floor = np.maximum(floor, np.where(bump > 0, floor + bump * rng3.uniform(hlo, hhi) * (owner == k_), floor))
 floor = np.where((owner == 'F') | (owner == 'J'), np.minimum(floor, ALT - 150), floor)   # 石堆疊起來也不准頂到船
+# 12-12 晚（Ray：「改成湖」）：4 層岩高廳、5 崩落廳照 2D 是一整片湖 —— 整間同一個水面，低於水位的地方成湖、湖底在水面下 34。
+#   4：水位＝中間低地上 180（內圈五階梯田淹掉）⇒ 中間那片古城殘跡的牆基抬到水面上 24、成一座座小島，外圈梯田變成湖岸一階階往上。
+#   5：水位＝地面上 40 ⇒ 地上的大石堆（高 90～190）露出水面成岩島（2D 的湖上岩塊）。⚠ 不動任何亂數，只改高度與水的遮罩
+floor = np.where((owner == 'E') & (best > 0) & e_ruin, e_base + 204, floor)   # 4 的古城殘跡牆基抬到水面上 24（成島，不被淹）
+for k_, lv_ in (('E', e_base + 180), ('F', ROOMS['F']['floor'] + ZOFF + 40)):   # 4：水位淹到第五階梯田（0～4 階成湖、外圈 5～6 階是湖岸）
+    m_ = (owner == k_) & (best > 0) & openm & (floor < lv_)
+    water |= m_; lev[m_] = lv_
+    floor = np.where(m_, np.minimum(floor, lv_ - 34), floor)
 floor[abyss_m] = 30
 floor[H_LEDGE] = 640 + 30 * wob[H_LEDGE]          # 12-12：8 風穴沿壁的岩架（離船 400 多，從船上往下看得到）
 I_FLAT = (owner == 'I') & (best > 0)               # 12-12 照 2D：9 迴廊盡頭＝空曠的砂岩腔室、底下一條平的黃土地
