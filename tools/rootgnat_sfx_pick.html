@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>吸根蚊 音效候選</title>
+<style>
+body{font:15px/1.5 system-ui,"Microsoft JhengHei";background:#15131a;color:#eee;margin:24px;max-width:760px}
+h2{margin:22px 0 6px;font-size:17px;color:#e9c46a}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0}
+.row b{width:170px;font-weight:500}
+audio{height:32px;width:420px}
+small{color:#999}
+</style>
+<h1>吸根蚊（地下湖）I／A／R 音效候選（12-12，ElevenLabs）</h1>
+<small>交接給程式時先用每組 #1。挑好告訴我號碼即可。⚠ 免費帳號產的，沒有商用授權，上架前要換付費帳號重出或另找。</small>
+<div id="list"></div>
+<script>
+const G=[
+ ['I 待機：振翅嗡鳴（循環）', 'idle_buzz_loop',[1,2,3,4]],
+ ['A 第 0 格起：俯衝出畫再竄上來', 'dive',[1,2,3,4]],
+ ['A 第 50 格（打到）：抓住＋扎針', 'grab_stab',[1,2,3,4]],
+ ['A 第 51 格起：吸血（循環，到清盤為止）', 'suck_loop',[1,2,3,4]],
+ ['R 第 0 格：中彈＋尖叫', 'hit',[1,2,3,4]],
+ ['R 第 3 格起：掉下去', 'fall',[1,2,3]],
+ ['R 播完 1 秒後：從畫面外飛回', 'flyin',[1,3,4]],
+];
+const L=document.getElementById('list');
+for(const [t,b,ns] of G){
+  L.insertAdjacentHTML('beforeend',`<h2>${t}</h2>`);
+  ns.forEach(n=>L.insertAdjacentHTML('beforeend',`<div class="row"><b>#${n} ${b}_${n}</b><audio controls preload="none" src="../resources/audio/se/_cand_rootgnat/${b}_${n}.mp3"></audio></div>`));
+}
+</script>
