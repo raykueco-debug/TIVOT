@@ -3614,6 +3614,7 @@ function onAssaultLand0(){
   if(!sky){ const en=curCard(); if(isAirBio(en)){ const ca=clipFor('atk', en); if(ca && ca.inPlace) return playActionClip('atk'); return airAssault(en); }   // inPlace：空中生物也原地播攻擊片、不走程式劃過（12-03 王座徘徊者覺醒態）
     if(groupCard && groupCard.group) return groupAttack();   // 群戰：隨機一人開槍（-2581）／照原立繪生成的逐人動作（-2623）
     if(en && en.assaultFx && en.assaultFx.type==='broadside') playBroadside(en.assaultFx); _landUsed=!!_landHit; return playActionClip('atk', null, _landHit ? { onHit:_landHit, onStart:_landStart } : undefined); }   // 一般怪：有攻擊動畫就演（ver -2472），回傳打到玩家的那一刻
+  { const ca=clipFor('atk', curCard()); if(ca && ca.inPlace){ _landUsed=!!_landHit; return playActionClip('atk', null, _landHit ? { onHit:_landHit, onStart:_landStart } : undefined); } }   // inPlace：地下古城捲動背景裡也原地播攻擊片、不演竄過（12-12 吸根蚊，Ray：「飛行戰要套用的是空戰捲動背景」）
   if(sky.lunge) return 0;
   const el=idleEl || $('enemyImg'); if(!el) return 0;
   const top=$('top'), W=top.clientWidth, H=top.clientHeight, C=sky.C;

@@ -334,7 +334,7 @@ function landAssault(th){
        —— 一個量一個計算點（鐵律 7），combat 的 fxKind 只讀不算。 */
   state.lastAssaultUlt = !!th.ult;
   api.enemyAttack(ringDamage(th), 'assault', undefined, true);   // 大絕那一波用 ult.atk（見 ringDamage）；第 4 個參數 true＝連擊／完美清盤在收圈那一刻已判過（breakCombo），結算不再判（12-03）
-  if(!((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).hitPlain) api.floatDmg(L.battle.hitByAssault,'45%','25%',true);   // hitPlain：只震畫面，不浮字（ver -2446）
+  { const _c=(GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}; if(!_c.hitPlain && !_c.noHitFx) api.floatDmg(L.battle.hitByAssault,'45%','25%',true); }   // hitPlain：只震畫面，不浮字（ver -2446）；noHitFx 同（12-12 吸根蚊）
 }
 // 兼容舊呼叫：結束/清除所有攻擊點
 export function endCharge(){ clearThreat(); }

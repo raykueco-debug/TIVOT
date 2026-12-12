@@ -4403,7 +4403,7 @@ export function startScriptBattle(id, opts){
   pendingScriptShip  = !!(opts && opts.ship);
   pendingLook        = (opts && typeof opts.look==='string' && opts.look) ? opts.look : null;
   pendingBand        = (opts && typeof opts.band==='string' && opts.band) ? opts.band : null;
-  pendingUcRoom      = (opts && opts.ucRoom|0) || 0;
+  pendingUcRoom      = (opts && opts.ucRoom|0) || (((GAME_CONFIG.battles||{})[id]||{}).ucRoom|0) || 0;   // 戰鬥卡也可寫 ucRoom（12-12 測試戰 test_rootgnat：直接開也是地下古城的捲動背景）
   startGame();
 }
 
