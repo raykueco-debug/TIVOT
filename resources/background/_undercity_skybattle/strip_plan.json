@@ -1,5 +1,17 @@
 {
- "_note": "每間 [場景, [k=1..6 的變化], 收環中段]；k=7 用預設的平常延續。英文提示詞（Ray：產圖提示詞一律英文）。12-11 Ray：長度加倍、所有光效果拿掉（室外光由程式跑）。　12-11 Ray：「這是空戰用的 景物要遠要小 地面佔比要小」→ 構圖原則見 _spec.md 與 strip_step.py 的 COMPOSE；3/4/5 依此重畫（舊版移到 strip<間>/_v1_near/），變化描述改寫成遠景版。",
+ "_note": "每間 [場景, [k=1..6 的變化], 收環中段]；k=7 用預設的平常延續。英文提示詞（Ray：產圖提示詞一律英文）。12-11 Ray：長度加倍、所有光效果拿掉（室外光由程式跑）。　12-11 Ray：「這是空戰用的 景物要遠要小 地面佔比要小」→ 構圖原則見 _spec.md 與 strip_step.py 的 COMPOSE；3/4/5 依此重畫（舊版移到 strip<間>/_v1_near/），變化描述改寫成遠景版。　12-12 Ray：「其他地圖照做」→ 2、6～17 也改寫成遠景版（2 號原本是四張接的舊版）；Ray 看過「分層試捲」，之後每間接完都拆成四層。",
+ "2": [
+  "\"Pillar Hall\": a vast cavern above a calm underground lake, distant wind-eroded natural ochre sandstone pillars of varied thickness rising from the far water up into the darkness",
+  [
+   "a distant cluster of thin twisted pillars standing in the far water",
+   "one far pillar is broken off halfway",
+   "a thin strip of far sandy shore with tiny boulders",
+   "the distant pillars thin out, open calm water",
+   "two far pillars joined by a natural rock arch",
+   "plain distant cavern wall and calm water"
+  ],
+  "the far lake and distant sandstone pillars"
+ ],
  "3": [
   "\"Skylight Rift\": a vast dark cavern with a wide underground lake far below, distant ochre sandstone cliffs with remains of ancient stone arches",
   [
@@ -37,123 +49,123 @@
   "the distant arcade and fallen columns"
  ],
  "6": [
-  "\"Miasma Swamp\": rock walls covered with a net of low-saturation vines, the floor is mud and pools of stagnant water, thin haze in the air",
+  "\"Miasma Swamp\": a vast cavern, the far rock walls covered with a net of low-saturation vines, a thin band of mud and stagnant pools far below, thin haze in the air",
   [
-   "the vine net thickens and hangs down like curtains",
-   "a sunken ancient stone doorway half buried in mud",
-   "wider open water with dead tree stumps",
-   "a raised path of old stone slabs crosses the mud",
-   "huge vine roots coil over the rock wall",
-   "the swamp narrows between two rock walls"
+   "distant vine curtains hanging from the far wall",
+   "a tiny sunken stone doorway half buried in the distant mud",
+   "wider far open water with tiny dead tree stumps",
+   "a tiny raised path of stone slabs across the distant mud",
+   "huge vine roots coiling over the far rock wall",
+   "plain distant vine-covered wall and mud"
   ],
-  "the vines and mud pools on both sides"
+  "the distant vines and mud pools"
  ],
  "7": [
-  "\"Broken Bridge Gorge\": a very deep gorge, an old grey stone arch bridge spans the gorge, dark green forest canopy at the bottom",
+  "\"Broken Bridge Gorge\": a vast deep gorge seen from mid-air, a long old grey stone arch bridge far away spans across the image, a thin band of dark green forest canopy at the very bottom",
   [
-   "the bridge continues across, fully intact",
-   "the bridge reaches a stone pier with a small guard house",
-   "the bridge continues; the gorge wall has carved stairs",
-   "the bridge continues over a narrower part of the gorge",
-   "the bridge continues; vines hang from its parapet",
-   "the bridge approaches the far gorge wall"
+   "the far bridge continues, fully intact",
+   "the far bridge passes a tiny stone pier with a small guard house",
+   "the far bridge continues, fully intact; the distant gorge wall has tiny carved stairs",
+   "the far bridge has a single broken gap here (the only gap in the whole bridge; it is intact on both sides of the gap)",
+   "the far bridge continues, fully intact, vines hanging from its parapet",
+   "the far bridge continues, fully intact"
   ],
-  "the stone bridge and gorge on both sides"
+  "the distant stone bridge (fully intact here) and the gorge"
  ],
  "8": [
-  "\"Wind Hole\": a bottomless pit, the rock walls dissolve downward into pure black, small holes in the ceiling, ruins of ancient stone houses on the rock walls",
+  "\"Wind Hole\": a vast bottomless pit seen from mid-air, the far rock walls dissolve downward into pure black, small dark holes in the ceiling, tiny ruins of ancient stone houses on the distant walls",
   [
-   "more stone house ruins clinging to the wall",
-   "a narrow ledge path along the pit wall",
-   "a broken stone stair spiralling down into the dark",
-   "the wall bulges out with a cluster of ruined houses",
-   "plain wall with a few hanging chains",
-   "the pit widens"
+   "a few more tiny stone house ruins clinging to the far wall",
+   "a thin ledge path along the distant pit wall",
+   "a tiny broken stone stair spiralling down into the dark far away",
+   "the far wall bulges out with a small cluster of ruined houses",
+   "plain far wall with a few thin hanging chains",
+   "the pit widens, plain dark walls"
   ],
-  "the pit walls and ruins on both sides"
+  "the distant pit walls and tiny ruins"
  ],
  "9": [
-  "\"End of the Corridor\": a quiet empty sandstone chamber, the rock walls have rings of wave-like scalloped wind erosion patterns, flat yellow earth floor",
+  "\"End of the Corridor\": a vast quiet empty sandstone cavern, the far rock walls have rings of wave-like scalloped wind erosion patterns, a thin strip of flat yellow earth floor at the bottom",
   [
-   "the scalloped patterns sweep in large arcs",
-   "a low natural rock arch in the wall",
-   "a few rounded boulders on the earth floor",
-   "the wall forms a shallow alcove",
-   "smooth wind-carved pillars",
-   "plain scalloped wall"
+   "deeper scalloped erosion rings on the far wall",
+   "a tiny wind-carved rock arch on the distant wall",
+   "a few tiny rounded boulders on the far floor",
+   "smooth plain far wall with faint layering",
+   "a tiny dark corridor opening on the distant wall",
+   "plain far wall and floor"
   ],
-  "the scalloped walls on both sides"
+  "the distant scalloped sandstone walls"
  ],
  "11": [
-  "\"Broken Pillar Colonnade\": rows of huge ancient man-made stone pillars reaching the cave ceiling, some broken, fallen stone blocks scattered on the ground, mossy stone slab floor",
+  "\"Broken Pillar Colonnade\": a vast cavern with distant rows of huge ancient man-made stone pillars reaching the cave ceiling, some broken, small fallen stone blocks on the far floor",
   [
-   "the colonnade continues with one broken pillar",
-   "a wider gap between pillars with a fallen pillar on the floor",
-   "the colonnade continues, pillars evenly spaced",
-   "a section where two pillars are broken",
-   "moss thickens on the floor slabs",
-   "the colonnade continues"
+   "the far colonnade continues, one distant pillar broken",
+   "a tiny gap in the distant colonnade with a heap of fallen blocks",
+   "the far pillars stand in a long straight row",
+   "a distant pillar leans against its neighbour",
+   "the far colonnade continues, intact",
+   "plain distant pillars and wall"
   ],
-  "the pillars on both sides"
+  "the distant rows of stone pillars"
  ],
  "12": [
-  "\"Light-Crack Side Chamber\": a round opening in the ceiling, a waterfall drops into an underground lake, remains of ancient arched windows on the rock walls, mossy",
+  "\"Light-Crack Side Chamber\": a vast cavern, a round opening in the far ceiling, a thin waterfall far away drops into a calm underground lake at the bottom, tiny remains of ancient arched windows on the distant mossy walls",
   [
-   "the lake continues with mossy rocks",
-   "a row of ancient arched windows in the wall",
-   "a smaller second waterfall",
-   "a mossy rock shelf by the water",
-   "the wall curves inward",
-   "calm water and plain wall"
+   "the far lake continues with tiny mossy rocks",
+   "a row of tiny ancient arched windows on the distant wall",
+   "a smaller thin second waterfall far away",
+   "a tiny mossy rock shelf by the distant water",
+   "the far wall curves inward",
+   "calm far water and plain mossy wall"
   ],
-  "the lake and mossy walls on both sides"
+  "the far lake and distant mossy walls"
  ],
  "13": [
-  "\"Star-Hole Hall\": an almost completely dark cave hall, walls and ceiling covered with holes of all sizes",
+  "\"Star-Hole Hall\": a vast very dark cavern hall, the distant walls and ceiling covered with holes of all sizes",
   [
-   "more holes clustered on the ceiling",
-   "a large hole in the wall",
-   "the wall curves",
-   "a ridge of rock across the floor",
-   "fewer holes",
-   "plain dark wall"
+   "denser small holes on the far wall",
+   "a few larger round holes on the distant wall",
+   "the far wall is smoother with scattered holes",
+   "a tiny rock ledge across the distant wall",
+   "holes clustered like a honeycomb far away",
+   "plain dark far wall with few holes"
   ],
-  "the dark walls on both sides"
+  "the distant hole-covered walls"
  ],
  "14": [
-  "\"Rockfall Slope\": a long slope descending into the darkness, covered with fallen rocks of all sizes, ochre sandstone rock walls",
+  "\"Rockfall Slope\": a vast cavern, a long slope far away descending into darkness, covered with small fallen rocks, ochre sandstone far walls",
   [
-   "bigger boulders on the slope",
-   "the slope flattens briefly",
-   "a rock wall overhang",
-   "a scree of small stones",
-   "a large split boulder",
-   "the slope continues"
+   "the distant slope steepens with more tiny rocks",
+   "a tiny heap of large fallen boulders far away",
+   "the far slope levels out briefly",
+   "a tiny fresh rockfall scar on the distant wall",
+   "scattered tiny rocks on the far slope",
+   "plain distant slope and wall"
   ],
-  "the slope and rocks on both sides"
+  "the distant rocky slope"
  ],
  "16": [
-  "\"Strata Small Hall\": an ancient quarry, rock layers cut at right angles into stepped stone platforms, cut square stone blocks and slabs scattered on the platforms, standing stone pillars",
+  "\"Strata Small Hall\": a vast cavern with an ancient quarry far away, distant rock layers cut at right angles into small stepped stone platforms, tiny cut stone blocks and slabs, one tiny standing stone pillar",
   [
-   "more stepped platforms",
-   "a stack of cut stone slabs",
-   "a single standing pillar",
-   "a half-cut block still attached to the wall",
-   "the platforms step down",
-   "plain cut wall"
+   "more tiny stepped platforms on the far wall",
+   "tiny stacks of cut stone slabs in the distance",
+   "a tiny half-cut stone block still attached to the distant wall",
+   "the far steps descend lower",
+   "plain distant cut rock faces",
+   "plain distant strata"
   ],
-  "the quarry steps on both sides"
+  "the distant cut stone steps"
  ],
  "17": [
-  "\"Cliff Corridor\": a narrow cliff corridor, steep rock walls on both sides, a narrow stone ridge in the middle, bottomless abyss on both sides",
+  "\"Cliff Corridor\": a vast cavern seen from mid-air, a thin narrow stone ridge far away runs across the image, bottomless abyss below dissolving into pure black, steep far rock walls",
   [
-   "the ridge continues",
-   "the ridge narrows",
-   "a small rock spire beside the ridge",
-   "the walls close in",
-   "the ridge widens slightly",
-   "the ridge continues"
+   "the far ridge narrows",
+   "a tiny rock spire rises from the distant abyss",
+   "the far ridge dips slightly",
+   "tiny ruined stone posts along the distant ridge",
+   "the far rock wall bulges closer",
+   "plain distant ridge and abyss"
   ],
-  "the ridge and walls on both sides"
+  "the distant thin stone ridge over the abyss"
  ]
 }

@@ -22,7 +22,11 @@ def tone_match(G, ref, ov, m=48, win=129):
         return np.stack([np.convolve(P[:, c], k, 'valid') for c in range(3)], 1)
     mg, mr = rowmean(g), rowmean(r)
     gain = np.ones(3)   # 只對齊亮度：對比係數會一段一段疊乘（5 號實測一路掉到 0.8），不動
-    return (G - mg[:, None, :]) * gain + mr[:, None, :], gain, float(np.abs(mr - mg).mean())
+    # 12-12 Ray：「彩度是不是被降低了？應該維持原彩度」—— 整段套修正會一段段把彩度拉回 p0（最灰的那張）。
+    # 改成只在接縫附近修：重疊區吃滿，往右 1024 寬內線性退回 GPT 原色，不累積。
+    w = np.clip(1 - (np.arange(G.shape[1]) - ov) / 1024, 0, 1)[None, :, None]
+    corr = (G - mg[:, None, :]) * gain + mr[:, None, :]
+    return G * (1 - w) + corr * w, gain, float(np.abs(mr - mg).mean())
 def shift(a, dx, dy):   # 平移、出界側邊緣延伸（⚠ 不用 roll：會把底部水面捲到頂端，留下一條藍綠邊）
     h, w = a.shape[:2]; P = np.pad(a, ((abs(dy), abs(dy)), (abs(dx), abs(dx)), (0, 0)), mode='edge')
     return P[abs(dy) - dy:abs(dy) - dy + h, abs(dx) - dx:abs(dx) - dx + w]

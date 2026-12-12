@@ -11,12 +11,23 @@ h2 small{color:#999;font-weight:normal}
 .half{width:100%;display:block;margin-bottom:4px}
 .half div{width:100%;background-repeat:no-repeat;background-size:200% 100%}
 .scroll{width:100%;height:42vh;background-repeat:repeat-x;background-size:auto 100%}
+.para{position:relative;width:100%;height:46vh;overflow:hidden;background:#000}
+.para>div{position:absolute;inset:0;background-repeat:repeat-x;background-size:auto 100%}
+.lay{width:100%;height:12vh;background-repeat:repeat-x;background-size:auto 100%;margin-bottom:4px;
+ background-color:#f0f;}
+.lays label{color:#999;margin-right:12px}
 </style></head><body>
 <header>
   <b>地下古城 長捲軸</b>
   <label>速度 <input id=sp type=range min=20 max=600 value=120> <span id=spv>120</span> px/s</label>
   <button id=pause>暫停</button>
 </header>
+<section id=paraSec><h2>分層試捲 <small>樣本：3 號（遠壁 ×0.4／中景 ×0.65／水面 ×1.0／洞頂 ×1.25）</small></h2>
+  <div class=para id=para></div>
+  <div class=lays><div class=lab>各層單獨看（洋紅＝透明）：
+    <label><input type=checkbox data-l=0 checked>遠壁</label><label><input type=checkbox data-l=1 checked>中景</label>
+    <label><input type=checkbox data-l=2 checked>水面</label><label><input type=checkbox data-l=3 checked>洞頂</label></div>
+  <div id=layStatic></div></div></section>
 <div id=list></div>
 <script>
 const ROOMS=[3,4,5];
@@ -39,11 +50,19 @@ for(const n of ROOMS){
     items.push({sc,w,h,x:0});
   }; img.src=src;
 }
+const PL={n:3,names:['L0_wall','L1_mid','L2_floor','L3_ceil'],k:[0.4,0.65,1.0,1.25]};
+const para=document.getElementById('para'); const players=[];
+PL.names.forEach((nm,i)=>{const u=WK+'strip'+PL.n+'/layers/'+nm+'.png?v='+V;
+  const d=document.createElement('div'); d.style.backgroundImage=`url("${u}")`; para.appendChild(d);
+  const st=document.createElement('div'); st.className='lay'; st.style.backgroundImage=`url("${u}")`; st.style.backgroundRepeat='no-repeat'; st.style.backgroundSize='100% 100%'; layStatic.appendChild(st);
+  const im=new Image(); im.onload=()=>players.push({d,w:im.naturalWidth,h:im.naturalHeight,k:PL.k[i],x:0}); im.src=u;});
+document.querySelectorAll('.lays input').forEach(c=>c.onchange=()=>{para.children[+c.dataset.l].style.display=c.checked?'':'none'});
 let speed=120,paused=false,last=performance.now();
 sp.oninput=()=>{speed=+sp.value;spv.textContent=speed};
 pause.onclick=()=>{paused=!paused;pause.textContent=paused?'播放':'暫停'};
 function tick(t){const dt=(t-last)/1000;last=t;
   for(const it of items){const H=it.sc.clientHeight, W=it.w*H/it.h; if(!paused) it.x=(it.x+speed*dt)%W; it.sc.style.backgroundPosition=`${-it.x}px 0`;}
+  for(const p of players){const H=para.clientHeight, W=p.w*H/p.h; if(!paused) p.x=(p.x+speed*p.k*dt)%W; p.d.style.backgroundPosition=`${-p.x}px 0`;}
   requestAnimationFrame(tick);}
 requestAnimationFrame(tick);
 </script></body></html>
