@@ -77,84 +77,107 @@ if a.mode == 'jelly':
         save(warp(disp), i)
     print('jelly', N, 'frames', W, 'x', H)
 
-else:  # pop —— 氣球破（12-12 Ray：「碎片太硬 要像氣球一樣破掉 給他24格」）
-    # 撐脹 → 從傘頂一個破口撕開 → 表皮像橡膠一樣往回彈縮、捲曲、軟軟地垂落 → 淡光 → 全空
+else:  # pop —— 氣球脹破（12-12 Ray：「碎片太硬」「不夠柔軟 要有脹破的感覺」）
+    # 撐脹（最後幾格一處薄弱點鼓出來）→ 薄弱點破口 → 表皮像橡膠膜一樣從破口往反方向急縮、擠成皺邊
+    # → 剩下的皺皮與觸手洩氣、軟垂下墜、淡光 → 全空。不切碎片：表皮從頭到尾是連續的一張膜。
     N = a.frames
     POP = int(N * 0.58)               # 破的那一格（24 格＝第 13 格）
-    SHRED = max(3, int(N * 0.25))     # 破皮回縮、垂落的格數（24 格＝6 格），之後全空
+    RET = max(2, int(N * 0.17))       # 膜急縮的格數（24 格＝4 格）
+    SAG = max(2, int(N * 0.13))       # 洩氣垂落淡光的格數（24 格＝3 格），之後全空
     random.seed(a.seed)
     bcy = (top + by) / 2
     KMAX = 0.42
-    def inflate(k):
+    Ow = (cx + 0.10 * w, top + 0.02 * h)                  # 薄弱點（原圖座標：傘頂偏右）
+    def inflate(k, bump=0.0):
         def d(X, Y):
             dx = (X - cx) * k / (1 + k); dy = (Y - bcy) * k / (1 + k)
             if Y > by: dy *= 0.6; dx *= 0.8                   # 觸手被撐開、繃直
+            if bump:                                          # 薄弱點鼓起：沿撐脹方向多推一把，越近越多
+                ox, oy = Ow[0] + (Ow[0] - cx) * k, Ow[1] + (Ow[1] - bcy) * k
+                g = math.exp(-((X - ox) ** 2 + (Y - oy) ** 2) / (2 * (0.16 * w) ** 2))
+                vx, vy = Ow[0] - cx, Ow[1] - bcy; L = math.hypot(vx, vy) or 1
+                dx += bump * 0.16 * w * g * vx / L; dy += bump * 0.16 * w * g * vy / L
             return dx, dy
         return d
     for i in range(POP):
         t = i / max(1, POP - 1)
         k = KMAX * t ** 1.6 + 0.014 * t * t * math.sin(i * 2.7)   # 越撐越快，快破時表皮發顫
-        save(warp(inflate(k)), i)
-    full = warp(inflate(KMAX))
-    # 破口在傘頂偏一側；表皮從破口放射撕成幾條，邊緣是抖動的撕痕（不是直線）
-    O = (cx + random.uniform(-0.12, 0.12) * w, top - 0.05 * h)
+        bump = max(0.0, (t - 0.65) / 0.35) ** 1.5                  # 最後三成：薄弱點越鼓越大
+        save(warp(inflate(k, bump)), i)
+    full = warp(inflate(KMAX, 1.0))
     split = by + (by - bcy) * KMAX                         # 撐大後的傘緣：以下是觸手
-    K = 7
-    angs = sorted(random.uniform(0.15 * math.pi, 0.85 * math.pi) for _ in range(K - 1))
-    edges = [0.0] + angs + [math.pi]                       # 從破口往下放射（0..π＝右→左的下半圓）
-    R = max(W, H) * 1.5
-    def ray(aa):                                           # 一條抖動的撕痕
-        pts = []
-        for m in range(1, 25):
-            r = R * m / 24
-            jit = random.uniform(-0.05, 0.05) * (1 - m / 30)
-            pts.append((O[0] + r * math.cos(aa + jit), O[1] + r * math.sin(aa + jit)))
-        return pts
-    rays = [ray(e) for e in edges]
-    rays[0] = [(O[0] + R, O[1] - R * 0.2)] + rays[0]; rays[-1] = rays[-1] + [(O[0] - R, O[1] - R * 0.2)]
-    skin = full.copy(); m2 = Image.new('L', (W, H), 0); ImageDraw.Draw(m2).rectangle([0, 0, W, split], fill=255)
-    skin.putalpha(Image.composite(skin.getchannel('A'), Image.new('L', (W, H), 0), m2))
-    tent = full.copy(); m3 = Image.new('L', (W, H), 0); ImageDraw.Draw(m3).rectangle([0, split, W, H], fill=255)
-    tent.putalpha(Image.composite(tent.getchannel('A'), Image.new('L', (W, H), 0), m3))
-    pieces = []
-    for j in range(K):
-        poly = [O] + rays[j] + list(reversed(rays[j + 1]))
-        mask = Image.new('L', (W, H), 0); ImageDraw.Draw(mask).polygon(poly, fill=255)
-        pc = Image.new('RGBA', (W, H), (0, 0, 0, 0)); pc.paste(skin, (0, 0), mask)
-        bb = pc.getchannel('A').getbbox()
-        if not bb: continue
-        C = ((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2)
-        ux, uy = C[0] - O[0], C[1] - O[1]; L = math.hypot(ux, uy) or 1
-        pieces.append((pc, C, ux / L, uy / L, random.uniform(0, 6.28), random.uniform(-40, 40)))
+    def part(y0, y1):
+        g = full.copy(); m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).rectangle([0, y0, W, y1], fill=255)
+        g.putalpha(Image.composite(g.getchannel('A'), Image.new('L', (W, H), 0), m)); return g
+    skin, tent = part(0, split), part(split, H)
+    O = (Ow[0] + (Ow[0] - cx) * KMAX + 0.04 * w, Ow[1] + (Ow[1] - bcy) * KMAX - 0.03 * h)   # 破口＝鼓起的頂點
+    sb = skin.getchannel('A').getbbox()
+    R = max(math.hypot(x - O[0], y - O[1]) for x in (sb[0], sb[2]) for y in (sb[1], sb[3])) * 1.02
+    ph = [random.uniform(0, 6.28) for _ in range(3)]
+    def warpf(f, img):                                     # 直接給「輸出點 → 取樣點」
+        mesh = []; c = a.cell
+        for y0 in range(0, H, c):
+            for x0 in range(0, W, c):
+                x1, y1 = min(x0 + c, W), min(y0 + c, H); q = []
+                for X, Y in ((x0, y0), (x0, y1), (x1, y1), (x1, y0)): q += list(f(X, Y))
+                mesh.append(((x0, y0, x1, y1), q))
+        return img.transform((W, H), Image.MESH, mesh, Image.BICUBIC)
+    def jag(th, t):                                        # 破口邊緣不是正圓：撕裂的鋸齒
+        return 1 + 0.07 * math.sin(7 * th + ph[0]) + 0.04 * math.sin(13 * th + ph[1]) * (0.5 + t)
+    # 每個方向上膜從哪裡開始、到哪裡結束（從破口放射出去量）：膜只在自己的範圍裡往遠端擠，不會拉出整圈細線
+    NA = 360; SA = skin.getchannel('A'); prof = []
+    for j in range(NA):
+        th = 2 * math.pi * j / NA; c_, s_ = math.cos(th), math.sin(th); lo = hi = None; dd = 0.0
+        while dd < R:
+            x, y = int(O[0] + dd * c_), int(O[1] + dd * s_)
+            if 0 <= x < W and 0 <= y < H and SA.getpixel((x, y)) > 40:
+                if lo is None: lo = dd
+                hi = dd
+            dd += 2
+        prof.append((lo, hi))
+    Z = (1.0, 1.0)                                         # 保證透明的取樣點（留邊的左上角）
+    def retract(rf, t):
+        """膜從破口往外急縮：輸出 [rf, R] 這一圈要裝下原本 [0, R] 的膜 → 越靠破口邊越擠（皺邊）。"""
+        band = 0.10 * R
+        def f(X, Y):
+            dx, dy = X - O[0], Y - O[1]; d = math.hypot(dx, dy); th = math.atan2(dy, dx)
+            lo, hi = prof[int(round((th % (2 * math.pi)) / (2 * math.pi) * NA)) % NA]
+            if lo is None or d > hi: return Z
+            r = max(lo, rf * jag(th, t))                   # 這個方向的破口邊緣
+            if d <= r or r >= hi: return Z                 # 破口裡、或這個方向的膜已經縮光
+            u = min(1.0, (d - r) / max(1.0, hi - r))
+            sd = lo + (hi - lo) * u ** 0.55                # 這一段膜 [lo,hi] 擠進 [r,hi]，越靠破口越擠（皺邊）
+            wr = math.exp(-(d - r) / band) * min(1.0, rf / (0.2 * R))
+            th2 = th + 0.08 * wr * math.sin(11 * th + ph[2] + 9 * t)          # 皺邊的褶
+            sd += 0.04 * R * wr * math.sin(17 * th + ph[1])
+            return (O[0] + sd * math.cos(th2), O[1] + sd * math.sin(th2))
+        g = warpf(f, skin)
+        m = Image.new('L', (W, H), 255)                    # 把破口內清乾淨（網格跨邊界會拖出殘影）
+        ImageDraw.Draw(m).polygon([(O[0] + rf * jag(2 * math.pi * j / 180, t) * math.cos(2 * math.pi * j / 180),
+                                    O[1] + rf * jag(2 * math.pi * j / 180, t) * math.sin(2 * math.pi * j / 180)) for j in range(180)], fill=0)
+        g.putalpha(Image.composite(g.getchannel('A'), Image.new('L', (W, H), 0), m)); return g
     tb = tent.getchannel('A').getbbox()
-    def place(img, C, sc, tx, ty, rot):
-        g = img.rotate(rot, center=C, resample=Image.BICUBIC) if rot else img
-        if sc != 1:
-            g = g.resize((max(1, int(W * sc)), max(1, int(H * sc))), Image.BICUBIC)
-        ox, oy = int(C[0] - C[0] * sc + tx), int(C[1] - C[1] * sc + ty)
-        tmp = Image.new('RGBA', (W, H), (0, 0, 0, 0)); tmp.paste(g, (ox, oy), g); return tmp
-    def fade(img, f):
-        img.putalpha(img.getchannel('A').point(lambda v: int(v * f))); return img
+    def tent_at(jolt, sag):                                # 觸手：破的那一下往上一抽，之後洩氣軟垂
+        def d(X, Y):
+            v = max(0.0, (Y - tb[1]) / max(1, tb[3] - tb[1]))
+            return (0.05 * w * v * v * math.sin(3 * v + 5 * sag + ph[0]) * sag,
+                    -0.06 * h * jolt * (1 - v) + 0.10 * h * sag * v * v)
+        return warp(d, tent)
+    def shift(img, dy, f=1.0):
+        out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); out.paste(img, (0, int(dy)), img)
+        if f < 1: out.putalpha(out.getchannel('A').point(lambda v: int(v * f)))
+        return out
+    RF_END = 0.97 * max(hi for lo, hi in prof if hi)   # 縮到只剩最遠那一圈皺皮
     for q in range(N - POP):
         fr = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        if q >= SHRED: save(fr, POP + q); continue
-        t = (q + 1) / SHRED
-        e = 1 - (1 - t) ** 3                               # 橡膠回彈：一開始最快
-        al = 1.0 if t <= 0.5 else max(0.0, 1 - (t - 0.5) / 0.5)
-        for pc, C, ux, uy, ph, rot in pieces:
-            A = 0.05 * w * e                                # 捲曲／抖動：表皮是軟的
-            def wob(X, Y, ph=ph, A=A, t=t):
-                return A * math.sin(Y / (0.09 * h) + ph + 5 * t), 0.6 * A * math.cos(X / (0.09 * w) + ph + 5 * t)
-            g = warp(wob, pc)
-            g = place(g, C, 1 - 0.72 * e, ux * 0.22 * w * e, uy * 0.22 * w * e + 0.30 * h * t * t, rot * e)
-            fr.alpha_composite(fade(g, al))
-        if tb:                                             # 觸手：失去支撐，軟垂下墜
-            Ct = ((tb[0] + tb[2]) / 2, tb[1])
-            def sway(X, Y, t=t):
-                v = max(0.0, (Y - tb[1]) / max(1, tb[3] - tb[1]))
-                return 0.06 * w * v * math.sin(3 * v + 6 * t) * t, 0
-            g = warp(sway, tent)
-            g = place(g, Ct, 1 - 0.30 * e, 0, 0.40 * h * t * t, 0)
-            fr.alpha_composite(fade(g, al))
+        if q < RET:                                        # 急縮：一開始最快（橡膠彈回）
+            t = (q + 1) / RET; e = 1 - (1 - t) ** 2.2
+            fr.alpha_composite(retract(RF_END * e, t))
+            fr.alpha_composite(tent_at(math.sin(math.pi * t) * 1.0, 0.0))
+        elif q < RET + SAG:                                # 洩氣：皺皮與觸手一起往下垂、淡光
+            t = (q - RET + 1) / SAG
+            al = max(0.0, 1 - t) ** 0.8
+            fr.alpha_composite(shift(retract(RF_END, 1.0 + t), 0.18 * h * t * t, al))
+            fr.alpha_composite(shift(tent_at(0.0, t), 0.22 * h * t * t, al))
         save(fr, POP + q)
-    print('pop', N, 'frames (pop at', POP, ', shreds', SHRED, ')', W, 'x', H)
+    print('pop', N, 'frames (pop at', POP, ', retract', RET, ', sag', SAG, ')', W, 'x', H)
