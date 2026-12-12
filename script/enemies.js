@@ -2089,6 +2089,7 @@ export const ENEMIES = {
       delayPenalty:{ seconds:5, damage:10 },
       wrongPenalty:{ damage:5 },
       hitFx:{ delay:'claw1', wrong:'blunt', assault:'bite' },
+      drift:{ amp:0.5 },   // 12-12 Ray：「飛行怪都要有遠近上下左右飄移感」：遠近／上下左右漂（幅度減半＋I 框縮到蚊子約佔敵窗寬 80%，漂到最大也不出框）
       noHitFx:true,   // 12-12 Ray：「不要有受擊效果」—— 吸血那一下只扣血（＋畫面震動），不放齒痕／紅閃／受擊音／「被擊中」
       loot:[],
       suck:{ loop:[97,99], from:51, perSec:4, lockFloor:0.2,   // 鎖血測試時吸到 20% 就停住（看得到在吸，又不會一直空吸）

@@ -1932,7 +1932,7 @@ function suckIdle(on){
   const key=on && suckSe('idle'); if(key && !state.over) suckIdleSnd=SFX.playLoop(asset(key), sfxGain(key)); }
 function suckClear(){ suckTimers.forEach(clearTimeout); suckTimers=[]; clearInterval(suckDrainT); suckDrainT=0;
   if(suckSnd){ try{ suckSnd.stop(150); }catch(_){} suckSnd=null; } }
-export function suckStop(){ suckClear(); suckIdle(false); suckOn=false; suckCfg=null; state.suckHold=false; }
+export function suckStop(){ if(suckCfg && driftPin) driftPin=downNear; suckClear(); suckIdle(false); suckOn=false; suckCfg=null; state.suckHold=false; }
 /* 換怪那一刻：這一隻有 suck 就開 I 的嗡嗡聲 */
 function suckArm(en){ suckStop(); if(en && en.suck){ suckCfg=en.suck; suckIdle(true); } }
 function suckBegin(SU, tHit, tFrom){
@@ -2007,8 +2007,8 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
      從第 from 格起片框蓋滿整個敵窗（取大的那一邊，多出去的推到敵窗外）⇒ Kling 畫面的切邊一條都不會落在敵窗裡。
      rampMs＞0＝從原本的框（＝待機的框）花這麼久放大到滿版，不跳一下（A 開頭蚊子正撲向鏡頭）。下一支片／回待機各自重擺框。 */
   const CR=c.cover ? coverBox(L.j) : null, cvFrom=CR ? (c.cover.from|0) : -1;
-  const applyCover=()=>{ const ms=c.cover.rampMs|0, set=()=>{ el.style.left=CR.left+'px'; el.style.top=CR.top+'px'; el.style.width=CR.width+'px'; el.style.height=CR.height+'px'; };
-    if(ms>0){ el.style.transition=`left ${ms}ms ease-in, top ${ms}ms ease-in, width ${ms}ms ease-in, height ${ms}ms ease-in`; void el.offsetWidth; set(); setTimeout(()=>{ el.style.transition=''; }, ms+30); } else set();
+  const applyCover=()=>{ const ms=c.cover.rampMs|0, set=()=>{ el.style.left=CR.left+'px'; el.style.top=CR.top+'px'; el.style.width=CR.width+'px'; el.style.height=CR.height+'px'; if(airDrift){ driftPin=true; for(const m of motionTargets()) if(m){ m.style.scale=''; m.style.translate=''; } } };   // 滿版期間漂移歸零凍住（漂移一縮，切邊就退進敵窗）；回待機飛回時 goBack 再淡入
+    if(ms>0){ el.style.transition=`left ${ms}ms ease-in, top ${ms}ms ease-in, width ${ms}ms ease-in, height ${ms}ms ease-in, scale ${ms}ms ease-in, translate ${ms}ms ease-in`; void el.offsetWidth; set(); setTimeout(()=>{ el.style.transition=''; }, ms+30); } else set();
     r=CR; };
   const F0=(c.from>0 && c.from<L.fr.length) ? c.from : 0; let i=F0; el.src=L.fr[i].src; framePad(el, L.j, i, r); if(CR && i>=cvFrom) applyCover(); if(el===clipEl) applyFar();
   if(c.pinBottom && opts && opts.fromRatio>0 && opts.fromRatio<1){ const z=pinZoom(); if(z){   // 第二段：從中間倍率放到滿，片框切邊貼到敵窗邊緣
@@ -2087,6 +2087,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(c.flyBack && !ED && !(opts && opts.hold)){   // `flyBack:{ms}`（12-03 一般態 D：片尾龍已飛出畫面）：回待機時從右側畫面外飛回定位，演完才算結束
       /* `waitMs`＝片尾空畫面先停多久才飛回、`se`＝飛回那一刻的音（12-12 吸根蚊：「R 播完一秒後再從畫面外飛入」） */
       const goBack=()=>{ if(c.flyBack.se) SFX.play(asset(c.flyBack.se), sfxGain(c.flyBack.se));
+        if(c.cover && driftPin && airDrift){ driftPin=downNear; airDrift.t0=performance.now(); }   // 滿版凍住的漂移：飛回時從 0 重新淡入（不跳）
         if(idleEl && idleFr){ idleEl.style.visibility=''; idleTakeover(); placeIdle(); runIdle(); } else { if(clipEl){ clipEl.remove(); clipEl=null; } eImg.style.visibility=''; }
         const fbMs=flyBackIn(idleEl || eImg, c.flyBack.ms||1100);   // 從任意方向、由近到遠飛回（12-03 Ray）
         clipT=setTimeout(()=>{ clipT=0; clipKind=null; if(onDone) onDone(); nextActQ(); }, fbMs); };
@@ -3182,15 +3183,18 @@ function startAirDrift(en){
   stopAirDrift(true);
   if(en && en.float && !isAirBio(en)) return startFloatBob(en);
   /* -2545 Ray：「船也要走同一套，空戰怎麼可能是站著對射」⇒ 空賊船（isAirShip）也漂 */
-  if(!isAirBio(en) && !isAirShip(en)) return;
-  const fl=en.fit && en.fit.flip ? -1 : 1, ph=Math.random()*100;
-  const S={ raf:0, t0:Infinity }; airDrift=S;   // t0＝入場演完那一刻（airEnter 的 done 設），之前振幅 0
+  /* 卡上 `drift:{amp}`（12-12 Ray：「飛行怪都要有遠近上下左右飄移感」）：地下古城捲動背景裡的飛行怪（isAirBio 不算它）也漂；amp＝幅度倍率（滿版接 A 的吸根蚊 0.5，不出框）。
+     這種卡沒有 airEnter ⇒ 一開始就從 0 淡入。 */
+  const DR=en && en.drift;
+  if(!isAirBio(en) && !isAirShip(en) && !DR) return;
+  const fl=en.fit && en.fit.flip ? -1 : 1, ph=Math.random()*100, amp=(DR && DR.amp>0) ? DR.amp : 1;
+  const S={ raf:0, t0:DR ? performance.now() : Infinity }; airDrift=S;   // t0＝入場演完那一刻（airEnter 的 done 設），之前振幅 0
   const tick=now=>{ if(airDrift!==S) return;
     /* -2545 Ray：「3 4 成群的要分別移動，不要一起移動」⇒ 有編隊時整個容器不動，每一隻在 startFlock 的 sync 裡各自漂（各自的相位）
        A 的準備動作期間（airAtk.freeze）凍在當下那一格：下潛的位置是對著操作盤線量好的，漂移會把它帶走（-2548） */
     if(!flock && !(airAtk && airAtk.freeze) && !driftPin){
       const top=$('top'), W=top?top.clientWidth:390, H=top?top.clientHeight:400;
-      const d=driftAt((now-S.t0)/1000+ph, driftEnv(now)), far=farOf(en);
+      const d=driftAt((now-S.t0)/1000+ph, driftEnv(now)*amp), far=farOf(en);
       const sc=(fl*far*d.k).toFixed(4)+' '+(far*d.k).toFixed(4), tr=(d.x*W).toFixed(1)+'px '+(d.y*H).toFixed(1)+'px';
       for(const el of motionTargets()) if(el){ el.style.scale=sc; el.style.translate=tr; }
     }
