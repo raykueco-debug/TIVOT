@@ -27,6 +27,8 @@ if BG_CYAN: GREEN = (0, 255, 255)
 if BG_MAG: GREEN = (255, 0, 255)
 # 4 步加速 LoRA：預設原版；TIVOT_LX2V=motionfix 換成 rzgar 的 Slow-Mo Fix（原版會把動作壓成慢動作、頭髮飄不起來，10-13 下載）
 _LX2V = {'': ('wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors', 'wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors'),
+         # 1022＝lightx2v 官方 Wan2.2 I2V 4 步 LoRA 1022 版（rank64，HF lightx2v/Wan2.2-Distill-Loras，12-12 敵人動畫 session 下載；社群說動作幅度比 v1 好）
+         '1022': ('wan2.2_i2v_A14b_high_noise_lora_rank64_lightx2v_4step_1022.safetensors', 'wan2.2_i2v_A14b_low_noise_lora_rank64_lightx2v_4step_1022.safetensors'),
          'motionfix': ('wan2.2_i2v_lightx2v_motion_fix_high.safetensors', 'wan2.2_i2v_lightx2v_motion_fix_low.safetensors'),
          # enh＝civitai「Lightx2v Enhanced Motions」(zardozai, Apache 2.0) 的配方：Wan2.1 rank128 distill 超頻 High 5.6／Low 2.0、取樣 4＋2 步（11-08 敵人動畫 session 加，試動作幅度）
          'enh': ('lightx2v_I2V_14B_480p_cfg_step_distill_rank128_bf16.safetensors', 'lightx2v_I2V_14B_480p_cfg_step_distill_rank128_bf16.safetensors')}
