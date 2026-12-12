@@ -461,6 +461,32 @@ ceil = SOLID * (1 - t) + ceil * t
 solid = ~openm | pillar_core
 floor[outside] = 40 + ZOFF                         # 洞外：牆的過渡會把它墊回去（-2428 抓到：洞外地面一路 800～1800），這裡再壓回雲海面
 floor[solid] = SOLID; ceil[solid] = SOLID
+# 12-12 晚（Ray：「接著補」）照 2D：3 天光裂隙的岩台上散著拱門殘跡、7 斷橋深谷的峭壁邊架著一道拱橋水道（飛行頁 ucPropGeom 畫圓拱）。
+#   ⚠ 自己一支亂數（SEED+1313），不動既有的抽取順序
+_ra = np.random.default_rng(SEED + 1313)
+_RC = ROOMS['C']
+_flat = np.ones_like(solid)
+for _ax, _d in ((0, 3), (0, -3), (1, 3), (1, -3)): _flat &= np.abs(floor - np.roll(floor, _d, _ax)) < 1
+_ys, _xs = np.nonzero(C_TERR & _flat & ~solid & ~water & (floor <= ALT - 230))
+ARCHES = []                                         # [x, y, 地面高, 拱面朝向（度）, 樣式 0~1]
+for _i in _ra.permutation(len(_ys)):
+    x_, y_ = int(_xs[_i]), int(_ys[_i])
+    if any(math.hypot(x_ - q[0] / 20, y_ - q[1] / 20) < 15 for q in ARCHES): continue
+    _ang = math.degrees(math.atan2(y_ - _RC['y'], x_ - _RC['x'])) + 90 + _ra.uniform(-25, 25)
+    ARCHES.append([x_ * 20, y_ * 20, round(float(floor[y_, x_])), round(_ang, 1), round(float(_ra.uniform(0, 1)), 3)])
+    if len(ARCHES) >= 11: break
+_RG = ROOMS['G']; _cg, _sg = math.cos(math.radians(_RG['rot'])), math.sin(math.radians(_RG['rot']))
+AQ_SEGS, _seg = [], []                               # 水道：沿 7 號的邊（不跨石橋那半）一串橋墩點，遇到迴廊口就斷開
+for k in range(19):
+    a_ = math.radians(28 + 124 * k / 18)
+    lu_, lv_ = math.cos(a_) * 0.90 * _RG['a'], math.sin(a_) * 0.90 * _RG['b']
+    px, py = _RG['x'] + lu_ * _cg - lv_ * _sg, _RG['y'] + lu_ * _sg + lv_ * _cg
+    if owner[int(py), int(px)] == 'G' and not solid[int(py), int(px)]: _seg.append([round(px * 20), round(py * 20)])
+    else:
+        if len(_seg) > 1: AQ_SEGS.append(_seg)
+        _seg = []
+if len(_seg) > 1: AQ_SEGS.append(_seg)
+print('拱門殘跡', len(ARCHES), '水道段', [len(q) for q in AQ_SEGS])
 ceil[outside] = SOLID - 1                          # 洞外的天頂：下面 Gc 會換成 HOLE（開成天）
 
 # ── 黑暗（-2434 Ray：「13 從入口開始漸暗到全黑，進到 13 以後也是全黑」「7 往 10 的通道會有一段全暗，進到 10 以後才漸亮起來」）──
@@ -934,6 +960,8 @@ data = {
     'falls': [[RK['x'] * 20 + ox, RK['y'] * 20 + oy, fr_, round(float(lev[RK['y'], RK['x']] or floor[RK['y'], RK['x']])), SOLID] for ox, oy, fr_ in ((0, 0, SKYFALL['fall_r']), (150, -70, 120), (-120, 90, 105))],   # 12 的大瀑布：[x, y, 半徑, 落點（水面）, 頂]（飛行頁同大溶谷那一套 3D 水柱＋水花＋瀑布聲）
     'wflow': wflow_grid,
     'pillars': PILLARS,
+    'arches': ARCHES,                                       # 3 岩台上的拱門殘跡（12-12 晚）
+    'aqueduct': {'segs': AQ_SEGS, 'z': BR_Z + 230},          # 7 峭壁的拱橋水道（12-12 晚）：橋面高
     'spires': SPIRES,                                       # 9 迴廊盡頭的岩塔（12-12 晚）：飛行頁 ucPropGeom 畫、實體障礙物
     'hoodoos': HOODOOS,                                     # 2 石柱廳的風蝕砂岩柱（12-12 晚）：飛行頁 ucPropGeom 畫、也是實體障礙物
     'boulders': BOULDERS,                                   # 落石（-3431）：飛行頁 ucPropGeom 畫成多面岩塊、也是實體障礙物
