@@ -3082,6 +3082,7 @@ function stopAll(){ owedMiss=null; prog.setBattleAllStars(null);
   enemy.stopSkyBattle(); // 空戰的視差背景（ver -2444）：一個 rAF＋四層 DOM
   clearTimeout(grappleT); grappleT=0; enemy.clearGrapple();   // 勾索（ver -2545）：任何結束路徑都收
   enemy.stopEntranceSe(); // 登場音（龍吟／詠唱）在結束時淡出（ver -1881）
+  enemy.bwSndStop();      // 樹皮巢蜂的振翅循環（12-13）：任何結束路徑都收
   enemy.suckStop();       // 吸根蚊的吸血／嗡嗡聲（12-12）：任何結束路徑都收
   stopLastStand();       // 米夏的 NI 回血計時（ver -1964）
   brShotN=0; brVoiceOk=false;   // BR 受創語音計數（ver -1969）：戰鬥中途收場也歸零
@@ -4259,6 +4260,7 @@ export function startGame(){
   stopAll();
   prog.setBattleAllStars(((GAME_CONFIG.battles||{})[state.scriptBattleId]||{}).allStars || null);   // 戰鬥卡 allStars：這一場那一位九星全開（12-08；stopAll 會清，所以設在它之後）
   enemy.restoreSkyBattle();   // 空戰的視差背景（ver -2444）：setEnemy 在 stopAll 之前就建好了，stopAll 會把它收掉 ⇒ 照這一隻的卡重鋪一次
+  enemy.restoreEnemyLoops();  // 樹皮巢蜂振翅／吸根蚊嗡嗡聲（12-13）：同上，stopAll 收掉了 ⇒ 重開
   enemy.restoreAirMotion();   // 接舷漂移／飄浮（ver -2532）：同上，stopAll 收掉了 ⇒ 重起
   enemy.resumeBattleBgVideo();   // 戰鬥動態背景（ver -2729）：同上，stopAll 收掉了 ⇒ 照這一場的背景重放
   /* ⚠⚠ 棄權鈕的 class **要掛在 `stopAll()` 之後**（ver -730）：`stopAll` 會把它

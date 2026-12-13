@@ -2151,7 +2151,7 @@ export const ENEMIES = {
       stageScale:1,
       stack:0,   // 一次一顆圈
       image:'enemy_uglake_barkwasp_side',
-      bwNest:{ from:[0.80,0.68], curlSize:0.16, curl:[0,1,2,3,4,5,6,7].map(i=>'fx_babywasp_curl_'+i), n:[3,5], size:[0.32,0.48], rot:25, ringD:0.7, ringMs:[3800,5200], exitSlide:false, dash:{ ms:260, scale:1.1 },
+      bwNest:{ from:[0.80,0.68], curlSize:0.16, curl:[0,1,2,3,4,5,6,7].map(i=>'fx_babywasp_curl_'+i), n:[3,5], size:[0.32,0.48], rot:25, ringD:0.7, ringMs:[3800,5200], exitSlide:false, dash:{ ms:260, scale:1.1 }, se:{ idle:'se_barkwasp_wing', dash:'se_barkwasp_dash', dashPeakMs:1050, swarm:'se_barkwasp_swarm' },
         dirs:[0,1,2,3,4,5,7,8].map(c=>['resources/enemy/anim/mon_uglake_babywasp_cling_c'+c+'/', c===0?11:2]) },   // 12-13 Ray：D／M＝蜷縮小蜂從尾洞往後射出、各方向飛入趴窗（大一倍）；纏住期間 DMA 都走 A；A＝離開畫面→衝刺劃過；被攻擊小蜂飛走；每隻小蜂帶攻擊圈、沒點掉就觸發 A（扣卡上 attack）；點掉＝碎成頭／翅／身往右飛走；清盤全部打掉（c6 Ray 說不能用）
       bg:'undercity_skybattle/uc_room_16',   // 16 號腔室（_uglake_spec 吸根蚊那一列）的空戰底圖
       fit:{ mode:'contain', pos:'center center' },

@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>樹皮巢蜂 音效候選</title>
+<style>
+body{font:15px/1.5 system-ui,"Microsoft JhengHei";background:#15131a;color:#eee;margin:24px;max-width:760px}
+h2{margin:22px 0 6px;font-size:17px;color:#e9c46a}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0}
+.row b{width:170px;font-weight:500}
+audio{height:32px;width:420px}
+small{color:#999}
+</style>
+<h1>樹皮巢蜂（地下湖）音效候選（12-13，ElevenLabs）</h1>
+<small>交接給程式時先用每組 #1。挑好告訴我號碼即可。</small>
+<div id="list"></div>
+<script>
+const G=[
+ ['主蜂（巨大昆蟲）振翅嗡鳴（循環 3 秒）', 'giant_wing',[1,2,3,4]],
+ ['主蜂 A：衝刺劃過（1.5 秒）', 'giant_dash',[1,2,3,4]],
+ ['小蜂振翅（循環 3 秒，趴窗時）', 'small_wing',[1,2,3,4]],
+];
+const L=document.getElementById('list');
+for(const [t,b,ns] of G){
+  L.insertAdjacentHTML('beforeend',`<h2>${t}</h2>`);
+  ns.forEach(n=>L.insertAdjacentHTML('beforeend',`<div class="row"><b>#${n} ${b}_${n}</b><audio controls preload="none" src="../resources/audio/se/_cand_barkwasp/${b}_${n}.mp3"></audio></div>`));
+}
+</script>

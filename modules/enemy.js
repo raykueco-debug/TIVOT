@@ -2645,7 +2645,16 @@ function fqSwarm(el, FQ, tHit){
    · 小蜂飛走：A 打到那一刻（＝玩家被攻擊）／清盤（combat.clearBoard → bwBoardClear）；換怪／戰鬥結束直接撤（bwClingClear） */
 let bwCling=null;
 export function bwEntangled(){ return !!bwCling; }
-export function bwClingClear(){ if(!bwCling) return; clearInterval(bwCling.t); bwCling.host.remove(); bwCling=null; }
+/* 音效（12-13 Ray「先都用 #1」）：主蜂振翅＝這一隻在場就一直循環（換怪／結束／擊敗收）；小蜂振翅＝有小蜂趴在窗上才循環（全滅／飛走／清掉收） */
+let bwIdleSnd=null, bwSwarmSnd=null;
+function bwSe(k){ const BN=(curCard()||{}).bwNest; return (BN && BN.se && BN.se[k]) || null; }
+function bwLoopStop(h){ if(h){ try{ h.stop(250); }catch(_){} } return null; }
+function bwSwarm(on){ bwSwarmSnd=bwLoopStop(bwSwarmSnd); const key=on && bwSe('swarm'); if(key && !state.over) bwSwarmSnd=SFX.playLoop(asset(key), sfxGain(key)); }
+export function bwSndStop(){ bwIdleSnd=bwLoopStop(bwIdleSnd); bwSwarmSnd=bwLoopStop(bwSwarmSnd); }
+function bwArm(en){ bwSndStop(); const key=en && en.bwNest && en.bwNest.se && en.bwNest.se.idle; if(key && !state.over) bwIdleSnd=SFX.playLoop(asset(key), sfxGain(key)); }
+/* 開場重起循環音：startGame 的 stopAll 在 setEnemy 之後跑，會把剛開的振翅／嗡嗡聲收掉（同 restoreSkyBattle 那一族）⇒ 照這一隻的卡再開一次（吸根蚊的 I 嗡嗡聲同病，一起修） */
+export function restoreEnemyLoops(){ const en=GAME_CONFIG.enemies[state.currentEnemyKey]; bwArm(en); if(en && en.suck) suckArm(en); }
+export function bwClingClear(){ bwSwarm(false); if(!bwCling) return; clearInterval(bwCling.t); bwCling.host.remove(); bwCling=null; }
 export function bwBoardClear(){ if(!bwCling) return; for(const o of bwCling.list) bwShootDown(o, true); }   // 清盤＝窗上的小蜂全部打掉（12-13 Ray）
 /* 點小蜂（或牠的攻擊圈）＝開槍打掉（12-13 Ray「被點掉的小蜂破碎 碎片往右快速飛走 碎片拆頭翅身」）：
    拆成 頭／左翅／右翅／身 四塊（同一格圖套 clip-path），各自往右高速飛走、邊轉邊淡；全部打光＝解除纏住 */
@@ -2677,7 +2686,7 @@ function bwShootDown(o, quiet){ const B=bwCling; if(!B || o.dead) return; o.dead
     try{ c.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:`translate(${ex.toFixed(0)}px,${ey.toFixed(0)}px) rotate(${(Math.random()*360).toFixed(0)}deg)`,opacity:1,offset:.35},{transform:`translate(${(ex+W*0.9).toFixed(0)}px,${(ey+w*0.3).toFixed(0)}px) rotate(${(400+Math.random()*400).toFixed(0)}deg)`,opacity:0}],{duration:ms,easing:'cubic-bezier(.25,.8,.6,1)',fill:'forwards'}); }catch(_){}
     setTimeout(()=>c.remove(), ms+40); }
   r.remove();
-  if(B.list.every(q=>q.dead)){ clearInterval(B.t); bwCling=null; setTimeout(()=>B.host.remove(), 950); } }
+  if(B.list.every(q=>q.dead)){ clearInterval(B.t); bwCling=null; bwSwarm(false); setTimeout(()=>B.host.remove(), 950); } }
 /* 每隻小蜂帶一顆攻擊圈（12-13 Ray「小蜂改成每隻都帶攻擊圈 沒點掉就觸發A」）：趴上窗才出圈，黃→橘→紅縮完 ⇒ 主蜂發動 A（打到＝扣卡上攻擊力、小蜂飛走） */
 function bwRing(o, host){ const D=o.w*(o.BN.ringD||0.7), r=document.createElement('div');
   r.style.cssText=`position:absolute;left:0;top:0;width:${D}px;height:${D}px;border-radius:50%;pointer-events:auto;cursor:crosshair;touch-action:none;z-index:2;`;
@@ -2699,7 +2708,7 @@ function bwRingFire(){ const B=bwCling; if(!B || B.firing) return; B.firing=true
   for(const o of B.list) if(o.ring){ o.ring.remove(); o.ring=null; }
   const dmg=(curCard()||{}).attack||10;
   if(!playActionClip('atk', null, { onHit:()=>{ if(api.larvaHit && !state.over) api.larvaHit(dmg); } })){ if(api.larvaHit && !state.over) api.larvaHit(dmg); bwClingLeave(); } }
-function bwClingLeave(){ const B=bwCling; if(!B) return; bwCling=null; clearInterval(B.t);
+function bwClingLeave(){ const B=bwCling; if(!B) return; bwCling=null; clearInterval(B.t); bwSwarm(false);
   const W=B.host.clientWidth||360, H=B.host.clientHeight||360;
   for(const o of B.list){ if(o.dead) continue; if(o.ring){ o.ring.remove(); o.ring=null; } o.im.style.pointerEvents='none'; const r=o.im, x=parseFloat(r.style.left)+o.w/2, y=parseFloat(r.style.top)+o.w/2;
     let dx=x-W/2, dy=y-H/2; const L=Math.hypot(dx,dy)||1; dx=dx/L*(W*0.9+o.w); dy=dy/L*(H*0.9+o.w);
@@ -2742,7 +2751,7 @@ function bwSpawn(el, BN, tHit){
       try{ im.animate([{transform:`translate(${sx.toFixed(0)}px,${sy.toFixed(0)}px) rotate(${(rot-360).toFixed(0)}deg) scale(${s0.toFixed(3)})`},{transform:`rotate(${rot.toFixed(1)}deg)`}],{duration:flyMs,easing:'cubic-bezier(.3,.1,.5,1)'}); }catch(_){} }, tGo);
     im.addEventListener('pointerdown', e=>{ if(!o.on) return; e.preventDefault(); e.stopPropagation(); bwTap(o); });
     for(const ty of ['click','touchstart','mousedown']) im.addEventListener(ty, e=>{ e.stopPropagation(); if(e.cancelable) e.preventDefault(); }, { passive:false });
-    setTimeout(()=>{ if(!host.isConnected || o.dead) return; o.on=true; im.style.pointerEvents='auto'; im.style.cursor='crosshair'; im.style.touchAction='none'; im.src=srcs[0]; bwRing(o, host);
+    setTimeout(()=>{ if(!host.isConnected || o.dead) return; o.on=true; if(!bwSwarmSnd && bwCling && bwCling.host===host) bwSwarm(true); im.style.pointerEvents='auto'; im.style.cursor='crosshair'; im.style.touchAction='none'; im.src=srcs[0]; bwRing(o, host);
       try{ im.animate([{transform:`rotate(${rot.toFixed(1)}deg) scale(1.08,.9)`},{transform:`rotate(${rot.toFixed(1)}deg)`}],{duration:160,easing:'ease-out'}); }catch(_){} }, tArr);
   }
   const t0=performance.now(); let B0=null;
@@ -2766,6 +2775,7 @@ function bwDash(el, BN, tHit, T){
   /* 側身快速衝刺劃過演出窗：中點＝打到 */
   const DS=BN.dash||{}, ms=DS.ms||260, er=(el||idleEl) ? (el||idleEl).getBoundingClientRect() : null, w=Math.max(W*0.55, (er && er.width)||W*0.7)*(DS.scale||1.1);
   const y=H*(0.25+Math.random()*0.4), src=asset(DS.img||'enemy_uglake_barkwasp_side');
+  { const sk=bwSe('dash'); if(sk) setTimeout(()=>{ if(!state.over) SFX.play(asset(sk), sfxGain(sk)); }, Math.max(0, tHit-((BN.se&&BN.se.dashPeakMs)||0))); }   // 衝刺音：峰值對上打到
   setTimeout(()=>{ if(state.over) return;
     const host=document.createElement('div'); host.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:31;overflow:hidden;'; top.appendChild(host);
     for(let g=3; g>=0; g--){ const im=document.createElement('img'); im.alt=''; im.src=src;
@@ -5668,7 +5678,7 @@ function flyOutUp(el, fo){ if(!el) return; const top=$('top'), tr=top && top.get
 /* 被清盤爆擊打中的踉蹌（ver -3175，Ray 王座徘徊者：「被清盤爆擊也要踉蹌」）：ENEMY_DOWN 那一支寫了 `critStagger:true` ＝把它的 `pre`（擊敗前那段原地踉蹌）整段播一次，播完回待機。 */
 export function playCritStagger(){ const b=clipFor('down'), c=b && (b.crit || b.pre); if(!(b && b.critStagger && c && clipCache[c.dir])) return 0; return playActionClip('down', null, { clip:c }); }   // `crit`（12-06 守墓者）：爆擊踉蹌另給一支、不當擊敗前的 pre；沒寫就沿用 pre（王座徘徊者）
 let diveFor=null;   // deathFx:'dive' 演過的那一隻（冪等；換怪自然對不上）
-export function purgeEnemy(){ larvaeClear(); bwClingClear(); fqUnblind(); document.querySelectorAll('.fq-flash').forEach(e=>e.remove());   // 囊冠飛魘的幼體跟著撤（12-13）
+export function purgeEnemy(){ larvaeClear(); bwClingClear(); bwSndStop(); fqUnblind(); document.querySelectorAll('.fq-flash').forEach(e=>e.remove());   // 囊冠飛魘的幼體跟著撤（12-13）
   const en = GAME_CONFIG.enemies[state.currentEnemyKey];
   stopAirDrift(false);   // 死亡就停在當下那一格（ver -2499）
   /* 倒地片（ENEMY_DOWN，ver -2858）：播一次、停在最後一格（opts.hold），不淨化、不回待機；換下一隻怪時 stopIdleLoop 收掉。
@@ -5858,7 +5868,7 @@ export function setEnemy(key, opts){
   enemySeq++;
   const en = GAME_CONFIG.enemies[key];
   if(!en) return;
-  bwClingClear();   // 樹皮巢蜂的小蜂不跨怪（12-13）
+  bwClingClear(); bwArm(en);   // 樹皮巢蜂的小蜂不跨怪；這一隻是巢蜂就開主蜂振翅循環（12-13）
   state.adSwap = !!en.adSwap && Math.random()<0.5;   // 12-06 Ray「守墓者聖印失效狀態有兩種模式 A跟D會互換」「以上兩個開場決定」：開場擲一次（M 翻面在 combat）
   if(!en.group) dropCardClips(curCard(), en);   // 換卡放掉上一張卡的動檔（12-04 效能副理）
   if(en.formPurge) purgeOtherForms(en);          // 守墓者三態：一態上場，前面所有態的動檔全放（12-08）

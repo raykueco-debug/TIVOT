@@ -118,7 +118,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.13-3525';
+export const VERSION = 'ver 2026.12.13-3526';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -4083,7 +4083,7 @@ export const GAME_CONFIG = {
       /* se_weapon_heavygun ver -476 換新檔重量：平均（耳機/手機模型）−13.2 LUFS → 0.738 */
       se_weapon_sniper:0.839, se_weapon_heavygun:0.738,
       /* ── 敵人 ── */
-      se_enemy_slash:0.602, se_enemy_smack:1.173, se_crash_rocks:1.258, se_enemy_beast02:1.884, se_enemy_bug01:1.379, se_enemy_beast01:1.530, se_enemy_beast04:1.584, se_enemy_shot:0.854,
+      se_enemy_slash:0.602, se_enemy_smack:1.173, se_crash_rocks:1.258, se_enemy_beast02:1.884, se_enemy_bug01:1.379, se_barkwasp_wing:3.94, se_barkwasp_dash:2.03, se_barkwasp_swarm:17.8, se_enemy_beast01:1.530, se_enemy_beast04:1.584, se_enemy_shot:0.854,
       /* 劈落（ver -1957，米夏）：實測 −16.2 LUFS、峰值 0 dBFS —— 照目標要 ×1.57，
          被 `peakCeilDb`（+2 dB）夾在 1.259。⚠ 鄰居對照量的，不是 audio_scan 那一套；要精修就跑一次。 */
       se_bulletguard:1.259,
@@ -5252,7 +5252,11 @@ export const ASSETS = {
   se_rootgnat_hit:   "resources/audio/se/se_rootgnat_hit.mp3",     // R 第 0 格
   se_rootgnat_fall:  "resources/audio/se/se_rootgnat_fall.mp3",    // R 第 3 格
   se_rootgnat_flyin: "resources/audio/se/se_rootgnat_flyin.mp3",   // 飛回開始
-  se_rootgnat_burst: "resources/audio/se/se_rootgnat_burst.mp3",   // E 擊殺爆肚（12-12 Ray：「爆開用第一個」＝_cand_rootgnat/burst_1）
+  se_rootgnat_burst: "resources/audio/se/se_rootgnat_burst.mp3",
+  /* 樹皮巢蜂（地下湖）音效（12-13 Ray：「音效生一個巨大昆蟲振翅音 還有小蜂的振翅音」「還有巨大昆蟲衝刺音」→「先都用 #1」；ElevenLabs，候選在 se/_cand_barkwasp/） */
+  se_barkwasp_wing:  "resources/audio/se/se_barkwasp_wing.mp3",    // 主蜂 I 期間循環（巨大昆蟲振翅）
+  se_barkwasp_dash:  "resources/audio/se/se_barkwasp_dash.mp3",    // A 衝刺劃過（峰值 1.05 秒對上打到）
+  se_barkwasp_swarm: "resources/audio/se/se_barkwasp_swarm.mp3",   // 小蜂趴窗期間循環   // E 擊殺爆肚（12-12 Ray：「爆開用第一個」＝_cand_rootgnat/burst_1）
   se_crypt_shroudheavy_1: "resources/audio/se/se_crypt_shroudheavy_1.m4a",   // 守墓者墓穴突襲型 D 射布第三版（12-07 ElevenLabs 可商用；Ray「新的音效太爛了 聽起來像鞭子」→ 厚重、低沉、無鞭響）
   se_crypt_shroudheavy_2: "resources/audio/se/se_crypt_shroudheavy_2.m4a",
   se_crypt_shroudheavy_3: "resources/audio/se/se_crypt_shroudheavy_3.m4a",
