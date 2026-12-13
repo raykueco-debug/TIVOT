@@ -2470,7 +2470,8 @@ function larvaTick(now){
     const x=L.sx+(cx0-L.sx)*e, y=L.sy+(cy0-L.sy)*e, sc=0.25+0.75*e;
     L.el.style.transform=`translate(${x-L.w/2}px,${y-L.h/2}px) scale(${sc})`; L.el.style.opacity=k>0 ? '' : '0';
     L.cx=x; L.cy=y;
-    if(!L.popping){ const fr=L.idle, i=((now-L.t0)/1000*24|0)%fr.length; if(fr[i].complete && L.img.src!==fr[i].src) L.img.src=fr[i].src; } }
+    if(!L.popping && L.selfAt && now>=L.selfAt){ const LV=en.larvae; larvaPop(L, LV.selfDmg||0, true); }   // 放著不管＝時間到自己爆
+    if(!L.popping){ const fr=L.idle, i=(Math.max(0,now-L.t0)/1000*24|0)%fr.length; if(fr[i].complete && L.img.src!==fr[i].src) L.img.src=fr[i].src; } }   // max(0,…)：還沒輪到出場（t0 在未來）時 i 會變負的 → 整個 tick 拋錯、全部幼體定住（12-13 修）
   larvaRaf=requestAnimationFrame(larvaTick);
 }
 export function larvaeSpawn(LV){
@@ -2490,9 +2491,9 @@ export function larvaeSpawn(LV){
     el.appendChild(img);
     const L={ el, img, k:kk, z, w, h, idle:larvaFrames('idle',kk), pop:larvaFrames('pop',kk), t0:performance.now()+j*120, inMs:900+Math.random()*400,
       sx:W*0.5, sy:H*0.45, x:(cols[j]+0.25+Math.random()*0.5)/Math.max(1,n)*0.84+0.08, y:0.22+Math.random()*0.5,
-      f1:0.5+Math.random()*0.5, f2:0.7+Math.random()*0.6, p1:Math.random()*6.28, p2:Math.random()*6.28, cx:W/2, cy:H/2 };
+      f1:0.5+Math.random()*0.5, selfAt:(LV.selfMs ? performance.now()+j*120+LV.selfMs[0]+Math.random()*(LV.selfMs[1]-LV.selfMs[0]) : 0), f2:0.7+Math.random()*0.6, p1:Math.random()*6.28, p2:Math.random()*6.28, cx:W/2, cy:H/2 };
     img.src=L.idle[0].src;
-    const tap=e=>{ if(!larvaOpaqueAt(L, e.clientX, e.clientY)) return; e.preventDefault(); e.stopPropagation(); larvaPop(L, LV.tapDmg||0); };
+    const tap=e=>{ if(!larvaOpaqueAt(L, e.clientX, e.clientY)) return; e.preventDefault(); e.stopPropagation(); larvaPop(L, LV.tapDmg||0, false); };
     el.addEventListener('pointerdown', tap);
     layer.insertBefore(el, layer.firstChild);   // 最底下：攻擊圈蓋在上面
     larvae.push(L);
@@ -2500,14 +2501,14 @@ export function larvaeSpawn(LV){
   larvaWatchBoard();
   if(!larvaRaf) larvaRaf=requestAnimationFrame(larvaTick);
 }
-function larvaPop(L, dmg){
+function larvaPop(L, dmg, smear=true){   // 12-13 Ray：玩家點爆＝扣少、不噴演出窗；自己爆掉＝扣多、血噴演出窗（反擊觸發的照舊：噴血、不扣）
   if(!L || L.dead || L.popping) return; L.popping=true; L.el.style.pointerEvents='none';
   const LV=(curCard()||{}).larvae||{}, t0=performance.now();
   if(LV.se) SFX.play(asset(LV.se), sfxGain(LV.se));
   const step=()=>{ const i=((performance.now()-t0)/1000*24)|0;
     if(i>=L.pop.length){ L.dead=true; L.el.remove(); larvae=larvae.filter(o=>o!==L); return; }
     if(L.img.src!==L.pop[i].src) L.img.src=L.pop[i].src;
-    if(i>=4 && !L.burst){ L.burst=true; larvaSmear(L.cx, L.cy, L.w*(L.el.style.transform.includes('scale(1)')?1:0.9));
+    if(i>=4 && !L.burst){ L.burst=true; if(smear) larvaSmear(L.cx, L.cy, L.w);
       if(dmg>0 && api.larvaHit && !state.over) api.larvaHit(dmg); else screenShakeLite(); }
     requestAnimationFrame(step); };
   requestAnimationFrame(step);
