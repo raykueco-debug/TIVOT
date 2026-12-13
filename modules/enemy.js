@@ -1965,6 +1965,7 @@ function coverBox(j){ const t=$('top'); if(!t) return null; const W=t.clientWidt
   const w=Math.max(W, H*ar)*1.15, h=w/ar; return { left:(W-w)/2, top:(H-h)/2, width:w, height:h }; }
 function clipHitMs(c, L){ const fps=L.j.fps||24, N=L.fr.length, hitF=Math.min(N-1, (c.strikes && c.strikes.length) ? Math.max(...c.strikes) : (c.hit!=null) ? c.hit : Math.floor(N*0.4)), pm=c.preMul||1; return hitF*1000/(fps*pm); }   // 與 playActionClip 的 tHit 同一條式子（靠近那段先回報用）
 export function playActionClip(kind, onDone, opts){   // opts.hold：播完停在最後一格、不回待機（交給 onDone 收，ver -2546 蜈蚣的 A 準備動作）
+  if((kind==='delay'||kind==='miss') && !(opts && opts.clip) && bwCling && (curCard()||{}).bwNest) kind='atk';   // 樹皮巢蜂：被小蜂纏住的期間 D／M 一律播 A（12-13 Ray）
   if(groupCard && groupCard.group && (kind==='delay' || kind==='miss')){ const w=groupAction(kind); if(w>0 && opts && opts.onHit) setTimeout(opts.onHit, w); return w; }   // 群戰：逐人的 D／M（ver -2623）
   const c=(opts && opts.clip) || clipFor(kind), L=c && clipCache[c.dir]; if(!L || !L.fr) return 0;   // opts.clip：指定播哪一支（ver -3167，倒地片的 pre／依方向的 exits）
   if(dodgePlaying==='parry') return 0;   // 格擋播完之前不切別的動畫（傷害照常、不演）
@@ -2035,6 +2036,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(kind==='atk'||kind==='miss') setTimeout(()=>fqBlind(el, FQ), Math.max(0, tHit-(FQ.flashLead||120)));
     else if(kind==='delay'){ const SW=FQ.swarm||{}, tF=SW.from!=null ? Math.min(tHit, SW.from*1000/fps) : 0, FQd=SW.tail ? { ...FQ, tail:SW.tail } : FQ;   // 12-13 Ray「女王發動光點攻擊要展翅震動張開手腳鳴叫再歸位」：D 播展翅鳴叫片，第 swarm.from 格（鳴叫）起才放光點；片子框不同，尾巴位置用 swarm.tail
       setTimeout(()=>fqSwarm(el, FQd, tHit-tF), tF); } } }   // 囊冠飛魘：轉頭噴血打到那一格，場上幼體全部一起爆（12-13 Ray）   // 囊冠飛魘：A／D 噴卵後放幼體（12-13）
+  { const BN=(curCard()||{}).bwNest; if(BN && !(opts && opts.clip)){ if(kind==='atk') bwDash(el, BN, tHit, T); else if(kind==='delay'||kind==='miss') bwSpawn(el, BN, tHit); } }   // 樹皮巢蜂（12-13 Ray）：D／M 放小蜂纏窗、A 離開畫面衝刺劃過
   if(opts && opts.onStart) opts.onStart();
   /* `overVeil`（12-06，Ray 數不清破上棺：「破棺根本沒有放噴光動畫」）：這一支疊在上棺（.coffin-veil z5）上面播 —— 光束從棺前打出來，播完退回原層 */
   if(c.overVeil){ el.style.zIndex='6'; setTimeout(()=>{ if(el.style.zIndex==='6') el.style.zIndex=''; }, T+80); }
@@ -2633,41 +2635,88 @@ function fqSwarm(el, FQ, tHit){
   }
   setTimeout(()=>host.remove(), Math.max(300, span*0.8)+800);
 }
-/* ══ 樹皮巢蜂的小毒蜂趴在演出窗上（12-13 Ray：「接進遊戲 趴在演出窗上」）══
-   卡上 `cling:{ dirs:[[動檔資料夾, 格數]…], n:[lo,hi], size:[lo,hi]（佔演出窗寬的比例）, rot }`：上場時在 #top 隨機位置貼幾隻，各自播振翅循環（Kling 九宮格切出來、Ray 剪的兩格／十一格輪播）。
-   換怪／戰鬥結束就撤（bwClingClear；計時器自己也會看 state.over）。戰法還沒定 —— 目前只是趴著。 */
+/* ══ 樹皮巢蜂（12-13 Ray）══
+   「這是DM 蜷縮側面的蜂縮小 從主蜂後方的洞向後射出 然後從各個方向飛入畫面演出窗 大一倍」
+   「清盤或者被攻擊才會飛走」「被纏住的期間dma發動都會走a」「a是離開畫面然後快速衝刺劃過」
+   卡上 `bwNest:{ from:[x,y]（I 畫格裡尾洞的比例位置）, curl:[蜷縮小蜂圖…], curlSize, n:[lo,hi], size:[lo,hi], rot, dirs:[[趴窗動檔, 格數]…], dash, exitSlide }`
+   · D／M（沒被纏住時）：蜷縮小蜂從尾洞往後（右）射出畫面 → 從四面八方飛回來、邊飛邊變大，打到那一刻趴上演出窗、開始振翅
+   · 被纏住＝小蜂還在窗上（含飛行途中）：D／M 一律改播 A（playActionClip 開頭換 kind）
+   · A：主蜂離開畫面（exitSlide＝Wan 片交件前先用程式往下滑出代替）→ 打到那一刻側身快速衝刺劃過演出窗；之後 flyBack 從畫面外飛回
+   · 小蜂飛走：A 打到那一刻（＝玩家被攻擊）／清盤（combat.clearBoard → bwBoardClear）；換怪／戰鬥結束直接撤（bwClingClear） */
 let bwCling=null;
+export function bwEntangled(){ return !!bwCling; }
 export function bwClingClear(){ if(!bwCling) return; clearInterval(bwCling.t); bwCling.host.remove(); bwCling=null; }
-function bwClingStart(key, en){
-  bwClingClear(); const C=en && en.cling; if(!C || !C.dirs || !C.dirs.length) return;
-  const top=$('top'); if(!top){ return; }
-  const W=top.clientWidth||360, H=top.clientHeight||360;
-  const host=document.createElement('div'); host.className='bw-cling';
-  host.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:30;';
-  top.appendChild(host);
-  const nn=C.n||[3,5], n=nn[0]+Math.floor(Math.random()*(nn[1]-nn[0]+1)), sz=C.size||[0.16,0.24];
-  const dirs=C.dirs.slice().sort(()=>Math.random()-0.5), list=[], placed=[];
+export function bwBoardClear(){ bwClingLeave(); }
+function bwClingLeave(){ const B=bwCling; if(!B) return; bwCling=null; clearInterval(B.t);
+  const W=B.host.clientWidth||360, H=B.host.clientHeight||360;
+  for(const o of B.list){ const r=o.im, x=parseFloat(r.style.left)+o.w/2, y=parseFloat(r.style.top)+o.w/2;
+    let dx=x-W/2, dy=y-H/2; const L=Math.hypot(dx,dy)||1; dx=dx/L*(W*0.9+o.w); dy=dy/L*(H*0.9+o.w);
+    try{ r.animate([{transform:r.style.transform,opacity:1},{transform:`translate(${dx.toFixed(0)}px,${dy.toFixed(0)}px) ${r.style.transform} scale(.45)`,opacity:0}],{duration:420+Math.random()*200,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}); }catch(_){} }
+  setTimeout(()=>B.host.remove(), 700); }
+function bwTailPt(el, BN, tr){ const src=el||idleEl, r=src ? src.getBoundingClientRect() : null, f=BN.from||[0.8,0.68];
+  if(!r || !r.width) return { x:tr.width*0.7, y:tr.height*0.45 };
+  return { x:r.left-tr.left+r.width*f[0], y:r.top-tr.top+r.height*f[1] }; }
+function bwSpawn(el, BN, tHit){
+  if(state.over || state.enemyHp<=0 || bwCling) return;
+  const top=$('top'); if(!top) return; const key=state.currentEnemyKey;
+  const tr=top.getBoundingClientRect(), W=tr.width||360, H=tr.height||360;
+  const host=document.createElement('div'); host.className='bw-cling'; host.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:30;overflow:hidden;'; top.appendChild(host);
+  const nn=BN.n||[3,5], n=nn[0]+Math.floor(Math.random()*(nn[1]-nn[0]+1)), sz=BN.size||[0.32,0.48];
+  const dirs=(BN.dirs||[]).slice().sort(()=>Math.random()-0.5), curls=(BN.curl||[]).slice().sort(()=>Math.random()-0.5);
+  const P=bwTailPt(el, BN, tr), cw=W*(BN.curlSize||0.07), list=[], placed=[];
+  const shootGap=60, shootMs=280, flyMs=Math.max(380, Math.min(620, tHit-(n-1)*shootGap-shootMs-80));
   for(let k=0;k<n;k++){
-    const D=dirs[k%dirs.length], dir=D[0], fr=D[1]||2, fps=C.fps||24;   // dirs 每項 [資料夾, 格數]
-    const w=W*(sz[0]+Math.random()*(sz[1]-sz[0]));
-    let x=0,y=0; for(let tr=0;tr<30;tr++){ x=w*0.1+Math.random()*(W-w*1.2); y=w*0.05+Math.random()*(H-w*1.1);
-      if(placed.every(q=>Math.hypot(q.x-x,q.y-y)>(q.w+w)*0.42)) break; }
+    const D=dirs[k%dirs.length], fr=D[1]||2, w=W*(sz[0]+Math.random()*(sz[1]-sz[0]));
+    let x=0,y=0; for(let t=0;t<30;t++){ x=-w*0.05+Math.random()*(W-w*0.9); y=-w*0.05+Math.random()*(H-w*0.95); if(placed.every(q=>Math.hypot(q.x-x,q.y-y)>(q.w+w)*0.32)) break; }
     placed.push({x,y,w});
-    const im=document.createElement('img'); im.draggable=false; im.alt='';
-    const rot=(Math.random()*2-1)*(C.rot!=null?C.rot:25);
-    im.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w}px;transform:rotate(${rot.toFixed(1)}deg);filter:drop-shadow(0 ${w*0.03}px ${w*0.04}px rgba(0,0,0,.45));`;
-    const srcs=[]; for(let i=0;i<fr;i++) srcs.push(dir+'frame_'+String(i).padStart(2,'0')+'.webp');
-    srcs.forEach(u=>{ const pre=new Image(); pre.src=u; });
-    im.src=srcs[0]; host.appendChild(im);
-    list.push({ im, srcs, fps, ph:Math.random()*fr });
+    const rot=(Math.random()*2-1)*(BN.rot!=null?BN.rot:25), curl=asset(curls[k%curls.length]);
+    /* ① 從尾洞往後（右）射出畫面：蜷縮小蜂、邊轉邊飛 */
+    const sh=document.createElement('img'); sh.alt=''; sh.draggable=false; sh.src=curl;
+    sh.style.cssText=`position:absolute;left:${P.x-cw/2}px;top:${P.y-cw/2}px;width:${cw}px;height:${cw}px;object-fit:contain;opacity:0;`;
+    host.appendChild(sh);
+    const d0=k*shootGap, ex=W+cw-P.x+Math.random()*40, ey=(Math.random()-0.5)*H*0.25;
+    try{ sh.animate([{transform:'translate(0,0) rotate(0deg) scale(.4)',opacity:1},{transform:`translate(${ex.toFixed(0)}px,${ey.toFixed(0)}px) rotate(${(400+Math.random()*300).toFixed(0)}deg) scale(1)`,opacity:1}],{duration:shootMs,delay:d0,easing:'cubic-bezier(.2,.7,.6,1)',fill:'both'}); }catch(_){}
+    setTimeout(()=>sh.remove(), d0+shootMs+20);
+    /* ② 從四面八方飛回來、邊飛邊變大（大一倍＝趴窗尺寸），打到那一刻趴上演出窗 */
+    const im=document.createElement('img'); im.alt=''; im.draggable=false; im.src=curl;
+    im.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w}px;object-fit:contain;transform:rotate(${rot.toFixed(1)}deg);filter:drop-shadow(0 ${w*0.03}px ${w*0.04}px rgba(0,0,0,.45));visibility:hidden;`;
+    host.appendChild(im);
+    const srcs=[]; for(let i=0;i<fr;i++){ const u=D[0]+'frame_'+String(i).padStart(2,'0')+'.webp'; srcs.push(u); const pre=new Image(); pre.src=u; }
+    const o={ im, srcs, fps:BN.fps||24, ph:Math.random()*fr, w, on:false }; list.push(o);
+    const a=Math.random()*Math.PI*2, R=Math.hypot(W,H)*0.75+w, cx=x+w/2, cy=y+w/2;
+    const sx=W/2+Math.cos(a)*R-cx, sy=H/2+Math.sin(a)*R-cy, s0=cw/w;
+    const tArr=Math.max(d0+shootMs+60+flyMs, tHit-(n-1-k)*40), tGo=tArr-flyMs;
+    setTimeout(()=>{ if(!host.isConnected) return; im.style.visibility='';
+      try{ im.animate([{transform:`translate(${sx.toFixed(0)}px,${sy.toFixed(0)}px) rotate(${(rot-360).toFixed(0)}deg) scale(${s0.toFixed(3)})`},{transform:`rotate(${rot.toFixed(1)}deg)`}],{duration:flyMs,easing:'cubic-bezier(.3,.1,.5,1)'}); }catch(_){} }, tGo);
+    setTimeout(()=>{ if(!host.isConnected) return; o.on=true; im.src=srcs[0];
+      try{ im.animate([{transform:`rotate(${rot.toFixed(1)}deg) scale(1.08,.9)`},{transform:`rotate(${rot.toFixed(1)}deg)`}],{duration:160,easing:'ease-out'}); }catch(_){} }, tArr);
   }
   const t0=performance.now();
   const t=setInterval(()=>{
-    if(!host.isConnected || state.over || state.currentEnemyKey!==key){ bwClingClear(); return; }
+    if(!host.isConnected || state.over || state.currentEnemyKey!==key){ if(bwCling && bwCling.host===host) bwClingClear(); else host.remove(); clearInterval(t); return; }
     const s=(performance.now()-t0)/1000;
-    for(const o of list){ const i=Math.floor(s*o.fps+o.ph)%o.srcs.length; if(o.cur!==i){ o.cur=i; o.im.src=o.srcs[i]; } }
+    for(const o of list){ if(!o.on) continue; const i=Math.floor(s*o.fps+o.ph)%o.srcs.length; if(o.cur!==i){ o.cur=i; o.im.src=o.srcs[i]; } }
   }, 1000/24);
-  bwCling={ host, t };
+  bwCling={ host, list, t };
+}
+function bwDash(el, BN, tHit, T){
+  const top=$('top'); if(!top || state.over) return; const tr=top.getBoundingClientRect(), W=tr.width||360, H=tr.height||360;
+  /* 離開畫面：Wan 片交件前用程式往下滑出代替（exitSlide） */
+  if(BN.exitSlide && el){ const er=el.getBoundingClientRect(), dy=tr.bottom-er.top+20;
+    let ex=null; try{ ex=el.animate([{transform:'translateY(0)'},{transform:`translateY(${dy.toFixed(0)}px)`}],{duration:Math.max(200,tHit-200),easing:'cubic-bezier(.5,0,.9,.5)',fill:'forwards'}); }catch(_){}
+    setTimeout(()=>{ if(ex){ try{ ex.cancel(); }catch(_){} } }, T+30); }
+  /* 側身快速衝刺劃過演出窗：中點＝打到 */
+  const DS=BN.dash||{}, ms=DS.ms||260, er=(el||idleEl) ? (el||idleEl).getBoundingClientRect() : null, w=Math.max(W*0.55, (er && er.width)||W*0.7)*(DS.scale||1.1);
+  const y=H*(0.25+Math.random()*0.4), src=asset(DS.img||'enemy_uglake_barkwasp_side');
+  setTimeout(()=>{ if(state.over) return;
+    const host=document.createElement('div'); host.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:31;overflow:hidden;'; top.appendChild(host);
+    for(let g=3; g>=0; g--){ const im=document.createElement('img'); im.alt=''; im.src=src;
+      im.style.cssText=`position:absolute;left:${W}px;top:${y-w*0.33}px;width:${w}px;opacity:${g?(0.45-g*0.12).toFixed(2):1};filter:${g?'blur(2px)':'none'};`;
+      host.appendChild(im);
+      try{ im.animate([{transform:'translateX(0)'},{transform:`translateX(${(-W-w*1.2).toFixed(0)}px)`}],{duration:ms,delay:g*22,easing:'linear',fill:'both'}); }catch(_){} }
+    setTimeout(()=>host.remove(), ms+120);
+  }, Math.max(0, tHit-ms/2));
+  setTimeout(bwClingLeave, tHit);   // 玩家被攻擊 ⇒ 小蜂飛走
 }
 /* ══ 12-13 Ray 改戰法：「ADM都是轉頭噴血 但是玩家反擊他就會從背後往後噴出卵 然後幼體進入 每一個幼體都帶攻擊圈 點掉就爆掉不扣血
    沒點掉就出轉頭噴血 噴的時候還留存的幼體每一隻都會同時爆掉 每多一隻玩家受的傷害越多 且血濺數字窗」══
@@ -5751,7 +5800,7 @@ export function setEnemy(key, opts){
   enemySeq++;
   const en = GAME_CONFIG.enemies[key];
   if(!en) return;
-  bwClingClear(); if(en.cling) setTimeout(()=>{ if(state.currentEnemyKey===key) bwClingStart(key, en); }, 400);   // 樹皮巢蜂：小毒蜂趴在演出窗上（12-13）
+  bwClingClear();   // 樹皮巢蜂的小蜂不跨怪（12-13）
   state.adSwap = !!en.adSwap && Math.random()<0.5;   // 12-06 Ray「守墓者聖印失效狀態有兩種模式 A跟D會互換」「以上兩個開場決定」：開場擲一次（M 翻面在 combat）
   if(!en.group) dropCardClips(curCard(), en);   // 換卡放掉上一張卡的動檔（12-04 效能副理）
   if(en.formPurge) purgeOtherForms(en);          // 守墓者三態：一態上場，前面所有態的動檔全放（12-08）

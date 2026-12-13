@@ -2151,7 +2151,8 @@ export const ENEMIES = {
       stageScale:1,
       stack:0,   // 一次一顆圈
       image:'enemy_uglake_barkwasp_side',
-      cling:{ n:[3,5], size:[0.16,0.24], rot:25, dirs:[0,1,2,3,4,5,7,8].map(c=>['resources/enemy/anim/mon_uglake_babywasp_cling_c'+c+'/', c===0?11:2]) },   // 12-13 Ray「接進遊戲 趴在演出窗上」：小毒蜂趴在演出窗（c6 Ray 說不能用；c0 Ray 剪 11 格，其他是翅膀位差最大的兩格輪播）
+      bwNest:{ from:[0.80,0.68], curlSize:0.07, curl:[0,1,2,3,4,5,6,7].map(i=>'fx_babywasp_curl_'+i), n:[3,5], size:[0.32,0.48], rot:25, exitSlide:true, dash:{ ms:260, scale:1.1 },
+        dirs:[0,1,2,3,4,5,7,8].map(c=>['resources/enemy/anim/mon_uglake_babywasp_cling_c'+c+'/', c===0?11:2]) },   // 12-13 Ray：D／M＝蜷縮小蜂從尾洞往後射出、各方向飛入趴窗（大一倍）；纏住期間 DMA 都走 A；A＝離開畫面→衝刺劃過；清盤或被攻擊小蜂飛走（c6 Ray 說不能用）
       bg:'undercity_skybattle/uc_room_16',   // 16 號腔室（_uglake_spec 吸根蚊那一列）的空戰底圖
       fit:{ mode:'contain', pos:'center center' },
       hp:270,   // ＝羽蛇（暫填）
