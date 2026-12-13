@@ -2658,8 +2658,8 @@ function bwClingLeave(){ const B=bwCling; if(!B) return; bwCling=null; clearInte
   const W=B.host.clientWidth||360, H=B.host.clientHeight||360;
   for(const o of B.list){ if(o.dead) continue; o.im.style.pointerEvents='none'; const r=o.im, x=parseFloat(r.style.left)+o.w/2, y=parseFloat(r.style.top)+o.w/2;
     let dx=x-W/2, dy=y-H/2; const L=Math.hypot(dx,dy)||1; dx=dx/L*(W*0.9+o.w); dy=dy/L*(H*0.9+o.w);
-    try{ r.animate([{transform:r.style.transform,opacity:1},{transform:`translate(${dx.toFixed(0)}px,${dy.toFixed(0)}px) ${r.style.transform} scale(.45)`,opacity:0}],{duration:420+Math.random()*200,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}); }catch(_){} }
-  setTimeout(()=>B.host.remove(), 700); }
+    try{ r.animate([{transform:r.style.transform,opacity:1},{transform:`translate(${dx.toFixed(0)}px,${dy.toFixed(0)}px) ${r.style.transform} scale(.45)`,opacity:0}],{duration:240+Math.random()*100,easing:'cubic-bezier(.4,0,.8,.5)',fill:'forwards'}); }catch(_){} }
+  setTimeout(()=>B.host.remove(), 400); }
 function bwTailPt(el, BN, tr){ const src=el||idleEl, r=src ? src.getBoundingClientRect() : null, f=BN.from||[0.8,0.68];
   if(!r || !r.width) return { x:tr.width*0.7, y:tr.height*0.45 };
   return { x:r.left-tr.left+r.width*f[0], y:r.top-tr.top+r.height*f[1] }; }
