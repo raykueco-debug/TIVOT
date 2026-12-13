@@ -135,6 +135,8 @@
 - **12-13 Ray 改：「uglake_saccrown_kling40_spit_v1_cut 這是M」「A跟D都是噴幼蟲」** ⇒ 噴卵那支 Kling（Ray 剪 24 格）＝**M 點錯**，交件 `anim/mon_uglake_saccrown_side_miss_v1/`（box 對齊側面定稿／待機）。**A 與 D 都是噴幼蟲**（上面那套幼體飄入規則），動畫待做。
 - 素材：幼體待機（水母感，GPT 九宮格，未出）＋幼體脹破（GPT 九宮格 1～4 號已出、5～9 號待出）＋A 片（待剪）。程式歸敵人副理（12-12「敵人都歸你管」）。
 
+- **12-13 幼體待機改 Kling**（Ray：「幼體待機：要有水母感給kling出 再裁」「改跑 3 秒」）：Kling 3.0、720p、3 秒、無聲（18 點），首幀＝幼體 1～4 號並排綠幕 `tivot_wan/in_kling/larva_idle_row4.png`。原片 `out/enemy_atk/uglake_larva_kling30_row4_v1`（73 格），切 4 欄 → `uglake_larva{1..4}_kling30_idle_v1`（碰邊 0），chk「地下湖待剪」，待 Ray 剪。
+
 ## 12-12 幼蟲退件 → 改用網格動畫（Ray：「幼體全部退件 i沒有水母感 要像水母一樣的動作」「爆炸要身體被撐破爆開 不用其他特效 讓本體像氣球一樣破掉就好」「檢討網格動畫與工具建置」）
 
 **檢討（為什麼 Wan 做不到）**
