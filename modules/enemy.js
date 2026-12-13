@@ -2030,6 +2030,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   clipKind=kind; clipEndAt=performance.now()+T+(ED ? (ED.ramMs||250)+(ED.gapMs||200)+(ED.backMs||1100) : (c.flyBack && !(opts && opts.hold)) ? (c.flyBack.ms||1100) : (c.topBurst && !(opts && opts.hold)) ? (Math.max(c.topBurst.growMs||HOLY_GROW_MS, c.topBurst.totalMs||0)+(c.topBurst.fadeMs||(HOLY_LIFE_MS-HOLY_GROW_MS))+(c.topBurst.emptyMs!=null?c.topBurst.emptyMs:300)+(c.topBurst.backMs||1100)) : 0);
   if(window.__actDbg) window.__actDbg('開播', kind, actQ.length, c.dir, c.from||0);   // 除錯掛鉤（測 ADM 排隊用；沒掛就不做事）
   if(opts && opts.onHit) setTimeout(opts.onHit, tHit);
+  { const LV=(curCard()||{}).larvae; if(LV && (kind==='atk'||kind==='delay') && !(opts && opts.clip)) setTimeout(()=>larvaeSpawn(LV), Math.max(0, tAt(Math.min(N-1, LV.at||hitF))-tAt(F0))); }   // 囊冠飛魘：A／D 噴卵後放幼體（12-13）
   if(opts && opts.onStart) opts.onStart();
   /* `overVeil`（12-06，Ray 數不清破上棺：「破棺根本沒有放噴光動畫」）：這一支疊在上棺（.coffin-veil z5）上面播 —— 光束從棺前打出來，播完退回原層 */
   if(c.overVeil){ el.style.zIndex='6'; setTimeout(()=>{ if(el.style.zIndex==='6') el.style.zIndex=''; }, T+80); }
@@ -2406,6 +2407,131 @@ function bloodVeil(){
   });
   if(grid){ const mo=new MutationObserver(()=>{ wrap.remove(); mo.disconnect(); }); mo.observe(grid,{childList:true}); }   // 換盤（buildGrid 清空重建）＝清盤解除
 }
+/* ══ 囊冠飛魘的幼體（12-13 Ray：「噴射出無數透明膜紅卵 然後飄入四到五隻幼體有遠有近 點了就爆炸並有血污損演出窗且對玩家造成傷害
+   反擊圈有效 但不會對敵造成傷害 會觸發幼體自爆 要清盤幼體才會快速飄走」）══ 卡上 `larvae:{ at, n:[lo,hi], max, kinds, tapDmg, counterDmg, se }`。
+   · A／D 打到後第 `at` 格（playActionClip 排）從嘴飛出 n 隻，有遠有近（遠的小、暗、在後面、漂得慢），一直漂
+   · 點到 ⇒ 脹破（pop 第 4 格破開）＋血污敵窗＋玩家扣 tapDmg　· 反擊（defense）⇒ 挑一隻自爆（扣 counterDmg，0＝不扣）
+   · 換盤（#grid 重建＝清盤）⇒ 剩下的快速飄走、血污一起清掉　· 層：#redDots 最底下（攻擊圈蓋在上面，點圈不會點到幼體） */
+const LARVA_DIR=k=>`resources/enemy/anim/mon_uglake_larva${k}_`;
+const larvaImgs={};   // { 'idle1':[Image...], 'pop1':[...] }
+function larvaFrames(kind, k){ const key=kind+k; if(larvaImgs[key]) return larvaImgs[key];
+  const n=kind==='idle' ? 25 : 9, base=LARVA_DIR(k)+(kind==='idle' ? 'idle_v1/' : 'pop_v1/');
+  return (larvaImgs[key]=[...Array(n).keys()].map(i=>{ const im=new Image(); im.src=base+'frame_'+String(i).padStart(2,'0')+'.webp'; return im; })); }
+let larvae=[], larvaRaf=0, larvaMo=null;
+function larvaSmear(x, y, w){   // 12-13 Ray「噴血要全頻」：整個畫面（敵窗＋數字盤）潑上血、慢慢往下流；換盤才拿掉。只擋視線，點擊照樣穿過
+  const app=$('app') || document.body, ar=app.getBoundingClientRect(); if(!ar.width) return;
+  let wrap=app.querySelector(':scope > .larva-smear');
+  if(!wrap){ wrap=document.createElement('div'); wrap.className='larva-smear'; wrap.style.cssText='position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden;opacity:.85;'; app.appendChild(wrap); }
+  const lr=$('redDots') && $('redDots').getBoundingClientRect(), ox=(lr ? lr.left-ar.left : 0)+x, oy=(lr ? lr.top-ar.top : 0)+y;
+  const pick=[...Array(8).keys()].sort(()=>Math.random()-0.5);
+  /* 第一團蓋在幼體爆開的地方（最大），其餘散在整個畫面 */
+  for(let k=0;k<4;k++){
+    const sw=ar.width*(k ? 0.4+Math.random()*0.3 : 0.75+Math.random()*0.2), sh=sw*1.35;
+    const cx=k ? ar.width*(0.1+Math.random()*0.8) : ox, cy=k ? ar.height*(0.08+Math.random()*0.8) : oy;
+    const fall=ar.height*(0.12+Math.random()*0.2), T=9000+Math.random()*6000, d=k*40;
+    const sp=document.createElement('img'); sp.src=asset('vfx_bsplat_'+pick[k]); sp.alt='';
+    sp.style.cssText=`position:absolute;left:${cx-sw/2}px;top:${cy-sh/2}px;width:${sw}px;height:${sh}px;transform-origin:50% 100%;`;
+    const tw=sw*0.32, tr=document.createElement('img'); tr.src=asset('vfx_brun_'+pick[k+4]); tr.alt='';
+    tr.style.cssText=`position:absolute;left:${cx-tw/2}px;top:${cy}px;width:${tw}px;height:${fall+sh*0.2}px;clip-path:inset(0 0 100% 0);`;
+    wrap.appendChild(tr); wrap.appendChild(sp);
+    try{ sp.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:150,delay:d,easing:'ease-out',fill:'backwards'});
+      sp.animate([{translate:'0 0',scale:'1 1'},{translate:`0 ${fall}px`,scale:'.7 1.6'}],{duration:T,delay:d+250,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'});
+      tr.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)'}],{duration:T,delay:d+250,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'}); }catch(_){}
+  }
+}
+/* 幼體的點擊判定（12-13 Ray「幼體hitbox精確一點」）：只算這一格圖不透明的地方（alpha>60），點到透明處＝沒點到 */
+const larvaAlpha=new Map();
+function larvaOpaqueAt(L, clientX, clientY){
+  const im=L.img; if(!im.naturalWidth) return true;
+  const r=L.el.getBoundingClientRect(), s=Math.min(r.width/im.naturalWidth, r.height/im.naturalHeight);
+  const dw=im.naturalWidth*s, dh=im.naturalHeight*s, px=(clientX-r.left-(r.width-dw)/2)/s, py=(clientY-r.top-(r.height-dh)/2)/s;
+  if(px<0 || py<0 || px>=im.naturalWidth || py>=im.naturalHeight) return false;
+  let a=larvaAlpha.get(im.src);
+  if(!a){ try{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0);
+      a={ w:c.width, d:x.getImageData(0,0,c.width,c.height).data }; larvaAlpha.set(im.src, a); }catch(_){ return true; } }
+  /* 手指不是一個點：周圍 6px（畫面）內有不透明就算 */
+  const R=Math.max(1, Math.round(6/s));
+  for(let dy=-R; dy<=R; dy+=R) for(let dx=-R; dx<=R; dx+=R){ const xx=Math.round(px+dx), yy=Math.round(py+dy);
+    if(xx<0||yy<0||xx>=a.w||yy>=a.d.length/4/a.w) continue; if(a.d[(yy*a.w+xx)*4+3]>60) return true; }
+  return false;
+}
+function larvaWatchBoard(){ if(larvaMo) return; const grid=$('grid'); if(!grid) return;
+  larvaMo=new MutationObserver(()=>{ larvaeFlee(); const w=document.querySelector('.larva-smear'); if(w) w.remove(); });
+  larvaMo.observe(grid,{childList:true}); }
+function larvaTick(now){
+  larvaRaf=0; const en=curCard();
+  if(!larvae.length) return;
+  if(state.over || !en || !en.larvae || state.enemyHp<=0){ larvaeClear(); return; }
+  const layer=$('redDots'), W=layer ? layer.clientWidth : 360, H=layer ? layer.clientHeight : 360;
+  for(const L of larvae){ if(L.dead) continue;
+    const t=Math.max(0,now-L.t0)/1000, k=Math.max(0,Math.min(1,(now-L.t0)/L.inMs)), e=1-Math.pow(1-k,3);
+    const tx=L.x*W+Math.sin(t*L.f1+L.p1)*W*0.035*(0.5+L.z)+Math.sin(t*0.23+L.p2)*W*0.05, ty=L.y*H+Math.sin(t*L.f2+L.p2)*H*0.03*(0.5+L.z);
+    const cx0=Math.max(L.w/2, Math.min(W-L.w/2, tx)), cy0=Math.max(L.h/2, Math.min(H-L.h/2, ty));   // 整隻都在敵窗裡，不出框
+    const x=L.sx+(cx0-L.sx)*e, y=L.sy+(cy0-L.sy)*e, sc=0.25+0.75*e;
+    L.el.style.transform=`translate(${x-L.w/2}px,${y-L.h/2}px) scale(${sc})`; L.el.style.opacity=k>0 ? '' : '0';
+    L.cx=x; L.cy=y;
+    if(!L.popping){ const fr=L.idle, i=((now-L.t0)/1000*24|0)%fr.length; if(fr[i].complete && L.img.src!==fr[i].src) L.img.src=fr[i].src; } }
+  larvaRaf=requestAnimationFrame(larvaTick);
+}
+export function larvaeSpawn(LV){
+  const en=curCard(); if(!LV || !en || en.larvae!==LV || state.over || state.enemyHp<=0) return;
+  const layer=$('redDots'); if(!layer) return;
+  const W=layer.clientWidth||360, H=layer.clientHeight||360, alive=larvae.filter(L=>!L.dead).length;
+  const want=(LV.n ? LV.n[0]+Math.floor(Math.random()*(LV.n[1]-LV.n[0]+1)) : 4), n=Math.max(0, Math.min(want, (LV.max||5)-alive));
+  const kinds=(LV.kinds||[1,2,3,4]).slice().sort(()=>Math.random()-0.5);
+  /* 落點：橫向分散開（每隻一欄、欄內亂數），遠近交錯 */
+  const cols=[...Array(n).keys()].sort(()=>Math.random()-0.5);
+  for(let j=0;j<n;j++){
+    const kk=kinds[j%kinds.length], z=(j%2 ? 0.15+Math.random()*0.35 : 0.6+Math.random()*0.4);   // z 0＝遠、1＝近
+    const h=H*(0.2+0.3*z), w=h*0.72;
+    const el=document.createElement('div'); el.className='larva';
+    el.style.cssText=`position:absolute;left:0;top:0;width:${w}px;height:${h}px;z-index:${1+Math.round(z*4)};pointer-events:auto;cursor:pointer;touch-action:none;filter:brightness(${(0.6+0.4*z).toFixed(2)}) saturate(${(0.75+0.25*z).toFixed(2)});`;
+    const img=document.createElement('img'); img.alt=''; img.draggable=false; img.style.cssText='width:100%;height:100%;object-fit:contain;pointer-events:none;';
+    el.appendChild(img);
+    const L={ el, img, k:kk, z, w, h, idle:larvaFrames('idle',kk), pop:larvaFrames('pop',kk), t0:performance.now()+j*120, inMs:900+Math.random()*400,
+      sx:W*0.5, sy:H*0.45, x:(cols[j]+0.25+Math.random()*0.5)/Math.max(1,n)*0.84+0.08, y:0.22+Math.random()*0.5,
+      f1:0.5+Math.random()*0.5, f2:0.7+Math.random()*0.6, p1:Math.random()*6.28, p2:Math.random()*6.28, cx:W/2, cy:H/2 };
+    img.src=L.idle[0].src;
+    const tap=e=>{ if(!larvaOpaqueAt(L, e.clientX, e.clientY)) return; e.preventDefault(); e.stopPropagation(); larvaPop(L, LV.tapDmg||0); };
+    el.addEventListener('pointerdown', tap);
+    layer.insertBefore(el, layer.firstChild);   // 最底下：攻擊圈蓋在上面
+    larvae.push(L);
+  }
+  larvaWatchBoard();
+  if(!larvaRaf) larvaRaf=requestAnimationFrame(larvaTick);
+}
+function larvaPop(L, dmg){
+  if(!L || L.dead || L.popping) return; L.popping=true; L.el.style.pointerEvents='none';
+  const LV=(curCard()||{}).larvae||{}, t0=performance.now();
+  if(LV.se) SFX.play(asset(LV.se), sfxGain(LV.se));
+  const step=()=>{ const i=((performance.now()-t0)/1000*24)|0;
+    if(i>=L.pop.length){ L.dead=true; L.el.remove(); larvae=larvae.filter(o=>o!==L); return; }
+    if(L.img.src!==L.pop[i].src) L.img.src=L.pop[i].src;
+    if(i>=4 && !L.burst){ L.burst=true; larvaSmear(L.cx, L.cy, L.w*(L.el.style.transform.includes('scale(1)')?1:0.9));
+      if(dmg>0 && api.larvaHit && !state.over) api.larvaHit(dmg); else screenShakeLite(); }
+    requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+/* 反擊打到（defense.resolveOne）：挑一隻幼體自爆 —— 反擊點最近的那一隻 */
+export function larvaeCounter(){
+  const en=curCard(), LV=en && en.larvae; if(!LV) return false;
+  const live=larvae.filter(L=>!L.dead && !L.popping); if(!live.length) return true;
+  const cp=state.counterPoint, lr=$('redDots') && $('redDots').getBoundingClientRect();
+  let best=live[(Math.random()*live.length)|0];
+  if(cp && lr){ let bd=Infinity; for(const L of live){ const d=Math.hypot(lr.left+L.cx-cp.x, lr.top+L.cy-cp.y); if(d<bd){ bd=d; best=L; } } }
+  larvaPop(best, LV.counterDmg||0); return true;
+}
+/* 清盤：剩下的幼體往最近的一邊快速飄走 */
+export function larvaeFlee(){
+  const layer=$('redDots'), W=layer ? layer.clientWidth : 360;
+  for(const L of larvae){ if(L.dead || L.popping) continue; L.dead=true; L.el.style.pointerEvents='none';
+    const dx=(L.cx<W/2 ? -1 : 1)*(W*0.7+L.w), dy=-(60+Math.random()*80);
+    try{ L.el.animate([{translate:'0 0',opacity:1},{translate:`${dx}px ${dy}px`,opacity:0}],{duration:520+Math.random()*200,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}); }catch(_){}
+    setTimeout(()=>L.el.remove(), 800); }
+  larvae=larvae.filter(L=>!L.dead || L.popping);
+}
+export function larvaeClear(){ for(const L of larvae) L.el.remove(); larvae=[]; if(larvaRaf){ cancelAnimationFrame(larvaRaf); larvaRaf=0; }
+  if(larvaMo){ larvaMo.disconnect(); larvaMo=null; } const w=document.querySelector('.larva-smear'); if(w) w.remove(); }
 /* 散骨（ver -2917，Ray 骷髏塚：「攻擊時是散骨高速飛向 VIEWER」；素材＝GPT 同畫風 17 個骨頭 vfx_bone_00～16）：
    從身上（`o`）噴出 n 個，邊轉邊由小變大、朝四周散開飛出畫面 —— 讀起來是朝鏡頭砸過來。 */
 function spawnBones(o, n){
@@ -5228,7 +5354,7 @@ function flyOutUp(el, fo){ if(!el) return; const top=$('top'), tr=top && top.get
 /* 被清盤爆擊打中的踉蹌（ver -3175，Ray 王座徘徊者：「被清盤爆擊也要踉蹌」）：ENEMY_DOWN 那一支寫了 `critStagger:true` ＝把它的 `pre`（擊敗前那段原地踉蹌）整段播一次，播完回待機。 */
 export function playCritStagger(){ const b=clipFor('down'), c=b && (b.crit || b.pre); if(!(b && b.critStagger && c && clipCache[c.dir])) return 0; return playActionClip('down', null, { clip:c }); }   // `crit`（12-06 守墓者）：爆擊踉蹌另給一支、不當擊敗前的 pre；沒寫就沿用 pre（王座徘徊者）
 let diveFor=null;   // deathFx:'dive' 演過的那一隻（冪等；換怪自然對不上）
-export function purgeEnemy(){
+export function purgeEnemy(){ larvaeClear();   // 囊冠飛魘的幼體跟著撤（12-13）
   const en = GAME_CONFIG.enemies[state.currentEnemyKey];
   stopAirDrift(false);   // 死亡就停在當下那一格（ver -2499）
   /* 倒地片（ENEMY_DOWN，ver -2858）：播一次、停在最後一格（opts.hold），不淨化、不回待機；換下一隻怪時 stopIdleLoop 收掉。

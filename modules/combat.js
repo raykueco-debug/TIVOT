@@ -141,7 +141,7 @@ export function setup(){
                     「什麼時候該震」的判斷在 defense —— 經此轉交（defense 不 import enemy）。 */
                  slamEnemy: enemy.slamEnemy,
                  onAssaultLand: enemy.onAssaultLand, breakCombo,
-                 orbWave: enemy.orbWave, orbThreat: enemy.orbThreat, orbBeam: enemy.orbBeam, orbGone: enemy.orbGone,   // 光點攻擊（12-03 王座徘徊者空戰覺醒態 A）   // breakCombo：圈沒擋下來落下那一刻就斷連擊（12-03）
+                 larvaCounter: enemy.larvaeCounter, orbWave: enemy.orbWave, orbThreat: enemy.orbThreat, orbBeam: enemy.orbBeam, orbGone: enemy.orbGone,   // 光點攻擊（12-03 王座徘徊者空戰覺醒態 A）   // breakCombo：圈沒擋下來落下那一刻就斷連擊（12-03）
                  groupRingSources: enemy.groupRingSources, ringOwnerAlive: enemy.ringOwnerAlive, setRingActor: enemy.setRingActor,   // 群戰一人一圈（ver -3015）
                  hasActionClips: enemy.hasActionClips,   // 有攻擊／延時動畫的怪（ver -2496）：攻擊落下就把延時倒數歸零   // 空戰怪主動攻擊的演出（ver -2445：收圈那一刻）：演出歸 enemy，「圈收了」歸 defense
                  /* 拉栓冷卻（ver -1009）：這一發開不開得出來由 weapon 回答
@@ -154,8 +154,8 @@ export function setup(){
                       所以掛在「這一次反擊開火了」而不是逐發（`weaponCounter` 一次呼叫）。
                     ⚠ 包在**注入點**：weapon 不 import partner／combat，而
                       `shotHeal()` 的擁有者是 combat（鐵律 8，同 onThreatResolved 那幾支）。 */
-                 weaponCounter: (sc, hit, roll, grade)=>{
-                   weapon.weaponCounter(sc, hit, roll, grade);
+                 weaponCounter: (sc, hit, roll, grade, opt)=>{   // 12-13：第 5 個 opt（noDamage／crit／mul）以前在這裡被丟掉，光點圈不扣血、安雅升階都沒生效
+                   weapon.weaponCounter(sc, hit, roll, grade, opt);
                    if(prog.girlHas(state.pickedPartner,'guardHealCounter')) shotHeal();
                  },
                  /* ══ 霸王條款的價目表（ver -1012）══ **只有真的靠 `hitForce` 開出去
@@ -335,7 +335,7 @@ export function setup(){
   // 敵人：換敵刷血條（updateBars）等注入（Boss 亂入的 startIntruderFight 已隨挑戰撤，ver -3133）。
   /* ⚠ `screenShake` 給「降臨」的著地那一拍用（ver -640）——
      震動的實作只有 combat 這一支（鐵律 8），enemy 不自己加 class。 */
-  enemy.init({ lifeSteal, stealFloat:n=>floatDmg('+'+n, '50%', '22%', false, 'heal'),   /* 吸血（12-12 吸根蚊） */ admBeam: ()=>coffin.veilBeamNow(), updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
+  enemy.init({ lifeSteal, larvaHit:d=>{ if(!state.over) enemyAttack(d, 'assault', undefined, true); },   /* 囊冠飛魘幼體爆開扣血（12-13） */ stealFloat:n=>floatDmg('+'+n, '50%', '22%', false, 'heal'),   /* 吸血（12-12 吸根蚊） */ admBeam: ()=>coffin.veilBeamNow(), updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
     /* ══ 放光（光砲）那一段的整套處理（ver -1449 清圈；-1666 補齊）══
        清畫面上的圈 ＋ 取消這一波還沒出的 ＋ 光退了才從頭算下一次攻擊 ——
        **三件事在 defense 那一支裡**（它才擁有 threats 與排程，鐵律 7/8），
@@ -2143,6 +2143,7 @@ function parryNow(){ return shotParry && parryOpen(); }
 /* 六角護罩張著嗎（ver -2120）：卡上 `hexShield` ＋ 這一盤還沒清 ＋ 牠還活著。聖徒化／BR 期間**照樣擋**（Ray：「BR 反擊都一樣」）。 */
 function shieldUp(){ return !!state.enemyHexShield && !state.shieldDown && state.enemyHp>0; }
 function enemyDamage(dmg,isCrit,silent,src){
+  if(window.__dmgDbg) window.__dmgDbg(dmg, src, new Error().stack);   // 除錯掛鉤（沒掛就不做事）
   if(state.farPhase && src!=='dev') return;   // 遠影期間無敵（12-03 覺醒態 D）
   if(coffin.veilActive() && src!=='dev') return;   // 12-06 Ray「上棺在敵人就不扣血」：敵窗石棺蓋著期間敵人無敵（點數字改算點棺，見 tap）
   /* 劈落（ver -1957，Ray：「普攻無效」「劈落在畫面顯示字樣跳 guard」）：普攻整發不計，

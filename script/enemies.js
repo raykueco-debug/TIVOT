@@ -2098,6 +2098,46 @@ export const ENEMIES = {
              se:{ idle:'se_rootgnat_idle', dive:'se_rootgnat_dive', stab:'se_rootgnat_stab', suck:'se_rootgnat_suck',
                   hit:'se_rootgnat_hit', hitAt:0, fall:'se_rootgnat_fall', fallAt:3, flyin:'se_rootgnat_flyin' } },
     },
+    /* ══ 囊冠飛魘（地下湖，12-13 Ray：「A是從口中向前噴射出無數透明膜紅卵 然後飄入四到五隻幼體有遠有近 點了就爆炸並有血污損演出窗且對玩家造成傷害
+       反擊圈有效 但不會對敵造成傷害 會觸發幼體自爆 要清盤幼體才會快速飄走」「A跟D都是噴幼蟲」）══
+       A／D／M 都播噴卵那支（ENEMY_ATK／DELAY／MISS 同一支）；A、D 打到後第 `at` 格放出幼體（enemy.js 的 larvaeSpawn）。
+       幼體：待機 mon_uglake_larva<N>_idle_v1、脹破 mon_uglake_larva<N>_pop_v1（第 4 格破開＝爆血＋污損敵窗）。
+       · 點幼體 ⇒ 爆開＋血污敵窗＋玩家扣 `tapDmg`　· 反擊圈照常可點，但不扣囊冠飛魘的血，改成一隻幼體自爆（扣 `counterDmg`）
+       · 清盤（換盤）⇒ 剩下的幼體快速飄走、血污一起清掉
+       ⚠ 數值整組照吸根蚊暫填；只有測試戰 `test_saccrown` 叫得出來，不進任何怪池。 */
+    uglake_saccrown: {
+      name:'囊冠飛魘',
+      story:0, counterStagger:1, boss:0,
+      Ganymede:-0.2,
+      weaponMod:{ '重機槍':[1,0.3], '霰彈槍':[1.5,-0.5], '萊福槍':[1,0] },   // ＝羽蛇（暫填）
+      openAssault:[1,2],
+      ult:{ on:0, hp:40, count:4, atk:20, gap:0.4, cd:4 },
+      kind:'aerial',
+      riseFx:0,
+      hitSe:null,
+      tier:'B',
+      atype:'S',
+      stageScale:1,
+      stack:0,
+      image:'enemy_uglake_saccrown_side',
+      bg:'undercity_skybattle/uc_room_16',   // 暫借吸根蚊那一間（囊冠飛魘還沒分腔室）
+      fit:{ mode:'contain', pos:'center center' },
+      hp:270,
+      attack:17,
+      atkInterval:3,
+      assaultEvery:[2,4],
+      assault:{ count:1, gap:0 },
+      noStack:true,
+      special:[],
+      boardGrids:[9,9,9,16,16],
+      delayPenalty:{ seconds:5, damage:10 },
+      wrongPenalty:{ damage:5 },
+      hitFx:{ delay:'claw1', wrong:'blunt', assault:'bite' },
+      skyDir:-1,   // 頭朝左 ⇒ 捲動背景往右捲
+      drift:{ amp:0.5 },   // 飛行怪遠近上下左右漂
+      loot:[],
+      larvae:{ at:20, n:[4,5], max:5, kinds:[1,2,3,4], tapDmg:8, counterDmg:0, se:'se_kerberos_pop' },
+    },
     sky_boneray: {
       name:'骨刺飛鰩_A',
       story:0, counterStagger:1, boss:0,   // 劇情戰／反擊硬直（ver -495，統一欄位，見 enemies 檔頭）

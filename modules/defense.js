@@ -579,7 +579,10 @@ function resolveOne(th, ratio, w){
      階梯：0 黃圈 → 1 橘圈 → 2 紅圈 → 3 紅圈全暴擊 → 4 紅圈兩倍傷害。
      這一發的實際階 ＝ 玩家點到的那一帶（黃 0／橘 1／紅 2）＋ `atkStep`（赤足 +1、鐵蹄 +2）。
      ⚠ 回傳多一格 `opt`（`{crit}`／`{mul}`），交給 `weaponCounter` 的第 5 個參數。 */
-  const noDmg = !!th.isOrb;   // 光點圈：點掉照開火，但不扣敵人 HP（12-03 Ray：「點掉要開火 … 打掉了不要扣敵人hp」）
+  /* 囊冠飛魘（卡上 larvae，12-13 Ray：「反擊圈有效 但不會對敵造成傷害 會觸發幼體自爆」）：照樣開火、不扣敵血，改由 enemy 挑一隻幼體自爆 */
+  const larvaOn = !!(((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).larvae);
+  if(larvaOn && api.larvaCounter) api.larvaCounter();
+  const noDmg = !!th.isOrb || larvaOn;   // 光點圈：點掉照開火，但不扣敵人 HP（12-03 Ray：「點掉要開火 … 打掉了不要扣敵人hp」）
   const fireArgs = (nat, natHit, base)=>{ const r0=fireArgs0(nat, natHit, base); if(noDmg) r0.opt={ ...(r0.opt||{}), noDamage:true }; return r0; };
   const fireArgs0 = (nat, natHit, base)=>{
     const lv = Math.min(4, (base|0) + atkStep);
