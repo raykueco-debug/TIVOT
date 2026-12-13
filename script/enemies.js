@@ -2138,6 +2138,7 @@ export const ENEMIES = {
       hitFx:{ delay:'claw1', wrong:'blunt', assault:'bite' },
       skyDir:-1,   // 頭朝左 ⇒ 捲動背景往右捲
       drift:{ amp:0.5 },   // 飛行怪遠近上下左右漂
+      noHitFx:true,   // 12-13 Ray：「受擊牙印等效果拿掉只留震動」—— 扣血只留畫面震動（不放齒痕／紅閃／受擊音／受擊語音／「被擊中」）
       loot:[],
       larvae:{ at:12, from:'left', spray:{ mouth:[0.06,0.5], n:42, ms:600 }, n:[4,5], max:5, kinds:[1,2,3,4], tapDmg:4, selfDmg:12, selfMs:[9000,14000], counterDmg:12, se:'se_kerberos_pop' },   // 12-13 Ray：點爆扣少不噴血／放著自己爆、反擊觸發自爆都扣多噴血；「要清盤才會無傷清掉幼體」
     },
