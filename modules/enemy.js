@@ -2569,7 +2569,7 @@ function larvaPop(L, dmg, smear=true){   // 12-13 Ray：玩家點爆＝扣少、
 /* ══ 螢光蟲后（12-13 Ray：「M A 從尾部用閃光致盲 數字消失 再依序慢慢出現 D是召喚無數光點高速襲擊 都用程式跑」）══
    卡上 `fqGlow:{ tail:[x,y]（I 畫格裡尾燈的比例位置）, flashLead, holdMs, revealMs, swarm:{ n, ms } }`
    · M/A：尾燈先亮起 → 全畫面白黃閃光（從尾燈炸開）→ 數字盤上的數字全部消失（格子還在、照樣可點）→ 停 holdMs → 依格子位置（左上→右下）一個個慢慢浮回來
-   · D：尾燈閃一下，無數光點從尾燈射出、高速朝鏡頭（數字盤）撲過來，打到那一格前全部撞上 */
+   · D：尾燈閃一下（召喚），無數光點從畫面外左上高速掠向右下（越飛越大＝朝鏡頭撲），打到那一格前全部掠過 */
 let fqRevealT=[];
 function fqTailPt(el, FQ){
   const app=$('app')||document.body, ar=app.getBoundingClientRect(), src=el||idleEl;
@@ -2616,9 +2616,10 @@ function fqSwarm(el, FQ, tHit){
   const host=document.createElement('div'); host.style.cssText='position:absolute;inset:0;z-index:47;pointer-events:none;overflow:hidden;'; app.appendChild(host);
   for(let k=0;k<n;k++){
     const d=Math.random()*span*0.75, dur=Math.max(140, Math.min(span-d, 220+Math.random()*260));
-    /* 起點：尾燈附近一團亂撒；終點：數字盤（盤外也有一些，朝鏡頭撲） */
-    const sx=P.x+(Math.random()-0.5)*W*0.12, sy=P.y+(Math.random()-0.5)*W*0.12;
-    const ex=gr ? gr.left-ox+gr.width*(-0.1+Math.random()*1.2) : Math.random()*W, ey=gr ? gr.top-oy+gr.height*(-0.1+Math.random()*1.2) : H*(0.5+Math.random()*0.5);
+    /* 12-13 Ray：「光點襲擊是從畫面外左上到右下 不過遠近感不錯 保留」
+       起點：畫面外左上（沿上緣＋左緣撒開）；終點：右下（數字盤一帶到畫面外右下），越飛越大的遠近感照舊 */
+    const edge=Math.random(), sx=edge<0.5 ? -W*(0.05+Math.random()*0.2) : W*Math.random()*0.55, sy=edge<0.5 ? H*Math.random()*0.45 : -H*(0.03+Math.random()*0.12);
+    const ex=W*(0.35+Math.random()*0.9), ey=(gr ? gr.top-oy : H*0.45)+H*(0.05+Math.random()*0.6);
     const sz=W*(0.012+Math.random()*0.014), big=2.5+Math.random()*3.5;
     const e=document.createElement('i');
     e.style.cssText=`position:absolute;left:${sx-sz/2}px;top:${sy-sz/2}px;width:${sz}px;height:${sz}px;border-radius:50%;mix-blend-mode:screen;`+
