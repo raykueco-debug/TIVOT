@@ -452,3 +452,9 @@ Ray：「把I跟A分開來 I是0到20 A是到120為止 然後一直loop 118 119 
 | 飛回開始 | `flyin_1.mp3` | 1.5 秒 |
 
 - ⚠ 鐵律 13：只由用到吸根蚊的那一場載。
+
+- **骨蕨懸刺者（地下湖，`mon_uglake_spider_front`）噴絲＝`mon_uglake_spider_front_silk_v1`**（12-13，Ray 剪 `uglake_spider_silk_cut`）：Wan 待機→上方腹部往鏡頭折下（腳不動、身體抖），14 格（原 AB9 第 0,6,7,13,14,20,21,27,28,34,35,41,42,48 格）、24fps、不停格、`loop:false`。
+  · 立繪 `mon_uglake_spider_front.webp`（1536×1024）；box `[266,-2,1002,1023]`、px 見 anim.json（第 0 格主體框對齊立繪）。
+  · **絲由程式畫**（Ray：「絲給程式生」），從最後一格腹部尖端往鏡頭噴。
+  · **收回＝`mon_uglake_spider_front_silk_r_v1`**（Ray 剪 `uglake_spider_silkr_cut`，「這個是回檔」）：B9→A9 33 格剪 6 格（原 0,7,14,17,21,28）、24fps、`loop:false`；box `[266,14,1002,1006]`（沿用 silk_v1 同一個 Wan 畫面換算；收回末格與噴絲首格主體框差 ≤1px）。
+  · 播法：待機 → silk_v1（播完停在最後一格、程式噴絲）→ silk_r_v1 → 回待機 `mon_uglake_spider_front_crawl_idle_v1`。

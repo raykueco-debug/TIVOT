@@ -1,0 +1,20 @@
+{
+ "canvas": [
+  1536,
+  1024
+ ],
+ "box": [
+  266,
+  14,
+  1002,
+  1006
+ ],
+ "frames": 6,
+ "fps": 24,
+ "loop": false,
+ "px": [
+  244,
+  245
+ ],
+ "src": "uglake_spider_silkr_cut：Wan B9→A9（腹部收回貼牆）33 格剪 6 格、24fps（12-13）；座標沿用 silk_v1 同一個 Wan 畫面的換算"
+}

@@ -2252,6 +2252,59 @@ export function coverBoardShroud(o){
     try{ b.animate([{transform:R('1.12,0.82')},{transform:R('0.97,1.06'),offset:0.45},{transform:R('1.01,0.98'),offset:0.75},{transform:R('1,1')}],{duration:260, easing:'ease-out'}); }catch(_){}
   }, 200);
 }
+/* ══ 噴絲（12-13 骨蕨懸刺者，Ray：「噴絲程式 朝viewer扇型放射噴出 纏住數字盤 邏輯同裹屍布」）══
+   `silkShot`：從腹部尖端（`o`）朝鏡頭扇形放射出一束蛛絲（近鏡頭那端粗、根部細＝透視），一瞬間伸到畫面外再淡掉。
+   `silkCover`：同裹屍布的纏布（coverBoardShroud）—— 一團絲橫過數字盤、黏在盤上；每中一次多一團，
+   掛在 #grid 裡（換盤 buildGrid 清空自然拿掉）、pointer-events:none（只遮視線、點擊照樣穿過）。全程式畫，沒有素材。 */
+const SVGNS='http://www.w3.org/2000/svg';
+function silkShot(o, n){
+  const top=$('top'); if(!top) return; const tr=top.getBoundingClientRect();
+  const app=$('app'), ar=(app && app.getBoundingClientRect().width) ? app.getBoundingClientRect() : { left:0, top:0, width:innerWidth, height:innerHeight }, W=ar.width, H=ar.height;   // 只畫在遊戲畫面裡（寬螢幕兩側的黑邊不准有絲）
+  const x0=tr.left-ar.left+(o ? o.x : tr.width*0.5), y0=tr.top-ar.top+(o ? o.y : tr.height*0.6);
+  const svg=document.createElementNS(SVGNS,'svg'); svg.setAttribute('width',W); svg.setAttribute('height',H);
+  svg.style.cssText=`position:fixed;left:${ar.left}px;top:${ar.top}px;width:${W}px;height:${H}px;pointer-events:none;z-index:60;overflow:hidden;`;
+  const N=n||11, R=Math.hypot(W,H)*1.2;
+  for(let i=0;i<N;i++){   // 扇形：以正下方（朝鏡頭）為中心，左右各張 ~75°
+    const a=Math.PI/2+((i+0.5)/N-0.5)*2.6+(Math.random()-0.5)*0.12, w=4+Math.random()*7, c=Math.cos(a), s=Math.sin(a), nx=-s, ny=c;
+    const x1=x0+c*R, y1=y0+s*R, bend=(Math.random()-0.5)*R*0.12, mx=x0+c*R*0.5+nx*bend, my=y0+s*R*0.5+ny*bend;
+    const p=document.createElementNS(SVGNS,'path');   // 一條絲＝根部 1px、遠端 w px 的錐形（中段微彎）
+    p.setAttribute('d',`M${x0-nx*0.5},${y0-ny*0.5} Q${mx-nx*w*0.3},${my-ny*w*0.3} ${x1-nx*w},${y1-ny*w} L${x1+nx*w},${y1+ny*w} Q${mx+nx*w*0.3},${my+ny*w*0.3} ${x0+nx*0.5},${y0+ny*0.5} Z`);
+    p.setAttribute('fill','rgba(238,236,226,0.9)');
+    p.style.transformOrigin=`${x0}px ${y0}px`;
+    svg.appendChild(p);
+    const d=Math.random()*50;
+    try{ p.animate([{transform:'scale(0)',opacity:1},{transform:'scale(1)',opacity:1,offset:0.35},{transform:'scale(1)',opacity:0.85,offset:0.7},{transform:'scale(1)',opacity:0}],{duration:520,delay:d,easing:'cubic-bezier(.2,.8,.3,1)',fill:'both'}); }catch(_){}
+  }
+  document.body.appendChild(svg); setTimeout(()=>svg.remove(), 640);
+}
+function coverBoardSilk(){
+  const grid=$('grid'); if(!grid) return; const gr=grid.getBoundingClientRect(); if(!gr.width) return;
+  setTimeout(()=>{ if(!grid.isConnected) return;   // 等扇形噴到（同纏布 200ms 後才落到盤上）
+    let wrap=grid.querySelector('.silk-wrap');
+    if(!wrap){ wrap=document.createElementNS(SVGNS,'svg'); wrap.setAttribute('class','silk-wrap');
+      wrap.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:5;'; grid.appendChild(wrap); }
+    const W=gr.width, H=gr.height, g=document.createElementNS(SVGNS,'g'); wrap.appendChild(g);
+    /* 一團＝從盤外某一點（偏上，蜘蛛那一側）扇開 5~7 條貫穿整盤的粗絲＋幾條橫向的牽絲（黏成網的感覺） */
+    const ox=W*(0.15+Math.random()*0.7), oy=-H*(0.15+Math.random()*0.2), n=5+Math.floor(Math.random()*3), base=Math.PI/2+(Math.random()-0.5)*0.5, spread=0.9+Math.random()*0.4, ends=[];
+    const line=(d,wd,col)=>{ const p=document.createElementNS(SVGNS,'path'); p.setAttribute('d',d); p.setAttribute('fill','none'); p.setAttribute('stroke',col); p.setAttribute('stroke-width',wd); p.setAttribute('stroke-linecap','round'); g.appendChild(p); return p; };
+    const L=Math.hypot(W,H)*1.6;
+    for(let i=0;i<n;i++){
+      const a=base+((i+0.5)/n-0.5)*spread+(Math.random()-0.5)*0.08, x1=ox+Math.cos(a)*L, y1=oy+Math.sin(a)*L, sag=(Math.random()-0.5)*W*0.08;
+      const mx=(ox+x1)/2+sag, my=(oy+y1)/2, d=`M${ox.toFixed(1)},${oy.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
+      line(d, 10+Math.random()*6, 'rgba(236,234,224,0.35)');   // 絲束的半透明底（遮字的主力）
+      line(d, 2.4, 'rgba(250,249,242,0.95)');                   // 兩股亮絲
+      const p2=line(d, 1.2, 'rgba(255,255,255,0.9)'); p2.setAttribute('transform',`translate(${(Math.random()*4-2).toFixed(1)},${(Math.random()*4-2).toFixed(1)})`);
+      ends.push(a);
+    }
+    for(let k=0;k<3+Math.floor(Math.random()*2);k++){   // 橫向牽絲：在不同半徑把相鄰的幾條絲連起來（微微下垂）
+      const r=L*(0.25+Math.random()*0.45), i0=Math.floor(Math.random()*(n-1)), i1=Math.min(n-1, i0+1+Math.floor(Math.random()*2));
+      const ax=ox+Math.cos(ends[i0])*r, ay=oy+Math.sin(ends[i0])*r, bx=ox+Math.cos(ends[i1])*r, by=oy+Math.sin(ends[i1])*r;
+      line(`M${ax.toFixed(1)},${ay.toFixed(1)} Q${((ax+bx)/2).toFixed(1)},${((ay+by)/2+H*0.04).toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`, 1.6, 'rgba(245,244,236,0.85)');
+    }
+    g.style.transformOrigin=`${ox}px ${oy}px`;   // 黏上去那一下：從噴出點甩開、繃緊回彈（同纏布的緊繃感）
+    try{ g.animate([{transform:'scale(0.3)',opacity:0},{transform:'scale(1.06)',opacity:1,offset:0.55},{transform:'scale(0.98)',offset:0.8},{transform:'scale(1)'}],{duration:280,easing:'ease-out'}); }catch(_){}
+  }, 160);
+}
 const BIND_N=9;
 /* ══ 綑盤（12-07 守墓者墓穴突襲型 D，Ray：「擊中特效跟裹屍寡婦一樣 但是是好幾條把數字盤全覆蓋 要點10下才散開
    子彈打在布上要有相應特效」）══ D 片 fx `shroudBind`：先由袖口那套射布（shroudShot），打到那一格好幾條繃緊布交叉綁滿整個數字盤 ——
@@ -3033,6 +3086,11 @@ function clipFx(f, el){
     if(f.at && el){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect();
       if(hr && r.width) o={ x:r.left-hr.left+f.at[0]*r.width, y:r.top-hr.top+f.at[1]*r.height }; }
     return coverBoardShroud(o); }
+  if(f.type==='silkShot'){ let o=null;   // 噴絲（12-13 骨蕨懸刺者）：`at`＝這一格畫面上腹部尖端的比例座標
+    if(f.at && el){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect();
+      if(hr && r.width) o={ x:r.left-hr.left+f.at[0]*r.width, y:r.top-hr.top+f.at[1]*r.height }; }
+    return silkShot(o, f.n); }
+  if(f.type==='silkCover') return coverBoardSilk();   // 蛛絲纏盤（同纏布：每中一次多一團、只遮視線、換盤清掉）
   if(f.type==='shroudBind') return bindBoardShroud(f);   // 綑盤：好幾條布綁滿數字盤、點 10 下才散（12-07 守墓者墓穴突襲型 D）
   if(f.type==='shroudShot'){   // 袖口射布（ver -2919）：`at`＝[[u,v],…] 每個袖口一條
     const top=$('top'), hr=top && top.getBoundingClientRect(), r=el && el.getBoundingClientRect();

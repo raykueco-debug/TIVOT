@@ -2171,6 +2171,37 @@ export const ENEMIES = {
       noHitFx:true,   // 12-13 Ray：「不要有震動以外的受擊效果」—— 扣血只留畫面震動（不放齒痕／紅閃／受擊音／受擊語音／「被擊中」）
       loot:[],
     },
+    /* ══ 骨蕨懸刺者（地下湖，正面爬牆，12-13 Ray：「先做噴絲程式 朝viewer扇型放射噴出 纏住數字盤 邏輯同裹屍布」）══
+       動畫：I＝貼洞壁原地爬（20 格）；A/D/M 暫時都播噴絲片（silk_atk_v1：噴絲 14＋回檔 6）＋程式噴絲（silkShot）＋蛛絲纏盤（silkCover）。
+       左右爪／瘴氣／踉蹌做好再分。數值照裹屍寡婦暫填；只有測試戰 `test_spider` 叫得出來，不進任何怪池。 */
+    uglake_spider: {
+      name:'骨蕨懸刺者',
+      story:0, counterStagger:1, boss:0,
+      Ganymede:0,
+      weaponMod:{ '重機槍':[0,0], '霰彈槍':[0,0], '萊福槍':[0,0] },
+      openAssault:[1,2],
+      ult:{ on:0, hp:40, count:2, atk:25, gap:1, cd:4 },
+      assaultEvery:[3,5],
+      assault:{ count:1, gap:0 },
+      kind:'beast',
+      riseFx:0,
+      hitSe:null,
+      tier:'B',
+      atype:'P',
+      stageScale:1,
+      stack:1,
+      image:'enemy_uglake_spider_front',
+      bg:'undercity_skybattle/uc_room_16',   // 同地下湖其他測試卡
+      fit:{ mode:'contain', pos:'center center' },
+      hp:340,   // ＝裹屍寡婦（暫填）
+      attack:17,
+      atkInterval:null,
+      delayPenalty:{ seconds:5 },
+      special:[],
+      boardGrids:[9,9,9,16,16],
+      hitFx:{ delay:'claw1', wrong:'bite', assault:'claw' },
+      loot:[],
+    },
     /* ══ 囊冠飛魘（地下湖，12-13 Ray 改戰法：「ADM都是轉頭噴血 但是玩家反擊他就會從背後往後噴出卵 然後幼體進入 每一個幼體都帶攻擊圈
        點掉就爆掉不扣血 沒點掉就出轉頭噴血 噴的時候還留存的幼體每一隻都會同時爆掉 每多一隻玩家受的傷害越多 且血濺數字窗」）══
        A／D／M＝轉頭噴血那支 Kling（第 2 格起蓋滿敵窗，第 12 格打到）。
