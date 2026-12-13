@@ -2645,18 +2645,48 @@ function fqSwarm(el, FQ, tHit){
    · 小蜂飛走：A 打到那一刻（＝玩家被攻擊）／清盤（combat.clearBoard → bwBoardClear）；換怪／戰鬥結束直接撤（bwClingClear） */
 let bwCling=null;
 export function bwEntangled(){ return !!bwCling; }
-export function bwClingClear(){ if(!bwCling) return; clearInterval(bwCling.t); clearInterval(bwCling.dt); bwCling.host.remove(); bwCling=null; }
+export function bwClingClear(){ if(!bwCling) return; clearInterval(bwCling.t); bwCling.host.remove(); bwCling=null; }
 export function bwBoardClear(){ if(!bwCling) return; for(const o of bwCling.list) bwShootDown(o, true); }   // 清盤＝窗上的小蜂全部打掉（12-13 Ray）
-/* 點小蜂＝開槍打掉（12-13 Ray「可以直接點擊開槍打掉」）：中槍閃一下、翻落淡出；全部打光＝解除纏住 */
+/* 點小蜂（或牠的攻擊圈）＝開槍打掉（12-13 Ray「被點掉的小蜂破碎 碎片往右快速飛走 碎片拆頭翅身」）：
+   拆成 頭／左翅／右翅／身 四塊（同一格圖套 clip-path），各自往右高速飛走、邊轉邊淡；全部打光＝解除纏住 */
+const BW_PIECES=[ ['head','polygon(35% 0,65% 0,65% 42%,35% 42%)'], ['wingL','polygon(0 0,35% 0,35% 55%,0 55%)'], ['wingR','polygon(65% 0,100% 0,100% 55%,65% 55%)'],
+  ['body','polygon(0 55%,35% 55%,35% 42%,65% 42%,65% 55%,100% 55%,100% 100%,0 100%)'] ];
 function bwShootDown(o, quiet){ const B=bwCling; if(!B || o.dead) return; o.dead=true; o.on=false; const r=o.im; r.style.pointerEvents='none';
+  if(o.ring){ o.ring.remove(); o.ring=null; }
   if(!quiet){ try{ SFX.gunshot(); }catch(_){} }
-  const base=r.style.transform||'';
-  try{ r.animate([{transform:base,filter:'brightness(2.2)',opacity:1,offset:0},{transform:base,filter:'brightness(1)',opacity:1,offset:.15},{transform:`translateY(${(o.w*1.3).toFixed(0)}px) ${base} rotate(${(Math.random()<.5?-1:1)*140}deg) scale(.7)`,filter:'brightness(.6)',opacity:0}],{duration:520,easing:'cubic-bezier(.4,0,.9,.6)',fill:'forwards'}); }catch(_){}
-  setTimeout(()=>r.remove(), 560);
-  if(B.list.every(q=>q.dead)){ clearInterval(B.t); clearInterval(B.dt); bwCling=null; setTimeout(()=>B.host.remove(), 600); } }
-function bwClingLeave(){ const B=bwCling; if(!B) return; bwCling=null; clearInterval(B.t); clearInterval(B.dt);
+  const W=B.host.clientWidth||360, base=r.style.transform||'';
+  for(const [nm,cp] of BW_PIECES){ const pc=document.createElement('img'); pc.alt=''; pc.src=r.src;
+    pc.style.cssText=`position:absolute;left:${r.style.left};top:${r.style.top};width:${r.style.width};height:${r.style.height};object-fit:contain;clip-path:${cp};pointer-events:none;`;
+    B.host.appendChild(pc);
+    const dx=W*(1.0+Math.random()*0.5)+o.w, dy=(nm==='body'?0.15:nm==='head'?-0.2:(Math.random()-0.6)*0.5)*o.w, rot=(Math.random()<.5?-1:1)*(120+Math.random()*260), ms=260+Math.random()*160;
+    try{ pc.animate([{transform:base,filter:'brightness(2)',opacity:1},{transform:`translate(${(dx*0.08).toFixed(0)}px,${(dy*0.3).toFixed(0)}px) ${base}`,filter:'brightness(1)',opacity:1,offset:.12},{transform:`translate(${dx.toFixed(0)}px,${dy.toFixed(0)}px) ${base} rotate(${rot.toFixed(0)}deg)`,filter:'brightness(.8)',opacity:.2}],{duration:ms,easing:'cubic-bezier(.3,0,.8,.5)',fill:'forwards'}); }catch(_){}
+    setTimeout(()=>pc.remove(), ms+40); }
+  r.remove();
+  if(B.list.every(q=>q.dead)){ clearInterval(B.t); bwCling=null; setTimeout(()=>B.host.remove(), 500); } }
+/* 每隻小蜂帶一顆攻擊圈（12-13 Ray「小蜂改成每隻都帶攻擊圈 沒點掉就觸發A」）：趴上窗才出圈，黃→橘→紅縮完 ⇒ 主蜂發動 A（打到＝扣卡上攻擊力、小蜂飛走） */
+function bwRing(o, host){ const D=o.w*(o.BN.ringD||0.7), r=document.createElement('div');
+  r.style.cssText=`position:absolute;left:0;top:0;width:${D}px;height:${D}px;border-radius:50%;pointer-events:auto;cursor:crosshair;touch-action:none;z-index:2;`;
+  const v=document.createElement('i'); v.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;border-radius:50%;pointer-events:none;';
+  r.appendChild(v); host.appendChild(r);
+  r.addEventListener('pointerdown', e=>{ e.preventDefault(); e.stopPropagation(); bwTap(o); });
+  for(const ty of ['click','touchstart','mousedown']) r.addEventListener(ty, e=>{ e.stopPropagation(); if(e.cancelable) e.preventDefault(); }, { passive:false });
+  const RM=o.BN.ringMs||[3800,5200]; o.ring=r; o.ringV=v; o.ringD=D; o.ringT0=performance.now(); o.ringMs=RM[0]+Math.random()*(RM[1]-RM[0]); }
+function bwRingTick(o, now){ const x=parseFloat(o.im.style.left)+o.w/2, y=parseFloat(o.im.style.top)+o.w/2;
+  const k=Math.min(1,(now-o.ringT0)/o.ringMs), d=o.ringD*(1-0.55*k);
+  o.ring.style.transform=`translate(${(x-o.ringD/2).toFixed(1)}px,${(y-o.ringD/2).toFixed(1)}px)`;
+  const c=k<0.5 ? [255,215,60] : k<0.8 ? [240,140,40] : [255,60,60], v=o.ringV.style; v.width=v.height=d+'px';
+  v.background=`radial-gradient(circle,rgba(${c},.35),rgba(${c},.12) 60%,rgba(${c},0) 72%)`; v.border=`2px solid rgba(${c},.9)`; v.boxShadow=`0 0 18px rgba(${c},.8),inset 0 0 10px rgba(${c},.5)`;
+  return k>=1; }
+/* 點小蜂／牠的圈＝點一顆攻擊圈：走 defense 的同一支判定（黃橘紅分帶、反擊武器開火；裝填中點不掉＝圈留著、蜂不掉）。判掉了才碎 */
+function bwTap(o){ if(!o.ring || o.dead) return; const k=Math.min(1,(performance.now()-o.ringT0)/o.ringMs);
+  const ok=api.extRing ? api.extRing(o.ring, k) : true; if(!ok) return; o.ring=null; bwShootDown(o, true); }
+function bwRingFire(){ const B=bwCling; if(!B || B.firing) return; B.firing=true;
+  for(const o of B.list) if(o.ring){ o.ring.remove(); o.ring=null; }
+  const dmg=(curCard()||{}).attack||10;
+  if(!playActionClip('atk', null, { onHit:()=>{ if(api.larvaHit && !state.over) api.larvaHit(dmg); } })){ if(api.larvaHit && !state.over) api.larvaHit(dmg); bwClingLeave(); } }
+function bwClingLeave(){ const B=bwCling; if(!B) return; bwCling=null; clearInterval(B.t);
   const W=B.host.clientWidth||360, H=B.host.clientHeight||360;
-  for(const o of B.list){ if(o.dead) continue; o.im.style.pointerEvents='none'; const r=o.im, x=parseFloat(r.style.left)+o.w/2, y=parseFloat(r.style.top)+o.w/2;
+  for(const o of B.list){ if(o.dead) continue; if(o.ring){ o.ring.remove(); o.ring=null; } o.im.style.pointerEvents='none'; const r=o.im, x=parseFloat(r.style.left)+o.w/2, y=parseFloat(r.style.top)+o.w/2;
     let dx=x-W/2, dy=y-H/2; const L=Math.hypot(dx,dy)||1; dx=dx/L*(W*0.9+o.w); dy=dy/L*(H*0.9+o.w);
     try{ r.animate([{transform:r.style.transform,opacity:1},{transform:`translate(${dx.toFixed(0)}px,${dy.toFixed(0)}px) ${r.style.transform} scale(.45)`,opacity:0}],{duration:240+Math.random()*100,easing:'cubic-bezier(.4,0,.8,.5)',fill:'forwards'}); }catch(_){} }
   setTimeout(()=>B.host.remove(), 400); }
@@ -2689,27 +2719,28 @@ function bwSpawn(el, BN, tHit){
     im.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w}px;object-fit:contain;transform:rotate(${rot.toFixed(1)}deg);filter:drop-shadow(0 ${w*0.03}px ${w*0.04}px rgba(0,0,0,.45));visibility:hidden;`;
     host.appendChild(im);
     const srcs=[]; for(let i=0;i<fr;i++){ const u=D[0]+'frame_'+String(i).padStart(2,'0')+'.webp'; srcs.push(u); const pre=new Image(); pre.src=u; }
-    const o={ im, srcs, fps:BN.fps||24, ph:Math.random()*fr, w, on:false }; list.push(o);
+    const o={ im, srcs, fps:BN.fps||24, ph:Math.random()*fr, w, on:false, BN }; list.push(o);
     const a=Math.random()*Math.PI*2, R=Math.hypot(W,H)*0.75+w, cx=x+w/2, cy=y+w/2;
     const sx=W/2+Math.cos(a)*R-cx, sy=H/2+Math.sin(a)*R-cy, s0=cw/w;
     const tArr=Math.max(d0+shootMs+60+flyMs, tHit-(n-1-k)*40), tGo=tArr-flyMs;
     setTimeout(()=>{ if(!host.isConnected) return; im.style.visibility='';
       try{ im.animate([{transform:`translate(${sx.toFixed(0)}px,${sy.toFixed(0)}px) rotate(${(rot-360).toFixed(0)}deg) scale(${s0.toFixed(3)})`},{transform:`rotate(${rot.toFixed(1)}deg)`}],{duration:flyMs,easing:'cubic-bezier(.3,.1,.5,1)'}); }catch(_){} }, tGo);
-    im.addEventListener('pointerdown', e=>{ if(!o.on) return; e.preventDefault(); e.stopPropagation(); bwShootDown(o); });
+    im.addEventListener('pointerdown', e=>{ if(!o.on) return; e.preventDefault(); e.stopPropagation(); bwTap(o); });
     for(const ty of ['click','touchstart','mousedown']) im.addEventListener(ty, e=>{ e.stopPropagation(); if(e.cancelable) e.preventDefault(); }, { passive:false });
-    setTimeout(()=>{ if(!host.isConnected || o.dead) return; o.on=true; im.style.pointerEvents='auto'; im.style.cursor='crosshair'; im.style.touchAction='none'; im.src=srcs[0];
+    setTimeout(()=>{ if(!host.isConnected || o.dead) return; o.on=true; im.style.pointerEvents='auto'; im.style.cursor='crosshair'; im.style.touchAction='none'; im.src=srcs[0]; bwRing(o, host);
       try{ im.animate([{transform:`rotate(${rot.toFixed(1)}deg) scale(1.08,.9)`},{transform:`rotate(${rot.toFixed(1)}deg)`}],{duration:160,easing:'ease-out'}); }catch(_){} }, tArr);
   }
-  const t0=performance.now();
+  const t0=performance.now(); let B0=null;
   const t=setInterval(()=>{
+    if(!B0) return;
     if(!host.isConnected || state.over || state.currentEnemyKey!==key){ if(bwCling && bwCling.host===host) bwClingClear(); else host.remove(); clearInterval(t); return; }
-    const s=(performance.now()-t0)/1000;
-    for(const o of list){ if(!o.on) continue; const i=Math.floor(s*o.fps+o.ph)%o.srcs.length; if(o.cur!==i){ o.cur=i; o.im.src=o.srcs[i]; } }
+    const now=performance.now(), s=(now-t0)/1000, paused=!!(state.threats && state.threats.length && !state.threatTick), dtp=now-(B0.last||now); B0.last=now;
+    let fire=false;
+    for(const o of list){ if(!o.on) continue; const i=Math.floor(s*o.fps+o.ph)%o.srcs.length; if(o.cur!==i){ o.cur=i; o.im.src=o.srcs[i]; }
+      if(o.ring){ if(paused) o.ringT0+=dtp; if(bwRingTick(o, now) && !state.over && state.enemyHp>0) fire=true; } }
+    if(fire) bwRingFire();
   }, 1000/24);
-  /* 蜂在窗上＝每秒扣一次血（12-13 Ray「蜂在畫面上時玩家會一秒受一次攻擊 扣一次血」）：只算已經趴上窗的；攻擊圈凍住（暫停／對話）時不扣 */
-  const dt=setInterval(()=>{ if(!host.isConnected || state.over || state.enemyHp<=0) return; if(state.threats && state.threats.length && !state.threatTick) return;
-    if(list.some(o=>o.on) && api.larvaHit) api.larvaHit(BN.tickDmg||2); }, BN.tickMs||1000);
-  bwCling={ host, list, t, dt };
+  B0={ host, list, t }; bwCling=B0;
 }
 function bwDash(el, BN, tHit, T){
   const top=$('top'); if(!top || state.over) return; const tr=top.getBoundingClientRect(), W=tr.width||360, H=tr.height||360;

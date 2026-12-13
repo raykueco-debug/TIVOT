@@ -487,6 +487,15 @@ function staggerOnCounter(grade){
   else if(api.resetIntervalDeadline) api.resetIntervalDeadline();
 }
 // 點掉單一攻擊點 → 依剩餘時間判定 Counter / Perfect / Defense
+/* 別人畫的圈（敵人自帶的小攻擊圈：樹皮巢蜂的小蜂，12-13 Ray「攻擊圈應該會觸發反擊武器」）：
+   當成一顆真的攻擊圈走同一支判定（三帶分色、反擊開火、裝填中點不掉，鐵律 8）。
+   k＝圈縮到哪裡（0 剛出、1 縮完）⇒ 換算成 t0。回傳 true＝這一下真的判掉了（裝填中＝false，圈留著）。 */
+export function resolveExtRing(el, k){
+  const th={ el, t0:Date.now()-Math.max(0,Math.min(1,k||0))*chargeSec()*1000, ext:true };
+  state.threats.push(th); resolveThreat(th);
+  const i=state.threats.indexOf(th); if(i>=0){ state.threats.splice(i,1); return false; }
+  return true;
+}
 export function resolveThreat(th, chained){
   if(!th || state.threats.indexOf(th)<0) return;
   /* ══⚠⚠ **裝填中點不掉攻擊圈**（ver -1806，Ray：「副武器換彈期間點反擊仍可以把攻擊圈點掉，
