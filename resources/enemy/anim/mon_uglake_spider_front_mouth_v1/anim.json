@@ -1,0 +1,20 @@
+{
+ "canvas": [
+  1536,
+  1024
+ ],
+ "box": [
+  -215,
+  -144,
+  1968,
+  1312
+ ],
+ "frames": 6,
+ "fps": 24,
+ "loop": false,
+ "px": [
+  480,
+  320
+ ],
+ "src": "張嘴噴毒氣（Ray 剪 6 格 uglake_spider_mouth_cut）；毒氣程式畫（gasAssault）"
+}

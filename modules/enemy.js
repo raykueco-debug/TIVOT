@@ -1622,7 +1622,7 @@ function clipFor(kind, en){ en=en||curCard(); if(!en || en.group) return null; c
    預載（preloadActionClips）與換卡放片（dropCardClips）都讀這一份 —— 清單只在這裡列（鐵律 7）。待機與閃避各有自己的那一支（idleDirsOf／preloadDodge）。 */
 function actionClipDirs(en){ const out=[]; if(!en) return out; const add=d=>{ if(d && !out.includes(d)) out.push(d); };
   { const fu=en.farD && en.farD.upClip, fb=en.farD && en.farD.backClip; [].concat(fu||[]).forEach(c=>{ if(c && c.dir) add(c.dir); }); if(fb) add(fb.dir); if(en.farD) add(farSilDir(en.farD)); }   // 遠影 D 的飛離片＋遠方黑影（12-04）
-  for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.pre) add(c.pre.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
+  for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.pre) add(c.pre.dir); if(c.lead) add(c.lead.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
   return out; }
 function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } return out; }
 function idleDirsOf(en){ if(!en || en.group || en.idle===false) return []; const v=(typeof en.idle==='string') ? en.idle : ENEMY_IDLE[imgStem(en)]; return [].concat(v||[]).map(d=>typeof d==='string' ? d : d && d.dir).filter(Boolean); }
@@ -1711,7 +1711,47 @@ function headPoint(){ const img=$('enemyImg'), card=(GAME_CONFIG.enemies||{})[st
   return { x:r.left+(r.width-dw)/2+dw*bf.x, y:r.top+(r.height-dh)*py+dh*bf.y }; }
 export function orbWave(){ const en=curCard(); if(!(en && en.orbAssault)) return 0; const c=clipFor('atk', en); if(!c) return 0;
   playActionClip('atk'); return c.orbAt>0 ? Math.round(c.orbAt*1000/((clipCache[c.dir] && clipCache[c.dir].j && clipCache[c.dir].j.fps)||24)) : 800; }
-export function orbThreat(th){ const en=curCard(); if(!(en && en.orbAssault) || !th || !th.el) return null;
+/* ══ 毒氣（卡上 gasAssault:{at,col}，12-14 Ray 骨蕨懸刺者 A：「毒氣是用張嘴動畫向下噴出大量毒氣 遮擋演出窗 點不到反擊」「毒氣用程式」
+   「清毒氣的條件是清盤 向左右散去 清盤一樣播uglake_spider_mouth_cut 但是不噴毒氣 加入以嘴為中心的動態模糊 吼叫效果」）══
+   · 攻擊圈一冒出來（defense 生圈時呼叫 orbThreat）：牠張嘴（A 片 6 格循環、不回待機）、嘴裡往下一直噴毒氣團；
+     毒霧（左右兩半）罩在演出窗最上面（z 10，在攻擊圈 #redDots z9 之上、吃掉點擊）⇒ 圈點不到、不能反擊。
+   · 圈全沒了（落下／被 D 清掉）：停噴、閉回待機，但毒霧留著 —— 之後的圈照樣被罩住。
+   · **清盤**（combat.clearBoard → gasClear）：毒霧被吼散（從嘴往外一衝就淡掉，不往左右散）；牠再播一次張嘴片、不噴毒氣，改在嘴上放吼叫（roar：聲波＋迎面動態模糊）。 */
+let gasOn=false, gasVeil=null, gasT=0, gasW=0, gasVeilFresh=false;
+function gasPuffs(el, at, col, n, dim){ const op=dim>0 ? dim : 1; const top=$('top'); if(!top) return; const W=top.clientWidth, H=top.clientHeight, C=(col||[132,178,70]).join(','), A=at||[0.5,0.5];
+  let ox=W/2, oy=H*0.45; const e=el || clipEl || idleEl; if(e){ const hr=top.getBoundingClientRect(), r=e.getBoundingClientRect(); if(r.width){ ox=r.left-hr.left+r.width*A[0]; oy=r.top-hr.top+r.height*A[1]; } }
+  for(let k=0;k<n;k++){ const d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.10+Math.random()*0.10);
+    d.style.cssText=`left:${ox-sz/2}px;top:${oy-sz/2}px;width:${sz}px;height:${sz}px;z-index:10;pointer-events:none;background:radial-gradient(circle,rgba(${C},.92) 0%,rgba(${C},.65) 45%,rgba(${C},0) 72%);`; top.appendChild(d);
+    const ang=(Math.random()-0.5)*1.3, dist=(H-oy)+H*(0.1+Math.random()*0.5), tx=Math.sin(ang)*dist, ty=Math.cos(ang)*dist, life=900+Math.random()*700, delay=Math.random()*160;
+    const a=d.animate([{ transform:'translate(0,0) scale(.35)', opacity:0 },{ transform:`translate(${tx*0.25}px,${ty*0.25}px) scale(1.4)`, opacity:op, offset:.18 },
+                       { transform:`translate(${tx}px,${ty}px) scale(3.6)`, opacity:0 }], { duration:life, delay, easing:'cubic-bezier(.25,.6,.4,1)', fill:'backwards' });
+    a.onfinish=()=>d.remove(); setTimeout(()=>d.remove(), life+delay+200); } }
+function gasVeilOn(G){ if(gasVeil) return; const top=$('top'); if(!top) return; const C=(G.col||[132,178,70]).join(',');
+  const v=document.createElement('div'); v.className='gas-veil'; v.style.cssText='position:absolute;inset:0;z-index:10;pointer-events:auto;';
+  const eat=e=>{ e.preventDefault(); e.stopPropagation(); }; v.addEventListener('touchstart', eat, { passive:false }); v.addEventListener('click', eat);
+  v.style.background=`linear-gradient(to bottom,rgba(${C},.62) 0%,rgba(${C},.84) 45%,rgba(${C},.93) 100%)`;   // 整片一層（12-14 Ray：「中間那條線怎麼還在」—— 原本左右兩半拼、接縫有一條線）
+  top.appendChild(v); v.animate([{opacity:0},{opacity:1}],{duration:450,easing:'ease-out',fill:'forwards'}); gasVeil=v; gasVeilFresh=true; setTimeout(()=>{ gasVeilFresh=false; }, 900); }   // 毒氣團只在起霧那一段噴（霧滿了就不再往上疊）
+function gasStart(en){ const G=en.gasAssault||{}, fresh=!gasVeil; gasVeilOn(G); if(gasOn) return; gasOn=true;   // 已經起霧了又噴（12-14 Ray：「就算霧了又噴 畫面也不要疊加」）：只張嘴、不再加毒氣團
+  const c=clipFor('atk', en), mouth=c ? { dir:c.dir, hit:0, inPlace:true } : null;
+  /* 別的動作片正在播（D 撲襲／踉蹌…）就不插嘴：等它播完再張嘴（12-14：插進去會把 D 的甩出打斷、蜘蛛停在畫面外） */
+  const loop=()=>{ if(!gasOn){ if(!clipT) idleBack(); return; } if(clipT && clipKind && clipKind!=='atk'){ setTimeout(loop, 120); return; } if(mouth && clipCache[mouth.dir]) playActionClip('atk', loop, { clip:mouth, hold:true }); };
+  /* 每一次都照樣噴（12-14 Ray：「不疊加但是還是要噴出」）：噴一陣（約 0.9 秒）就停 —— 不再整段圈期間一直往上堆；霧已經在的話毒氣團淡一點，畫面不會越噴越濃 */
+  gasVeilFresh=true; clearTimeout(gasStart._t); gasStart._t=setTimeout(()=>{ gasVeilFresh=false; }, 900);
+  const dim=fresh ? 1 : 0.55; loop(); gasPuffs(null, G.at, G.col, 14, dim); gasT=setInterval(()=>{ if(gasOn && gasVeilFresh) gasPuffs(null, G.at, G.col, 5, dim); }, 160);
+  gasW=setInterval(()=>{ if(state.over || !state.threats || !state.threats.length) gasSprayEnd(); }, 120); }
+function gasSprayEnd(){ gasOn=false; clearInterval(gasT); clearInterval(gasW); gasT=gasW=0; }
+/* 清盤：毒霧左右散、張嘴片再播一次（不噴毒），嘴上吼叫＋動態模糊 */
+export function gasClear(){ const en=curCard(), G=en && en.gasAssault; if(!G || !gasVeil) return false; gasSprayEnd();
+  const v=gasVeil; gasVeil=null; v.style.pointerEvents='none';
+  /* 被吼散（12-14 Ray：「不要往兩邊散開了 就被吼散就好」）：吼叫那一刻整片霧從嘴往外一衝就散（放大＋糊開＋淡出） */
+  setTimeout(()=>{ v.style.transformOrigin=`${((G.at||[0.5,0.5])[0]*100).toFixed(0)}% ${((G.at||[0.5,0.5])[1]*100).toFixed(0)}%`; v.animate([{transform:'scale(1)',filter:'blur(0px)',opacity:1},{transform:'scale(1.6)',filter:'blur(14px)',opacity:0}],{duration:420,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'}); }, 40);
+  setTimeout(()=>v.remove(), 600);
+  const c=clipFor('atk', en), busy=clipT && clipKind && clipKind!=='atk';   // 同一次清盤正在放踉蹌（D 爪擊循環被打退）：不搶那支片，只吼散霧
+  if(c && !busy) playActionClip('atk', null, { clip:{ dir:c.dir, hit:0, inPlace:true, fx:[{ frame:1, type:'roar', at:G.at||[0.5,0.5] }] } });
+  else spawnSoundwave(null, 4);
+  return true; }
+function gasKill(){ gasSprayEnd(); if(gasVeil){ gasVeil.remove(); gasVeil=null; } }
+export function orbThreat(th){ const en=curCard(); if(en && en.gasAssault){ gasStart(en); return null; } if(!(en && en.orbAssault) || !th || !th.el) return null;
   const h=headPoint(), tr=th.el.getBoundingClientRect(), tx=tr.left+tr.width/2, ty=tr.top+tr.height/2, R=Math.max(10, Math.min(innerWidth,innerHeight)*0.035);
   { const L=[].concat(en.orbSe||[]); if(L.length){ const k=L[Math.floor(Math.random()*L.length)]; SFX.play(asset(k), sfxGain(k)); } }   // 光點分出來的聲音（卡上 orbSe，每顆隨機一支；12-03）
   const o=document.createElement('div'); o.className='dragon-orb';
@@ -1937,11 +1977,17 @@ export function suckStop(){ if(suckCfg && driftPin) driftPin=downNear; suckClear
 function suckArm(en){ suckStop(); if(en && en.suck){ suckCfg=en.suck; suckIdle(true); } }
 /* 被吸那一下的手感：整個畫面抖一下＋紅暈一閃（每扣一次血一次） */
 function suckFeel(){ screenShakeLite(); const rf=$('redFlash'); if(rf){ rf.style.opacity='.3'; clearTimeout(suckFeel.t); suckFeel.t=setTimeout(()=>{ rf.style.opacity='0'; }, 110); } }
+/* 左右爪循環的每一爪（12-14 Ray：「每一爪都要配單爪受擊與演出窗震動」）：敵窗（#top）震一下；dmg＝這一爪要不要扣血（扣血走 combat 的 A 命中＝單爪受擊特效＋受擊音） */
+function suckClaw(SU, dmg){ topShake(SU.shake||0.012, 260); if(dmg && api.clawHit) api.clawHit(SU.clawDmg||5); }
+function topShake(amp, ms){ const t=$('top'); if(!t) return; const A=t.clientWidth*amp, n=Math.max(4, Math.round(ms/40)), kf=[];
+  for(let k=0;k<n;k++){ const f=1-k/n; kf.push({ translate:`${((Math.random()*2-1)*A*f).toFixed(1)}px ${((Math.random()*2-1)*A*f).toFixed(1)}px` }); } kf.push({ translate:'0 0' });
+  t.animate(kf, { duration:ms, easing:'linear' }); }
 function suckBegin(SU, tHit, tFrom){
   suckCfg=SU; suckClear(); suckIdle(false); state.suckHold=true; suckPlay('dive');
   suckTimers.push(setTimeout(()=>suckPlay('stab'), tHit));
   suckTimers.push(setTimeout(()=>{ if(state.over) return; suckOn=true;
     const key=suckSe('suck'); if(key) suckSnd=SFX.playLoop(asset(key), sfxGain(key));
+    if(SU.perSec===0) return;   // 不吸血、只循環（12-14 骨蕨懸刺者左右爪）
     let acc=0, shown=0, lastShow=performance.now(); const TICK=250;
     suckDrainT=setInterval(()=>{ if(!suckOn || state.over || !(state.enemyHp>0)){ clearInterval(suckDrainT); suckDrainT=0; return; }
       acc+=(SU.perSec||4)*TICK/1000; const n=Math.floor(acc); if(n<1) return; acc-=n;
@@ -1956,6 +2002,7 @@ export function suckRelease(){
   if(SU.r && clipCache[SU.r] && clipCache[SU.r].fr){
     const fps=(clipCache[SU.r].j && clipCache[SU.r].j.fps)||24, se=SU.se||{};
     suckPlay('hit'); if(se.fall) suckTimers.push(setTimeout(()=>suckPlay('fall'), (se.fallAt||0)*1000/fps));
+    if(SU.rStay){ playActionClip('retract', ()=>{ state.suckHold=false; if(driftPin && airDrift){ driftPin=downNear; airDrift.t0=performance.now(); } }, { clip:{ dir:SU.r, hit:0, cover:{ from:0 }, spinOut:SU.rSpin||null, flyBack:SU.rBack||null } }); return true; }   // 踉蹌（12-14 骨蕨懸刺者）：原地播完回待機，不飛走
     playActionClip('retract', ()=>{ state.suckHold=false; suckIdle(true); },
       { clip:{ dir:SU.r, hit:0, cover:{ from:0 }, flyBack:{ ms:SU.flyMs||1100, waitMs:SU.waitMs||0, se:se.flyin||null } } });
   } else { state.suckHold=false; if(idleEl && idleFr){ idleTakeover(); placeIdle(); runIdle(); } suckIdle(true); }
@@ -1964,6 +2011,7 @@ export function suckRelease(){
 function coverBox(j){ const t=$('top'); if(!t) return null; const W=t.clientWidth, H=t.clientHeight, px=(j && j.px) || (j && j.canvas) || [16,9], ar=px[0]/px[1];
   const w=Math.max(W, H*ar)*1.15, h=w/ar; return { left:(W-w)/2, top:(H-h)/2, width:w, height:h }; }
 function clipHitMs(c, L){ const fps=L.j.fps||24, N=L.fr.length, hitF=Math.min(N-1, (c.strikes && c.strikes.length) ? Math.max(...c.strikes) : (c.hit!=null) ? c.hit : Math.floor(N*0.4)), pm=c.preMul||1; return hitF*1000/(fps*pm); }   // 與 playActionClip 的 tHit 同一條式子（靠近那段先回報用）
+let leapTurnG=null; const xformAnims=[];   // 蓄力下跳的轉向動畫（見 playActionClip 的 leap）
 export function playActionClip(kind, onDone, opts){   // opts.hold：播完停在最後一格、不回待機（交給 onDone 收，ver -2546 蜈蚣的 A 準備動作）
   if((kind==='delay'||kind==='miss') && !(opts && opts.clip) && bwCling && (curCard()||{}).bwNest) kind='atk';   // 樹皮巢蜂：被小蜂纏住的期間 D／M 一律播 A（12-13 Ray）
   if(groupCard && groupCard.group && (kind==='delay' || kind==='miss')){ const w=groupAction(kind); if(w>0 && opts && opts.onHit) setTimeout(opts.onHit, w); return w; }   // 群戰：逐人的 D／M（ver -2623）
@@ -1972,7 +2020,12 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   if(ACT_Q_KINDS[kind] && !(opts && opts.clip) && clipT && (ACT_Q_KINDS[clipKind] || clipKind==='retract' || introQ)){   // A／D／M 正在播：排隊，不打斷；R（含光束破棺片）播完才接（12-06 Ray：爪不准插進破棺的 R）
     actQ.push({ kind, onDone, opts }); if(window.__actDbg) window.__actDbg('排隊', kind, actQ.length);
     const est=Math.max(1, clipEndAt-performance.now()) + 400*actQ.length; return Math.round(est); }   // 回傳只是估計（真正扣血由 opts.onHit 在開播時排）
-  if(!ACT_Q_KINDS[kind] && kind!=='retract' && !introQ) dropActQ();   // R／光束破棺片不作廢隊伍：排著的 A／D／M 等它播完再接（12-06）   // 倒地／登場等其他片接手 ⇒ 隊伍作廢
+  if(!ACT_Q_KINDS[kind] && kind!=='retract' && !introQ) dropActQ();
+  /* `lead`（12-14 Ray 骨蕨懸刺者：「那是D的第一個動作」）：這支片之前先播另一支（停在最後一格、不回待機），播完才接本片；打到的時間＝前導長度＋本片的 */
+  if(c.lead && !(opts && (opts.leadDone || opts.clip))){ const LL=clipCache[c.lead.dir]; if(!LL || !LL.fr) loadClip(c.lead.dir); else {
+    const rest={ ...(opts||{}), leadDone:true }, fl=LL.j.fps||24, tLead=(c.lead.leap ? c.lead.leap.from*1000/fl + (c.lead.leap.ms||240) : LL.fr.length*1000/fl) + 40;
+    playActionClip(kind, ()=>playActionClip(kind, onDone, rest), { clip:c.lead, hold:true });
+    return Math.round(tLead + clipHitMs(c, L)); } }   // R／光束破棺片不作廢隊伍：排著的 A／D／M 等它播完再接（12-06）   // 倒地／登場等其他片接手 ⇒ 隊伍作廢
   /* 先靠近再播（12-03，Ray 王座徘徊者一般態：「攻擊發動時靠近先畫面再播動畫 這樣就可以把動畫裁到不露邊」「idle遠一點沒關係 發動攻擊時位移到可以接動畫的大小」）：
      寫了 pinBottom 的片子 ⇒ 待機那一格先以放大軸心放大到片子的倍率（approachMs），到位才真的開播；這段期間佔著 clipT，A／D／M 照排隊。 */
   if(c.pinBottom && !(opts && opts.approached) && idleEl && idleFr && !clipT){ const z=pinZoom(); if(z){
@@ -1999,6 +2052,10 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     driftPin=true; for(const m of motionTargets()) if(m){ m.style.scale=''; m.style.translate=''; } }
   if(c.pinTop && r.top>0){ const k=(r.top+r.height)/r.height; r={ left:r.left-r.width*(k-1)/2, top:0, width:r.width*k, height:r.height*k }; }
   clearTimeout(clipT); clearInterval(idleT); idleT=0; killSettle();
+  if(leapTurnG){ try{ leapTurnG.cancel(); }catch(_){} leapTurnG=null; }
+  /* 甩出／轉出被別的片打斷（12-14 Ray：「蜘蛛在戰鬥中不見了」）：leap／spinOut 的位移是 fill:forwards，不收的話那張圖一直停在畫面外 —— 之後每一支片都在畫面外播 */
+  for(const a of xformAnims.splice(0)){ try{ a.cancel(); }catch(_){} }
+  for(const e of [idleEl, clipEl]) if(e){ e.style.transformOrigin=''; if(e.style.visibility==='hidden' && e===clipEl) e.style.visibility=''; }   // 蓄力轉向被別的片打斷：轉向不准留在待機上（12-14）
   let el=idleEl; if(!el){ if(!clipEl){ clipEl=document.createElement('img'); clipEl.className='en-idle'; clipEl.alt=''; eImg.after(clipEl); } el=clipEl; }
   eImg.style.visibility='hidden';
   if(c.cover && c.cover.rampMs>0 && !(c.cover.from>0) && el===idleEl){   // cover 從第 0 格放大：從待機當下的框起算，不先跳到片子自己的框（12-12 吸根蚊）
@@ -2056,15 +2113,31 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
       const n=String(c.near || 1), kf = (kind==='atk' || c.near) ? [{scale:String(k),offset:0}, ...(c.nearIn>0 && tHit>c.nearIn ? [{scale:String(k),offset:off(tHit-c.nearIn)}] : []), {scale:n,offset:off(tHit)},{scale:n,offset:off(hold)},{scale:String(k),offset:off(back)},{scale:String(k),offset:1}] : [{scale:String(k)},{scale:String(k)}];
       const na=el.animate(kf.map(q=>({...q, easing: c.nearSteps>0 ? `steps(${c.nearSteps},end)` : 'ease-in-out'})),{duration:T}); if(c.nearOrigin) na.onfinish=()=>{ el.style.transformOrigin=FAR_ORIGIN; }; } }   /* `nearSteps`＝位移每一段只跳這幾格（ver -2913，Ray：「位移少幀」——像手繪抽格，不平滑補間） */   /* ease 逐段套，峰值才準準落在 hit 那一格（-2485） */
   let t0=performance.now()-tAt(F0); const tHitAbs=t0+tHit;
-  const SU=(kind==='atk' && !(opts && opts.clip) && !(opts && opts.hold)) ? (curCard()||{}).suck : null;   // 吸血（12-12，吸根蚊）：A 接手吸血流程
+  const SU0=(curCard()||{}).suck, SU=(SU0 && kind===(SU0.on||'atk') && !(opts && opts.clip) && !(opts && opts.hold)) ? SU0 : null; let suckPass=0;   // suck.on：哪一種動作接手循環（吸根蚊 A；骨蕨懸刺者 D＝撲襲，12-14）   // 吸血（12-12，吸根蚊）：A 接手吸血流程
   if(SU) suckBegin(SU, tHit, Math.max(0, tAt(Math.min(N-1, SU.from||hitF+1))-tAt(F0)));   // t0 可平移：`loopSeg` 循環時把時間軸往後推（ver -3163）
   /* 出場片的起手音一隻怪只放一次（ver -3002，Ray 訓練用聖徒：「出場音跑一次就好」）—— 出場片可能被重叫（立繪重載、門開），音不跟著重來 */
   if(kind!=='enter' || enterSeDone!==enemySeq){ if(kind==='enter') enterSeDone=enemySeq; windupSe(c.windupSe, c.windupMs, ()=>clipT || i<N, c.windupFit); }
   stepSes(c, fps, ()=>!!clipT);
   if(c.retractSe && c.retractAt!=null) windupSe(c.retractSe, c.retractAt*1000/fps, ()=>clipT && i<N);   // 單隻：收回音（ver -2720）
   const fxAt=new Map(); (c.fx||[]).forEach(f=>{ if(!fxAt.has(f.frame)) fxAt.set(f.frame,[]); fxAt.get(f.frame).push(f); });   // 動作段的程式特效（ver -2524：光翼下拍噴瓦礫）；-2922：同一格可掛多個（寡婦 M＝射布＋纏布）
-  let slid=false, burstAt=0; const TBL=(c.topBurst && typeof c.topBurst==='object' && c.topBurst.leadFrames>0 && !(opts && opts.hold)) ? c.topBurst.leadFrames : 0;   // 光圈提早幾格發動（12-03 Ray：「光圈發動再早一點」）
+  let slid=false, burstAt=0, leapt=false, spunMs=0, spinA=null;
+  /* leap 的方向開播就定（12-14 Ray：「蓄力下跳頭要在蓄力時先轉向要跳的方向」）：第 turnFrom 格起到起跳那一格，身體以 at 為軸慢慢轉到行進方向，起跳時直接甩出 */
+  let leapAng=0, leapTurn=null;
+  if(c.leap){ const LP=c.leap, AG=LP.ang||[-60,60], at=LP.at||[0.5,0.5]; leapAng=(AG[0]+Math.random()*(AG[1]-AG[0]))*Math.PI/180;
+    el.style.transformOrigin=`${(at[0]*100).toFixed(1)}% ${(at[1]*100).toFixed(1)}%`;
+    const tf=LP.turnFrom|0, t1=tAt(tf)-tAt(F0), t2=tAt(LP.from)-tAt(F0);
+    leapTurn=leapTurnG=el.animate([{transform:'none'},{transform:`rotate(${(-leapAng*180/Math.PI).toFixed(1)}deg)`}],{delay:Math.max(0,t1),duration:Math.max(60,t2-t1),easing:'ease-in-out',fill:'forwards'}); }
+  /* `spinOut:{at,deg,ms,dir}`（12-14 Ray 骨蕨懸刺者踉蹌：「播放同時以左胸那朵花為圓心 逆時針轉 並向左下移出」）：開播起整支以 at（片框比例）為軸轉 deg（負＝逆時針）、同時往 dir 方向移出敵窗，共 ms；片子比較短就停在最後一格等轉完 */
+  if(c.spinOut){ const SP=c.spinOut, host=$('top'), D=Math.hypot(host?host.clientWidth:800, host?host.clientHeight:400)+Math.max(r.width,r.height)*0.7, dv=SP.dir||[-0.7,1], dl=Math.hypot(dv[0],dv[1])||1;
+    el.style.transformOrigin=`${(SP.at[0]*100).toFixed(1)}% ${(SP.at[1]*100).toFixed(1)}%`; spunMs=Math.max(0, (SP.ms||900)-T);
+    spinA=el.animate([{transform:'none'},{transform:`translate(${(dv[0]/dl*D).toFixed(0)}px, ${(dv[1]/dl*D).toFixed(0)}px) rotate(${SP.deg||-150}deg)`}],{duration:SP.ms||900,easing:'cubic-bezier(.4,0,.8,.6)',fill:'forwards'}); xformAnims.push(spinA); } const TBL=(c.topBurst && typeof c.topBurst==='object' && c.topBurst.leadFrames>0 && !(opts && opts.hold)) ? c.topBurst.leadFrames : 0;   // 光圈提早幾格發動（12-03 Ray：「光圈發動再早一點」）
   const step=()=>{ i++;
+    /* `leap:{from,ms,at,ang,scale}`（12-14 Ray：「往下跑的時候角度隨機在4~8點鐘方向」）：播到第 from 格起不再播片，停在上一格、由程式朝隨機方向（6 點鐘＝0°，ang 範圍，正＝往 4 點鐘）甩出敵窗，身體轉向行進方向；甩完跳到片尾 */
+    if(c.leap && i===c.leap.from && !leapt){ leapt=true; const LP=c.leap, host=$('top'), hw=host?host.clientWidth:800, hh=host?host.clientHeight:400;
+      const a=leapAng, D=Math.hypot(hw,hh)+Math.max(r.width,r.height)*0.6, ms=LP.ms||240, rot=(-a*180/Math.PI).toFixed(1);
+      if(leapTurn){ try{ leapTurn.cancel(); }catch(_){} leapTurn=null; leapTurnG=null; }
+      const la=el.animate([{transform:`rotate(${rot}deg)`},{transform:`translate(${(Math.sin(a)*D).toFixed(0)}px, ${(Math.cos(a)*D).toFixed(0)}px) rotate(${rot}deg) scale(${LP.scale||1.4})`}],{duration:ms,easing:'cubic-bezier(.5,0,.9,.5)',fill:'forwards'}); xformAnims.push(la);
+      clipT=setTimeout(()=>{ el.src=L.fr[N-1].src; try{ la.cancel(); }catch(_){} el.style.transformOrigin=''; i=N-1; step(); }, ms); return; }
     if(TBL && i===Math.max(1,N-TBL) && !burstAt){ const tb=c.topBurst; burstAt=performance.now(); if(tb.se) playEntranceSe(tb.se, true); spawnTopBurst(tb.growMs||HOLY_GROW_MS, tb.fadeMs||(HOLY_LIFE_MS-HOLY_GROW_MS), Math.max(tb.growMs||HOLY_GROW_MS, tb.totalMs||0)-(tb.growMs||HOLY_GROW_MS)); }
     if(fxAt.has(i)) fxAt.get(i).forEach(f=>{ if(opts && opts.boardDone && BOARD_NOW[f.type]) return; clipFx(f, el); });   // boardDone：盤面效果已在觸發當下跑過
     if(c.flame && i===c.flame.from) spawnFlame(el, c.flame, fps, ()=>!!clipT);
@@ -2078,9 +2151,11 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(SK && i===SK.after+1){ t0 -= skMs; i=SK.to; }
     if(c.loopSeg && i===c.loopSeg.to+1 && performance.now()-tHitAbs < c.loopSeg.ms){ t0 += tAt(c.loopSeg.to+1)-tAt(c.loopSeg.from); i=c.loopSeg.from; }   // 撤離：中途那一格就起飛（ver -3159，Ray：「第二下振翅時上飛」）
     if(c.hitFx && c.strikes && i<hitF && c.strikes.indexOf(i)>=0) strikeFx(c.hitFx);   // 前面幾下各補一道特效＋音效（單隻也跟著片子的打擊節奏，ver -2663）
-    if(SU && i===N && state.suckHold && SU.loop && SU.loop[0]<N){ t0 += tAt(N)-tAt(SU.loop[0]); i=SU.loop[0]; }   // 吸血循環：播完回 loop[0]，直到清盤（suckRelease 收掉這支）
+    if(SU && i===N && state.suckHold && SU.loop && SU.loop[0]<N){ t0 += tAt(N)-tAt(SU.loop[0]); i=SU.loop[0]; suckPass++; }
+    if(SU && SU.claws && SU.claws.indexOf(i)>=0 && !state.over) suckClaw(SU, !(suckPass===0 && i===hitF));   // 每一爪：敵窗震動＋單爪受擊（第一輪打到那一格的傷害由 A 自己結算，12-14）   // 吸血循環：播完回 loop[0]，直到清盤（suckRelease 收掉這支）
     if(CR && i===cvFrom) applyCover();
     if(i<N){ el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
+    if(spinA){ if(spunMs>0 && i===N){ clipT=setTimeout(step, spunMs); spunMs=0; return; } el.style.visibility='hidden'; try{ spinA.cancel(); }catch(_){} spinA=null; el.style.transformOrigin=''; }   // 轉出完：藏起來、拆動畫（接 flyBack 或回待機）
     if(c.topBurst && !ED && !(opts && opts.hold)){   // `topBurst`（12-03，Ray 王座徘徊者一般態 A：「白光用holyburst接 … 圓心在畫面底部 不要遮到數字盤 僅限敵窗」）
       /* 光長滿 → 撐到 totalMs（Ray：「白光持續久一點 1.5秒」）→ 淡出 → 空畫面 emptyMs → 待機從右側重新飛入（Ray：「光退了以後空畫面 重新idle飛入」） */
       const tb=(typeof c.topBurst==='object') ? c.topBurst : {}, TG=tb.growMs||HOLY_GROW_MS, TF=tb.fadeMs||(HOLY_LIFE_MS-HOLY_GROW_MS), TT=Math.max(TG, tb.totalMs||TG), TE=tb.emptyMs!=null ? tb.emptyMs : 300, TB=tb.backMs||1100;
@@ -2252,58 +2327,50 @@ export function coverBoardShroud(o){
     try{ b.animate([{transform:R('1.12,0.82')},{transform:R('0.97,1.06'),offset:0.45},{transform:R('1.01,0.98'),offset:0.75},{transform:R('1,1')}],{duration:260, easing:'ease-out'}); }catch(_){}
   }, 200);
 }
-/* ══ 噴絲（12-13 骨蕨懸刺者，Ray：「噴絲程式 朝viewer扇型放射噴出 纏住數字盤 邏輯同裹屍布」）══
-   `silkShot`：從腹部尖端（`o`）朝鏡頭扇形放射出一束蛛絲（近鏡頭那端粗、根部細＝透視），一瞬間伸到畫面外再淡掉。
-   `silkCover`：同裹屍布的纏布（coverBoardShroud）—— 一團絲橫過數字盤、黏在盤上；每中一次多一團，
-   掛在 #grid 裡（換盤 buildGrid 清空自然拿掉）、pointer-events:none（只遮視線、點擊照樣穿過）。全程式畫，沒有素材。 */
+/* ══ 噴絲（12-13 骨蕨懸刺者）══
+   Ray：「朝viewer扇型放射噴出 纏住數字盤 邏輯同裹屍布」→ 改（同日）：「噴絲的點錯了 是伸出來的尾器噴出」
+   「絲要粗一點像雷射一樣不斷噴出」「數字盤效果…裹屍布」（＝守墓者的綑盤 shroudBind：綁滿、吃點擊、點 10 下才散）。
+   `silkShot`：從尾器尖端（`o`）朝鏡頭扇形放射幾道粗絲束，**像雷射一樣持續噴**（同袖口射布的連續布流：一瞬間伸到畫面外、
+   絲面不停往鏡頭流、噴完由粗收細消失）。只畫在遊戲畫面（#app）裡。纏盤走 `bindBoardShroud({silk:true})`。全程式畫，沒有素材。 */
 const SVGNS='http://www.w3.org/2000/svg';
-function silkShot(o, n){
+function silkShot(o, f){
   const top=$('top'); if(!top) return; const tr=top.getBoundingClientRect();
   const app=$('app'), ar=(app && app.getBoundingClientRect().width) ? app.getBoundingClientRect() : { left:0, top:0, width:innerWidth, height:innerHeight }, W=ar.width, H=ar.height;   // 只畫在遊戲畫面裡（寬螢幕兩側的黑邊不准有絲）
   const x0=tr.left-ar.left+(o ? o.x : tr.width*0.5), y0=tr.top-ar.top+(o ? o.y : tr.height*0.6);
   const svg=document.createElementNS(SVGNS,'svg'); svg.setAttribute('width',W); svg.setAttribute('height',H);
   svg.style.cssText=`position:fixed;left:${ar.left}px;top:${ar.top}px;width:${W}px;height:${H}px;pointer-events:none;z-index:60;overflow:hidden;`;
-  const N=n||11, R=Math.hypot(W,H)*1.2;
-  for(let i=0;i<N;i++){   // 扇形：以正下方（朝鏡頭）為中心，左右各張 ~75°
-    const a=Math.PI/2+((i+0.5)/N-0.5)*2.6+(Math.random()-0.5)*0.12, w=4+Math.random()*7, c=Math.cos(a), s=Math.sin(a), nx=-s, ny=c;
-    const x1=x0+c*R, y1=y0+s*R, bend=(Math.random()-0.5)*R*0.12, mx=x0+c*R*0.5+nx*bend, my=y0+s*R*0.5+ny*bend;
-    const p=document.createElementNS(SVGNS,'path');   // 一條絲＝根部 1px、遠端 w px 的錐形（中段微彎）
-    p.setAttribute('d',`M${x0-nx*0.5},${y0-ny*0.5} Q${mx-nx*w*0.3},${my-ny*w*0.3} ${x1-nx*w},${y1-ny*w} L${x1+nx*w},${y1+ny*w} Q${mx+nx*w*0.3},${my+ny*w*0.3} ${x0+nx*0.5},${y0+ny*0.5} Z`);
-    p.setAttribute('fill','rgba(238,236,226,0.9)');
-    p.style.transformOrigin=`${x0}px ${y0}px`;
-    svg.appendChild(p);
-    const d=Math.random()*50;
-    try{ p.animate([{transform:'scale(0)',opacity:1},{transform:'scale(1)',opacity:1,offset:0.35},{transform:'scale(1)',opacity:0.85,offset:0.7},{transform:'scale(1)',opacity:0}],{duration:520,delay:d,easing:'cubic-bezier(.2,.8,.3,1)',fill:'both'}); }catch(_){}
+  const N=(f && f.n)||7, R=Math.hypot(W,H)*1.15, D=(f && f.ms)||900, wMax=W*0.11;   // 遠端半寬（Ray：「絲要粗一點」）
+  const el=(tag,at)=>{ const e=document.createElementNS(SVGNS,tag); for(const k in at) e.setAttribute(k,at[k]); return e; };
+  const defs=el('defs',{}); svg.appendChild(defs);
+  for(let i=0;i<N;i++){
+    const a=Math.PI/2+((i+0.5)/N-0.5)*2.4+(Math.random()-0.5)*0.1, c=Math.cos(a), s=Math.sin(a), nx=-s, ny=c;
+    const w=wMax*(0.75+Math.random()*0.5), x1=x0+c*R, y1=y0+s*R;
+    const g=el('g',{}); g.style.transformOrigin=`${x0}px ${y0}px`; svg.appendChild(g);
+    const gid='silkg'+i+'_'+Math.random().toString(36).slice(2,7);   // 絲束橫截面：中間亮、兩側半透明（一束粗絲，不是一條硬邊光柱）
+    const lg=el('linearGradient',{id:gid, gradientUnits:'userSpaceOnUse', x1:x1-nx*w, y1:y1-ny*w, x2:x1+nx*w, y2:y1+ny*w});
+    [[0,0.15],[0.3,0.75],[0.5,0.95],[0.7,0.75],[1,0.15]].forEach(([o2,op])=>lg.appendChild(el('stop',{offset:o2, 'stop-color':'#f4f2ea', 'stop-opacity':op}))); defs.appendChild(lg);
+    g.appendChild(el('path',{d:`M${x0-nx*1.5},${y0-ny*1.5} L${x1-nx*w},${y1-ny*w} L${x1+nx*w},${y1+ny*w} L${x0+nx*1.5},${y0+ny*1.5} Z`, fill:`url(#${gid})`}));
+    for(let k=-1;k<=1;k++){   // 絲面往鏡頭流：三股亮絲的虛線一直往外跑（＝噴不完）
+      const ln=el('line',{x1:x0, y1:y0, x2:x1+nx*w*0.45*k, y2:y1+ny*w*0.45*k, stroke:'#ffffff', 'stroke-width':1.2+Math.abs(k)*0.6, 'stroke-opacity':0.85, 'stroke-dasharray':`${60+k*15} ${35}`, 'stroke-linecap':'round'});
+      g.appendChild(ln);
+      try{ ln.animate([{strokeDashoffset:'0'},{strokeDashoffset:String(-(95+k*15)*3)}],{duration:260,iterations:Infinity}); }catch(_){}
+    }
+    const d=i*25+Math.random()*30, T=D-d;   // 伸出（一瞬間）→ 撐著噴 → 由粗收細消失
+    try{ g.animate([{transform:'scale(0,0.4)'},{transform:'scale(1,1)',offset:0.12},{transform:'scale(1,1)',offset:0.8},{transform:'scale(1,0)',opacity:0.6}],{duration:T,delay:d,easing:'linear',fill:'both'}); }catch(_){}
   }
-  document.body.appendChild(svg); setTimeout(()=>svg.remove(), 640);
+  document.body.appendChild(svg); setTimeout(()=>svg.remove(), D+60);
 }
-function coverBoardSilk(){
-  const grid=$('grid'); if(!grid) return; const gr=grid.getBoundingClientRect(); if(!gr.width) return;
-  setTimeout(()=>{ if(!grid.isConnected) return;   // 等扇形噴到（同纏布 200ms 後才落到盤上）
-    let wrap=grid.querySelector('.silk-wrap');
-    if(!wrap){ wrap=document.createElementNS(SVGNS,'svg'); wrap.setAttribute('class','silk-wrap');
-      wrap.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:5;'; grid.appendChild(wrap); }
-    const W=gr.width, H=gr.height, g=document.createElementNS(SVGNS,'g'); wrap.appendChild(g);
-    /* 一團＝從盤外某一點（偏上，蜘蛛那一側）扇開 5~7 條貫穿整盤的粗絲＋幾條橫向的牽絲（黏成網的感覺） */
-    const ox=W*(0.15+Math.random()*0.7), oy=-H*(0.15+Math.random()*0.2), n=5+Math.floor(Math.random()*3), base=Math.PI/2+(Math.random()-0.5)*0.5, spread=0.9+Math.random()*0.4, ends=[];
-    const line=(d,wd,col)=>{ const p=document.createElementNS(SVGNS,'path'); p.setAttribute('d',d); p.setAttribute('fill','none'); p.setAttribute('stroke',col); p.setAttribute('stroke-width',wd); p.setAttribute('stroke-linecap','round'); g.appendChild(p); return p; };
-    const L=Math.hypot(W,H)*1.6;
-    for(let i=0;i<n;i++){
-      const a=base+((i+0.5)/n-0.5)*spread+(Math.random()-0.5)*0.08, x1=ox+Math.cos(a)*L, y1=oy+Math.sin(a)*L, sag=(Math.random()-0.5)*W*0.08;
-      const mx=(ox+x1)/2+sag, my=(oy+y1)/2, d=`M${ox.toFixed(1)},${oy.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
-      line(d, 10+Math.random()*6, 'rgba(236,234,224,0.35)');   // 絲束的半透明底（遮字的主力）
-      line(d, 2.4, 'rgba(250,249,242,0.95)');                   // 兩股亮絲
-      const p2=line(d, 1.2, 'rgba(255,255,255,0.9)'); p2.setAttribute('transform',`translate(${(Math.random()*4-2).toFixed(1)},${(Math.random()*4-2).toFixed(1)})`);
-      ends.push(a);
-    }
-    for(let k=0;k<3+Math.floor(Math.random()*2);k++){   // 橫向牽絲：在不同半徑把相鄰的幾條絲連起來（微微下垂）
-      const r=L*(0.25+Math.random()*0.45), i0=Math.floor(Math.random()*(n-1)), i1=Math.min(n-1, i0+1+Math.floor(Math.random()*2));
-      const ax=ox+Math.cos(ends[i0])*r, ay=oy+Math.sin(ends[i0])*r, bx=ox+Math.cos(ends[i1])*r, by=oy+Math.sin(ends[i1])*r;
-      line(`M${ax.toFixed(1)},${ay.toFixed(1)} Q${((ax+bx)/2).toFixed(1)},${((ay+by)/2+H*0.04).toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`, 1.6, 'rgba(245,244,236,0.85)');
-    }
-    g.style.transformOrigin=`${ox}px ${oy}px`;   // 黏上去那一下：從噴出點甩開、繃緊回彈（同纏布的緊繃感）
-    try{ g.animate([{transform:'scale(0.3)',opacity:0},{transform:'scale(1.06)',opacity:1,offset:0.55},{transform:'scale(0.98)',offset:0.8},{transform:'scale(1)'}],{duration:280,easing:'ease-out'}); }catch(_){}
-  }, 160);
+/* 一條蛛絲束的底（綑盤的絲皮）：縱向是幾十股細絲（亮暗交錯的細條紋），上下兩緣羽化成半透明 —— 看起來是一束黏稠的白絲，不是一塊布 */
+function silkStripBg(){
+  /* 沿著絲束長邊跑的纖維：幾股亮的粗絲（帶一條高光）＋之間半透明的細絲，股與股之間有暗縫 —— 一束黏稠的絲，不是一塊布 */
+  const st=[], y=[0]; let k=0;
+  while(y[y.length-1]<100){ const w=3+Math.random()*9, bright=Math.random()<0.55;
+    const a0=y[y.length-1], a1=a0+w;
+    st.push(`rgba(${bright?'252,251,246':'226,223,210'},${bright?(0.82+Math.random()*0.15).toFixed(2):(0.35+Math.random()*0.25).toFixed(2)}) ${a0.toFixed(1)}% ${a1.toFixed(1)}%`);
+    if(Math.random()<0.5){ const g=1+Math.random()*3; st.push(`rgba(160,156,142,.18) ${a1.toFixed(1)}% ${(a1+g).toFixed(1)}%`); y.push(a1+g); } else y.push(a1);
+    if(++k>40) break; }
+  const shine='linear-gradient(0deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.55) 46%, rgba(255,255,255,0) 58%)';
+  return `${shine}, linear-gradient(0deg, ${st.join(', ')})`;
 }
 const BIND_N=9;
 /* ══ 綑盤（12-07 守墓者墓穴突襲型 D，Ray：「擊中特效跟裹屍寡婦一樣 但是是好幾條把數字盤全覆蓋 要點10下才散開
@@ -2314,25 +2381,29 @@ let bindSeTurn=0;
 export function bindBoardShroud(fx){
   const grid=$('grid'); if(!grid) return; const gr=grid.getBoundingClientRect(); if(!gr.width) return;
   const need=(fx && fx.taps) || 10;
+  const SILK=!!(fx && fx.silk);   // 12-13 骨蕨懸刺者：同一套綑盤，換成蛛絲（Ray：「數字盤效果…裹屍布」）
   let wrap=grid.querySelector('.shroud-bind');
   if(fx && fx.se){ const list=Array.isArray(fx.se) ? fx.se : [fx.se], k=list[(bindSeTurn++)%list.length]; try{ SFX.play(asset(k), sfxGain(k)); }catch(_){} }   // 綁布勒緊音（12-07 Ray「音效也沒有綁的感覺」），名單輪著用
   if(wrap){ wrap.dataset.left=String(need); return; }   // 已經綁著：再中一次＝重新算 10 下
   wrap=document.createElement('div'); wrap.className='shroud-bind'; wrap.dataset.left=String(need);
+  if(SILK) wrap.dataset.skin='silk';
   wrap.style.cssText='position:absolute;inset:0;overflow:hidden;z-index:7;pointer-events:auto;touch-action:none;';
   grid.appendChild(wrap);
   const W=gr.width, H=gr.height, a0=(Math.random()<0.5?-1:1)*(18+Math.random()*14), strips=[], binds=[];
-  [a0, -a0*0.85].forEach((ang,set)=>{   // 兩組交叉，每組 5 條平行布，間距算到蓋滿整盤
-    const r=Math.abs(ang)*Math.PI/180, D=W*Math.sin(r)+H*Math.cos(r), n=4, gap=D/n, T=gap*1.8, L=Math.hypot(W,H)*1.3;
+  (SILK ? [a0, -a0*0.85, (Math.random()-0.5)*8] : [a0, -a0*0.85]).forEach((ang,set)=>{   // 絲：三組（兩組交叉＋一組橫向）密綑整盤（12-14 Ray：「絲鎖數盤密一點 整個遮住」）   // 兩組交叉，每組 5 條平行布，間距算到蓋滿整盤
+    const r=Math.abs(ang)*Math.PI/180, D=W*Math.sin(r)+H*Math.cos(r), n=SILK?12:4, gap=D/n, T=gap*(SILK?2.6:1.8), L=Math.hypot(W,H)*1.3;   // 絲皮：一束束分開的絲（束間留縫、兩組交叉成網），不是蓋滿的布
     for(let i=0;i<n;i++){
       const off=(i+0.5-n/2)*gap, nx=-Math.sin(ang*Math.PI/180), ny=Math.cos(ang*Math.PI/180);
       const cx=W/2+nx*off+(Math.random()-0.5)*gap*0.15, cy=H/2+ny*off+(Math.random()-0.5)*gap*0.15, a=ang+(Math.random()-0.5)*6;
       const key='vfx_bind_'+String(Math.floor(Math.random()*BIND_N)).padStart(2,'0'), src=asset(key) || asset('vfx_shroud_strip');
       const b=document.createElement('div'); b.className='shroud-strip';
-      b.style.cssText=`position:absolute;left:${cx-L/2}px;top:${cy-T/2}px;width:${L}px;height:${T}px;background:url("${src}") no-repeat 0 0/100% 100%;transform:rotate(${a}deg);`;   /* 12-08 Ray「布的負載有點高」：拿掉 drop-shadow —— 斜放的長條每一格動畫都要重算整條的濾鏡 */
+      const sk=SILK && asset('vfx_silk_'+String(Math.floor(Math.random()*9)).padStart(2,'0'));
+      const BG=SILK ? (sk ? `url("${sk}") no-repeat 0 0/100% 100%` : silkStripBg()) : `url("${src}") no-repeat 0 0/100% 100%`;   // 絲皮：Gemini 出的蛛絲束元件（Ray：「gem出元件組上去」）   // 絲皮（12-13 骨蕨懸刺者）：程式畫的蛛絲束，不用布圖
+      b.style.cssText=`position:absolute;left:${cx-L/2}px;top:${cy-T/2}px;width:${L}px;height:${T}px;background:${BG};transform:rotate(${a}deg);`;   /* 12-08 Ray「布的負載有點高」：拿掉 drop-shadow —— 斜放的長條每一格動畫都要重算整條的濾鏡 */
       wrap.appendChild(b); strips.push(b);
       /* 12-07 Ray「布只有飄的感覺 沒有綁起來的感覺」：① 從上方（敵人那一側）甩下來壓到盤上 ② 壓上去那一刻被勒緊——
          布變細、拉直（scaleY 收、scaleX 撐），再回到原寬；大小終點＝原本那一條（不再有尺寸對不上的跳）。 */
-      const d=set*70+i*28, R=(x,y,sx,sy)=>`translate(${x}px,${y}px) rotate(${a}deg) scale(${sx},${sy})`;
+      const d=SILK ? set*60+i*14 : set*70+i*28, R=(x,y,sx,sy)=>`translate(${x}px,${y}px) rotate(${a}deg) scale(${sx},${sy})`;
       try{ b.animate([{transform:R(0,-H*0.9,1,1.15),opacity:0},
                       {transform:R(0,0,1,1.15),opacity:1,offset:0.45},
                       {transform:R(0,0,1.04,0.72),offset:0.7},
@@ -2368,7 +2439,7 @@ function shotOnCloth(wrap, x, y, strips){
   wrap.appendChild(fl); try{ fl.animate([{opacity:1,transform:'scale(.4)'},{opacity:0,transform:'scale(1.3)'}],{duration:110,fill:'forwards'}).onfinish=()=>fl.remove(); }catch(_){ fl.remove(); }
   for(let k=0;k<5;k++){   // 布屑：細長的亞麻色碎片（12-08 減負載 9→5），邊轉邊往外噴、往下掉
     const p=document.createElement('div'), w=2+Math.random()*3, h=6+Math.random()*12, a=Math.random()*Math.PI*2, d=26+Math.random()*46;
-    p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${Math.random()<0.7?'#d8cbb0':'#9c8768'};pointer-events:none;z-index:3;border-radius:1px;`;
+    p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${wrap.dataset.skin==='silk' ? (Math.random()<0.7?'#f6f4ec':'#cfccc0') : (Math.random()<0.7?'#d8cbb0':'#9c8768')};pointer-events:none;z-index:3;border-radius:1px;`;
     wrap.appendChild(p);
     try{ p.animate([{transform:`translate(-50%,-50%) rotate(0deg)`,opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+30}px) rotate(${(Math.random()-0.5)*540}deg)`,opacity:0}],{duration:360+Math.random()*220,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'}).onfinish=()=>p.remove(); }catch(_){ p.remove(); }
   }
@@ -2402,7 +2473,7 @@ function tearBind(wrap, strips){
 }
 function shredBurst(wrap, x, y){
   for(let k=0;k<5;k++){ const p=document.createElement('div'), w=2+Math.random()*3, h=8+Math.random()*14, a=Math.random()*Math.PI*2, d=30+Math.random()*60;
-    p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${Math.random()<0.7?'#d8cbb0':'#9c8768'};pointer-events:none;z-index:3;border-radius:1px;`;
+    p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${wrap.dataset.skin==='silk' ? (Math.random()<0.7?'#f6f4ec':'#cfccc0') : (Math.random()<0.7?'#d8cbb0':'#9c8768')};pointer-events:none;z-index:3;border-radius:1px;`;
     wrap.appendChild(p);
     try{ p.animate([{transform:'translate(-50%,-50%) rotate(0deg)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+50}px) rotate(${(Math.random()-0.5)*540}deg)`,opacity:0}],{duration:420+Math.random()*200,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'}).onfinish=()=>p.remove(); }catch(_){ p.remove(); } }
 }
@@ -3017,6 +3088,7 @@ function clipFx(f, el){
       a.onfinish=()=>d.remove(); setTimeout(()=>d.remove(), life+delay+200); }
     return; }
   /* 爆煙（ver -2976，Ray 裂肉獸：「蓄力 然後接程式爆煙遮住敵人區」）：`col`＝[r,g,b]，`n`＝幾團，`ms`＝撐多久；從牠身上炸開、整個敵人區被罩住再慢慢散。 */
+  if(f.type==='gasSpray'){ gasPuffs(el, f.at, f.col || ((curCard()||{}).gasAssault||{}).col, f.n||16, gasVeil ? 0.55 : 1); return; }   // 毒氣噴一口（骨蕨懸刺者 A 落下那一下，12-14）
   if(f.type==='smokeBurst'){ const top=$('top'); if(!top) return; const W=top.clientWidth, H=top.clientHeight, C=(f.col||[214,222,214]).join(','), N=f.n||34, ms=f.ms||2600;
     let ox=W/2, oy=H*0.55; if(el){ const hr=top.getBoundingClientRect(), r=el.getBoundingClientRect(); if(r.width){ ox=r.left-hr.left+r.width*(f.at?f.at[0]:0.5); oy=r.top-hr.top+r.height*(f.at?f.at[1]:0.45); } }
     for(let k=0;k<N;k++){ const d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.22+Math.random()*0.22);
@@ -3089,8 +3161,7 @@ function clipFx(f, el){
   if(f.type==='silkShot'){ let o=null;   // 噴絲（12-13 骨蕨懸刺者）：`at`＝這一格畫面上腹部尖端的比例座標
     if(f.at && el){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect();
       if(hr && r.width) o={ x:r.left-hr.left+f.at[0]*r.width, y:r.top-hr.top+f.at[1]*r.height }; }
-    return silkShot(o, f.n); }
-  if(f.type==='silkCover') return coverBoardSilk();   // 蛛絲纏盤（同纏布：每中一次多一團、只遮視線、換盤清掉）
+    return silkShot(o, f); }
   if(f.type==='shroudBind') return bindBoardShroud(f);   // 綑盤：好幾條布綁滿數字盤、點 10 下才散（12-07 守墓者墓穴突襲型 D）
   if(f.type==='shroudShot'){   // 袖口射布（ver -2919）：`at`＝[[u,v],…] 每個袖口一條
     const top=$('top'), hr=top && top.getBoundingClientRect(), r=el && el.getBoundingClientRect();
@@ -3734,6 +3805,15 @@ function startAirDrift(en){
     if(!flock && !(airAtk && airAtk.freeze) && !driftPin){
       const top=$('top'), W=top?top.clientWidth:390, H=top?top.clientHeight:400;
       const d=driftAt((now-S.t0)/1000+ph, driftEnv(now)*amp), far=farOf(en);
+      if(DR && DR.flat) d.k=1;   // `drift:{flat:true}`（12-13 骨蕨懸刺者，Ray：「蜘蛛要上下左右平移」）：爬牆的只平移，不做遠近縮放
+      /* 爬牆的（flat）出招時停下不動、黏在牆上跟著地圖一起捲（12-13 Ray：「停下不動 射絲的時候要跟著地圖一起捲」）：
+         出招那一刻凍住漂移的位置，之後只照底圖的捲速往捲動方向走；收招後 0.6 秒滑回正常漂移。 */
+      if(DR && DR.flat){ const busy=!!clipT && clipKind && clipKind!=='idle', dt=Math.min(60, now-(S.last||now)); S.last=now;
+        if(busy){ if(!S.hold) S.hold={ x:d.x, y:d.y, wx:0 };
+          if(sky && sky.C){ const C2=sky.C, sp=H*(C2.baseAspect||C2.aspect||1.5)/C2.baseSec, dir=((curCard()||{}).skyDir===-1)?-1:1; S.hold.wx-=dir*sp*dt/1000; }
+          d.x=S.hold.x+S.hold.wx/W; d.y=S.hold.y; S.rel=0; }
+        else if(S.hold){ if(!S.rel) S.rel=now; const a=Math.min(1,(now-S.rel)/600), e=a*a*(3-2*a), hx=S.hold.x+S.hold.wx/W;
+          d.x=hx+(d.x-hx)*e; d.y=S.hold.y+(d.y-S.hold.y)*e; if(a>=1){ S.hold=null; S.rel=0; } } }
       const sc=(fl*far*d.k).toFixed(4)+' '+(far*d.k).toFixed(4), tr=(d.x*W).toFixed(1)+'px '+(d.y*H).toFixed(1)+'px';
       for(const el of motionTargets()) if(el){ el.style.scale=sc; el.style.translate=tr; }
     }
@@ -4695,7 +4775,7 @@ let groupCard=null, groupMasks={}, lastImpact=null, groupWaitT=0;
    放掉的是**持有解碼後圖像的參照**：攻擊／延時／點錯／出場動畫格（clipCache）、群戰逐人 I／A／E（memberClips）、
    待機格、單人倒地格、群戰分層與疊在上面的動畫層。參照一斷，瀏覽器就能回收；下一場 setEnemy 會照需要重新載。
    ⚠ 只在門關上之後叫：門還開著時底下的戰鬥畫面還看得到。 */
-export function releaseBattleMemory(){
+export function releaseBattleMemory(){ gasKill();
   for(const k of Object.keys(clipCache)) delete clipCache[k];
   memberClips.clear(); memberHeld.clear();
   for(const u of frameBlobs) URL.revokeObjectURL(u); frameBlobs=[];   // 縮過的動畫格（frameScale）
@@ -5947,7 +6027,7 @@ export function randomBodyPoint(){
 }
 
 let enemySeq=0, enterSeDone=-1;   // 每換一隻怪 +1；出場音放過的是哪一隻（ver -3002）
-export function setEnemy(key, opts){
+export function setEnemy(key, opts){ gasKill();
   state.farPhase=false; state.farBeaming=false; { const c=$('energyClasp'); if(c) c.classList.remove('far-lock'); }   // 遠影 D 是逐隻的狀態（12-03）：換怪就收
   enemySeq++;
   const en = GAME_CONFIG.enemies[key];

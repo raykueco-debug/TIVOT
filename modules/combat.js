@@ -335,7 +335,7 @@ export function setup(){
   // 敵人：換敵刷血條（updateBars）等注入（Boss 亂入的 startIntruderFight 已隨挑戰撤，ver -3133）。
   /* ⚠ `screenShake` 給「降臨」的著地那一拍用（ver -640）——
      震動的實作只有 combat 這一支（鐵律 8），enemy 不自己加 class。 */
-  enemy.init({ lifeSteal, extRing: defense.resolveExtRing, larvaHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); },   /* 12-13 Ray「幼體被噴以後自爆增傷怎麼沒有」：爆幾隻扣幾倍，浮出扣血數字（鎖血測試也看得到） */   /* 囊冠飛魘幼體爆開扣血（12-13） */ stealFloat:n=>floatDmg('+'+n, '50%', '22%', false, 'heal'),   /* 吸血（12-12 吸根蚊） */ admBeam: ()=>coffin.veilBeamNow(), updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
+  enemy.init({ lifeSteal, extRing: defense.resolveExtRing, larvaHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); }, clawHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); },   /* 骨蕨懸刺者左右爪循環的每一爪（12-14）：單爪受擊＋扣血 */   /* 12-13 Ray「幼體被噴以後自爆增傷怎麼沒有」：爆幾隻扣幾倍，浮出扣血數字（鎖血測試也看得到） */   /* 囊冠飛魘幼體爆開扣血（12-13） */ stealFloat:n=>floatDmg('+'+n, '50%', '22%', false, 'heal'),   /* 吸血（12-12 吸根蚊） */ admBeam: ()=>coffin.veilBeamNow(), updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
     /* ══ 放光（光砲）那一段的整套處理（ver -1449 清圈；-1666 補齊）══
        清畫面上的圈 ＋ 取消這一波還沒出的 ＋ 光退了才從頭算下一次攻擊 ——
        **三件事在 defense 那一支裡**（它才擁有 threats 與排程，鐵律 7/8），
@@ -1070,6 +1070,7 @@ function clearBoard(opts){
   SFX.clear();                      // 清盤：神聖鈴響
   enemy.clearFeathers();            // 羽蛇封窗的羽毛：清盤吹走（ver -2792）
   enemy.suckRelease();              // 吸根蚊吸血中：清盤＝擊退（放 R，12-12）
+  enemy.gasClear();                 // 毒氣（骨蕨懸刺者 A，12-14）：清盤＝毒霧左右散＋張嘴吼叫
   enemy.bwBoardClear();           // 樹皮巢蜂：清盤＝窗上的小蜂飛走（12-13 Ray）
   enemy.larvaeBoardClear();        // 囊冠飛魘：清盤＝幼體逃走、擦掉數字盤血跡（12-13 Ray「血跡要清盤才會清掉」）
   if(!state.saintMode && !state.niMode) coffin.veilBreakNow();   // 12-08 Ray「上棺落下 清盤時會直接破碎」：清盤**那一刻**就碎（-3345 掛在 buildGrid＝RELOADING 900ms／MB cut-in 之後，這段空檔裡時限條照走、發光破棺照樣扣血）

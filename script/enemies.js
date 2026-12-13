@@ -2172,7 +2172,7 @@ export const ENEMIES = {
       loot:[],
     },
     /* ══ 骨蕨懸刺者（地下湖，正面爬牆，12-13 Ray：「先做噴絲程式 朝viewer扇型放射噴出 纏住數字盤 邏輯同裹屍布」）══
-       動畫：I＝貼洞壁原地爬（20 格）；A/D/M 暫時都播噴絲片（silk_atk_v1：噴絲 14＋回檔 6）＋程式噴絲（silkShot）＋蛛絲纏盤（silkCover）。
+       動畫：I＝貼洞壁原地爬（20 格）；A/D/M 暫時都播噴絲片（silk_atk_v1：噴絲 14＋回檔 6）＋程式噴絲（silkShot：尾器噴、像雷射持續噴）＋綑盤（shroudBind silk：同守墓者，點 10 下才散）。
        左右爪／瘴氣／踉蹌做好再分。數值照裹屍寡婦暫填；只有測試戰 `test_spider` 叫得出來，不進任何怪池。 */
     uglake_spider: {
       name:'骨蕨懸刺者',
@@ -2191,7 +2191,8 @@ export const ENEMIES = {
       stageScale:1,
       stack:1,
       image:'enemy_uglake_spider_front',
-      bg:'undercity_skybattle/uc_room_16',   // 同地下湖其他測試卡
+      drift:{ amp:1, flat:true },   // 12-13 Ray：「蜘蛛要上下左右平移」—— 在牆上爬：上下左右平移、不做遠近
+      bg:'undercity_skybattle/uc_room_6',   // 6 瘴氣間（Ray：「背景是瘴氣森林的捲動地圖」—— 藤蔓石壁、牠在牆上爬）
       fit:{ mode:'contain', pos:'center center' },
       hp:340,   // ＝裹屍寡婦（暫填）
       attack:17,
@@ -2199,8 +2200,15 @@ export const ENEMIES = {
       delayPenalty:{ seconds:5 },
       special:[],
       boardGrids:[9,9,9,16,16],
-      hitFx:{ delay:'claw1', wrong:'bite', assault:'claw' },
+      hitFx:{ delay:'claw1', wrong:'bite', assault:'claw1' },   // 12-14 Ray：「每一爪都要配單爪受擊」
       loot:[],
+      /* 12-14 Ray：「讓左右攻擊loop直到清盤才接踉蹌」「每一爪都要配單爪受擊與演出窗震動」
+         借吸根蚊的循環機制（suck）：A＝海螺撲襲，播完在 12~38 循環；每一爪（claws 那幾格）＝單爪受擊（hitFx.assault）＋敵窗震動，
+         第一爪照 A 的傷害，之後每一爪扣 clawDmg；清盤 ⇒ 接踉蹌（r，rStay：不飛走，播完回待機）。perSec:0＝不吸血。 */
+      gasAssault:{ at:[0.50,0.47], col:[132,178,70] },   // A 毒氣（12-14 Ray）：出圈就張嘴噴毒氣罩住演出窗、圈點不到（enemy.gasStart）
+    suck:{ on:'delay', loop:[12,38], from:12, perSec:0, claws:[12,27], clawDmg:7, shake:0.012,
+             r:'resources/enemy/anim/mon_uglake_spider_front_stagger_v1/', rStay:true,
+             rSpin:{ at:[0.41,0.66], deg:-45, ms:500, dir:[-0.7,1] }, rBack:{ ms:1100, waitMs:500 } },   // 12-14 Ray：「播放同時以左胸那朵花為圓心 逆時針轉 並向左下移出」；轉出後空一下，待機從畫面外飛回
     },
     /* ══ 囊冠飛魘（地下湖，12-13 Ray 改戰法：「ADM都是轉頭噴血 但是玩家反擊他就會從背後往後噴出卵 然後幼體進入 每一個幼體都帶攻擊圈
        點掉就爆掉不扣血 沒點掉就出轉頭噴血 噴的時候還留存的幼體每一隻都會同時爆掉 每多一隻玩家受的傷害越多 且血濺數字窗」）══
@@ -2242,6 +2250,98 @@ export const ENEMIES = {
       noHitFx:true,   // 12-13 Ray：「受擊牙印等效果拿掉只留震動」—— 扣血只留畫面震動（不放齒痕／紅閃／受擊音／受擊語音／「被擊中」）
       loot:[],
       larvae:{ from:'right', spray:{ from:[0.55,0.55], dir:'right', n:42, ms:600 }, spawnMs:450, n:[3,5], max:5, kinds:[1,2,3,4], ringMs:[3800,5200], tapDmg:0, burstDmg:8, se:'se_kerberos_pop' },   // 12-13 Ray 改戰法（見上）：反擊⇒背後噴卵放幼體；每隻帶圈，點掉不扣血；圈縮完⇒轉頭噴血，場上幼體全爆＝burstDmg×隻數＋血濺數字盤
+    },
+    /* ══ 地下湖遭遇怪的暫用戰鬥卡（12-14 Ray：「其他隨機 3d飛行怪也放入」「沒跑idle的都不進這個場景」；鱗刃風蜥等 4 隻 12-11 已移出地下湖）══
+       飛行頁地下古城隨機遭遇交棒進來用。只有 I（Ray 剪的側面飛行待機），A/D/M 先播 I，數值整組照吸根蚊暫填；動畫做好再補。 */
+    uglake_sewnwing: {
+      name:'縫翅刃蟲',
+      story:0, counterStagger:1, boss:0, Ganymede:-0.2,
+      weaponMod:{ '重機槍':[1,0.3], '霰彈槍':[1.5,-0.5], '萊福槍':[1,0] },
+      openAssault:[1,2], ult:{ on:0, hp:40, count:4, atk:20, gap:0.4, cd:4 },
+      kind:'aerial', riseFx:0, hitSe:null, tier:'B', atype:'S', stageScale:1, stack:0,
+      image:'enemy_uglake_sewnwing_side',
+      bg:'undercity_skybattle/uc_room_16',
+      fit:{ mode:'contain', pos:'center center' },
+      hp:270, attack:17, atkInterval:3, assaultEvery:[2,4], assault:{ count:1, gap:0 }, noStack:true,
+      special:[], boardGrids:[9,9,9,16,16],
+      delayPenalty:{ seconds:5, damage:10 }, wrongPenalty:{ damage:5 },
+      hitFx:{ delay:'claw1', wrong:'blunt', assault:'bite' },
+      skyDir:-1, drift:{ amp:0.5 }, loot:[],
+    },
+    uglake_hornbeetle: {
+      name:'根角鞘翅甲',
+      story:0, counterStagger:1, boss:0, Ganymede:-0.2,
+      weaponMod:{ '重機槍':[1,0.3], '霰彈槍':[1.5,-0.5], '萊福槍':[1,0] },
+      openAssault:[1,2], ult:{ on:0, hp:40, count:4, atk:20, gap:0.4, cd:4 },
+      kind:'aerial', riseFx:0, hitSe:null, tier:'B', atype:'S', stageScale:1, stack:0,
+      image:'enemy_uglake_hornbeetle_side',
+      bg:'undercity_skybattle/uc_room_16',
+      fit:{ mode:'contain', pos:'center center' },
+      hp:270, attack:17, atkInterval:3, assaultEvery:[2,4], assault:{ count:1, gap:0 }, noStack:true,
+      special:[], boardGrids:[9,9,9,16,16],
+      delayPenalty:{ seconds:5, damage:10 }, wrongPenalty:{ damage:5 },
+      hitFx:{ delay:'claw1', wrong:'blunt', assault:'bite' },
+      skyDir:-1, drift:{ amp:0.5 }, loot:[],
+    },
+    uglake_tailhawk: {
+      name:'長軀蜓',
+      story:0, counterStagger:1, boss:0, Ganymede:-0.2,
+      weaponMod:{ '重機槍':[1,0.3], '霰彈槍':[1.5,-0.5], '萊福槍':[1,0] },
+      openAssault:[1,2], ult:{ on:0, hp:40, count:4, atk:20, gap:0.4, cd:4 },
+      kind:'aerial', riseFx:0, hitSe:null, tier:'B', atype:'S', stageScale:1, stack:0,
+      image:'enemy_uglake_tailhawk_side',
+      bg:'undercity_skybattle/uc_room_16',
+      fit:{ mode:'contain', pos:'center center' },
+      hp:270, attack:17, atkInterval:3, assaultEvery:[2,4], assault:{ count:1, gap:0 }, noStack:true,
+      special:[], boardGrids:[9,9,9,16,16],
+      delayPenalty:{ seconds:5, damage:10 }, wrongPenalty:{ damage:5 },
+      hitFx:{ delay:'claw1', wrong:'blunt', assault:'bite' },
+      skyDir:-1, drift:{ amp:0.5 }, loot:[],
+    },
+    uglake_budlantern: {
+      name:'燈籠蠟蟬',
+      story:0, counterStagger:1, boss:0, Ganymede:-0.2,
+      weaponMod:{ '重機槍':[1,0.3], '霰彈槍':[1.5,-0.5], '萊福槍':[1,0] },
+      openAssault:[1,2], ult:{ on:0, hp:40, count:4, atk:20, gap:0.4, cd:4 },
+      kind:'aerial', riseFx:0, hitSe:null, tier:'B', atype:'S', stageScale:1, stack:0,
+      image:'enemy_uglake_budlantern_side',
+      bg:'undercity_skybattle/uc_room_16',
+      fit:{ mode:'contain', pos:'center center' },
+      hp:270, attack:17, atkInterval:3, assaultEvery:[2,4], assault:{ count:1, gap:0 }, noStack:true,
+      special:[], boardGrids:[9,9,9,16,16],
+      delayPenalty:{ seconds:5, damage:10 }, wrongPenalty:{ damage:5 },
+      hitFx:{ delay:'claw1', wrong:'blunt', assault:'bite' },
+      skyDir:-1, drift:{ amp:0.5 }, loot:[],
+    },
+    uglake_sicklearm: {
+      name:'鐮臂掠飛者',
+      story:0, counterStagger:1, boss:0, Ganymede:-0.2,
+      weaponMod:{ '重機槍':[1,0.3], '霰彈槍':[1.5,-0.5], '萊福槍':[1,0] },
+      openAssault:[1,2], ult:{ on:0, hp:40, count:4, atk:20, gap:0.4, cd:4 },
+      kind:'aerial', riseFx:0, hitSe:null, tier:'B', atype:'S', stageScale:1, stack:0,
+      image:'enemy_uglake_sicklearm_side',
+      bg:'undercity_skybattle/uc_room_16',
+      fit:{ mode:'contain', pos:'center center' },
+      hp:270, attack:17, atkInterval:3, assaultEvery:[2,4], assault:{ count:1, gap:0 }, noStack:true,
+      special:[], boardGrids:[9,9,9,16,16],
+      delayPenalty:{ seconds:5, damage:10 }, wrongPenalty:{ damage:5 },
+      hitFx:{ delay:'claw1', wrong:'blunt', assault:'bite' },
+      skyDir:-1, drift:{ amp:0.5 }, loot:[],
+    },
+    uglake_swarmling: {
+      name:'群飛蟲',
+      story:0, counterStagger:1, boss:0, Ganymede:-0.2,
+      weaponMod:{ '重機槍':[1,0.3], '霰彈槍':[1.5,-0.5], '萊福槍':[1,0] },
+      openAssault:[1,2], ult:{ on:0, hp:40, count:4, atk:20, gap:0.4, cd:4 },
+      kind:'aerial', riseFx:0, hitSe:null, tier:'B', atype:'S', stageScale:1, stack:0,
+      image:'enemy_uglake_swarmling_side',
+      bg:'undercity_skybattle/uc_room_16',
+      fit:{ mode:'contain', pos:'center center' },
+      hp:270, attack:17, atkInterval:3, assaultEvery:[2,4], assault:{ count:1, gap:0 }, noStack:true,
+      special:[], boardGrids:[9,9,9,16,16],
+      delayPenalty:{ seconds:5, damage:10 }, wrongPenalty:{ damage:5 },
+      hitFx:{ delay:'claw1', wrong:'blunt', assault:'bite' },
+      skyDir:-1, drift:{ amp:0.5 }, loot:[],
     },
     sky_boneray: {
       name:'骨刺飛鰩_A',
