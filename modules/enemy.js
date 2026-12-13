@@ -2499,9 +2499,9 @@ function larvaSpray(el, SP){
   setTimeout(()=>host.remove(), ms+900);
 }
 export function larvaeSpawn(LV){
-  const en=curCard(); if(!LV || !en || en.larvae!==LV || state.over || state.enemyHp<=0) return;
+  const en=curCard(); if(!LV || !en || en.larvae!==LV || state.over || state.enemyHp<=0){ larvaLog('spawn-skip', !!en, en && en.larvae===LV, state.over, state.enemyHp); return; }
   const layer=$('redDots'); if(!layer) return;
-  const W=layer.clientWidth||360, H=layer.clientHeight||360, alive=larvae.filter(L=>!L.dead).length;
+  const W=layer.clientWidth||360, H=layer.clientHeight||360, alive=larvae.filter(L=>!L.dead).length; larvaLog('spawn', alive);
   const want=(LV.n ? LV.n[0]+Math.floor(Math.random()*(LV.n[1]-LV.n[0]+1)) : 4), n=Math.max(0, Math.min(want, (LV.max||5)-alive));
   const kinds=(LV.kinds||[1,2,3,4]).slice().sort(()=>Math.random()-0.5);
   /* 落點：橫向分散開（每隻一欄、欄內亂數），遠近交錯 */
@@ -2658,7 +2658,7 @@ function larvaRingTick(L, now, x, y){
 let larvaSpitting=false;
 /* 轉頭噴血打到那一格：場上幼體全部一起爆 —— 扣 burstDmg × 隻數、血濺數字盤（每隻一團） */
 function larvaeBurstAll(LV){
-  const live=larvae.filter(L=>!L.dead && !L.popping); if(!live.length || !LV) return;
+  const live=larvae.filter(L=>!L.dead && !L.popping); larvaLog('burstAll', live.length); if(!live.length || !LV) return;
   live.forEach((L,k)=>{ if(L.ring){ L.ring.remove(); L.ring=null; } setTimeout(()=>larvaPop(L, 0, false), k*45); });
   setTimeout(()=>{ if(state.over) return; for(let k=0;k<live.length;k++) larvaSmear(0,0,0,'board');
     if(api.larvaHit) api.larvaHit((LV.burstDmg||8)*live.length); }, 200+live.length*45);
@@ -2681,15 +2681,17 @@ function boardSmear(){
 }
 /* 反擊打到（defense.resolveOne）：從背後往右噴卵，接著幼體從右邊飄進來（場上滿了就不再放） */
 export function larvaeDebug(){ return larvae.map(L=>({dead:!!L.dead, popping:!!L.popping, inDom:L.el.isConnected})); }   // 除錯：場上幼體清單
+const larvaLog=(...a)=>{ const g=window.__larvaLog||(window.__larvaLog=[]); g.push([Math.round(performance.now()), ...a]); if(g.length>80) g.shift(); };   // 除錯：幼體流程紀錄（window.__larvaLog）
 export function larvaeCounter(){
-  const en=curCard(), LV=en && en.larvae; if(!LV || state.over || state.enemyHp<=0) return false;
-  if(larvae.filter(L=>!L.dead).length >= (LV.max||5)) return true;
+  const en=curCard(), LV=en && en.larvae; if(!LV || state.over || state.enemyHp<=0){ larvaLog('counter-skip', !!LV, state.over, state.enemyHp); return false; }
+  if(larvae.filter(L=>!L.dead).length >= (LV.max||5)){ larvaLog('counter-full'); return true; }
+  larvaLog('counter');
   if(LV.spray) larvaSpray(idleEl, LV.spray);
   setTimeout(()=>larvaeSpawn(LV), LV.spawnMs||450);
   return true;
 }
 /* 清盤：剩下的幼體往最近的一邊快速飄走 */
-export function larvaeFlee(){
+export function larvaeFlee(){ larvaLog('flee', larvae.length);
   const layer=$('redDots'), W=layer ? layer.clientWidth : 360;
   for(const L of larvae){ if(L.ring){ L.ring.remove(); L.ring=null; } if(L.dead || L.popping) continue; L.dead=true; L.el.style.pointerEvents='none';
     const dx=(L.cx<W/2 ? -1 : 1)*(W*0.7+L.w), dy=-(60+Math.random()*80);
@@ -2697,7 +2699,7 @@ export function larvaeFlee(){
     setTimeout(()=>L.el.remove(), 800); }
   larvae=larvae.filter(L=>!L.dead || L.popping);
 }
-export function larvaeClear(){ for(const L of larvae){ L.el.remove(); if(L.ring) L.ring.remove(); } larvae=[]; larvaSpitting=false; if(larvaRaf){ cancelAnimationFrame(larvaRaf); larvaRaf=0; }
+export function larvaeClear(){ larvaLog('clear', larvae.length); for(const L of larvae){ L.el.remove(); if(L.ring) L.ring.remove(); } larvae=[]; larvaSpitting=false; if(larvaRaf){ cancelAnimationFrame(larvaRaf); larvaRaf=0; }
   if(larvaMo){ larvaMo.disconnect(); larvaMo=null; } const w=document.querySelector('.larva-smear'); if(w) w.remove(); }
 /* 散骨（ver -2917，Ray 骷髏塚：「攻擊時是散骨高速飛向 VIEWER」；素材＝GPT 同畫風 17 個骨頭 vfx_bone_00～16）：
    從身上（`o`）噴出 n 個，邊轉邊由小變大、朝四周散開飛出畫面 —— 讀起來是朝鏡頭砸過來。 */
