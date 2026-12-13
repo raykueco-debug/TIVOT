@@ -2459,9 +2459,9 @@ function larvaOpaqueAt(L, clientX, clientY){
     if(xx<0||yy<0||xx>=a.w||yy>=a.d.length/4/a.w) continue; if(a.d[(yy*a.w+xx)*4+3]>60) return true; }
   return false;
 }
-function larvaWatchBoard(){ if(larvaMo) return; const grid=$('grid'); if(!grid) return;
-  larvaMo=new MutationObserver(()=>{ larvaeFlee(); const w=document.querySelector('.larva-smear'); if(w) w.remove(); });
-  larvaMo.observe(grid,{childList:true}); }
+function larvaWatchBoard(){}   // 12-13 Ray「怎麼沒有幼體攻擊了」「血跡要清盤才會清掉」：原本盯 #grid 子節點一變就當清盤（幼體逃走＋擦血）—— 但盤面重排不只清盤，幼體一出來就被趕走。改由 combat.clearBoard 呼叫 larvaeBoardClear
+/* 清盤（combat.clearBoard 呼叫）：場上幼體逃走、數字盤上的血跡擦掉 —— 只有真正清盤才做 */
+export function larvaeBoardClear(){ if(larvae.length) larvaeFlee(); const w=document.querySelector('.larva-smear'); if(w) w.remove(); }
 function larvaTick(now){
   larvaRaf=0; const en=curCard();
   if(!larvae.length) return;
@@ -2680,6 +2680,7 @@ function boardSmear(){
     tr.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)'}],{duration:T,delay:250,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'}); }catch(_){}
 }
 /* 反擊打到（defense.resolveOne）：從背後往右噴卵，接著幼體從右邊飄進來（場上滿了就不再放） */
+export function larvaeDebug(){ return larvae.map(L=>({dead:!!L.dead, popping:!!L.popping, inDom:L.el.isConnected})); }   // 除錯：場上幼體清單
 export function larvaeCounter(){
   const en=curCard(), LV=en && en.larvae; if(!LV || state.over || state.enemyHp<=0) return false;
   if(larvae.filter(L=>!L.dead).length >= (LV.max||5)) return true;
