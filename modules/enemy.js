@@ -2671,7 +2671,7 @@ function bwSpawn(el, BN, tHit){
   const nn=BN.n||[3,5], n=nn[0]+Math.floor(Math.random()*(nn[1]-nn[0]+1)), sz=BN.size||[0.32,0.48];
   const dirs=(BN.dirs||[]).slice().sort(()=>Math.random()-0.5), curls=(BN.curl||[]).slice().sort(()=>Math.random()-0.5);
   const P=bwTailPt(el, BN, tr), cw=W*(BN.curlSize||0.07), list=[], placed=[];
-  const shootGap=60, shootMs=280, flyMs=Math.max(380, Math.min(620, tHit-(n-1)*shootGap-shootMs-80));
+  const shootGap=70, shootMs=380, flyMs=Math.max(380, Math.min(620, tHit-(n-1)*shootGap-shootMs-80));
   for(let k=0;k<n;k++){
     const D=dirs[k%dirs.length], fr=D[1]||2, w=W*(sz[0]+Math.random()*(sz[1]-sz[0]));
     let x=0,y=0; for(let t=0;t<30;t++){ x=-w*0.05+Math.random()*(W-w*0.9); y=-w*0.05+Math.random()*(H-w*0.95); if(placed.every(q=>Math.hypot(q.x-x,q.y-y)>(q.w+w)*0.32)) break; }
@@ -2682,7 +2682,7 @@ function bwSpawn(el, BN, tHit){
     sh.style.cssText=`position:absolute;left:${P.x-cw/2}px;top:${P.y-cw/2}px;width:${cw}px;height:${cw}px;object-fit:contain;opacity:0;`;
     host.appendChild(sh);
     const d0=k*shootGap, ex=W+cw-P.x+Math.random()*40, ey=(Math.random()-0.5)*H*0.25;
-    try{ sh.animate([{transform:'translate(0,0) rotate(0deg) scale(.4)',opacity:1},{transform:`translate(${ex.toFixed(0)}px,${ey.toFixed(0)}px) rotate(${(400+Math.random()*300).toFixed(0)}deg) scale(1)`,opacity:1}],{duration:shootMs,delay:d0,easing:'cubic-bezier(.2,.7,.6,1)',fill:'both'}); }catch(_){}
+    try{ sh.animate([{transform:'translate(0,0) rotate(0deg) scale(.75)',opacity:1},{transform:`translate(${ex.toFixed(0)}px,${ey.toFixed(0)}px) rotate(${(220+Math.random()*160).toFixed(0)}deg) scale(1)`,opacity:1}],{duration:shootMs,delay:d0,easing:'cubic-bezier(.2,.7,.6,1)',fill:'both'}); }catch(_){}
     setTimeout(()=>sh.remove(), d0+shootMs+20);
     /* ② 從四面八方飛回來、邊飛邊變大（大一倍＝趴窗尺寸），打到那一刻趴上演出窗 */
     const im=document.createElement('img'); im.alt=''; im.draggable=false; im.src=curl;
