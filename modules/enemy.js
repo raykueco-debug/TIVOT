@@ -3366,13 +3366,26 @@ function setSkyBattle(key){
        捲動速度不變（一張的寬走 baseSec 秒），所以一圈的秒數照長條比例拉長 */
     if(typeof R==='string') C={ ...C, base:R };
     else if(R.black) C={ ...C, base:null, black:true, bugs:R.bugs||{} };   // 黑幕＋發光蟲（13 星孔廳，見 config 的 rooms 註解）
-    else C={ ...C, base:R.src, baseAspect:R.aspect, baseSec:C.baseSec*R.aspect/(C.aspect||1.5) }; }
+    else C={ ...C, base:R.src, baseAspect:R.aspect, baseSec:C.baseSec*R.aspect/(C.aspect||1.5) };
+    /* 樹蔓只在最終腔室（12-13 Ray：「只有最終腔室的空戰背景有樹蔓」「不要有樹蔓」）：換了腔室底圖的每一間都不放中景樹／近景樹／落葉 ——
+       只捲那一間的底圖。最終腔室（10 地下都市）沒有自己的底圖，照舊走上面那一套（含樹蔓）。 */
+    C={ ...C, wall:true };
+    /* 前後景件（12-14 Ray：「其他腔室要視3D狀況放石柱之類的前後景」）：那一間寫了 `props` ⇒ 中景改捲那一間的三件（畫在 sky-props 畫布上），
+       近景剪影改用同三件（照件的長寬比、壓成剪影），近景的節奏與龍的攻擊演出照舊。件與數值在 config 的 `skyBattle.undercity.props` */
+    if(R.props && C.props){ const P=C.props, urls=['a','b','c'].map(k=>`${P.dir}uc_prop_${state.ucRoom}_${k}.webp`);
+      C={ ...C, prop:{ ...P, full:R.props==='full', urls }, near:urls, nearScale:P.nearScale, nearEvery:P.nearEvery, nearSweep:P.nearSweep }; } }
   const top=$('top'), eImg=$('enemyImg'), vig=$('topVignette'); if(!top || !eImg) return;
   const mk=(cls,before)=>{ const d=document.createElement('div'); d.className='sky-l '+cls; top.insertBefore(d,before); return d; };
   const base=mk('sky-base', top.firstChild), mid=mk('sky-mid', $('enemyShadow')||eImg);
   if(C.black){ base.style.background='#000'; mid.style.display='none'; }
   else { base.style.backgroundImage=`url("${C.base}")`; mid.style.backgroundImage=`url("${C.mid}")`; }
+  if(C.wall) mid.style.display='none';   // 腔室底圖那幾間：只捲底圖，不放中景樹蔓
+  /* 前後景件的中景：一張畫布（同中景的層次：在怪的影子之下），三件原色壓暗，隨機間距往同一方向捲 */
+  let pcv=null, pimg=null, pdark=null, pmid=[];
+  if(C.prop){ pcv=document.createElement('canvas'); pcv.className='sky-l sky-mid sky-props'; top.insertBefore(pcv, $('enemyShadow')||eImg);
+    pimg=C.prop.urls.map(u=>{ const im=new Image(); im.src=u; return im; }); pdark=[]; }
   const near=document.createElement('img'); near.className='sky-near'; near.alt=''; top.insertBefore(near, vig||null);
+  if(C.prop) near.style.filter=`brightness(${C.prop.nearBright})`;   // 近景＝剪影
   const lv=document.createElement('canvas'); lv.className='sky-leaves'; top.insertBefore(lv, vig||null);
   top.classList.add('sky-on');
   /* 靜態立繪不露面（ver -2445，Ray：「為什麼你是用靜態圖？有動圖啊」）：待機動畫 48 格要約一秒才載齊，
@@ -3382,7 +3395,7 @@ function setSkyBattle(key){
   const showT=setTimeout(()=>{ if(!idleEl && eImg) eImg.style.opacity=''; }, 4000);
   const nearImgs=C.near.map(u=>{ const im=new Image(); im.src=u; return im; });
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  const leaves=Array.from({length:C.leaves||40},()=>({ x:Math.random(), y:Math.random(), z:rnd(0.3,1), r:Math.random()*6.28, w:rnd(-1,1), g:Math.random()<0.25 }));
+  const leaves=Array.from({length:C.wall ? 0 : (C.leaves||40)},()=>({ x:Math.random(), y:Math.random(), z:rnd(0.3,1), r:Math.random()*6.28, w:rnd(-1,1), g:Math.random()<0.25 }));
   /* 發光蟲（黑幕那幾間）：三層視差（z 越大越近：越大、越亮、捲得越快），大小不一、各自慢慢明滅；偏黃。
      光暈先畫成一張小圖（徑向漸層一次），每一隻只是縮放貼上 —— 手機上一禎一百多隻也不必逐隻建漸層。 */
   let bugs=null, glow=null;
@@ -3391,7 +3404,7 @@ function setSkyBattle(key){
     g.fillStyle=gr; g.fillRect(0,0,64,64);
     bugs=Array.from({length:C.bugs.n||150},()=>{ const z=Math.random()<0.6?rnd(0.15,0.4):Math.random()<0.75?rnd(0.4,0.75):rnd(0.75,1);
       return { x:Math.random(), y:Math.pow(Math.random(),1.5)*0.95, z, s:rnd(0.7,1.4)*(Math.random()<0.08?1.8:1), ph:Math.random()*6.283, f:rnd(0.4,1.2) }; }); }
-  sky={ C, showT, els:[base,mid,near,lv], raf:0, t0:performance.now(), last:performance.now(), nearAt:performance.now()+rnd(3,6)*1000, nearT:-1, nearPause:false, lunge:null };
+  sky={ C, showT, els:[base,mid,near,lv].concat(pcv ? [pcv] : []), raf:0, t0:performance.now(), last:performance.now(), nearAt:(C.wall && !C.prop) ? Infinity : performance.now()+rnd(3,6)*1000, nearT:-1, nearPause:false, lunge:null };
   const tick=now=>{
     if(!sky) return;
     const dt=Math.min(now-sky.last,60); sky.last=now;
@@ -3400,10 +3413,23 @@ function setSkyBattle(key){
     base.style.backgroundSize=`${bw}px ${H}px`; mid.style.backgroundSize=`${tw}px ${H}px`;
     base.style.backgroundPositionX=`${-DIR*((t/C.baseSec)%1)*bw}px`;
     mid.style.backgroundPositionX=`${-DIR*((t/C.midSec)%1)*tw}px`;
+    if(pcv){ const P=C.prop, DPR=Math.min(2, window.devicePixelRatio||1);
+      if(pcv.width!==Math.round(W*DPR) || pcv.height!==Math.round(H*DPR)){ pcv.width=Math.round(W*DPR); pcv.height=Math.round(H*DPR); }
+      const g=pcv.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H);
+      if(pimg.every(im=>im.complete && im.naturalWidth)){
+        if(!pdark.length) for(const im of pimg){ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d');
+          x.drawImage(im,0,0); x.globalCompositeOperation='source-atop'; x.fillStyle=`rgba(0,0,0,${1-P.midBright})`; x.fillRect(0,0,c.width,c.height); pdark.push(c); }
+        const v=bw/C.baseSec*P.midSpeed*dt/1000;   // 底圖每秒幾像素 × midSpeed
+        for(const m of pmid) m.x-=v;
+        pmid=pmid.filter(m=>m.x+m.w>-10);
+        let right=pmid.length ? Math.max(...pmid.map(m=>m.x+m.w)) : -1e9;
+        while(right<W+50){ const i=(Math.random()*3)|0, h=P.full ? H*1.06 : H*P.midScale*rnd(0.85,1.15), ww=h*pimg[i].naturalWidth/pimg[i].naturalHeight;
+          const x=Math.max(right+H*P.midGap*rnd(0.6,1.4), pmid.length ? right : W*0.3); pmid.push({ i, x, w:ww, h }); right=x+ww; }
+        for(const m of pmid){ const x=DIR<0 ? W-m.x-m.w : m.x; g.drawImage(pdark[m.i], x, P.full ? -H*0.03 : H-m.h+H*0.04, m.w, m.h); } } }
     /* 近景樹：每 nearEvery 秒挑一根，從右往左掃過（攻擊演出期間暫停，結束後重新排） */
     /* （攻擊演出那一根由 onAssaultLand 直接刷） */
     if(!sky.nearPause && sky.nearT<0 && now>=sky.nearAt){ const im=nearImgs[(Math.random()*nearImgs.length)|0]; near.src=im.src; sky.nearT=now; }
-    if(sky.nearT>=0){ const k=(now-sky.nearT)/(C.nearSweep*1000), ns=C.nearScale||1, nh=H*ns, nw=nh*(C.nearAspect||0.36);   // 粗一點＝整根放大（ver -2446），上下超出畫面
+    if(sky.nearT>=0){ const k=(now-sky.nearT)/(C.nearSweep*1000), ns=C.nearScale||1, nh=H*ns, nw=nh*((C.prop && near.naturalWidth) ? near.naturalWidth/near.naturalHeight : (C.nearAspect||0.36));   // 前後景件：照那一件自己的長寬比   // 粗一點＝整根放大（ver -2446），上下超出畫面
       near.style.height=nh+'px'; near.style.width=nw+'px'; near.style.top=(-(nh-H)/2)+'px'; near.style.opacity='1';
       const nx0=W+nw*0.2-(W+nw*1.4)*k, nx=DIR<0 ? W-nw-nx0 : nx0; near.style.transform=`translateX(${nx}px)`;
       /* 攻擊演出那一根：龍「被樹幹掃掉」—— 樹幹中線以右的龍一律不畫（樹幹本身蓋著中線以左那半根），
@@ -4185,7 +4211,7 @@ function onAssaultLand0(){
       { transform:'translate(0px, 0px) scale(1)', offset:1 }],
       { duration:RET });   // 悠揚：前段一路緩緩減速滑進、由大縮小；末段輕輕越過一點再沉回原位
     a.onfinish=()=>{ el.style.animation=''; };
-    setTimeout(()=>{ el.style.transition=''; if(sky){ sky.nearPause=false; sky.nearAt=performance.now()+(C.nearEvery[0]*1000); } }, RET); }, SW+LUNGE+80);
+    setTimeout(()=>{ el.style.transition=''; if(sky){ sky.nearPause=false; sky.nearAt=(sky.C && sky.C.wall && !sky.C.prop) ? Infinity : performance.now()+(C.nearEvery[0]*1000); } }, RET); }, SW+LUNGE+80);
   return Math.round(hitAt);
 }
 /* ══ 點錯／延時的懲罰演出（ver -2449，Ray：「點錯或延時龍會往後噴鱗片，然後鱗片雨刮過受擊，畫面抖動」）══

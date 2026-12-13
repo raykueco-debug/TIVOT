@@ -118,7 +118,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.13-3528';
+export const VERSION = 'ver 2026.12.14-3560';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -3424,10 +3424,14 @@ export const GAME_CONFIG = {
       undercity: { base:'resources/background/undercity_skybattle/uc_layer0_base_far.webp',
                    mid:'resources/background/undercity_skybattle/uc_layer2_mid_dark.webp',
                    near:['resources/background/undercity_skybattle/uc_near_trunk_a.webp?v=c342e024','resources/background/undercity_skybattle/uc_near_trunk_b.webp?v=6822ab4d'],
+                   /* 各腔室的前後景件（12-14 Ray：「其他腔室要視3D狀況放石柱之類的前後景 給gpt生回來本機去背」→「接進遊戲」）：
+                      rooms 那一間寫 `props:1`＝放 `<dir>uc_prop_<間>_a~c.webp` 三件；`'full'`＝那一間的件頂端是平切的（12 號鐘乳石柱），中景整根撐滿畫面高。
+                      中景＝原色壓暗、縮小、比底圖快 midSpeed 倍、貼底；近景＝同三件壓成剪影，每 nearEvery 秒掃過一根（龍的攻擊演出也靠它遮）。數值照 _undercity_skybattle/base/props_test.html 試捲頁的預設 */
+                   props:{ dir:'resources/background/undercity_skybattle/props/', midScale:0.7, midSpeed:3, midBright:0.6, midGap:0.9, nearScale:1.8, nearBright:0.08, nearEvery:[9,11], nearSweep:1.1 },
                    /* 各腔室的底圖（-3423，Ray：「把各腔室都生空戰背景然後接上」）：鍵＝腔室編號；飛行頁交棒時記下最後進過的那一間（tivot_uc_room_v1），
                       enemy.setSkyBattle 換底圖。沒列的（10 地下都市、1 入口、15 出口）＝上面那張 base
                       `{ black:true, bugs:{n} }`＝黑幕＋程式跑的發光蟲（13 星孔廳，12-12 Ray：「應該是黑幕 然後光點用程式跑 顏色都偏黃」）：不用底圖、中景樹與落葉也不出，只留近景樹（龍的攻擊演出靠它遮） */
-                   rooms:{ 2:{ src:'resources/background/undercity_skybattle/uc_room_2.webp?v=71720b76', aspect:9.098 }, 3:{ src:'resources/background/undercity_skybattle/uc_room_3.webp?v=6d565775', aspect:9.290 }, 4:{ src:'resources/background/undercity_skybattle/uc_room_4.webp?v=c70908fb', aspect:9.180 }, 5:{ src:'resources/background/undercity_skybattle/uc_room_5.webp?v=d873f0cc', aspect:9.216 }, 6:{ src:'resources/background/undercity_skybattle/uc_room_6.webp?v=0adde34e', aspect:9.197 }, 7:{ src:'resources/background/undercity_skybattle/uc_room_7.webp?v=891c6c8b', aspect:9.062 }, 8:{ src:'resources/background/undercity_skybattle/uc_room_8.webp?v=62b9efe0', aspect:9.290 }, 9:{ src:'resources/background/undercity_skybattle/uc_room_9.webp?v=bb66575e', aspect:9.161 }, 11:{ src:'resources/background/undercity_skybattle/uc_room_11.webp?v=7aa450ce', aspect:9.152 }, 12:{ src:'resources/background/undercity_skybattle/uc_room_12.webp?v=cd7e6104', aspect:9.134 }, 13:{ black:true, bugs:{ n:150 } }, 14:{ src:'resources/background/undercity_skybattle/uc_room_14.webp?v=95020df0', aspect:9.226 }, 16:{ src:'resources/background/undercity_skybattle/uc_room_16.webp?v=598cffa1', aspect:9.180 }, 17:{ src:'resources/background/undercity_skybattle/uc_room_17.webp?v=9dd92ea9', aspect:9.318 } },   /* 12-13 Ray「本機改色調吧」「換上去」：各間換成 tools/strip_grade.py 調過色的長捲軸（約 9300×1024，收過環）；aspect＝寬÷高 */
+                   rooms:{ 2:{ src:'resources/background/undercity_skybattle/uc_room_2.webp?v=71720b76', aspect:9.098, props:1 }, 3:{ src:'resources/background/undercity_skybattle/uc_room_3.webp?v=6d565775', aspect:9.290, props:1 }, 4:{ src:'resources/background/undercity_skybattle/uc_room_4.webp?v=c70908fb', aspect:9.180, props:1 }, 5:{ src:'resources/background/undercity_skybattle/uc_room_5.webp?v=d873f0cc', aspect:9.216, props:1 }, 6:{ src:'resources/background/undercity_skybattle/uc_room_6.webp?v=0adde34e', aspect:9.197 }, 7:{ src:'resources/background/undercity_skybattle/uc_room_7.webp?v=891c6c8b', aspect:9.062, props:1 }, 8:{ src:'resources/background/undercity_skybattle/uc_room_8.webp?v=62b9efe0', aspect:9.290, props:1 }, 9:{ src:'resources/background/undercity_skybattle/uc_room_9.webp?v=bb66575e', aspect:9.161, props:1 }, 11:{ src:'resources/background/undercity_skybattle/uc_room_11.webp?v=7aa450ce', aspect:9.152, props:1 }, 12:{ src:'resources/background/undercity_skybattle/uc_room_12.webp?v=cd7e6104', aspect:9.134, props:'full' }, 13:{ black:true, bugs:{ n:150 } }, 14:{ src:'resources/background/undercity_skybattle/uc_room_14.webp?v=95020df0', aspect:9.226, props:1 }, 16:{ src:'resources/background/undercity_skybattle/uc_room_16.webp?v=598cffa1', aspect:9.180, props:1 }, 17:{ src:'resources/background/undercity_skybattle/uc_room_17.webp?v=9dd92ea9', aspect:9.318, props:1 } },   /* 12-13 Ray「本機改色調吧」「換上去」：各間換成 tools/strip_grade.py 調過色的長捲軸（約 9300×1024，收過環）；aspect＝寬÷高 */
                    aspect:1.5, nearAspect:0.357, nearScale:1.8, baseSec:70, midSec:16, nearEvery:[10,12], nearSweep:1.1, leaves:46 },   // nearScale：近樹整根放大幾倍（ver -2446 Ray：「近樹粗一點」）
     },
     /* 清過的格子再出怪的機率（ver -924，Ray：「已經擊敗敵人的區域，
