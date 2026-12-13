@@ -2655,14 +2655,29 @@ function bwShootDown(o, quiet){ const B=bwCling; if(!B || o.dead) return; o.dead
   if(o.ring){ o.ring.remove(); o.ring=null; }
   if(!quiet){ try{ SFX.gunshot(); }catch(_){} }
   const W=B.host.clientWidth||360, base=r.style.transform||'';
+  /* 12-13 Ray「碎得不夠明顯」：先在原地炸開（各塊往自己的方向彈開、閃白、放大），停半拍，再一起往右高速飛走；外加白色衝擊閃光＋小碎片 */
+  const L=parseFloat(r.style.left)||0, T=parseFloat(r.style.top)||0, w=o.w, cx=L+w/2, cy=T+w/2;
+  const SPLIT={ head:[0,-0.32], wingL:[-0.42,-0.22], wingR:[0.42,-0.22], body:[0,0.30] };
+  { const f=document.createElement('div'); f.style.cssText=`position:absolute;left:${cx-w*0.45}px;top:${cy-w*0.45}px;width:${w*0.9}px;height:${w*0.9}px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,236,190,.55) 35%,rgba(255,220,150,0) 70%);mix-blend-mode:screen;`;
+    B.host.appendChild(f); try{ f.animate([{transform:'scale(.3)',opacity:1},{transform:'scale(1.25)',opacity:.85,offset:.35},{transform:'scale(1.6)',opacity:0}],{duration:280,easing:'ease-out',fill:'forwards'}); }catch(_){} setTimeout(()=>f.remove(), 320); }
   for(const [nm,cp] of BW_PIECES){ const pc=document.createElement('img'); pc.alt=''; pc.src=r.src;
     pc.style.cssText=`position:absolute;left:${r.style.left};top:${r.style.top};width:${r.style.width};height:${r.style.height};object-fit:contain;clip-path:${cp};pointer-events:none;`;
     B.host.appendChild(pc);
-    const dx=W*(1.0+Math.random()*0.5)+o.w, dy=(nm==='body'?0.15:nm==='head'?-0.2:(Math.random()-0.6)*0.5)*o.w, rot=(Math.random()<.5?-1:1)*(120+Math.random()*260), ms=260+Math.random()*160;
-    try{ pc.animate([{transform:base,filter:'brightness(2)',opacity:1},{transform:`translate(${(dx*0.08).toFixed(0)}px,${(dy*0.3).toFixed(0)}px) ${base}`,filter:'brightness(1)',opacity:1,offset:.12},{transform:`translate(${dx.toFixed(0)}px,${dy.toFixed(0)}px) ${base} rotate(${rot.toFixed(0)}deg)`,filter:'brightness(.8)',opacity:.2}],{duration:ms,easing:'cubic-bezier(.3,0,.8,.5)',fill:'forwards'}); }catch(_){}
+    const sp=SPLIT[nm], sx=sp[0]*w, sy=sp[1]*w, r1=(Math.random()<.5?-1:1)*(25+Math.random()*35);
+    const dx=W*(1.1+Math.random()*0.4)+w, dy=sy*1.6+(Math.random()-0.5)*0.4*w, rot=r1+(r1<0?-1:1)*(200+Math.random()*240), ms=760+Math.random()*120;
+    try{ pc.animate([
+      {transform:`translate(0,0) ${base}`,filter:'brightness(3)',opacity:1},
+      {transform:`translate(${sx.toFixed(0)}px,${sy.toFixed(0)}px) ${base} rotate(${r1.toFixed(0)}deg) scale(1.12)`,filter:'brightness(1.6)',opacity:1,offset:.2},
+      {transform:`translate(${(sx*1.15).toFixed(0)}px,${(sy*1.15).toFixed(0)}px) ${base} rotate(${(r1*1.2).toFixed(0)}deg) scale(1.1)`,filter:'brightness(1)',opacity:1,offset:.42},
+      {transform:`translate(${(sx+dx).toFixed(0)}px,${(sy+dy).toFixed(0)}px) ${base} rotate(${rot.toFixed(0)}deg) scale(.95)`,filter:'brightness(.85)',opacity:.3}],{duration:ms,easing:'cubic-bezier(.25,.8,.6,1)',fill:'forwards'}); }catch(_){}
     setTimeout(()=>pc.remove(), ms+40); }
+  for(let i=0;i<9;i++){ const c=document.createElement('i'), sz=w*(0.04+Math.random()*0.05), ang=Math.random()*6.283, d0=w*(0.35+Math.random()*0.35);
+    c.style.cssText=`position:absolute;left:${cx}px;top:${cy}px;width:${sz}px;height:${sz*0.6}px;background:${Math.random()<.5?'#5b4632':'#d9c9a4'};clip-path:polygon(0 0,100% 30%,60% 100%);pointer-events:none;`;
+    B.host.appendChild(c); const ex=Math.cos(ang)*d0, ey=Math.sin(ang)*d0, ms=600+Math.random()*250;
+    try{ c.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:`translate(${ex.toFixed(0)}px,${ey.toFixed(0)}px) rotate(${(Math.random()*360).toFixed(0)}deg)`,opacity:1,offset:.35},{transform:`translate(${(ex+W*0.9).toFixed(0)}px,${(ey+w*0.3).toFixed(0)}px) rotate(${(400+Math.random()*400).toFixed(0)}deg)`,opacity:0}],{duration:ms,easing:'cubic-bezier(.25,.8,.6,1)',fill:'forwards'}); }catch(_){}
+    setTimeout(()=>c.remove(), ms+40); }
   r.remove();
-  if(B.list.every(q=>q.dead)){ clearInterval(B.t); bwCling=null; setTimeout(()=>B.host.remove(), 500); } }
+  if(B.list.every(q=>q.dead)){ clearInterval(B.t); bwCling=null; setTimeout(()=>B.host.remove(), 950); } }
 /* 每隻小蜂帶一顆攻擊圈（12-13 Ray「小蜂改成每隻都帶攻擊圈 沒點掉就觸發A」）：趴上窗才出圈，黃→橘→紅縮完 ⇒ 主蜂發動 A（打到＝扣卡上攻擊力、小蜂飛走） */
 function bwRing(o, host){ const D=o.w*(o.BN.ringD||0.7), r=document.createElement('div');
   r.style.cssText=`position:absolute;left:0;top:0;width:${D}px;height:${D}px;border-radius:50%;pointer-events:auto;cursor:crosshair;touch-action:none;z-index:2;`;
