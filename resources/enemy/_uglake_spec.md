@@ -137,6 +137,7 @@
 
 - **12-13 幼體待機改 Kling**（Ray：「幼體待機：要有水母感給kling出 再裁」「改跑 3 秒」）：Kling 3.0、720p、3 秒、無聲（18 點），首幀＝幼體 1～4 號並排綠幕 `tivot_wan/in_kling/larva_idle_row4.png`。原片 `out/enemy_atk/uglake_larva_kling30_row4_v1`（73 格），切 4 欄 → `uglake_larva{1..4}_kling30_idle_v1`（碰邊 0），chk「地下湖待剪」，待 Ray 剪。
   · ✅ 12-13 交件（Ray：「uglake_larva1_kling30_idle_v1_cut 四個都用這種剪法交上」）：`anim/mon_uglake_larva{1..4}_idle_v1/`，25 格 loop 24fps（原片第 5,6,12,13…68,69 格，停格 1,2,1,1 循環）；1 號與 Ray 匯出逐格核對一致。
+  · ✅ 12-13 幼體脹破交件（Ray：「脹破不用剪直接上」）：GPT 九宮格原樣 → `anim/mon_uglake_larva{1..4}_pop_v1/`，9 格 416×416、24fps 不循環，第 4 格（⑤）破開（anim.json `burstAt:4`）。5～9 號暫不用。
 
 ## 12-12 幼蟲退件 → 改用網格動畫（Ray：「幼體全部退件 i沒有水母感 要像水母一樣的動作」「爆炸要身體被撐破爆開 不用其他特效 讓本體像氣球一樣破掉就好」「檢討網格動畫與工具建置」）
 
