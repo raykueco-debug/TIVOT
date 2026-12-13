@@ -2645,11 +2645,18 @@ function fqSwarm(el, FQ, tHit){
    · 小蜂飛走：A 打到那一刻（＝玩家被攻擊）／清盤（combat.clearBoard → bwBoardClear）；換怪／戰鬥結束直接撤（bwClingClear） */
 let bwCling=null;
 export function bwEntangled(){ return !!bwCling; }
-export function bwClingClear(){ if(!bwCling) return; clearInterval(bwCling.t); bwCling.host.remove(); bwCling=null; }
-export function bwBoardClear(){ bwClingLeave(); }
-function bwClingLeave(){ const B=bwCling; if(!B) return; bwCling=null; clearInterval(B.t);
+export function bwClingClear(){ if(!bwCling) return; clearInterval(bwCling.t); clearInterval(bwCling.dt); bwCling.host.remove(); bwCling=null; }
+export function bwBoardClear(){ if(!bwCling) return; for(const o of bwCling.list) bwShootDown(o, true); }   // 清盤＝窗上的小蜂全部打掉（12-13 Ray）
+/* 點小蜂＝開槍打掉（12-13 Ray「可以直接點擊開槍打掉」）：中槍閃一下、翻落淡出；全部打光＝解除纏住 */
+function bwShootDown(o, quiet){ const B=bwCling; if(!B || o.dead) return; o.dead=true; o.on=false; const r=o.im; r.style.pointerEvents='none';
+  if(!quiet){ try{ SFX.gunshot(); }catch(_){} }
+  const base=r.style.transform||'';
+  try{ r.animate([{transform:base,filter:'brightness(2.2)',opacity:1,offset:0},{transform:base,filter:'brightness(1)',opacity:1,offset:.15},{transform:`translateY(${(o.w*1.3).toFixed(0)}px) ${base} rotate(${(Math.random()<.5?-1:1)*140}deg) scale(.7)`,filter:'brightness(.6)',opacity:0}],{duration:520,easing:'cubic-bezier(.4,0,.9,.6)',fill:'forwards'}); }catch(_){}
+  setTimeout(()=>r.remove(), 560);
+  if(B.list.every(q=>q.dead)){ clearInterval(B.t); clearInterval(B.dt); bwCling=null; setTimeout(()=>B.host.remove(), 600); } }
+function bwClingLeave(){ const B=bwCling; if(!B) return; bwCling=null; clearInterval(B.t); clearInterval(B.dt);
   const W=B.host.clientWidth||360, H=B.host.clientHeight||360;
-  for(const o of B.list){ const r=o.im, x=parseFloat(r.style.left)+o.w/2, y=parseFloat(r.style.top)+o.w/2;
+  for(const o of B.list){ if(o.dead) continue; o.im.style.pointerEvents='none'; const r=o.im, x=parseFloat(r.style.left)+o.w/2, y=parseFloat(r.style.top)+o.w/2;
     let dx=x-W/2, dy=y-H/2; const L=Math.hypot(dx,dy)||1; dx=dx/L*(W*0.9+o.w); dy=dy/L*(H*0.9+o.w);
     try{ r.animate([{transform:r.style.transform,opacity:1},{transform:`translate(${dx.toFixed(0)}px,${dy.toFixed(0)}px) ${r.style.transform} scale(.45)`,opacity:0}],{duration:420+Math.random()*200,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}); }catch(_){} }
   setTimeout(()=>B.host.remove(), 700); }
@@ -2688,7 +2695,9 @@ function bwSpawn(el, BN, tHit){
     const tArr=Math.max(d0+shootMs+60+flyMs, tHit-(n-1-k)*40), tGo=tArr-flyMs;
     setTimeout(()=>{ if(!host.isConnected) return; im.style.visibility='';
       try{ im.animate([{transform:`translate(${sx.toFixed(0)}px,${sy.toFixed(0)}px) rotate(${(rot-360).toFixed(0)}deg) scale(${s0.toFixed(3)})`},{transform:`rotate(${rot.toFixed(1)}deg)`}],{duration:flyMs,easing:'cubic-bezier(.3,.1,.5,1)'}); }catch(_){} }, tGo);
-    setTimeout(()=>{ if(!host.isConnected) return; o.on=true; im.src=srcs[0];
+    im.addEventListener('pointerdown', e=>{ if(!o.on) return; e.preventDefault(); e.stopPropagation(); bwShootDown(o); });
+    for(const ty of ['click','touchstart','mousedown']) im.addEventListener(ty, e=>{ e.stopPropagation(); if(e.cancelable) e.preventDefault(); }, { passive:false });
+    setTimeout(()=>{ if(!host.isConnected || o.dead) return; o.on=true; im.style.pointerEvents='auto'; im.style.cursor='crosshair'; im.style.touchAction='none'; im.src=srcs[0];
       try{ im.animate([{transform:`rotate(${rot.toFixed(1)}deg) scale(1.08,.9)`},{transform:`rotate(${rot.toFixed(1)}deg)`}],{duration:160,easing:'ease-out'}); }catch(_){} }, tArr);
   }
   const t0=performance.now();
@@ -2697,7 +2706,10 @@ function bwSpawn(el, BN, tHit){
     const s=(performance.now()-t0)/1000;
     for(const o of list){ if(!o.on) continue; const i=Math.floor(s*o.fps+o.ph)%o.srcs.length; if(o.cur!==i){ o.cur=i; o.im.src=o.srcs[i]; } }
   }, 1000/24);
-  bwCling={ host, list, t };
+  /* 蜂在窗上＝每秒扣一次血（12-13 Ray「蜂在畫面上時玩家會一秒受一次攻擊 扣一次血」）：只算已經趴上窗的；攻擊圈凍住（暫停／對話）時不扣 */
+  const dt=setInterval(()=>{ if(!host.isConnected || state.over || state.enemyHp<=0) return; if(state.threats && state.threats.length && !state.threatTick) return;
+    if(list.some(o=>o.on) && api.larvaHit) api.larvaHit(BN.tickDmg||2); }, BN.tickMs||1000);
+  bwCling={ host, list, t, dt };
 }
 function bwDash(el, BN, tHit, T){
   const top=$('top'); if(!top || state.over) return; const tr=top.getBoundingClientRect(), W=tr.width||360, H=tr.height||360;
