@@ -2098,15 +2098,12 @@ export const ENEMIES = {
              se:{ idle:'se_rootgnat_idle', dive:'se_rootgnat_dive', stab:'se_rootgnat_stab', suck:'se_rootgnat_suck',
                   hit:'se_rootgnat_hit', hitAt:0, fall:'se_rootgnat_fall', fallAt:3, flyin:'se_rootgnat_flyin' } },
     },
-    /* ══ 囊冠飛魘（地下湖，12-13 Ray：「A是從口中向前噴射出無數透明膜紅卵 然後飄入四到五隻幼體有遠有近 點了就爆炸並有血污損演出窗且對玩家造成傷害
-       反擊圈有效 但不會對敵造成傷害 會觸發幼體自爆 要清盤幼體才會快速飄走」「A跟D都是噴幼蟲」）══
-       A／D＝播 I，開播那一刻程式從嘴（`spray.mouth`＝I 畫格裡的比例位置）往畫面左方噴出一大把透明膜紅卵，第 `at` 格起幼體從左邊飄進來（12-13 Ray 更正）。
-       M＝轉頭噴卵那支 Kling（蓋滿敵窗），不放幼體。
-       幼體：待機 mon_uglake_larva<N>_idle_v1、脹破 mon_uglake_larva<N>_pop_v1（第 4 格破開＝爆血＋污損敵窗）。
-       · 點幼體 ⇒ 爆開、玩家扣 `tapDmg`（少），不噴血　· 放著 `selfMs` 秒沒清盤 ⇒ 自己爆、扣 `selfDmg`（多），血噴滿畫面
-       · 反擊圈照常可點，但不扣囊冠飛魘的血，改成一隻幼體自爆（＝自己爆：噴血、扣 `counterDmg`，同 selfDmg）
-       · 只有清盤能無傷清掉幼體（12-13 Ray）
-       · 清盤（換盤）⇒ 剩下的幼體快速飄走、血污一起清掉
+    /* ══ 囊冠飛魘（地下湖，12-13 Ray 改戰法：「ADM都是轉頭噴血 但是玩家反擊他就會從背後往後噴出卵 然後幼體進入 每一個幼體都帶攻擊圈
+       點掉就爆掉不扣血 沒點掉就出轉頭噴血 噴的時候還留存的幼體每一隻都會同時爆掉 每多一隻玩家受的傷害越多 且血濺數字窗」）══
+       A／D／M＝轉頭噴血那支 Kling（第 2 格起蓋滿敵窗，第 12 格打到）。
+       反擊＝照常扣敵血＋從背後（larvae.spray.from，I 畫格裡的比例位置）往右噴卵，幼體從右邊飄進來，每隻帶一顆自己的圈（ringMs）。
+       點圈／點幼體＝爆掉不扣血；任一顆圈縮完＝轉頭噴血；任何一次轉頭噴血打到時，場上幼體全部一起爆：扣 burstDmg×隻數、血濺數字盤（換盤才清）。
+       清盤＝剩下的幼體快速飄走。受擊只留震動（noHitFx）。
        ⚠ 數值整組照吸根蚊暫填；只有測試戰 `test_saccrown` 叫得出來，不進任何怪池。 */
     uglake_saccrown: {
       name:'囊冠飛魘',
@@ -2140,7 +2137,7 @@ export const ENEMIES = {
       drift:{ amp:0.5 },   // 飛行怪遠近上下左右漂
       noHitFx:true,   // 12-13 Ray：「受擊牙印等效果拿掉只留震動」—— 扣血只留畫面震動（不放齒痕／紅閃／受擊音／受擊語音／「被擊中」）
       loot:[],
-      larvae:{ at:12, from:'left', spray:{ mouth:[0.06,0.5], n:42, ms:600 }, n:[4,5], max:5, kinds:[1,2,3,4], tapDmg:4, selfDmg:12, selfMs:[9000,14000], counterDmg:12, se:'se_kerberos_pop' },   // 12-13 Ray：點爆扣少不噴血／放著自己爆、反擊觸發自爆都扣多噴血；「要清盤才會無傷清掉幼體」
+      larvae:{ from:'right', spray:{ from:[0.55,0.55], dir:'right', n:42, ms:600 }, spawnMs:450, n:[3,5], max:5, kinds:[1,2,3,4], ringMs:[3800,5200], tapDmg:0, burstDmg:8, se:'se_kerberos_pop' },   // 12-13 Ray 改戰法（見上）：反擊⇒背後噴卵放幼體；每隻帶圈，點掉不扣血；圈縮完⇒轉頭噴血，場上幼體全爆＝burstDmg×隻數＋血濺數字盤
     },
     sky_boneray: {
       name:'骨刺飛鰩_A',

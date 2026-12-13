@@ -118,7 +118,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.13-3496';
+export const VERSION = 'ver 2026.12.13-3497';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6132,7 +6132,7 @@ export const SHIP_TRAIL = {
 export const SHIP_CRASH_SE = ['se_ship_crash_1','se_ship_crash_2','se_ship_crash_3','se_ship_crash_4'];
 export const ENEMY_ATK = {
   mon_uglake_rootgnat_side: { dir:'resources/enemy/anim/mon_uglake_rootgnat_suck_a_v1/', hit:50, inPlace:true, cover:{ from:18, rampMs:250 } },   // 12-12 Ray：「應該要往下飛的時候才縮放 不要一開始就縮放」：前 18 格跟 I 同一個框（anim.json box），第 18 格轉頭朝下起 250ms 放大到滿版（第 24 格飛出畫面）   // 吸根蚊 A（12-12）：打到第 50 格；之後的吸血循環／清盤 R／飛回由卡上的 `suck` 演（enemy.js suckStart）
-  mon_uglake_saccrown_side: { dir:'resources/enemy/anim/mon_uglake_saccrown_side_idle_v1/', hit:10, inPlace:true },   // 12-13 Ray「噴卵是用i往畫面左方噴出去 然後幼體從左方飄入」：A／D 播 I（第 10 格算打到），卵＝程式從嘴往左噴（卡上 larvae.spray），幼體從左邊飄進來   // 囊冠飛魘噴卵（Ray 剪 Kling 24 格，第 12 格卵噴滿畫面）；12-13 Ray「A跟D都是噴幼蟲」⇒ A／D／M 暫用同一支，幼體由卡上 larvae 在第 20 格放出；12-13 Ray「轉頭噴血怎麼還是沒有全屏」⇒ 第 2 格轉頭起放大蓋滿敵窗（cover，同吸根蚊）
+  mon_uglake_saccrown_side: { dir:'resources/enemy/anim/mon_uglake_saccrown_side_miss_v1/', hit:12, inPlace:true, cover:{ from:2, rampMs:200 } },   // 12-13 Ray 改戰法「ADM都是轉頭噴血」   // 12-13 Ray「噴卵是用i往畫面左方噴出去 然後幼體從左方飄入」：A／D 播 I（第 10 格算打到），卵＝程式從嘴往左噴（卡上 larvae.spray），幼體從左邊飄進來   // 囊冠飛魘噴卵（Ray 剪 Kling 24 格，第 12 格卵噴滿畫面）；12-13 Ray「A跟D都是噴幼蟲」⇒ A／D／M 暫用同一支，幼體由卡上 larvae 在第 20 格放出；12-13 Ray「轉頭噴血怎麼還是沒有全屏」⇒ 第 2 格轉頭起放大蓋滿敵窗（cover，同吸根蚊）
   mon_gravekeeper_many: { dir:'resources/enemy/anim/mon_gravekeeper_many_claw_v1/', hit:14, stepSe:{ se:'se_rockimpact', at:[14] }, fx:[{frame:14,type:'shake',level:'heavy'},{frame:14,type:'groundDust',n:18,ms:650,size:0.5,rise:0.4,spread:0.6},{frame:16,type:'groundDust',n:10,ms:550,size:0.45,rise:0.3,spread:0.5}] },   // 數不清 A（12-06 Ray「gk_many_claw_join_cut　上棺下棺都用這個　加煙塵　震動」；12-06 Ray「爪擊踏地要有重擊音效」⇒ 第 14 格 se_rockimpact，同崩岩巨像拳砸地）：舉爪擊地 36 格，第 14 格爪落地＝打到（下棺：A 命中落數字盤棺封）；光束 beam_v1 改只當破上棺的 crashClip（卡上 coffinVeil）
   mon_gravekeeper_seal_wide: { dir:'resources/enemy/anim/mon_gravekeeper_seal_wide_atk_v3/', hit:3, retractSe:'se_gk_coffin_restore', retractAt:36, fx:[{frame:1,type:'quake',on:1},{frame:36,type:'quake',on:0}] },   /* 12-05 Ray「震動要含動作射棺全程」：起手到棺開始歸位連震，歸位那格接大餘震 */   // 聖印失效 A＋R v3（12-05 Ray「飛棺那幾F的LOOP再長一點」）：v2 的 0~14 ＋ 飛棺 5~14 再一輪 ＋ 15~50 ＝ 61 格；打到＝射棺（3）；棺開始歸位＝36（收回音）。單 A 敵：D／M 共用（v1/v2 留著沒回收）
   mon_dragon_v1_ascendant_wide: { dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_atk_v2/', inPlace:true, orbAt:20, fx:[{ frame:14, type:'enemyShake', ms:300, amp:0.006 }] },   // 王座徘徊者空戰覺醒態 A＝光點攻擊（12-03 Ray：「A用M的前段縮緊的那一段 不會馬上攻擊 會從頭上光點飛出四個光點…沒點掉那個光點就會朝玩家射出光束」）：cut_2 的收翅段 0~20 格＋倒放回中立（41 格）；收到最緊（第 orbAt=20 格）才出四顆圈、每顆由頭上光點飛過去（卡上 orbAssault，defense／enemy.orb*）；傷害在各圈落下、光點射光束那一刻   // 王座徘徊者空戰覺醒態 A（12-03，Ray 剪的 dragon_air_sky_fold_A_AB_cut_2：收翅＋外06~16 展翅，25 格）：原地播（inPlace：不走空中生物的程式劃過；Ray：「不要有撲擊」）；原片第 34 格（第 14 格）起敵人輕震、外06（第 21 格）起震更強；最後一格＝打到＋從頭部放光（holyburst，圓心＝卡上 beamFrom）
@@ -6311,7 +6311,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_flap_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:48, type:'rubble', se:'se_rockimpact' }] },   // M＝大力振翅（81 格），下拍到底噴瓦礫（ver -2525）
 };
 export const ENEMY_DELAY = {
-  mon_uglake_saccrown_side: { dir:'resources/enemy/anim/mon_uglake_saccrown_side_idle_v1/', hit:10, inPlace:true },   // 12-13 Ray「噴卵是用i往畫面左方噴出去 然後幼體從左方飄入」：A／D 播 I（第 10 格算打到），卵＝程式從嘴往左噴（卡上 larvae.spray），幼體從左邊飄進來   // 囊冠飛魘噴卵（Ray 剪 Kling 24 格，第 12 格卵噴滿畫面）；12-13 Ray「A跟D都是噴幼蟲」⇒ A／D／M 暫用同一支，幼體由卡上 larvae 在第 20 格放出；12-13 Ray「轉頭噴血怎麼還是沒有全屏」⇒ 第 2 格轉頭起放大蓋滿敵窗（cover，同吸根蚊）
+  mon_uglake_saccrown_side: { dir:'resources/enemy/anim/mon_uglake_saccrown_side_miss_v1/', hit:12, inPlace:true, cover:{ from:2, rampMs:200 } },   // 12-13 Ray 改戰法「ADM都是轉頭噴血」   // 12-13 Ray「噴卵是用i往畫面左方噴出去 然後幼體從左方飄入」：A／D 播 I（第 10 格算打到），卵＝程式從嘴往左噴（卡上 larvae.spray），幼體從左邊飄進來   // 囊冠飛魘噴卵（Ray 剪 Kling 24 格，第 12 格卵噴滿畫面）；12-13 Ray「A跟D都是噴幼蟲」⇒ A／D／M 暫用同一支，幼體由卡上 larvae 在第 20 格放出；12-13 Ray「轉頭噴血怎麼還是沒有全屏」⇒ 第 2 格轉頭起放大蓋滿敵窗（cover，同吸根蚊）
   mon_gravekeeper_crypt_wide: { dir:'resources/enemy/anim/mon_gravekeeper_crypt_wide_delay_v1/', hit:21, stepSe:{ se:['se_crypt_shroudheavy_1','se_crypt_shroudheavy_2','se_crypt_shroudheavy_3','se_crypt_shroudheavy_4'], at:[7,18] }, fx:[{frame:10,type:'groundDust',n:8,ms:900,size:0.8,rise:0.6},{frame:22,type:'groundDust',n:10,ms:1000,size:0.8,rise:0.6},{frame:21,type:'shroudBind',taps:5,se:['se_crypt_shroudbind_1','se_crypt_shroudbind_2','se_crypt_shroudbind_3','se_crypt_shroudbind_4']}] },   /* 守墓者墓穴突襲型 D＝翅膀射出裹屍布（12-07 Ray 剪的 gk_crypt_shroud_fire_loopR_v1_cut 54 格：射出兩輪＋Kling 前跳滑步 R）。「擊中特效跟裹屍寡婦一樣 但是是好幾條把數字盤全覆蓋 要點10下才散開 子彈打在布上要有相應特效」⇒（12-07 Ray「不要跑射出特效 射出已經用動畫做了」）第 8～18 格噴布、20～28 格後撤，地上揚起少量煙塵（12-07 Ray 先要刮地火花、後改「火花拿掉改煙塵吧 不用太多」）；第 21 格打到＋綑盤（shroudBind：10 條布交叉綁滿、吃點擊、每點一下彈孔＋布屑，10 下散開） */
   /* 守墓者・聖印失效 D（12-06 Ray：「向上噴棺不好畫 讓海螺給他振翅往上衝出畫面」「gk_seal_Dfly_hailuo_v1_cut 交件 48格開始揚塵」）：
      海螺 124 格 Ray 剪 27 格；第 13 格（原片第 48 格）起揚塵；第 20 格龍已出畫面＝打到（敵窗石棺從上方砸下）。 */

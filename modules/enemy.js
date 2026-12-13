@@ -2030,7 +2030,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   clipKind=kind; clipEndAt=performance.now()+T+(ED ? (ED.ramMs||250)+(ED.gapMs||200)+(ED.backMs||1100) : (c.flyBack && !(opts && opts.hold)) ? (c.flyBack.ms||1100) : (c.topBurst && !(opts && opts.hold)) ? (Math.max(c.topBurst.growMs||HOLY_GROW_MS, c.topBurst.totalMs||0)+(c.topBurst.fadeMs||(HOLY_LIFE_MS-HOLY_GROW_MS))+(c.topBurst.emptyMs!=null?c.topBurst.emptyMs:300)+(c.topBurst.backMs||1100)) : 0);
   if(window.__actDbg) window.__actDbg('開播', kind, actQ.length, c.dir, c.from||0);   // 除錯掛鉤（測 ADM 排隊用；沒掛就不做事）
   if(opts && opts.onHit) setTimeout(opts.onHit, tHit);
-  { const LV=(curCard()||{}).larvae; if(LV && (kind==='atk'||kind==='delay') && !(opts && opts.clip)){ if(LV.spray) larvaSpray(el, LV.spray); setTimeout(()=>larvaeSpawn(LV), Math.max(0, tAt(Math.min(N-1, LV.at||hitF))-tAt(F0))); } }   // 囊冠飛魘：A／D 噴卵後放幼體（12-13）
+  { const LV=(curCard()||{}).larvae; if(LV && (kind==='atk'||kind==='delay'||kind==='miss') && !(opts && opts.clip)) setTimeout(()=>larvaeBurstAll(LV), tHit); }   // 囊冠飛魘：轉頭噴血打到那一格，場上幼體全部一起爆（12-13 Ray）   // 囊冠飛魘：A／D 噴卵後放幼體（12-13）
   if(opts && opts.onStart) opts.onStart();
   /* `overVeil`（12-06，Ray 數不清破上棺：「破棺根本沒有放噴光動畫」）：這一支疊在上棺（.coffin-veil z5）上面播 —— 光束從棺前打出來，播完退回原層 */
   if(c.overVeil){ el.style.zIndex='6'; setTimeout(()=>{ if(el.style.zIndex==='6') el.style.zIndex=''; }, T+80); }
@@ -2418,7 +2418,8 @@ function larvaFrames(kind, k){ const key=kind+k; if(larvaImgs[key]) return larva
   const n=kind==='idle' ? 25 : 9, base=LARVA_DIR(k)+(kind==='idle' ? 'idle_v1/' : 'pop_v1/');
   return (larvaImgs[key]=[...Array(n).keys()].map(i=>{ const im=new Image(); im.src=base+'frame_'+String(i).padStart(2,'0')+'.webp'; return im; })); }
 let larvae=[], larvaRaf=0, larvaMo=null;
-function larvaSmear(x, y, w){   // 12-13 Ray「噴血要全頻」：整個畫面（敵窗＋數字盤）潑上血、慢慢往下流；換盤才拿掉。只擋視線，點擊照樣穿過
+function larvaSmear(x, y, w, area){   // area＝'board'：只潑在數字盤（12-13 Ray「血濺數字窗」）
+  if(area==='board') return boardSmear(x);   // 12-13 Ray「噴血要全頻」：整個畫面（敵窗＋數字盤）潑上血、慢慢往下流；換盤才拿掉。只擋視線，點擊照樣穿過
   const app=$('app') || document.body, ar=app.getBoundingClientRect(); if(!ar.width) return;
   let wrap=app.querySelector(':scope > .larva-smear');
   if(!wrap){ wrap=document.createElement('div'); wrap.className='larva-smear'; wrap.style.cssText='position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden;opacity:.85;'; app.appendChild(wrap); }
@@ -2470,7 +2471,7 @@ function larvaTick(now){
     const x=L.sx+(cx0-L.sx)*e, y=L.sy+(cy0-L.sy)*e, sc=L.fromLeft ? 1 : 0.25+0.75*e;   // 從左邊飄進來的不用由小變大（從畫面外進來）
     L.el.style.transform=`translate(${x-L.w/2}px,${y-L.h/2}px) scale(${sc})`; L.el.style.opacity=k>0 ? '' : '0';
     L.cx=x; L.cy=y;
-    if(!L.popping && L.selfAt && now>=L.selfAt){ const LV=en.larvae; larvaPop(L, LV.selfDmg||0, true); }   // 放著不管＝時間到自己爆
+    if(L.ring && !L.popping){ larvaRingTick(L, now, x, y); }
     if(!L.popping){ const fr=L.idle, i=(Math.max(0,now-L.t0)/1000*24|0)%fr.length; if(fr[i].complete && L.img.src!==fr[i].src) L.img.src=fr[i].src; } }   // max(0,…)：還沒輪到出場（t0 在未來）時 i 會變負的 → 整個 tick 拋錯、全部幼體定住（12-13 修）
   larvaRaf=requestAnimationFrame(larvaTick);
 }
@@ -2478,12 +2479,12 @@ function larvaTick(now){
 function larvaSpray(el, SP){
   const top=$('top'), src=el || idleEl; if(!top || !src) return;
   const tr=top.getBoundingClientRect(), r=src.getBoundingClientRect(); if(!r.width) return;
-  const m=SP.mouth||[0.06,0.5], mx=r.left-tr.left+r.width*m[0], my=r.top-tr.top+r.height*m[1], H=tr.height, W=tr.width;
+  const m=SP.from||SP.mouth||[0.06,0.5], mx=r.left-tr.left+r.width*m[0], my=r.top-tr.top+r.height*m[1], H=tr.height, W=tr.width, R=SP.dir==='right';
   const host=document.createElement('div'); host.style.cssText='position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden;'; top.appendChild(host);
   const n=SP.n||40, ms=SP.ms||600;
   for(let k=0;k<n;k++){
     const sz=W*(0.025+Math.random()*0.045), d=Math.random()*ms, dur=420+Math.random()*420;
-    const ang=Math.PI+(Math.random()-0.5)*1.1, dist=mx+W*(0.15+Math.random()*0.35), dx=Math.cos(ang)*dist, dy=Math.sin(ang)*dist*0.9+H*0.05*Math.random();
+    const ang=(R ? 0 : Math.PI)+(Math.random()-0.5)*1.1, dist=(R ? W-mx : mx)+W*(0.15+Math.random()*0.35), dx=Math.cos(ang)*dist, dy=Math.sin(ang)*dist*0.9+H*0.05*Math.random();
     const e=document.createElement('i');
     e.style.cssText=`position:absolute;left:${mx-sz/2}px;top:${my-sz/2}px;width:${sz}px;height:${sz*1.12}px;border-radius:50%;`+
       `background:radial-gradient(circle at 38% 34%,rgba(255,255,255,.75) 0 7%,rgba(215,25,45,.95) 18% 42%,rgba(150,0,20,.7) 52%,rgba(255,140,150,.28) 66%,rgba(255,205,215,.14) 100%);`+
@@ -2509,12 +2510,13 @@ export function larvaeSpawn(LV){
     el.style.cssText=`position:absolute;left:0;top:0;width:${w}px;height:${h}px;z-index:${1+Math.round(z*4)};pointer-events:auto;cursor:pointer;touch-action:none;filter:brightness(${(0.6+0.4*z).toFixed(2)}) saturate(${(0.75+0.25*z).toFixed(2)});`;
     const img=document.createElement('img'); img.alt=''; img.draggable=false; img.style.cssText='width:100%;height:100%;object-fit:contain;pointer-events:none;';
     el.appendChild(img);
-    const L={ el, img, k:kk, z, w, h, idle:larvaFrames('idle',kk), pop:larvaFrames('pop',kk), t0:performance.now()+j*(LV.from==='left' ? 260 : 120), inMs:(LV.from==='left' ? 1500+Math.random()*700 : 900+Math.random()*400),
-      sx:(LV.from==='left' ? -W*0.25 : W*0.5), sy:(LV.from==='left' ? H*(0.25+Math.random()*0.5) : H*0.45), x:(cols[j]+0.25+Math.random()*0.5)/Math.max(1,n)*0.84+0.08, y:0.22+Math.random()*0.5,
-      f1:0.5+Math.random()*0.5, selfAt:(LV.selfMs ? performance.now()+j*120+LV.selfMs[0]+Math.random()*(LV.selfMs[1]-LV.selfMs[0]) : 0), f2:0.7+Math.random()*0.6, p1:Math.random()*6.28, p2:Math.random()*6.28, cx:W/2, cy:H/2 };
-    L.fromLeft=LV.from==='left'; img.src=L.idle[0].src;
+    const L={ el, img, k:kk, z, w, h, idle:larvaFrames('idle',kk), pop:larvaFrames('pop',kk), t0:performance.now()+j*(LV.from ? 260 : 120), inMs:(LV.from ? 1500+Math.random()*700 : 900+Math.random()*400),
+      sx:(LV.from==='left' ? -W*0.25 : LV.from==='right' ? W*1.25 : W*0.5), sy:(LV.from ? H*(0.25+Math.random()*0.5) : H*0.45), x:(cols[j]+0.25+Math.random()*0.5)/Math.max(1,n)*0.84+0.08, y:0.22+Math.random()*0.5,
+      f1:0.5+Math.random()*0.5, ringMs:(LV.ringMs ? LV.ringMs[0]+Math.random()*(LV.ringMs[1]-LV.ringMs[0]) : 0), f2:0.7+Math.random()*0.6, p1:Math.random()*6.28, p2:Math.random()*6.28, cx:W/2, cy:H/2 };
+    L.fromLeft=!!LV.from; img.src=L.idle[0].src;
     const tap=e=>{ if(!larvaOpaqueAt(L, e.clientX, e.clientY)) return; e.preventDefault(); e.stopPropagation(); larvaPop(L, LV.tapDmg||0, false); };
     el.addEventListener('pointerdown', tap);
+    if(L.ringMs) larvaRing(L, layer);
     layer.insertBefore(el, layer.firstChild);   // 最底下：攻擊圈蓋在上面
     larvae.push(L);
   }
@@ -2550,7 +2552,7 @@ function larvaMist(x, y, w){
   setTimeout(()=>host.remove(), 1600);
 }
 function larvaPop(L, dmg, smear=true){   // 12-13 Ray：玩家點爆＝扣少、不噴演出窗；自己爆掉＝扣多、血噴演出窗（反擊觸發的照舊：噴血、不扣）
-  if(!L || L.dead || L.popping) return; L.popping=true; L.el.style.pointerEvents='none';
+  if(!L || L.dead || L.popping) return; L.popping=true; L.el.style.pointerEvents='none'; if(L.ring){ L.ring.remove(); L.ring=null; }
   const LV=(curCard()||{}).larvae||{}, t0=performance.now();
   if(LV.se) SFX.play(asset(LV.se), sfxGain(LV.se));
   const step=()=>{ const i=((performance.now()-t0)/1000*24)|0;
@@ -2561,25 +2563,72 @@ function larvaPop(L, dmg, smear=true){   // 12-13 Ray：玩家點爆＝扣少、
     requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-/* 反擊打到（defense.resolveOne）：挑一隻幼體自爆 —— 反擊點最近的那一隻 */
+/* ══ 12-13 Ray 改戰法：「ADM都是轉頭噴血 但是玩家反擊他就會從背後往後噴出卵 然後幼體進入 每一個幼體都帶攻擊圈 點掉就爆掉不扣血
+   沒點掉就出轉頭噴血 噴的時候還留存的幼體每一隻都會同時爆掉 每多一隻玩家受的傷害越多 且血濺數字窗」══
+   · 反擊（defense.resolveOne → larvaeCounter）⇒ 從背後（`spray.from`）往右噴卵 → 幼體從右邊飄進來，每隻帶一顆自己的圈（ringMs 內縮完）
+   · 點圈（或點幼體本體）⇒ 那隻爆掉、不扣血、不噴數字盤
+   · 任一顆圈縮完沒點 ⇒ 轉頭噴血（播 A），打到那一格場上幼體全部一起爆：扣 burstDmg × 隻數，血濺數字盤 */
+function larvaRing(L, layer){
+  const D=Math.max(L.w, L.h)*1.15, r=document.createElement('div'); r.className='larva-ring';
+  r.style.cssText=`position:absolute;left:0;top:0;width:${D}px;height:${D}px;border-radius:50%;pointer-events:auto;cursor:pointer;touch-action:none;z-index:8;`;
+  const v=document.createElement('i'); v.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;border-radius:50%;pointer-events:none;';
+  r.appendChild(v); layer.appendChild(r);
+  r.addEventListener('pointerdown', e=>{ e.preventDefault(); e.stopPropagation(); larvaPop(L, 0, false); });
+  L.ring=r; L.ringV=v; L.ringD=D; L.ringT0=0;
+}
+function larvaRingTick(L, now, x, y){
+  if(!L.ringT0){ if(now<L.t0+L.inMs) { L.ring.style.opacity='0'; L.ring.style.pointerEvents='none'; return; } L.ringT0=now; L.ring.style.opacity=''; L.ring.style.pointerEvents='auto'; }   // 飄到定點才出圈
+  const k=Math.min(1,(now-L.ringT0)/L.ringMs), d=L.ringD*(1-0.55*k);
+  L.ring.style.transform=`translate(${x-L.ringD/2}px,${y-L.ringD/2}px)`;
+  const c=k<0.5 ? [255,215,60] : k<0.8 ? [240,140,40] : [255,60,60];   // 黃 → 橘 → 紅（同攻擊圈的三帶）
+  const v=L.ringV.style; v.width=v.height=d+'px';
+  v.background=`radial-gradient(circle,rgba(${c},.45),rgba(${c},.18) 60%,rgba(${c},0) 72%)`; v.border=`2px solid rgba(${c},.9)`; v.boxShadow=`0 0 18px rgba(${c},.8),inset 0 0 10px rgba(${c},.5)`;
+  if(k>=1 && !larvaSpitting){ larvaSpitting=true; const LV=(curCard()||{}).larvae;   // 沒點掉 ⇒ 轉頭噴血
+    for(const o of larvae) if(o.ring){ o.ring.remove(); o.ring=null; }
+    if(!playActionClip('atk', ()=>{ larvaSpitting=false; })){ larvaSpitting=false; larvaeBurstAll(LV); } }
+}
+let larvaSpitting=false;
+/* 轉頭噴血打到那一格：場上幼體全部一起爆 —— 扣 burstDmg × 隻數、血濺數字盤（每隻一團） */
+function larvaeBurstAll(LV){
+  const live=larvae.filter(L=>!L.dead && !L.popping); if(!live.length || !LV) return;
+  live.forEach((L,k)=>{ if(L.ring){ L.ring.remove(); L.ring=null; } setTimeout(()=>larvaPop(L, 0, false), k*45); });
+  setTimeout(()=>{ if(state.over) return; for(let k=0;k<live.length;k++) larvaSmear(0,0,0,'board');
+    if(api.larvaHit) api.larvaHit((LV.burstDmg||8)*live.length); }, 200+live.length*45);
+}
+/* 血濺數字盤：一團血潑在數字盤上、慢慢往下流；換盤才拿掉 */
+function boardSmear(){
+  const app=$('app') || document.body, grid=$('grid'); if(!grid) return; const ar=app.getBoundingClientRect(), gr=grid.getBoundingClientRect(); if(!gr.width) return;
+  let wrap=app.querySelector(':scope > .larva-smear');
+  if(!wrap){ wrap=document.createElement('div'); wrap.className='larva-smear'; wrap.style.cssText='position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden;opacity:.85;'; app.appendChild(wrap); }
+  const sw=gr.width*(0.45+Math.random()*0.35), sh=sw*1.35, cx=gr.left-ar.left+gr.width*(0.12+Math.random()*0.76), cy=gr.top-ar.top+gr.height*(0.1+Math.random()*0.7);
+  const fall=gr.height*(0.15+Math.random()*0.25), T=9000+Math.random()*6000;
+  const sp=document.createElement('img'); sp.src=asset('vfx_bsplat_'+((Math.random()*8)|0)); sp.alt='';
+  sp.style.cssText=`position:absolute;left:${cx-sw/2}px;top:${cy-sh/2}px;width:${sw}px;height:${sh}px;transform-origin:50% 100%;`;
+  const tw=sw*0.32, tr=document.createElement('img'); tr.src=asset('vfx_brun_'+((Math.random()*8)|0)); tr.alt='';
+  tr.style.cssText=`position:absolute;left:${cx-tw/2}px;top:${cy}px;width:${tw}px;height:${fall+sh*0.2}px;clip-path:inset(0 0 100% 0);`;
+  wrap.appendChild(tr); wrap.appendChild(sp);
+  try{ sp.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:150,easing:'ease-out'});
+    sp.animate([{translate:'0 0',scale:'1 1'},{translate:`0 ${fall}px`,scale:'.7 1.6'}],{duration:T,delay:250,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'});
+    tr.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)'}],{duration:T,delay:250,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'}); }catch(_){}
+}
+/* 反擊打到（defense.resolveOne）：從背後往右噴卵，接著幼體從右邊飄進來（場上滿了就不再放） */
 export function larvaeCounter(){
-  const en=curCard(), LV=en && en.larvae; if(!LV) return false;
-  const live=larvae.filter(L=>!L.dead && !L.popping); if(!live.length) return true;
-  const cp=state.counterPoint, lr=$('redDots') && $('redDots').getBoundingClientRect();
-  let best=live[(Math.random()*live.length)|0];
-  if(cp && lr){ let bd=Infinity; for(const L of live){ const d=Math.hypot(lr.left+L.cx-cp.x, lr.top+L.cy-cp.y); if(d<bd){ bd=d; best=L; } } }
-  larvaPop(best, LV.counterDmg||0); return true;
+  const en=curCard(), LV=en && en.larvae; if(!LV || state.over || state.enemyHp<=0) return false;
+  if(larvae.filter(L=>!L.dead).length >= (LV.max||5)) return true;
+  if(LV.spray) larvaSpray(idleEl, LV.spray);
+  setTimeout(()=>larvaeSpawn(LV), LV.spawnMs||450);
+  return true;
 }
 /* 清盤：剩下的幼體往最近的一邊快速飄走 */
 export function larvaeFlee(){
   const layer=$('redDots'), W=layer ? layer.clientWidth : 360;
-  for(const L of larvae){ if(L.dead || L.popping) continue; L.dead=true; L.el.style.pointerEvents='none';
+  for(const L of larvae){ if(L.ring){ L.ring.remove(); L.ring=null; } if(L.dead || L.popping) continue; L.dead=true; L.el.style.pointerEvents='none';
     const dx=(L.cx<W/2 ? -1 : 1)*(W*0.7+L.w), dy=-(60+Math.random()*80);
     try{ L.el.animate([{translate:'0 0',opacity:1},{translate:`${dx}px ${dy}px`,opacity:0}],{duration:520+Math.random()*200,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}); }catch(_){}
     setTimeout(()=>L.el.remove(), 800); }
   larvae=larvae.filter(L=>!L.dead || L.popping);
 }
-export function larvaeClear(){ for(const L of larvae) L.el.remove(); larvae=[]; if(larvaRaf){ cancelAnimationFrame(larvaRaf); larvaRaf=0; }
+export function larvaeClear(){ for(const L of larvae){ L.el.remove(); if(L.ring) L.ring.remove(); } larvae=[]; larvaSpitting=false; if(larvaRaf){ cancelAnimationFrame(larvaRaf); larvaRaf=0; }
   if(larvaMo){ larvaMo.disconnect(); larvaMo=null; } const w=document.querySelector('.larva-smear'); if(w) w.remove(); }
 /* 散骨（ver -2917，Ray 骷髏塚：「攻擊時是散骨高速飛向 VIEWER」；素材＝GPT 同畫風 17 個骨頭 vfx_bone_00～16）：
    從身上（`o`）噴出 n 個，邊轉邊由小變大、朝四周散開飛出畫面 —— 讀起來是朝鏡頭砸過來。 */
