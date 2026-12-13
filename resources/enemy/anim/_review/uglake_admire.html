@@ -19,7 +19,7 @@ td{background:#24252d;border-radius:6px;vertical-align:top;padding:4px}
 .empty.owe{border-color:#8a5a3a;color:#f0b890}
 #zoom{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9}#zoom img{max-width:96vw;max-height:96vh}
 </style>
-<header><b>地下湖空戰怪・ADMIRE 對照表</b>（12-11，準備做攻擊；規格 <span class="k">resources/enemy/_uglake_spec.md</span>）<br>
+<header><b>地下湖空戰怪・ADMIRE 對照表</b>（12-13 更新：吸根蚊已接進戰鬥；規格 <span class="k">resources/enemy/_uglake_spec.md</span>）<br>
 <span class="tag ok">已交</span>在 resources/enemy/anim　<span class="tag cand">候選</span>在 chk、還沒剪　<span class="tag ref">參考</span>定稿圖／3D 預覽
 A＝攻擊　D＝延時　M＝點錯　I＝待機　R＝收回　E＝擊敗／撤離　<span class="n">⚠ 欠</span>　<span style="color:#888">？ Ray 未定</span>　點圖放大</header>
 <table id="t"><tr><th class="row"></th><th>定稿圖</th><th>3D 預覽</th><th>I 待機</th><th>A 攻擊</th><th>D 延時</th><th>M 點錯</th><th>R 收回</th><th>E 擊敗／撤離</th></tr></table>
@@ -52,9 +52,14 @@ ROWS.push(['骨蕨懸刺者<br><span style="color:#888">spider</span><br>類節�
   [ok('mon_uglake_spider_front_crawl_idle_v1','爬牆待機（Ray 剪過 20 格）'),cand('uglake_spider_idle2_breath',48,'idle2 停下呼吸（Wan 原片 48 格，等 Ray 看）')],
   [OWE],[TBD],[TBD],[TBD],[TBD]]]);
 const B2=[['hornbeetle','根角鞘翅甲','類蟲第二批・黑橄欖'],['tailhawk','長軀蜓','類蟲第二批・板岩藍灰'],['rootgnat','吸根蚊','類蟲第二批・灰燼灰＋酒紅囊'],['barkwasp','樹皮巢蜂','類蟲第二批・赭褐'],['budlantern','燈籠蠟蟬','類蟲第二批・苔綠象牙']];
-B2.forEach(([k,zh,note])=>ROWS.push([`${zh}<br><span style="color:#888">${k}</span><br>${note}<br><span class="k">12-11 新怪</span>`,[
+/* 已接進戰鬥的（12-12 吸根蚊：測試戰 test_rootgnat）：I／A／R／E 換成實際用的那幾支 */
+const DONE={ rootgnat:{ I:[ok('mon_uglake_rootgnat_idle_a0_v1','I：A 第 0 格生成的原地振翅（Ray 剪 7 格，遊戲用這支）')],
+  A:[ok('mon_uglake_rootgnat_suck_a_v1','A 吸血：撲臉扎針（100 格，打到第 50 格；97～99 循環吸血到清盤；往下飛起放大到滿版）')],
+  R:[ok('mon_uglake_rootgnat_suck_r_v1','R：清盤中彈掉出 → 等 1 秒從畫面外飛回')],
+  E:[ok('mon_uglake_rootgnat_burst_e_v1','E 擊敗：吸飽爆肚（Kling，Ray 剪 30 格，第 16 格炸開＋爆開音效 #1）')] } };
+B2.forEach(([k,zh,note])=>{ const D=DONE[k]||{}; ROWS.push([`${zh}<br><span style="color:#888">${k}</span><br>${note}<br><span class="k">12-11 新怪</span>${D.I?'<br><span class="k">✔ 已接進戰鬥（test_rootgnat）</span>':''}`,[
   [still('mon_uglake_'+k+'_side.webp','側面')],[{...mv(k),cap:'Hunyuan3D 提案（_proposals，未交 flight）'}],
-  [ok('mon_uglake_'+k+'_side_idle_v1','側飛待機（Ray 剪過）')],[OWE],[TBD],[TBD],[TBD],[TBD]]]));
+  D.I||[ok('mon_uglake_'+k+'_side_idle_v1','側飛待機（Ray 剪過）')],D.A||[OWE],[TBD],[TBD],D.R||[TBD],D.E||[TBD]]]); });
 const t=document.getElementById('t'), players=[], Z=document.getElementById('zoom');
 Z.onclick=()=>Z.style.display='none';
 const TAG={ok:'已交',cand:'候選',ref:'參考'};
