@@ -2603,7 +2603,7 @@ function fqBlind(el, FQ){
     const cells=[...document.querySelectorAll('#grid .cell')];
     cells.forEach(c=>{ const sp=c.querySelector(':scope > span'); if(sp){ sp.style.transition='none'; sp.style.opacity='0'; } });
     const n=Math.max(1,cells.length), step=(FQ.revealMs||3200)/n, hold=FQ.holdMs||900;
-    cells.forEach((c,k)=>{ fqRevealT.push(setTimeout(()=>{ const sp=c.querySelector(':scope > span'); if(!sp) return;
+    cells.slice().sort(()=>Math.random()-0.5).forEach((c,k)=>{ fqRevealT.push(setTimeout(()=>{ const sp=c.querySelector(':scope > span'); if(!sp) return;   // 12-13 Ray「依續出現是隨機的」：浮回的順序打亂
       sp.style.transition=`opacity ${Math.round(Math.max(350,step*2.2))}ms ease-in`; sp.style.opacity=''; }, hold+k*step)); });
   }, 160);
 }
