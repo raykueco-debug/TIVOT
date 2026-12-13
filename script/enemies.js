@@ -2104,7 +2104,8 @@ export const ENEMIES = {
        M＝轉頭噴卵那支 Kling（蓋滿敵窗），不放幼體。
        幼體：待機 mon_uglake_larva<N>_idle_v1、脹破 mon_uglake_larva<N>_pop_v1（第 4 格破開＝爆血＋污損敵窗）。
        · 點幼體 ⇒ 爆開、玩家扣 `tapDmg`（少），不噴血　· 放著 `selfMs` 秒沒清盤 ⇒ 自己爆、扣 `selfDmg`（多），血噴滿畫面
-       · 反擊圈照常可點，但不扣囊冠飛魘的血，改成一隻幼體爆開（噴血、扣 `counterDmg`＝0）
+       · 反擊圈照常可點，但不扣囊冠飛魘的血，改成一隻幼體自爆（＝自己爆：噴血、扣 `counterDmg`，同 selfDmg）
+       · 只有清盤能無傷清掉幼體（12-13 Ray）
        · 清盤（換盤）⇒ 剩下的幼體快速飄走、血污一起清掉
        ⚠ 數值整組照吸根蚊暫填；只有測試戰 `test_saccrown` 叫得出來，不進任何怪池。 */
     uglake_saccrown: {
@@ -2138,7 +2139,7 @@ export const ENEMIES = {
       skyDir:-1,   // 頭朝左 ⇒ 捲動背景往右捲
       drift:{ amp:0.5 },   // 飛行怪遠近上下左右漂
       loot:[],
-      larvae:{ at:12, from:'left', spray:{ mouth:[0.06,0.5], n:42, ms:600 }, n:[4,5], max:5, kinds:[1,2,3,4], tapDmg:4, selfDmg:12, selfMs:[9000,14000], counterDmg:0, se:'se_kerberos_pop' },   // 12-13 Ray：點爆扣少不噴血／放著自己爆扣多噴血／反擊打爆不扣（噴血）
+      larvae:{ at:12, from:'left', spray:{ mouth:[0.06,0.5], n:42, ms:600 }, n:[4,5], max:5, kinds:[1,2,3,4], tapDmg:4, selfDmg:12, selfMs:[9000,14000], counterDmg:12, se:'se_kerberos_pop' },   // 12-13 Ray：點爆扣少不噴血／放著自己爆、反擊觸發自爆都扣多噴血；「要清盤才會無傷清掉幼體」
     },
     sky_boneray: {
       name:'骨刺飛鰩_A',
