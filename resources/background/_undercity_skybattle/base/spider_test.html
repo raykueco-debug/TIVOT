@@ -1,0 +1,83 @@
+<!doctype html><meta charset=utf-8><title>瘴氣間：蜘蛛上牆試看</title>
+<style>
+body{background:#111;color:#ddd;font:14px sans-serif;margin:16px}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.vp{position:relative;overflow:hidden;background:#000;border:1px solid #444}
+.vp .bg{position:absolute;inset:0;background-repeat:repeat-x;background-size:auto 100%}
+.vp .sp,.vp .mia{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+label{display:block;margin:6px 0}
+input[type=range]{width:240px;vertical-align:middle}
+.t{color:#999;font-size:13px}
+</style>
+<h2>瘴氣間（6 號）藤蔓石壁＋蜘蛛試看</h2>
+<p class=t>背景＝線上 uc_room_6.webp（調色後長捲軸），捲動速度同遊戲（一圈 ≈ 70×aspect÷1.5 秒）。蜘蛛＝mon_uglake_spider_front 原地爬待機（20 格 24fps），程式讓牠在牆上慢慢游走。下方瘴氣＝程式畫的，顏色與雜訊照飛行地圖 6 號障氣沼澤（UC_MIASMA：黃綠灰 0.50/0.56/0.32、三層 value noise 慢慢飄）。只是試看頁，遊戲裡還沒接。</p>
+<div class=row>
+  <div><div class=t>手機戰鬥上半（390×470）</div><div class=vp id=v1 style="width:390px;height:470px"></div></div>
+  <div style="flex:1;min-width:500px"><div class=t>寬畫面</div><div class=vp id=v2 style="width:100%;height:420px"></div></div>
+</div>
+<label>蜘蛛大小 <input id=sz type=range min=0.08 max=0.9 step=0.01 value=0.35> <span id=szv></span>（畫面高的比例）</label>
+<label>爬行速度 <input id=spd type=range min=0 max=3 step=0.05 value=1.4> <span id=spdv></span></label>
+<label>背景亮度 <input id=br type=range min=0.2 max=1 step=0.02 value=0.6> <span id=brv></span></label>
+<label>瘴氣濃度 <input id=ma type=range min=0 max=2.5 step=0.05 value=2.2> <span id=mav></span>　高度 <input id=mh type=range min=0.15 max=0.9 step=0.01 value=0.51> <span id=mhv></span>（畫面高的比例，由下往上）</label>
+<label>影子濃度 <input id=sha type=range min=0 max=1 step=0.02 value=0.8> <span id=shav></span>　位移 <input id=sho type=range min=0 max=0.12 step=0.005 value=0.035> <span id=shov></span>（畫面高的比例，往下偏）</label>
+<label>背景捲動 <input id=scr type=checkbox checked> 開　速度 <input id=bs type=range min=1 max=20 step=0.5 value=1> <span id=bsv></span>× 遊戲速度</label>
+<script>
+const BG='../../undercity_skybattle/uc_room_6.webp?v=0adde34e', ASPECT=9.197, LOOP=70*ASPECT/1.5;
+const AN='../../../enemy/anim/mon_uglake_spider_front_crawl_idle_v1/', N=20, FPS=24, CW=1536, CH=1024, BOX=[226,10,1083,1004];
+const frames=[...Array(N)].map((_,i)=>{const im=new Image(); im.src=AN+'frame_'+String(i).padStart(2,'0')+'.webp'; return im;});
+const views=['v1','v2'].map(id=>{const el=document.getElementById(id); const bg=document.createElement('div'); bg.className='bg'; bg.style.backgroundImage=`url("${BG}")`; el.appendChild(bg);
+  const c=document.createElement('canvas'); c.className='sp'; el.appendChild(c);
+  const m=document.createElement('canvas'); m.className='mia'; el.appendChild(m); return {el,bg,c,ctx:c.getContext('2d'),m,mctx:m.getContext('2d')};});
+// 瘴氣：照飛行地圖 GL_UCFOG_FS 的 value noise（三個八度、smoothstep 0.30~0.75），在低解析畫布上算再放大＝自然柔邊
+const ch=(x,y)=>{ const v=Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); };
+function vn(x,y){ const ix=Math.floor(x), iy=Math.floor(y); let fx=x-ix, fy=y-iy; fx=fx*fx*(3-2*fx); fy=fy*fy*(3-2*fy);
+  const a=ch(ix,iy), b=ch(ix+1,iy), c=ch(ix,iy+1), d=ch(ix+1,iy+1); return (a+(b-a)*fx)+((c+(d-c)*fx)-(a+(b-a)*fx))*fy; }
+const sst=(a,b,x)=>{ const t=Math.min(1,Math.max(0,(x-a)/(b-a))); return t*t*(3-2*t); };
+const MCOL=[128,143,82], MLAYERS=[{z:0.55,a:0.22,sc:1.0},{z:0.8,a:0.22,sc:0.75},{z:1.1,a:0.24,sc:0.55}];   // z＝相對牆的捲動倍率（近層捲快）
+function drawMiasma(w,W,H,t,offPx){ const R=6, lw=Math.ceil(W/R), lh=Math.ceil(H/R);
+  if(!w.mimg||w.mimg.width!==lw||w.mimg.height!==lh){ w.mc=document.createElement('canvas'); w.mc.width=lw; w.mc.height=lh; w.mcx=w.mc.getContext('2d'); w.mimg=w.mcx.createImageData(lw,lh); }
+  const D=w.mimg.data, k=+$('ma').value, mh=+$('mh').value, y0=lh*(1-mh);
+  for(let y=0;y<lh;y++){ const vy=y<y0?0:sst(0,1,(y-y0)/(lh-y0)); const row=y*lw*4;
+    for(let x=0;x<lw;x++){ let A=0;
+      if(vy>0) for(const L of MLAYERS){ const px=(x*R+offPx*L.z)/(110*L.sc*H/470), py=(y*R)/(70*L.sc*H/470);
+        const qx=px+t*0.018, qy=py+t*0.011+L.z*3.7; const n=0.55*vn(qx,qy)+0.30*vn(qx*2.3+4.1,qy*2.3+4.1)+0.15*vn(qx*5.1-1.7,qy*5.1-1.7);
+        const a=L.a*sst(0.30,0.75,n)*vy; A=A+a*(1-A); }
+      A=Math.min(1,A*k + 0.10*k*vy*vy); const i=row+x*4; D[i]=MCOL[0]; D[i+1]=MCOL[1]; D[i+2]=MCOL[2]; D[i+3]=A*255; } }
+  w.mcx.putImageData(w.mimg,0,0); if(w.m.width!==W||w.m.height!==H){ w.m.width=W; w.m.height=H; }
+  const c=w.mctx; c.clearRect(0,0,W,H); c.imageSmoothingEnabled=true; c.drawImage(w.mc,0,0,W,H); }
+const $=id=>document.getElementById(id);
+// 游走：在牆面範圍（上 18%～下 80%）內往隨機目標慢慢爬，到了停一下再換目標
+// 每個畫面各一隻（寬窄不同，牆捲過去的比例不同）；停著＝貼在牆上跟著捲走，爬的時候往畫面內的目標爬
+function mkSp(){ const o={x:0.5,y:0.45,tx:0.5,ty:0.45,wait:0}; pick(o); return o; }
+// 洞頂（量 uc_room_6：暖色岩頂到 y≈135/1024，垂下的尖再多一點）＝畫面高的 0.16；蜘蛛上緣不准碰到
+const CEIL=0.16, minY=()=>CEIL+(+$('sz').value)/2+0.02;
+function pick(o){ const lo=minY(), hi=Math.max(lo,0.72); o.tx=0.15+Math.random()*0.7; o.ty=lo+Math.random()*(hi-lo); }
+views.forEach(w=>w.sp=mkSp());
+let t0=performance.now(), last=t0, off=0;
+function tick(now){
+  const dt=Math.min(now-last,60)/1000; last=now;
+  const BS=+$('bs').value; $('bsv').textContent=BS; if($('scr').checked) off+=dt/LOOP*BS;
+  const br=+$('br').value, mav=+$('ma').value, mhv=+$('mh').value; $('brv').textContent=br.toFixed(2); $('mav').textContent=mav.toFixed(2); $('mhv').textContent=mhv.toFixed(2);
+  const s=+$('sz').value, v=+$('spd').value; $('szv').textContent=s.toFixed(2); $('spdv').textContent=v.toFixed(2);
+  for(const w of views){ const W=w.el.clientWidth, H=w.el.clientHeight, tw=H*ASPECT, sp=w.sp;
+    if(sp.wait>0){ sp.wait-=dt; if($('scr').checked) sp.x-=tw/LOOP*BS*dt/W; }   // 停著：跟牆一起捲
+    else { const dx=sp.tx-sp.x, dy=sp.ty-sp.y, d=Math.hypot(dx,dy), st=0.05*v*dt;
+      if(d<=st){ sp.x=sp.tx; sp.y=sp.ty; sp.wait=1.5+Math.random()*3; pick(sp); } else { sp.x+=dx/d*st; sp.y+=dy/d*st; } }
+    { const lo=minY(); if(sp.y<lo) sp.y=lo; if(sp.ty<lo) sp.ty=lo; }   // 拉大蜘蛛時也不准頂到洞頂
+    const moving=sp.wait<=0 && v>0;
+    const f=frames[moving ? ((Math.floor((now-t0)/1000*FPS*Math.max(0.4,v))%N)+N)%N : 0];
+    w.bg.style.backgroundPosition=`${-(off%1)*tw}px 0`; w.bg.style.filter=`brightness(${br})`;
+    drawMiasma(w,W,H,(now-t0)/1000,(off%1)*tw);
+    if(w.c.width!==W||w.c.height!==H){ w.c.width=W; w.c.height=H; }
+    const ctx=w.ctx; ctx.clearRect(0,0,W,H);
+    if(f.complete&&f.naturalWidth){ const bh=BOX[3]-BOX[1], sc=H*s/bh, dw=CW*sc, dh=CH*sc;
+      const cx=sp.x*W, cy=sp.y*H, bx=(BOX[0]+BOX[2])/2*sc, by=(BOX[1]+BOX[3])/2*sc;
+      const sa=+$('sha').value, so=+$('sho').value*H; $('shav').textContent=sa.toFixed(2); $('shov').textContent=(+$('sho').value).toFixed(3);
+      // 影子：貼在牆上的蜘蛛，光從洞頂來 ⇒ 影子往下略偏右、模糊；只畫一次剪影（shadow 參數），本體再正常畫一次
+      if(sa>0){ ctx.save(); ctx.shadowColor=`rgba(8,10,4,${sa})`; ctx.shadowBlur=Math.max(2,so*0.6); ctx.shadowOffsetX=so*0.35+W*4; ctx.shadowOffsetY=so;
+        ctx.drawImage(f, cx-bx-W*4, cy-by, dw, dh); ctx.restore(); }
+      ctx.drawImage(f, cx-bx, cy-by, dw, dh); } }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
