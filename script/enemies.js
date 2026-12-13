@@ -2098,6 +2098,41 @@ export const ENEMIES = {
              se:{ idle:'se_rootgnat_idle', dive:'se_rootgnat_dive', stab:'se_rootgnat_stab', suck:'se_rootgnat_suck',
                   hit:'se_rootgnat_hit', hitAt:0, fall:'se_rootgnat_fall', fallAt:3, flyin:'se_rootgnat_flyin' } },
     },
+    /* ══ 螢光蟲后（地下湖，12-13 Ray：「蟲后轉20度那份接進戰鬥」）══
+       目前只有 I（Gemini 側飛圖 → Wan → Ray 剪 21 格 → 逆時針 20 度）；A/D/M 先播 I。數值整組照吸根蚊暫填；只有測試戰 `test_fireflyqueen` 叫得出來，不進任何怪池。 */
+    uglake_fireflyqueen: {
+      name:'螢光蟲后',
+      story:0, counterStagger:1, boss:0,
+      Ganymede:-0.2,
+      weaponMod:{ '重機槍':[1,0.3], '霰彈槍':[1.5,-0.5], '萊福槍':[1,0] },   // ＝羽蛇（暫填）
+      openAssault:[1,2],
+      ult:{ on:0, hp:40, count:4, atk:20, gap:0.4, cd:4 },   // 吸血是牠的招，大絕不開
+      kind:'aerial',
+      riseFx:0,
+      hitSe:null,
+      tier:'B',
+      atype:'S',
+      stageScale:1,
+      stack:0,   // 一次一顆圈
+      image:'enemy_uglake_fireflyqueen_side',
+      bg:'undercity_skybattle/uc_room_16',   // 16 號腔室（_uglake_spec 吸根蚊那一列）的空戰底圖
+      fit:{ mode:'contain', pos:'center center' },
+      hp:270,   // ＝羽蛇（暫填）
+      attack:17,   // ＝羽蛇（暫填）
+      atkInterval:3,
+      assaultEvery:[2,4],
+      assault:{ count:1, gap:0 },
+      noStack:true,
+      special:[],
+      boardGrids:[9,9,9,16,16],   // ＝羽蛇（暫填）
+      delayPenalty:{ seconds:5, damage:10 },
+      wrongPenalty:{ damage:5 },
+      hitFx:{ delay:'claw1', wrong:'blunt', assault:'bite' },
+      skyDir:-1,   // 頭朝左 ⇒ 捲動背景往右捲（12-12 Ray：「要跟怪的頭朝向相反」）
+      drift:{ amp:0.5 },   // 12-12 Ray：「飛行怪都要有遠近上下左右飄移感」：遠近／上下左右漂（幅度減半＋I 框縮到蚊子約佔敵窗寬 80%，漂到最大也不出框）
+      noHitFx:false,   // （吸根蚊原註）12-12 Ray：「不要有受擊效果」—— 吸血那一下只扣血（＋畫面震動），不放齒痕／紅閃／受擊音／「被擊中」
+      loot:[],
+    },
     /* ══ 囊冠飛魘（地下湖，12-13 Ray 改戰法：「ADM都是轉頭噴血 但是玩家反擊他就會從背後往後噴出卵 然後幼體進入 每一個幼體都帶攻擊圈
        點掉就爆掉不扣血 沒點掉就出轉頭噴血 噴的時候還留存的幼體每一隻都會同時爆掉 每多一隻玩家受的傷害越多 且血濺數字窗」）══
        A／D／M＝轉頭噴血那支 Kling（第 2 格起蓋滿敵窗，第 12 格打到）。
