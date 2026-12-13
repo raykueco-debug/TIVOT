@@ -118,7 +118,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.13-3512';
+export const VERSION = 'ver 2026.12.13-3514';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6315,7 +6315,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_flap_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:48, type:'rubble', se:'se_rockimpact' }] },   // M＝大力振翅（81 格），下拍到底噴瓦礫（ver -2525）
 };
 export const ENEMY_DELAY = {
-  mon_uglake_fireflyqueen_side: { dir:'resources/enemy/anim/mon_uglake_fireflyqueen_side_idle_v1/', hit:10, inPlace:true },   // 螢光蟲后：A/D/M 還沒做，先播 I（第 10 格算打到）
+  mon_uglake_fireflyqueen_side: { dir:'resources/enemy/anim/mon_uglake_fireflyqueen_side_summon_v1/', hit:20, inPlace:true },   // 12-13 Ray「女王發動光點攻擊要展翅震動張開手腳鳴叫再歸位」「uglake_fireflyqueen_wan_summon_v1_f_cut 接上」：D＝展翅鳴叫片（Ray 剪 24 格），第 10 格起放光點、第 20 格打到
   mon_uglake_saccrown_side: { dir:'resources/enemy/anim/mon_uglake_saccrown_side_spit_v3/', hit:12, inPlace:true, cover:{ from:0 }, flyBack:{ ms:1100 } },   // 12-13 Ray「前噴時上下緣注意全屏」⇒ 第 0 格起就蓋滿（原本 0~1 格片框上下緣露在敵窗內 14／10px）   // 12-13 Ray「感覺沒接上 更像是放了兩段」⇒ 噴血剪到原片第 77 格就接 vanish（其首格＝原片第 80 格），共 40 格   // 12-13 Ray「uglake_saccrown_wan_vanish_v3_f_cut接上 然後蟲再從畫面外飛入」：轉頭噴血 24 格＋血球蓋滿散掉 24 格（蟲已不見）→ 程式從畫面外飛回   // 12-13 Ray 改戰法「ADM都是轉頭噴血」   // 12-13 Ray「噴卵是用i往畫面左方噴出去 然後幼體從左方飄入」：A／D 播 I（第 10 格算打到），卵＝程式從嘴往左噴（卡上 larvae.spray），幼體從左邊飄進來   // 囊冠飛魘噴卵（Ray 剪 Kling 24 格，第 12 格卵噴滿畫面）；12-13 Ray「A跟D都是噴幼蟲」⇒ A／D／M 暫用同一支，幼體由卡上 larvae 在第 20 格放出；12-13 Ray「轉頭噴血怎麼還是沒有全屏」⇒ 第 2 格轉頭起放大蓋滿敵窗（cover，同吸根蚊）
   mon_gravekeeper_crypt_wide: { dir:'resources/enemy/anim/mon_gravekeeper_crypt_wide_delay_v1/', hit:21, stepSe:{ se:['se_crypt_shroudheavy_1','se_crypt_shroudheavy_2','se_crypt_shroudheavy_3','se_crypt_shroudheavy_4'], at:[7,18] }, fx:[{frame:10,type:'groundDust',n:8,ms:900,size:0.8,rise:0.6},{frame:22,type:'groundDust',n:10,ms:1000,size:0.8,rise:0.6},{frame:21,type:'shroudBind',taps:5,se:['se_crypt_shroudbind_1','se_crypt_shroudbind_2','se_crypt_shroudbind_3','se_crypt_shroudbind_4']}] },   /* 守墓者墓穴突襲型 D＝翅膀射出裹屍布（12-07 Ray 剪的 gk_crypt_shroud_fire_loopR_v1_cut 54 格：射出兩輪＋Kling 前跳滑步 R）。「擊中特效跟裹屍寡婦一樣 但是是好幾條把數字盤全覆蓋 要點10下才散開 子彈打在布上要有相應特效」⇒（12-07 Ray「不要跑射出特效 射出已經用動畫做了」）第 8～18 格噴布、20～28 格後撤，地上揚起少量煙塵（12-07 Ray 先要刮地火花、後改「火花拿掉改煙塵吧 不用太多」）；第 21 格打到＋綑盤（shroudBind：10 條布交叉綁滿、吃點擊、每點一下彈孔＋布屑，10 下散開） */
   /* 守墓者・聖印失效 D（12-06 Ray：「向上噴棺不好畫 讓海螺給他振翅往上衝出畫面」「gk_seal_Dfly_hailuo_v1_cut 交件 48格開始揚塵」）：

@@ -2102,7 +2102,7 @@ export const ENEMIES = {
        動畫只有 I（Gemini 側飛圖 → Wan → Ray 剪 21 格 → 逆時針 20 度）；A/D/M 播 I＋程式特效（fqGlow）。數值整組照吸根蚊暫填；只有測試戰 `test_fireflyqueen` 叫得出來，不進任何怪池。 */
     uglake_fireflyqueen: {
       name:'螢光蟲后',
-      fqGlow:{ tail:[0.84,0.82], flashLead:120, flashMs:1100, holdMs:900, revealMs:3200, swarm:{ n:70 } },   // 12-13 Ray：M/A＝尾部閃光致盲（數字消失→依序浮回），D＝無數光點高速襲擊；全程式（enemy.js fqBlind／fqSwarm）
+      fqGlow:{ tail:[0.84,0.82], flashLead:120, flashMs:1100, holdMs:900, revealMs:3200, swarm:{ n:70, from:10, tail:[0.665,0.69] } },   // 12-13 Ray：M/A＝尾部閃光致盲（數字消失→依序浮回），D＝無數光點高速襲擊；全程式（enemy.js fqBlind／fqSwarm）
       story:0, counterStagger:1, boss:0,
       Ganymede:-0.2,
       weaponMod:{ '重機槍':[1,0.3], '霰彈槍':[1.5,-0.5], '萊福槍':[1,0] },   // ＝羽蛇（暫填）

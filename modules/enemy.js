@@ -2033,7 +2033,8 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   { const LV=(curCard()||{}).larvae; if(LV && (kind==='atk'||kind==='delay'||kind==='miss') && !(opts && opts.clip)){ const tStart=performance.now(); setTimeout(()=>larvaeBurstAll(LV, tStart), tHit); } }   // 12-13 Ray「幼體被噴以後自爆增傷怎麼沒有」：任何一口 A／D／M 噴血都炸場上幼體 —— 但只炸這一口開噴之前就在場的（反擊引發的那口 M 不會炸到它自己放出來的幼體）   // 12-13 Ray「這一段你是當屁嗎」：只有幼體圈縮完引發的那一口噴血才炸全場幼體 —— 原本 A／D／M 每一口都炸，反擊引發的 M 一噴就把剛飄進來（圈還沒出）的幼體全炸掉
   { const FQ=(curCard()||{}).fqGlow; if(FQ && !(opts && opts.clip)){   // 螢光蟲后（12-13 Ray）：M/A＝尾部閃光致盲；D＝無數光點高速襲擊（全程式）
     if(kind==='atk'||kind==='miss') setTimeout(()=>fqBlind(el, FQ), Math.max(0, tHit-(FQ.flashLead||120)));
-    else if(kind==='delay') fqSwarm(el, FQ, tHit); } }   // 囊冠飛魘：轉頭噴血打到那一格，場上幼體全部一起爆（12-13 Ray）   // 囊冠飛魘：A／D 噴卵後放幼體（12-13）
+    else if(kind==='delay'){ const SW=FQ.swarm||{}, tF=SW.from!=null ? Math.min(tHit, SW.from*1000/fps) : 0, FQd=SW.tail ? { ...FQ, tail:SW.tail } : FQ;   // 12-13 Ray「女王發動光點攻擊要展翅震動張開手腳鳴叫再歸位」：D 播展翅鳴叫片，第 swarm.from 格（鳴叫）起才放光點；片子框不同，尾巴位置用 swarm.tail
+      setTimeout(()=>fqSwarm(el, FQd, tHit-tF), tF); } } }   // 囊冠飛魘：轉頭噴血打到那一格，場上幼體全部一起爆（12-13 Ray）   // 囊冠飛魘：A／D 噴卵後放幼體（12-13）
   if(opts && opts.onStart) opts.onStart();
   /* `overVeil`（12-06，Ray 數不清破上棺：「破棺根本沒有放噴光動畫」）：這一支疊在上棺（.coffin-veil z5）上面播 —— 光束從棺前打出來，播完退回原層 */
   if(c.overVeil){ el.style.zIndex='6'; setTimeout(()=>{ if(el.style.zIndex==='6') el.style.zIndex=''; }, T+80); }
@@ -2614,22 +2615,22 @@ function fqSwarm(el, FQ, tHit){
   const SW=FQ.swarm||{}, n=SW.n||70, span=Math.max(200, tHit-120);
   fqTailGlow(app, P.x, P.y, (P.w||W*0.5)*0.45, Math.min(500, span));
   const host=document.createElement('div'); host.style.cssText='position:absolute;inset:0;z-index:47;pointer-events:none;overflow:hidden;'; app.appendChild(host);
+  /* 12-13 Ray：「光點攻擊慢一點點 由左至右由大到小有快有慢整個掃過畫面」
+     起點：畫面外左邊（整個畫面高度撒開）；終點：畫面外右邊；近大→遠小；每顆速度不同（快慢混著），整體比上一版慢一點 */
   for(let k=0;k<n;k++){
-    const d=Math.random()*span*0.75, dur=Math.max(140, Math.min(span-d, 220+Math.random()*260));
-    /* 12-13 Ray：「光點襲擊是從畫面外左上到右下 不過遠近感不錯 保留」
-       起點：畫面外左上（沿上緣＋左緣撒開）；終點：右下（數字盤一帶到畫面外右下），越飛越大的遠近感照舊 */
-    const edge=Math.random(), sx=edge<0.5 ? -W*(0.05+Math.random()*0.2) : W*Math.random()*0.55, sy=edge<0.5 ? H*Math.random()*0.45 : -H*(0.03+Math.random()*0.12);
-    const ex=W*(0.35+Math.random()*0.9), ey=(gr ? gr.top-oy : H*0.45)+H*(0.05+Math.random()*0.6);
-    const sz=W*(0.012+Math.random()*0.014), big=2.5+Math.random()*3.5;
+    const d=Math.random()*Math.max(350, span*0.9), dur=420+Math.random()*620;
+    const sz=W*(0.012+Math.random()*0.014), big=3+Math.random()*4, small=0.25+Math.random()*0.35;
+    const sx=-W*(0.08+Math.random()*0.25), sy=H*(Math.random()*1.05-0.02);
+    const ex=W*(1.08+Math.random()*0.25), ey=sy+(Math.random()-0.5)*H*0.25;
     const e=document.createElement('i');
     e.style.cssText=`position:absolute;left:${sx-sz/2}px;top:${sy-sz/2}px;width:${sz}px;height:${sz}px;border-radius:50%;mix-blend-mode:screen;`+
       `background:radial-gradient(circle,rgba(255,255,240,1) 0 25%,rgba(255,215,80,.95) 45%,rgba(255,170,30,0) 70%);box-shadow:0 0 ${sz*1.5}px ${sz*0.5}px rgba(255,200,60,.7);`;
     host.appendChild(e);
-    const mx=sx+(ex-sx)*0.35+(Math.random()-0.5)*W*0.25, my=sy+(ey-sy)*0.35+(Math.random()-0.5)*H*0.12;   // 先散開一點再衝（有群感）
-    try{ e.animate([{transform:'translate(0,0) scale(.4)',opacity:0},{transform:`translate(${mx-sx}px,${my-sy}px) scale(1)`,opacity:1,offset:.35},{transform:`translate(${ex-sx}px,${ey-sy}px) scale(${big.toFixed(2)})`,opacity:1,offset:.96},{transform:`translate(${ex-sx}px,${ey-sy}px) scale(${(big*1.6).toFixed(2)})`,opacity:0}],
-      {duration:dur, delay:d, easing:'cubic-bezier(.5,0,.9,.6)', fill:'both'}); }catch(_){}
+    const my=sy+(ey-sy)*0.5+(Math.random()-0.5)*H*0.06;
+    try{ e.animate([{transform:`translate(0,0) scale(${big.toFixed(2)})`,opacity:0},{transform:`translate(${(ex-sx)*0.12}px,${(my-sy)*0.24}px) scale(${(big*0.9).toFixed(2)})`,opacity:1,offset:.1},{transform:`translate(${(ex-sx)*0.5}px,${my-sy}px) scale(${((big+small)/2).toFixed(2)})`,opacity:1,offset:.5},{transform:`translate(${ex-sx}px,${ey-sy}px) scale(${small.toFixed(2)})`,opacity:.6}],
+      {duration:dur, delay:d, easing:'cubic-bezier(.35,.1,.65,.9)', fill:'both'}); }catch(_){}
   }
-  setTimeout(()=>host.remove(), span+700);
+  setTimeout(()=>host.remove(), Math.max(350, span*0.9)+1100);
 }
 /* ══ 12-13 Ray 改戰法：「ADM都是轉頭噴血 但是玩家反擊他就會從背後往後噴出卵 然後幼體進入 每一個幼體都帶攻擊圈 點掉就爆掉不扣血
    沒點掉就出轉頭噴血 噴的時候還留存的幼體每一隻都會同時爆掉 每多一隻玩家受的傷害越多 且血濺數字窗」══
