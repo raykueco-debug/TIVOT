@@ -2614,23 +2614,24 @@ function fqSwarm(el, FQ, tHit){
   const gr=grid ? grid.getBoundingClientRect() : null, ox=P.ar.left, oy=P.ar.top;
   const SW=FQ.swarm||{}, n=SW.n||70, span=Math.max(200, tHit-120);
   fqTailGlow(app, P.x, P.y, (P.w||W*0.5)*0.45, Math.min(500, span));
-  const host=document.createElement('div'); host.style.cssText='position:absolute;inset:0;z-index:47;pointer-events:none;overflow:hidden;'; app.appendChild(host);
+  const tr=($('top')||app).getBoundingClientRect(), TH=tr.height||H*0.5;
+  const host=document.createElement('div'); host.style.cssText=`position:absolute;left:0;right:0;top:${tr.top-oy}px;height:${TH}px;z-index:47;pointer-events:none;overflow:hidden;`; app.appendChild(host);   // 裁在敵窗內，不蓋數字盤
   /* 12-13 Ray：「光點攻擊慢一點點 由左至右由大到小有快有慢整個掃過畫面」
      起點：畫面外左邊（整個畫面高度撒開）；終點：畫面外右邊；近大→遠小；每顆速度不同（快慢混著），整體比上一版慢一點 */
   for(let k=0;k<n;k++){
-    const d=Math.random()*Math.max(350, span*0.9), dur=420+Math.random()*620;
+    const d=Math.random()*Math.max(300, span*0.8), dur=260+Math.random()*420;   // 12-13 Ray「再快一點」
     const sz=W*(0.012+Math.random()*0.014), big=3+Math.random()*4, small=0.25+Math.random()*0.35;
-    const sx=-W*(0.08+Math.random()*0.25), sy=H*(Math.random()*1.05-0.02);
-    const ex=W*(1.08+Math.random()*0.25), ey=sy+(Math.random()-0.5)*H*0.25;
+    const sx=-W*(0.08+Math.random()*0.25), sy=TH*(Math.random()*1.05-0.02);   // 12-13 Ray「掃演出窗就好 不要掃到數字窗」：只在敵窗（#top）高度內
+    const ex=W*(1.08+Math.random()*0.25), ey=sy+(Math.random()-0.5)*TH*0.25;
     const e=document.createElement('i');
     e.style.cssText=`position:absolute;left:${sx-sz/2}px;top:${sy-sz/2}px;width:${sz}px;height:${sz}px;border-radius:50%;mix-blend-mode:screen;`+
       `background:radial-gradient(circle,rgba(255,255,240,1) 0 25%,rgba(255,215,80,.95) 45%,rgba(255,170,30,0) 70%);box-shadow:0 0 ${sz*1.5}px ${sz*0.5}px rgba(255,200,60,.7);`;
     host.appendChild(e);
-    const my=sy+(ey-sy)*0.5+(Math.random()-0.5)*H*0.06;
+    const my=sy+(ey-sy)*0.5+(Math.random()-0.5)*TH*0.06;
     try{ e.animate([{transform:`translate(0,0) scale(${big.toFixed(2)})`,opacity:0},{transform:`translate(${(ex-sx)*0.12}px,${(my-sy)*0.24}px) scale(${(big*0.9).toFixed(2)})`,opacity:1,offset:.1},{transform:`translate(${(ex-sx)*0.5}px,${my-sy}px) scale(${((big+small)/2).toFixed(2)})`,opacity:1,offset:.5},{transform:`translate(${ex-sx}px,${ey-sy}px) scale(${small.toFixed(2)})`,opacity:.6}],
       {duration:dur, delay:d, easing:'cubic-bezier(.35,.1,.65,.9)', fill:'both'}); }catch(_){}
   }
-  setTimeout(()=>host.remove(), Math.max(350, span*0.9)+1100);
+  setTimeout(()=>host.remove(), Math.max(300, span*0.8)+800);
 }
 /* ══ 12-13 Ray 改戰法：「ADM都是轉頭噴血 但是玩家反擊他就會從背後往後噴出卵 然後幼體進入 每一個幼體都帶攻擊圈 點掉就爆掉不扣血
    沒點掉就出轉頭噴血 噴的時候還留存的幼體每一隻都會同時爆掉 每多一隻玩家受的傷害越多 且血濺數字窗」══
