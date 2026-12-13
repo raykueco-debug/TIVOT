@@ -2030,7 +2030,10 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   clipKind=kind; clipEndAt=performance.now()+T+(ED ? (ED.ramMs||250)+(ED.gapMs||200)+(ED.backMs||1100) : (c.flyBack && !(opts && opts.hold)) ? (c.flyBack.ms||1100) : (c.topBurst && !(opts && opts.hold)) ? (Math.max(c.topBurst.growMs||HOLY_GROW_MS, c.topBurst.totalMs||0)+(c.topBurst.fadeMs||(HOLY_LIFE_MS-HOLY_GROW_MS))+(c.topBurst.emptyMs!=null?c.topBurst.emptyMs:300)+(c.topBurst.backMs||1100)) : 0);
   if(window.__actDbg) window.__actDbg('開播', kind, actQ.length, c.dir, c.from||0);   // 除錯掛鉤（測 ADM 排隊用；沒掛就不做事）
   if(opts && opts.onHit) setTimeout(opts.onHit, tHit);
-  { const LV=(curCard()||{}).larvae; if(LV && (kind==='atk'||kind==='delay'||kind==='miss') && !(opts && opts.clip)) setTimeout(()=>larvaeBurstAll(LV), tHit); }   // 囊冠飛魘：轉頭噴血打到那一格，場上幼體全部一起爆（12-13 Ray）   // 囊冠飛魘：A／D 噴卵後放幼體（12-13）
+  { const LV=(curCard()||{}).larvae; if(LV && (kind==='atk'||kind==='delay'||kind==='miss') && !(opts && opts.clip)) setTimeout(()=>larvaeBurstAll(LV), tHit); }
+  { const FQ=(curCard()||{}).fqGlow; if(FQ && !(opts && opts.clip)){   // 螢光蟲后（12-13 Ray）：M/A＝尾部閃光致盲；D＝無數光點高速襲擊（全程式）
+    if(kind==='atk'||kind==='miss') setTimeout(()=>fqBlind(el, FQ), Math.max(0, tHit-(FQ.flashLead||120)));
+    else if(kind==='delay') fqSwarm(el, FQ, tHit); } }   // 囊冠飛魘：轉頭噴血打到那一格，場上幼體全部一起爆（12-13 Ray）   // 囊冠飛魘：A／D 噴卵後放幼體（12-13）
   if(opts && opts.onStart) opts.onStart();
   /* `overVeil`（12-06，Ray 數不清破上棺：「破棺根本沒有放噴光動畫」）：這一支疊在上棺（.coffin-veil z5）上面播 —— 光束從棺前打出來，播完退回原層 */
   if(c.overVeil){ el.style.zIndex='6'; setTimeout(()=>{ if(el.style.zIndex==='6') el.style.zIndex=''; }, T+80); }
@@ -2562,6 +2565,70 @@ function larvaPop(L, dmg, smear=true){   // 12-13 Ray：玩家點爆＝扣少、
       if(dmg>0 && api.larvaHit && !state.over) api.larvaHit(dmg); else screenShakeLite(); }
     requestAnimationFrame(step); };
   requestAnimationFrame(step);
+}
+/* ══ 螢光蟲后（12-13 Ray：「M A 從尾部用閃光致盲 數字消失 再依序慢慢出現 D是召喚無數光點高速襲擊 都用程式跑」）══
+   卡上 `fqGlow:{ tail:[x,y]（I 畫格裡尾燈的比例位置）, flashLead, holdMs, revealMs, swarm:{ n, ms } }`
+   · M/A：尾燈先亮起 → 全畫面白黃閃光（從尾燈炸開）→ 數字盤上的數字全部消失（格子還在、照樣可點）→ 停 holdMs → 依格子位置（左上→右下）一個個慢慢浮回來
+   · D：尾燈閃一下，無數光點從尾燈射出、高速朝鏡頭（數字盤）撲過來，打到那一格前全部撞上 */
+let fqRevealT=[];
+function fqTailPt(el, FQ){
+  const app=$('app')||document.body, ar=app.getBoundingClientRect(), src=el||idleEl;
+  const r=src ? src.getBoundingClientRect() : null, t=FQ.tail||[0.85,0.8];
+  if(!r || !r.width) return { x:ar.width*0.6, y:ar.height*0.25, ar };
+  return { x:r.left-ar.left+r.width*t[0], y:r.top-ar.top+r.height*t[1], ar, w:r.width };
+}
+function fqTailGlow(app, x, y, sz, ms){
+  const g=document.createElement('div');
+  g.style.cssText=`position:absolute;left:${x-sz/2}px;top:${y-sz/2}px;width:${sz}px;height:${sz}px;border-radius:50%;pointer-events:none;z-index:46;mix-blend-mode:screen;`+
+    `background:radial-gradient(circle,rgba(255,255,235,1) 0 12%,rgba(255,220,90,.85) 30%,rgba(255,170,30,.35) 55%,rgba(255,170,30,0) 72%);`;
+  app.appendChild(g);
+  try{ g.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1)',opacity:1,offset:.7},{transform:'scale(1.3)',opacity:0}],{duration:ms,easing:'ease-out',fill:'forwards'}); }catch(_){}
+  setTimeout(()=>g.remove(), ms+50);
+}
+function fqUnblind(){ for(const t of fqRevealT) clearTimeout(t); fqRevealT=[];
+  document.querySelectorAll('#grid .cell > span').forEach(sp=>{ sp.style.transition=''; sp.style.opacity=''; }); }
+function fqBlind(el, FQ){
+  if(state.over || state.enemyHp<=0) return;
+  const app=$('app')||document.body, P=fqTailPt(el, FQ), W=P.ar.width, H=P.ar.height;
+  fqTailGlow(app, P.x, P.y, (P.w||W*0.5)*0.5, 260);
+  setTimeout(()=>{ if(state.over) return;
+    const f=document.createElement('div'); f.className='fq-flash';
+    f.style.cssText=`position:absolute;inset:0;z-index:60;pointer-events:none;`+
+      `background:radial-gradient(circle at ${P.x}px ${P.y}px,rgba(255,255,245,1) 0,rgba(255,250,215,1) ${Math.round(Math.max(W,H)*0.35)}px,rgba(255,225,120,.92) ${Math.round(Math.max(W,H)*0.9)}px);`;
+    app.appendChild(f);
+    try{ f.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.35},{opacity:0}],{duration:FQ.flashMs||1100,easing:'ease-out',fill:'forwards'}); }catch(_){}
+    setTimeout(()=>f.remove(), (FQ.flashMs||1100)+50);
+    /* 數字消失 → 依序浮回來（格子照樣可以點：只藏數字） */
+    fqUnblind();
+    const cells=[...document.querySelectorAll('#grid .cell')];
+    cells.forEach(c=>{ const sp=c.querySelector(':scope > span'); if(sp){ sp.style.transition='none'; sp.style.opacity='0'; } });
+    const n=Math.max(1,cells.length), step=(FQ.revealMs||3200)/n, hold=FQ.holdMs||900;
+    cells.forEach((c,k)=>{ fqRevealT.push(setTimeout(()=>{ const sp=c.querySelector(':scope > span'); if(!sp) return;
+      sp.style.transition=`opacity ${Math.round(Math.max(350,step*2.2))}ms ease-in`; sp.style.opacity=''; }, hold+k*step)); });
+  }, 160);
+}
+function fqSwarm(el, FQ, tHit){
+  if(state.over || state.enemyHp<=0) return;
+  const app=$('app')||document.body, P=fqTailPt(el, FQ), W=P.ar.width, H=P.ar.height, grid=$('grid');
+  const gr=grid ? grid.getBoundingClientRect() : null, ox=P.ar.left, oy=P.ar.top;
+  const SW=FQ.swarm||{}, n=SW.n||70, span=Math.max(200, tHit-120);
+  fqTailGlow(app, P.x, P.y, (P.w||W*0.5)*0.45, Math.min(500, span));
+  const host=document.createElement('div'); host.style.cssText='position:absolute;inset:0;z-index:47;pointer-events:none;overflow:hidden;'; app.appendChild(host);
+  for(let k=0;k<n;k++){
+    const d=Math.random()*span*0.75, dur=Math.max(140, Math.min(span-d, 220+Math.random()*260));
+    /* 起點：尾燈附近一團亂撒；終點：數字盤（盤外也有一些，朝鏡頭撲） */
+    const sx=P.x+(Math.random()-0.5)*W*0.12, sy=P.y+(Math.random()-0.5)*W*0.12;
+    const ex=gr ? gr.left-ox+gr.width*(-0.1+Math.random()*1.2) : Math.random()*W, ey=gr ? gr.top-oy+gr.height*(-0.1+Math.random()*1.2) : H*(0.5+Math.random()*0.5);
+    const sz=W*(0.012+Math.random()*0.014), big=2.5+Math.random()*3.5;
+    const e=document.createElement('i');
+    e.style.cssText=`position:absolute;left:${sx-sz/2}px;top:${sy-sz/2}px;width:${sz}px;height:${sz}px;border-radius:50%;mix-blend-mode:screen;`+
+      `background:radial-gradient(circle,rgba(255,255,240,1) 0 25%,rgba(255,215,80,.95) 45%,rgba(255,170,30,0) 70%);box-shadow:0 0 ${sz*1.5}px ${sz*0.5}px rgba(255,200,60,.7);`;
+    host.appendChild(e);
+    const mx=sx+(ex-sx)*0.35+(Math.random()-0.5)*W*0.25, my=sy+(ey-sy)*0.35+(Math.random()-0.5)*H*0.12;   // 先散開一點再衝（有群感）
+    try{ e.animate([{transform:'translate(0,0) scale(.4)',opacity:0},{transform:`translate(${mx-sx}px,${my-sy}px) scale(1)`,opacity:1,offset:.35},{transform:`translate(${ex-sx}px,${ey-sy}px) scale(${big.toFixed(2)})`,opacity:1,offset:.96},{transform:`translate(${ex-sx}px,${ey-sy}px) scale(${(big*1.6).toFixed(2)})`,opacity:0}],
+      {duration:dur, delay:d, easing:'cubic-bezier(.5,0,.9,.6)', fill:'both'}); }catch(_){}
+  }
+  setTimeout(()=>host.remove(), span+700);
 }
 /* ══ 12-13 Ray 改戰法：「ADM都是轉頭噴血 但是玩家反擊他就會從背後往後噴出卵 然後幼體進入 每一個幼體都帶攻擊圈 點掉就爆掉不扣血
    沒點掉就出轉頭噴血 噴的時候還留存的幼體每一隻都會同時爆掉 每多一隻玩家受的傷害越多 且血濺數字窗」══
@@ -5452,7 +5519,7 @@ function flyOutUp(el, fo){ if(!el) return; const top=$('top'), tr=top && top.get
 /* 被清盤爆擊打中的踉蹌（ver -3175，Ray 王座徘徊者：「被清盤爆擊也要踉蹌」）：ENEMY_DOWN 那一支寫了 `critStagger:true` ＝把它的 `pre`（擊敗前那段原地踉蹌）整段播一次，播完回待機。 */
 export function playCritStagger(){ const b=clipFor('down'), c=b && (b.crit || b.pre); if(!(b && b.critStagger && c && clipCache[c.dir])) return 0; return playActionClip('down', null, { clip:c }); }   // `crit`（12-06 守墓者）：爆擊踉蹌另給一支、不當擊敗前的 pre；沒寫就沿用 pre（王座徘徊者）
 let diveFor=null;   // deathFx:'dive' 演過的那一隻（冪等；換怪自然對不上）
-export function purgeEnemy(){ larvaeClear();   // 囊冠飛魘的幼體跟著撤（12-13）
+export function purgeEnemy(){ larvaeClear(); fqUnblind(); document.querySelectorAll('.fq-flash').forEach(e=>e.remove());   // 囊冠飛魘的幼體跟著撤（12-13）
   const en = GAME_CONFIG.enemies[state.currentEnemyKey];
   stopAirDrift(false);   // 死亡就停在當下那一格（ver -2499）
   /* 倒地片（ENEMY_DOWN，ver -2858）：播一次、停在最後一格（opts.hold），不淨化、不回待機；換下一隻怪時 stopIdleLoop 收掉。
