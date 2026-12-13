@@ -2521,26 +2521,33 @@ export function larvaeSpawn(LV){
   larvaWatchBoard();
   if(!larvaRaf) larvaRaf=requestAnimationFrame(larvaTick);
 }
-/* 脹破的血霧（12-13 Ray「脹破也要加入程式血霧」）：破開那一格，在幼體的位置炸開一團紅霧往外擴、慢慢往下沉、淡掉（三種爆法都有） */
+/* 脹破的血霧（12-13 Ray「脹破也要加入程式血霧」→「霧要有爆開感 從中間爆出一圈然後從中間先散掉」）：
+   ① 中心一閃（最快消失）② 一圈霧團從中心往外炸開（很快衝出去、外圈停留較久才淡）③ 一個中空的血霧環往外擴（中空越來越大＝從中間先散）④ 細血點噴落 */
 function larvaMist(x, y, w){
   const layer=$('redDots'), top=$('top'); if(!layer || !top) return;
   const tr=top.getBoundingClientRect(), lr=layer.getBoundingClientRect(), ox=lr.left-tr.left+x, oy=lr.top-tr.top+y;
   const host=document.createElement('div'); host.style.cssText='position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;'; top.appendChild(host);
-  const puff=(sz, dx, dy, dur, d, a, core)=>{ const e=document.createElement('i');
-    e.style.cssText=`position:absolute;left:${ox-sz/2}px;top:${oy-sz/2}px;width:${sz}px;height:${sz}px;border-radius:50%;filter:blur(${(sz*0.06).toFixed(1)}px);`+
-      `background:radial-gradient(circle,rgba(${core},${a}) 0%,rgba(150,0,15,${(a*0.6).toFixed(2)}) 40%,rgba(110,0,10,0) 70%);`;
-    host.appendChild(e);
-    try{ e.animate([{transform:'translate(0,0) scale(.3)',opacity:0},{transform:`translate(${dx*0.6}px,${dy*0.6}px) scale(1)`,opacity:1,offset:.18},{transform:`translate(${dx}px,${dy+w*0.35}px) scale(1.7)`,opacity:0}],
-      {duration:dur, delay:d, easing:'cubic-bezier(.2,.7,.4,1)', fill:'both'}); }catch(_){} };
-  puff(w*1.5, 0, 0, 900, 0, 0.85, '210,20,35');   // 中心那一團
-  for(let k=0;k<9;k++){ const a=Math.random()*Math.PI*2, r=w*(0.35+Math.random()*0.5);
-    puff(w*(0.55+Math.random()*0.5), Math.cos(a)*r, Math.sin(a)*r*0.8, 700+Math.random()*700, Math.random()*80, 0.55+Math.random()*0.3, Math.random()<0.5 ? '190,10,25' : '230,40,50'); }
-  /* 細血點：往外噴、受重力往下掉 */
-  for(let k=0;k<14;k++){ const a=Math.random()*Math.PI*2, r=w*(0.5+Math.random()*0.9), sz=2+Math.random()*4, e=document.createElement('i');
-    e.style.cssText=`position:absolute;left:${ox}px;top:${oy}px;width:${sz}px;height:${sz}px;border-radius:50%;background:rgba(170,0,20,.9);`;
-    host.appendChild(e);
-    try{ e.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r*0.7+w*0.6}px)`,opacity:0}],{duration:500+Math.random()*400,easing:'cubic-bezier(.2,.6,.6,1)',fill:'both'}); }catch(_){} }
-  setTimeout(()=>host.remove(), 1700);
+  const mk=(sz, css)=>{ const e=document.createElement('i'); e.style.cssText=`position:absolute;left:${ox-sz/2}px;top:${oy-sz/2}px;width:${sz}px;height:${sz}px;border-radius:50%;`+css; host.appendChild(e); return e; };
+  const go=(e, kf, o)=>{ try{ e.animate(kf, { fill:'both', ...o }); }catch(_){} };
+  /* ① 中心一閃：最先散掉 */
+  go(mk(w*1.1, `filter:blur(${(w*0.05).toFixed(1)}px);background:radial-gradient(circle,rgba(255,90,90,.95) 0%,rgba(200,10,30,.8) 35%,rgba(150,0,15,0) 70%);`),
+     [{transform:'scale(.2)',opacity:1},{transform:'scale(1.2)',opacity:.9,offset:.35},{transform:'scale(1.4)',opacity:0}], { duration:260, easing:'ease-out' });
+  /* ③ 中空的霧環：一開始幾乎實心，往外擴時中空跟著變大 */
+  go(mk(w*1.2, `filter:blur(${(w*0.06).toFixed(1)}px);background:radial-gradient(circle,rgba(170,0,20,0) 30%,rgba(190,10,30,.75) 48%,rgba(150,0,15,.45) 60%,rgba(120,0,10,0) 72%);`),
+     [{transform:'scale(.25)',opacity:.9},{transform:'scale(1.6)',opacity:.85,offset:.3},{transform:`translate(0,${w*0.2}px) scale(2.6)`,opacity:0}], { duration:950, easing:'cubic-bezier(.1,.8,.3,1)' });
+  /* ② 一圈霧團從中心炸出去：先快衝到圈上，停一下再淡（外圈比中心晚散） */
+  const N=14;
+  for(let k=0;k<N;k++){ const a=k/N*Math.PI*2+Math.random()*0.3, r=w*(0.75+Math.random()*0.35), sz=w*(0.45+Math.random()*0.3);
+    const dx=Math.cos(a)*r, dy=Math.sin(a)*r*0.85;
+    go(mk(sz, `filter:blur(${(sz*0.09).toFixed(1)}px);background:radial-gradient(circle,rgba(${Math.random()<0.5?'200,15,30':'225,40,50'},.8) 0%,rgba(150,0,15,.5) 40%,rgba(110,0,10,0) 70%);`),
+       [{transform:'translate(0,0) scale(.3)',opacity:0},{transform:`translate(${dx*0.85}px,${dy*0.85}px) scale(1)`,opacity:.95,offset:.22},
+        {transform:`translate(${dx}px,${dy}px) scale(1.25)`,opacity:.7,offset:.5},{transform:`translate(${dx*1.15}px,${dy*1.15+w*0.3}px) scale(1.6)`,opacity:0}],
+       { duration:1000+Math.random()*350, easing:'cubic-bezier(.15,.8,.35,1)' }); }
+  /* ④ 細血點：往外噴、受重力往下掉 */
+  for(let k=0;k<16;k++){ const a=Math.random()*Math.PI*2, r=w*(0.7+Math.random()*0.9), sz=2+Math.random()*4;
+    go(mk(sz, 'background:rgba(170,0,20,.9);'), [{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r*0.7+w*0.6}px)`,opacity:0}],
+       { duration:500+Math.random()*400, easing:'cubic-bezier(.2,.6,.6,1)' }); }
+  setTimeout(()=>host.remove(), 1600);
 }
 function larvaPop(L, dmg, smear=true){   // 12-13 Ray：玩家點爆＝扣少、不噴演出窗；自己爆掉＝扣多、血噴演出窗（反擊觸發的照舊：噴血、不扣）
   if(!L || L.dead || L.popping) return; L.popping=true; L.el.style.pointerEvents='none';
