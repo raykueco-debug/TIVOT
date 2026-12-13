@@ -2633,6 +2633,42 @@ function fqSwarm(el, FQ, tHit){
   }
   setTimeout(()=>host.remove(), Math.max(300, span*0.8)+800);
 }
+/* ══ 樹皮巢蜂的小毒蜂趴在演出窗上（12-13 Ray：「接進遊戲 趴在演出窗上」）══
+   卡上 `cling:{ dirs:[[動檔資料夾, 格數]…], n:[lo,hi], size:[lo,hi]（佔演出窗寬的比例）, rot }`：上場時在 #top 隨機位置貼幾隻，各自播振翅循環（Kling 九宮格切出來、Ray 剪的兩格／十一格輪播）。
+   換怪／戰鬥結束就撤（bwClingClear；計時器自己也會看 state.over）。戰法還沒定 —— 目前只是趴著。 */
+let bwCling=null;
+export function bwClingClear(){ if(!bwCling) return; clearInterval(bwCling.t); bwCling.host.remove(); bwCling=null; }
+function bwClingStart(key, en){
+  bwClingClear(); const C=en && en.cling; if(!C || !C.dirs || !C.dirs.length) return;
+  const top=$('top'); if(!top){ return; }
+  const W=top.clientWidth||360, H=top.clientHeight||360;
+  const host=document.createElement('div'); host.className='bw-cling';
+  host.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:30;';
+  top.appendChild(host);
+  const nn=C.n||[3,5], n=nn[0]+Math.floor(Math.random()*(nn[1]-nn[0]+1)), sz=C.size||[0.16,0.24];
+  const dirs=C.dirs.slice().sort(()=>Math.random()-0.5), list=[], placed=[];
+  for(let k=0;k<n;k++){
+    const D=dirs[k%dirs.length], dir=D[0], fr=D[1]||2, fps=C.fps||24;   // dirs 每項 [資料夾, 格數]
+    const w=W*(sz[0]+Math.random()*(sz[1]-sz[0]));
+    let x=0,y=0; for(let tr=0;tr<30;tr++){ x=w*0.1+Math.random()*(W-w*1.2); y=w*0.05+Math.random()*(H-w*1.1);
+      if(placed.every(q=>Math.hypot(q.x-x,q.y-y)>(q.w+w)*0.42)) break; }
+    placed.push({x,y,w});
+    const im=document.createElement('img'); im.draggable=false; im.alt='';
+    const rot=(Math.random()*2-1)*(C.rot!=null?C.rot:25);
+    im.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w}px;transform:rotate(${rot.toFixed(1)}deg);filter:drop-shadow(0 ${w*0.03}px ${w*0.04}px rgba(0,0,0,.45));`;
+    const srcs=[]; for(let i=0;i<fr;i++) srcs.push(dir+'frame_'+String(i).padStart(2,'0')+'.webp');
+    srcs.forEach(u=>{ const pre=new Image(); pre.src=u; });
+    im.src=srcs[0]; host.appendChild(im);
+    list.push({ im, srcs, fps, ph:Math.random()*fr });
+  }
+  const t0=performance.now();
+  const t=setInterval(()=>{
+    if(!host.isConnected || state.over || state.currentEnemyKey!==key){ bwClingClear(); return; }
+    const s=(performance.now()-t0)/1000;
+    for(const o of list){ const i=Math.floor(s*o.fps+o.ph)%o.srcs.length; if(o.cur!==i){ o.cur=i; o.im.src=o.srcs[i]; } }
+  }, 1000/24);
+  bwCling={ host, t };
+}
 /* ══ 12-13 Ray 改戰法：「ADM都是轉頭噴血 但是玩家反擊他就會從背後往後噴出卵 然後幼體進入 每一個幼體都帶攻擊圈 點掉就爆掉不扣血
    沒點掉就出轉頭噴血 噴的時候還留存的幼體每一隻都會同時爆掉 每多一隻玩家受的傷害越多 且血濺數字窗」══
    · 反擊（defense.resolveOne → larvaeCounter）⇒ 從背後（`spray.from`）往右噴卵 → 幼體從右邊飄進來，每隻帶一顆自己的圈（ringMs 內縮完）
@@ -5525,7 +5561,7 @@ function flyOutUp(el, fo){ if(!el) return; const top=$('top'), tr=top && top.get
 /* 被清盤爆擊打中的踉蹌（ver -3175，Ray 王座徘徊者：「被清盤爆擊也要踉蹌」）：ENEMY_DOWN 那一支寫了 `critStagger:true` ＝把它的 `pre`（擊敗前那段原地踉蹌）整段播一次，播完回待機。 */
 export function playCritStagger(){ const b=clipFor('down'), c=b && (b.crit || b.pre); if(!(b && b.critStagger && c && clipCache[c.dir])) return 0; return playActionClip('down', null, { clip:c }); }   // `crit`（12-06 守墓者）：爆擊踉蹌另給一支、不當擊敗前的 pre；沒寫就沿用 pre（王座徘徊者）
 let diveFor=null;   // deathFx:'dive' 演過的那一隻（冪等；換怪自然對不上）
-export function purgeEnemy(){ larvaeClear(); fqUnblind(); document.querySelectorAll('.fq-flash').forEach(e=>e.remove());   // 囊冠飛魘的幼體跟著撤（12-13）
+export function purgeEnemy(){ larvaeClear(); bwClingClear(); fqUnblind(); document.querySelectorAll('.fq-flash').forEach(e=>e.remove());   // 囊冠飛魘的幼體跟著撤（12-13）
   const en = GAME_CONFIG.enemies[state.currentEnemyKey];
   stopAirDrift(false);   // 死亡就停在當下那一格（ver -2499）
   /* 倒地片（ENEMY_DOWN，ver -2858）：播一次、停在最後一格（opts.hold），不淨化、不回待機；換下一隻怪時 stopIdleLoop 收掉。
@@ -5715,6 +5751,7 @@ export function setEnemy(key, opts){
   enemySeq++;
   const en = GAME_CONFIG.enemies[key];
   if(!en) return;
+  bwClingClear(); if(en.cling) setTimeout(()=>{ if(state.currentEnemyKey===key) bwClingStart(key, en); }, 400);   // 樹皮巢蜂：小毒蜂趴在演出窗上（12-13）
   state.adSwap = !!en.adSwap && Math.random()<0.5;   // 12-06 Ray「守墓者聖印失效狀態有兩種模式 A跟D會互換」「以上兩個開場決定」：開場擲一次（M 翻面在 combat）
   if(!en.group) dropCardClips(curCard(), en);   // 換卡放掉上一張卡的動檔（12-04 效能副理）
   if(en.formPurge) purgeOtherForms(en);          // 守墓者三態：一態上場，前面所有態的動檔全放（12-08）
