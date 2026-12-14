@@ -64,7 +64,7 @@ export const HITFX = {
   reassembled_wave:{ base:'wave', tone:'orange', at:[0.50,0.23], plunder:true, se:'se_enemy_warpmagig' },   // 心魘（ver -2759，Ray：「跟紫黑之翼一樣的光波…從心臟為中心發出 偏橘 效果是盤面剩餘數字隨機重組」；-2763 改成「隨機被抽掉一個」）
   colossus_smash:{ base:'dust', se:['se_rockimpact','se_crush_deepmetal'] },   // 崩岩巨像拳砸地（ver -2689，Ray：「擊點是拳頭落地那一瞬 地面揚塵 播 se_rockimpact 跟 se_crush_deepmetal」）：`se` 寫成陣列＝同一拍一起放   // 鐵衣苦修者錘砸（ver -2680／-2681，Ray：「擊中 heavymetal」「受擊效果是地面揚塵」）
   rib_fire:     { base:'none', se:'se_enemy_breathfire' },
-  gas_hit:      { base:'none', se:'se_enemy_breathfire' },   // 骨蕨懸刺者 A 毒氣打到（12-14）：不出爪痕（畫面已被毒霧罩住）；噴氣音暫用肋籠獸噴火，缺真正的毒氣嘶聲   // 肋籠獸噴火（ver -2686，Ray：「se_enemy_breathfire 音效用這個 不要其他受擊效果」）：不放受擊圖，畫面只有程式噴火
+  gas_hit:      { base:'none' },   // 骨蕨懸刺者 A 毒氣打到（12-14）：不出爪痕（畫面已被毒霧罩住）；噴氣音暫用肋籠獸噴火，缺真正的毒氣嘶聲   // 肋籠獸噴火（ver -2686，Ray：「se_enemy_breathfire 音效用這個 不要其他受擊效果」）：不放受擊圖，畫面只有程式噴火
   /* 放光（ver -1351，王座徘徊者）。⚠ **刻意沒有 `se`**：那一支 6.7 秒、有頭有尾，
      由 `enemy.spawnHolyBurst` 用 `playCue` 的把手播（收得掉）—— 掛在這裡的話
      combat 會直接播到底，換敵／離場都停不下來（同 `HITFX.sakura` 的理由）。 */
@@ -119,7 +119,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.14-3634';
+export const VERSION = 'ver 2026.12.14-3635';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -4111,7 +4111,7 @@ export const GAME_CONFIG = {
       /* se_weapon_heavygun ver -476 換新檔重量：平均（耳機/手機模型）−13.2 LUFS → 0.738 */
       se_weapon_sniper:0.839, se_weapon_heavygun:0.738,
       /* ── 敵人 ── */
-      se_enemy_slash:0.602, se_enemy_smack:1.173, se_crash_rocks:1.258, se_enemy_beast02:1.884, se_enemy_bug01:1.379, se_barkwasp_wing:3.94, se_barkwasp_dash:2.03, se_barkwasp_swarm:17.8, se_enemy_beast01:1.530, se_enemy_beast04:1.584, se_enemy_shot:0.854,
+      se_enemy_slash:0.602, se_enemy_smack:1.173, se_crash_rocks:1.258, se_enemy_beast02:1.884, se_enemy_bug01:1.379, se_barkwasp_wing:3.94, se_barkwasp_dash:2.03, se_barkwasp_swarm:17.8, se_spider_gas:1.81, se_spider_roar:2.11, se_spider_death:0.93, se_spider_crawl:7.37, se_spider_knock:2.77, se_spider_charge:7.41 /* 12-14 ffmpeg ebur128 耳機／手機平均 −18.95／−20.3／−13.15／−31.15／−22.65／−31.2 LUFS */, se_enemy_beast01:1.530, se_enemy_beast04:1.584, se_enemy_shot:0.854,
       /* 劈落（ver -1957，米夏）：實測 −16.2 LUFS、峰值 0 dBFS —— 照目標要 ×1.57，
          被 `peakCeilDb`（+2 dB）夾在 1.259。⚠ 鄰居對照量的，不是 audio_scan 那一套；要精修就跑一次。 */
       se_bulletguard:1.259,
@@ -5301,6 +5301,13 @@ export const ASSETS = {
   se_barkwasp_wing:  "resources/audio/se/se_barkwasp_wing.mp3",    // 主蜂 I 期間循環（巨大昆蟲振翅）
   se_barkwasp_dash:  "resources/audio/se/se_barkwasp_dash.mp3",    // A 衝刺劃過（峰值 1.05 秒對上打到）
   se_barkwasp_swarm: "resources/audio/se/se_barkwasp_swarm.mp3",   // 小蜂趴窗期間循環   // E 擊殺爆肚（12-12 Ray：「爆開用第一個」＝_cand_rootgnat/burst_1）
+  /* 骨蕨懸刺者（地下湖蜘蛛）音效（12-14 A.L.：「蜘蛛音都先用1」；ElevenLabs，候選在 se/_cand_spider/，tools/spider_sfx_pick.html） */
+  se_spider_gas:     "resources/audio/se/se_spider_gas.mp3",      // A 毒氣噴霧（5 秒）
+  se_spider_roar:    "resources/audio/se/se_spider_roar.mp3",     // 清盤吼散毒霧
+  se_spider_death:   "resources/audio/se/se_spider_death.mp3",    // 擊敗哀號（卡上 deathSe）
+  se_spider_crawl:   "resources/audio/se/se_spider_crawl.mp3",    // 被擊落後爬回原位
+  se_spider_knock:   "resources/audio/se/se_spider_knock.mp3",    // 被擊落撞地
+  se_spider_charge:  "resources/audio/se/se_spider_charge.mp3",   // D 蓄力準備跳
   se_crypt_shroudheavy_1: "resources/audio/se/se_crypt_shroudheavy_1.m4a",   // 守墓者墓穴突襲型 D 射布第三版（12-07 ElevenLabs 可商用；Ray「新的音效太爛了 聽起來像鞭子」→ 厚重、低沉、無鞭響）
   se_crypt_shroudheavy_2: "resources/audio/se/se_crypt_shroudheavy_2.m4a",
   se_crypt_shroudheavy_3: "resources/audio/se/se_crypt_shroudheavy_3.m4a",
@@ -6295,6 +6302,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
 /* ══ 倒地（E，ver -2858，敵人線 TO_CODE：賞金獵人「E也要跑」）══ 鑰匙＝立繪檔名（同其他動畫表）。
    擊敗時（enemy.purgeEnemy，「一隻怪倒下」的唯一入口）播一次、**停在最後一格**接結算，不切回待機；有這一支就不走淨化／其他死法。 */
 export const ENEMY_DOWN = {
+  mon_uglake_spider_front: { dir:'resources/enemy/anim/mon_uglake_spider_front_death_v1/', hit:0, inPlace:true },   // 骨蕨懸刺者死亡（12-14 A.L. 剪 uglake_spider_hailuo_cut_43_cut 14 格：原地往下掉出畫面）；由卡上 deathFx:'drop' 播（enemy.purgeEnemy），背景凍住
   mon_uglake_rootgnat_side: { dir:'resources/enemy/anim/mon_uglake_rootgnat_burst_e_v1/', windupSe:'se_rootgnat_burst', windupMs:157 },   // windupMs：音效峰值 0.51 秒對上第 16 格炸開（0.667 秒）   // 吸根蚊 E（12-12 Ray 剪的 uglake_rootgnat_kling40_burst_v1_cut 30 格：吸飽血肚子脹破爆開）：擊敗時播、停最後一格（空畫面）
   mon_gravekeeper_many: { dir:'resources/enemy/anim/mon_gravekeeper_many_down_v1/' },   // 數不清 倒地（12-06 Ray 剪的 gk_many_down_wan_cut 16 格：聖印失效倒地，Wan 同爪擊生成空間 960×544，box 同 claw_v1）；擊敗時播、停最後一格
   /* 守墓者・聖印失效 新 IAR（12-06 Ray：「倒地也接上」「CRITICAL也接上」）：直式的倒地／爆擊踉蹌搬進橫式生成空間（1344×768，腳底對齊待機、身高等比 ×0.491；frames 原樣、只換 box）。
@@ -6388,7 +6396,7 @@ export const ENEMY_DELAY = {
   mon_uglake_fireflyqueen_side: { dir:'resources/enemy/anim/mon_uglake_fireflyqueen_side_summon_v1/', hit:20, inPlace:true },   // 12-13 Ray「女王發動光點攻擊要展翅震動張開手腳鳴叫再歸位」「uglake_fireflyqueen_wan_summon_v1_f_cut 接上」：D＝展翅鳴叫片（Ray 剪 24 格），第 10 格起放光點、第 20 格打到
   mon_uglake_barkwasp_side: { dir:'resources/enemy/anim/mon_uglake_barkwasp_side_idle_v1/', hit:27, inPlace:true }   /* 12-13：D／M 放小蜂纏窗，打到＝小蜂趴上演出窗 */,   // 樹皮巢蜂：A/D/M 還沒做，先播 I（第 10 格算打到）
   mon_uglake_spider_front: { dir:'resources/enemy/anim/mon_uglake_spider_front_pounce_v1/', hit:12, inPlace:true, cover:{ from:0 }, retMul:0.6,   // retMul：第 12 格（爪擊循環）起放慢到 0.6 倍（12-14 Ray：「為什麼突襲的loop攻擊那麼快」；一輪左右兩爪 1.1→1.9 秒）
-    lead:{ dir:'resources/enemy/anim/mon_uglake_spider_front_jumpdown_v1/', hit:0, inPlace:true, windupSe:'se_enemy_bug01', windupMs:120, leap:{ se:'se_rootgnat_dive', from:22, turnFrom:4, ms:240, at:[0.50,0.52], ang:[-60,60], scale:1.5 } } },   // 12-14 Ray：「那是D的第一個動作」「往下跑的時候角度隨機在4~8點鐘方向」—— 先播蓄力下跳（lead），第 22 格起程式甩出敵窗，再接撲襲   // 12-14 Ray：「蜘蛛的D是撲襲」「左右攻擊loop直到清盤才接踉蹌」—— 海螺撲襲（空畫面從下方竄上→左爪 12／右爪 27），12~38 循環到清盤（卡上 suck.claws）；滿版蓋敵窗   // 12-13 Ray：「噴絲程式 朝viewer扇型放射噴出 纏住數字盤 邏輯同裹屍布」：Ray 剪的噴絲 14 格＋回檔 6 格接成一支，第 13 格尾器伸出噴絲（像雷射持續噴）、第 14 格綑盤（同守墓者 shroudBind，絲皮、點 10 下才散）；左右爪／瘴氣做好前 A/D/M 先都播這支   // 12-13 Ray：「噴絲程式 朝viewer扇型放射噴出 纏住數字盤 邏輯同裹屍布」：Ray 剪的噴絲 14 格＋回檔 6 格接成一支，第 13 格尾器伸出噴絲（像雷射持續噴）、第 14 格綑盤（同守墓者 shroudBind，絲皮、點 10 下才散）；左右爪／瘴氣做好前 A/D/M 先都播這支
+    lead:{ dir:'resources/enemy/anim/mon_uglake_spider_front_jumpdown_v1/', hit:0, inPlace:true, windupSe:'se_spider_charge', windupMs:120, leap:{ se:'se_rootgnat_dive', from:22, turnFrom:4, ms:240, at:[0.50,0.52], ang:[-60,60], scale:1.5 } } },   // 12-14 Ray：「那是D的第一個動作」「往下跑的時候角度隨機在4~8點鐘方向」—— 先播蓄力下跳（lead），第 22 格起程式甩出敵窗，再接撲襲   // 12-14 Ray：「蜘蛛的D是撲襲」「左右攻擊loop直到清盤才接踉蹌」—— 海螺撲襲（空畫面從下方竄上→左爪 12／右爪 27），12~38 循環到清盤（卡上 suck.claws）；滿版蓋敵窗   // 12-13 Ray：「噴絲程式 朝viewer扇型放射噴出 纏住數字盤 邏輯同裹屍布」：Ray 剪的噴絲 14 格＋回檔 6 格接成一支，第 13 格尾器伸出噴絲（像雷射持續噴）、第 14 格綑盤（同守墓者 shroudBind，絲皮、點 10 下才散）；左右爪／瘴氣做好前 A/D/M 先都播這支   // 12-13 Ray：「噴絲程式 朝viewer扇型放射噴出 纏住數字盤 邏輯同裹屍布」：Ray 剪的噴絲 14 格＋回檔 6 格接成一支，第 13 格尾器伸出噴絲（像雷射持續噴）、第 14 格綑盤（同守墓者 shroudBind，絲皮、點 10 下才散）；左右爪／瘴氣做好前 A/D/M 先都播這支
   mon_uglake_saccrown_side: { dir:'resources/enemy/anim/mon_uglake_saccrown_side_spit_v3/', hit:12, inPlace:true, cover:{ from:0 }, flyBack:{ ms:1100 } },   // 12-13 Ray「前噴時上下緣注意全屏」⇒ 第 0 格起就蓋滿（原本 0~1 格片框上下緣露在敵窗內 14／10px）   // 12-13 Ray「感覺沒接上 更像是放了兩段」⇒ 噴血剪到原片第 77 格就接 vanish（其首格＝原片第 80 格），共 40 格   // 12-13 Ray「uglake_saccrown_wan_vanish_v3_f_cut接上 然後蟲再從畫面外飛入」：轉頭噴血 24 格＋血球蓋滿散掉 24 格（蟲已不見）→ 程式從畫面外飛回   // 12-13 Ray 改戰法「ADM都是轉頭噴血」   // 12-13 Ray「噴卵是用i往畫面左方噴出去 然後幼體從左方飄入」：A／D 播 I（第 10 格算打到），卵＝程式從嘴往左噴（卡上 larvae.spray），幼體從左邊飄進來   // 囊冠飛魘噴卵（Ray 剪 Kling 24 格，第 12 格卵噴滿畫面）；12-13 Ray「A跟D都是噴幼蟲」⇒ A／D／M 暫用同一支，幼體由卡上 larvae 在第 20 格放出；12-13 Ray「轉頭噴血怎麼還是沒有全屏」⇒ 第 2 格轉頭起放大蓋滿敵窗（cover，同吸根蚊）
   mon_gravekeeper_crypt_wide: { dir:'resources/enemy/anim/mon_gravekeeper_crypt_wide_delay_v1/', hit:21, stepSe:{ se:['se_crypt_shroudheavy_1','se_crypt_shroudheavy_2','se_crypt_shroudheavy_3','se_crypt_shroudheavy_4'], at:[7,18] }, fx:[{frame:10,type:'groundDust',n:8,ms:900,size:0.8,rise:0.6},{frame:22,type:'groundDust',n:10,ms:1000,size:0.8,rise:0.6},{frame:21,type:'shroudBind',taps:5,se:['se_crypt_shroudbind_1','se_crypt_shroudbind_2','se_crypt_shroudbind_3','se_crypt_shroudbind_4']}] },   /* 守墓者墓穴突襲型 D＝翅膀射出裹屍布（12-07 Ray 剪的 gk_crypt_shroud_fire_loopR_v1_cut 54 格：射出兩輪＋Kling 前跳滑步 R）。「擊中特效跟裹屍寡婦一樣 但是是好幾條把數字盤全覆蓋 要點10下才散開 子彈打在布上要有相應特效」⇒（12-07 Ray「不要跑射出特效 射出已經用動畫做了」）第 8～18 格噴布、20～28 格後撤，地上揚起少量煙塵（12-07 Ray 先要刮地火花、後改「火花拿掉改煙塵吧 不用太多」）；第 21 格打到＋綑盤（shroudBind：10 條布交叉綁滿、吃點擊、每點一下彈孔＋布屑，10 下散開） */
   /* 守墓者・聖印失效 D（12-06 Ray：「向上噴棺不好畫 讓海螺給他振翅往上衝出畫面」「gk_seal_Dfly_hailuo_v1_cut 交件 48格開始揚塵」）：

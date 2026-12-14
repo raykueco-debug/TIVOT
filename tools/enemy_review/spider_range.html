@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>蜘蛛爬行範圍 —— 6 號腔室俯視畫板</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+ body{margin:0;background:#15130f;color:#e8e2d0;font:14px/1.5 sans-serif}
+ header{padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+ button{background:#3a342a;color:#f0e6c8;border:1px solid #6a5c40;border-radius:6px;padding:6px 12px;font-size:14px;cursor:pointer}
+ button.on{background:#7a5a20}
+ #wrap{position:relative;margin:0 12px;touch-action:none}
+ #wrap canvas{position:absolute;left:0;top:0;width:100%}
+ #st{opacity:.8}
+ .leg span{display:inline-block;width:14px;height:10px;margin:0 4px 0 10px;vertical-align:middle}
+ iframe{position:fixed;left:-2000px;top:0;width:400px;height:600px;border:0}
+</style></head><body>
+<header>
+ <b>6 號腔室（瘴氣沼澤）俯視</b>
+ <button id="pen" class="on">畫筆</button><button id="era">橡皮擦</button><button id="undo">復原</button><button id="clr">全部清掉</button>
+ <span id="st">讀取地圖中…（約 10 秒）</span>
+</header>
+<div class="leg" style="margin:0 12px 6px">北在上。
+ <span style="background:#26221e"></span>牆（蜘蛛那個高度）
+ <span style="background:#a8b080"></span>地面（越亮越高）
+ <span style="background:#466e96"></span>水
+ <span style="background:#e23"></span>現在的爬行路線
+ <span style="background:#2ef"></span>你畫的範圍
+</div>
+<div id="wrap"><canvas id="map"></canvas><canvas id="ink"></canvas></div>
+<iframe id="fl"></iframe>
+<script>
+/* 給 A.L. 畫蜘蛛爬行範圍用（12-14）。地圖是從遊戲本體現算的：隱藏 iframe 載飛行頁，拿它的 crawlSolid／HGT 畫俯視，算完就卸載。
+   畫的筆畫存 window.strokes（世界座標）＋ localStorage，敵人副理用 javascript 讀回去。 */
+const S=5, Wd=800, Ht=600, KEY='tivot_spider_range_v1';
+let meta=null, strokes=JSON.parse(localStorage.getItem(KEY)||'[]'), tool='pen', cur=null;
+window.strokes=strokes;
+const map=document.getElementById('map'), ink=document.getElementById('ink'), wrap=document.getElementById('wrap'), st=document.getElementById('st');
+for(const c of [map,ink]){ c.width=Wd; c.height=Ht; }
+function fit(){ const w=Math.min(innerWidth-24, (innerHeight-100)*Wd/Ht, Wd*1.6); wrap.style.width=w+'px'; wrap.style.height=(w*Ht/Wd)+'px'; }
+addEventListener('resize',fit); fit();
+const fl=document.getElementById('fl'); fl.src='../../flight/index.html?world=undercity&v='+Date.now();
+fl.onload=()=>{ const t0=Date.now(); const iv=setInterval(()=>{ const W=fl.contentWindow; let ok=false;
+  try{ ok=W.eval("typeof HGT!=='undefined' && HGT && HGT.length>0 && typeof crawlSolid==='function' && CAVE_ROOMS.length>0"); }catch(e){}
+  if(ok){ clearInterval(iv); try{ build(W); }catch(e){ st.textContent='地圖算失敗：'+e.message; } }
+  else if(Date.now()-t0>40000){ clearInterval(iv); st.textContent='地圖讀不到（40 秒逾時）'; } },500); };
+function build(W){
+  const E=W.eval.bind(W);
+  const R=E("CAVE_ROOMS.find(r=>r[7]===6)"), cx=R[1]*20, cy=R[2]*20;
+  const z=E(`(()=>{ const ii=caveCell(${cx},${cy}); return clamp(HGT[ii]+(Math.min(CAVECEIL[ii],1e5)-HGT[ii])*0.55, HGT[ii]+80, Math.min(CAVECEIL[ii],1e5)-80); })()`);
+  const x0=cx-Wd*S/2, y0=cy-Ht*S/2;
+  const px=E(`(()=>{ const out=new Uint8ClampedArray(${Wd*Ht*4}); for(let j=0;j<${Ht};j++) for(let i=0;i<${Wd};i++){ const wx=${x0}+i*${S}, wy=${y0}+j*${S}, k=(j*${Wd}+i)*4; let r,g,b;
+     if(crawlSolid(wx,wy,${z})){ r=38;g=34;b=30; } else { const ii=caveCell(wx,wy), t=Math.max(0,Math.min(1,HGT[ii]/${z})); if((BIOME[ii]&15)===9){ r=70;g=110;b=150; } else { r=150+60*t; g=160+50*t; b=120+30*t; } }
+     out[k]=r; out[k+1]=g; out[k+2]=b; out[k+3]=255; } return out; })()`);
+  const g=map.getContext('2d'), im=g.createImageData(Wd,Ht); im.data.set(px); g.putImageData(im,0,0);
+  meta={x0,y0,S,z,cx,cy}; window.mapMeta=meta;
+  /* 現在的路線：在 iframe 裡生一隻蜘蛛讓它照遊戲的規則算一次 */
+  try{ E(`cam.x=${cx};cam.y=${cy}+400;peaceMode=true;caveRoomTick();enemy=null;spawnEnemy({kind:'uglake_spider'});wallCrawl(0,16);`);
+    const P=E("enemy&&enemy.crawlPath&&{x:enemy.crawlPath.x.slice(),y:enemy.crawlPath.y.slice(),gap:WALL_CRAWLERS.uglake_spider.gapN}");
+    if(P){ g.strokeStyle='#e23'; g.lineWidth=4; g.beginPath(); P.x.forEach((x,i)=>{ const a=(x-x0)/S, b=(P.y[i]+P.gap-y0)/S; i?g.lineTo(a,b):g.moveTo(a,b); }); g.stroke(); } }catch(e){}
+  g.save(); g.translate((cx-x0)/S,(cy-y0)/S); g.rotate(R[5]*Math.PI/180); g.strokeStyle='rgba(255,255,255,.45)'; g.setLineDash([8,8]); g.lineWidth=2;
+  g.beginPath(); g.ellipse(0,0,R[3]*20*Math.sqrt(.8)/S,R[4]*20*Math.sqrt(.8)/S,0,0,7); g.stroke(); g.restore();
+  g.fillStyle='#fff'; g.font='bold 20px sans-serif'; g.fillText('北 ↑',Wd/2-20,24);
+  fl.src='about:blank'; fl.remove();   // 用完就殺（鐵律 10）
+  st.textContent='地圖好了 —— 直接在上面畫蜘蛛可以爬的範圍（圈起來或塗滿都行），畫完跟我說。';
+  redraw();
+}
+function toWorld(e){ const r=ink.getBoundingClientRect(); const a=(e.clientX-r.left)/r.width*Wd, b=(e.clientY-r.top)/r.height*Ht; return [Math.round(meta.x0+a*S), Math.round(meta.y0+b*S)]; }
+function redraw(){ const g=ink.getContext('2d'); g.clearRect(0,0,Wd,Ht); if(!meta) return; g.strokeStyle='rgba(30,230,255,.85)'; g.lineWidth=7; g.lineCap=g.lineJoin='round';
+  for(const s of strokes){ g.beginPath(); s.forEach(([x,y],i)=>{ const a=(x-meta.x0)/S, b=(y-meta.y0)/S; i?g.lineTo(a,b):g.moveTo(a,b); }); if(s.length===1) g.lineTo((s[0][0]-meta.x0)/S+.1,(s[0][1]-meta.y0)/S); g.stroke(); } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(strokes)); window.strokes=strokes; }
+ink.addEventListener('pointerdown',e=>{ if(!meta) return; ink.setPointerCapture(e.pointerId); const p=toWorld(e);
+  if(tool==='pen'){ cur=[p]; strokes.push(cur); } else erase(p); redraw(); });
+ink.addEventListener('pointermove',e=>{ if(!meta || e.buttons===0) return; const p=toWorld(e); if(tool==='pen' && cur){ cur.push(p); } else if(tool==='era') erase(p); redraw(); });
+ink.addEventListener('pointerup',()=>{ cur=null; save(); });
+function erase(p){ const r=12*S; for(let i=strokes.length-1;i>=0;i--) if(strokes[i].some(([x,y])=>Math.hypot(x-p[0],y-p[1])<r)) strokes.splice(i,1); save(); }
+const btn=id=>document.getElementById(id);
+btn('pen').onclick=()=>{ tool='pen'; btn('pen').classList.add('on'); btn('era').classList.remove('on'); };
+btn('era').onclick=()=>{ tool='era'; btn('era').classList.add('on'); btn('pen').classList.remove('on'); };
+btn('undo').onclick=()=>{ strokes.pop(); save(); redraw(); };
+btn('clr').onclick=()=>{ if(confirm('全部清掉？')){ strokes.length=0; save(); redraw(); } };
+</script>
+</body></html>

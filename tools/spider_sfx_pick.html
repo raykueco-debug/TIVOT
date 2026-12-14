@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>骨蕨懸刺者／巨大昆蟲 音效候選</title>
+<style>
+body{font:15px/1.5 system-ui,"Microsoft JhengHei";background:#15131a;color:#eee;margin:24px;max-width:760px}
+h2{margin:22px 0 6px;font-size:17px;color:#e9c46a}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0}
+.row b{width:170px;font-weight:500}
+audio{height:32px;width:420px}
+small{color:#999}
+</style>
+<h1>骨蕨懸刺者／巨大昆蟲 音效候選（12-14，ElevenLabs）</h1>
+<small>挑好告訴我號碼即可（例：毒氣 2、吼叫 3）。毒氣 5 秒，其他都是 1.5 秒。</small>
+<div id="list"></div>
+<script>
+const G=[
+ ['A 毒氣噴霧（張嘴噴、毒氣打到）', 'gas',[1,2,3,4]],
+ ['巨大昆蟲吼叫（清盤吼散毒霧；通用）', 'roar',[1,2,3,4]],
+ ['巨大昆蟲死亡哀號（通用）', 'death',[1,2,3,4]],
+ ['爬牆窸窣（爬回原位／待機）', 'crawl',[1,2,3,4]],
+ ['被擊落撞地（清盤踉蹌）', 'knock',[1,2,3,4]],
+ ['蓄力準備跳（D 第一段）', 'charge',[1,2,3,4]],
+];
+const L=document.getElementById('list');
+for(const [t,b,ns] of G){
+  L.insertAdjacentHTML('beforeend',`<h2>${t}</h2>`);
+  ns.forEach(n=>L.insertAdjacentHTML('beforeend',`<div class="row"><b>#${n} ${b}_${n}</b><audio controls preload="none" src="../resources/audio/se/_cand_spider/${b}_${n}.mp3"></audio></div>`));
+}
+</script>

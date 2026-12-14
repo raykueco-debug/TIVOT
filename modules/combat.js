@@ -335,7 +335,7 @@ export function setup(){
   // 敵人：換敵刷血條（updateBars）等注入（Boss 亂入的 startIntruderFight 已隨挑戰撤，ver -3133）。
   /* ⚠ `screenShake` 給「降臨」的著地那一拍用（ver -640）——
      震動的實作只有 combat 這一支（鐵律 8），enemy 不自己加 class。 */
-  enemy.init({ lifeSteal, extRing: defense.resolveExtRing, larvaHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); }, clawHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); },   /* 骨蕨懸刺者左右爪循環的每一爪（12-14）：單爪受擊＋扣血 */   /* 12-13 Ray「幼體被噴以後自爆增傷怎麼沒有」：爆幾隻扣幾倍，浮出扣血數字（鎖血測試也看得到） */   /* 囊冠飛魘幼體爆開扣血（12-13） */ stealFloat:n=>floatDmg('+'+n, '50%', '22%', false, 'heal'),   /* 吸血（12-12 吸根蚊） */ admBeam: ()=>coffin.veilBeamNow(), updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
+  enemy.init({ lifeSteal, extRing: defense.resolveExtRing, larvaHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); }, clawHit:d=>{ if(state.over) return; enemy.setActFx('claw1'); floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); },   /* 骨蕨懸刺者左右爪循環的每一爪（12-14）：單爪受擊＋扣血 */   /* 12-13 Ray「幼體被噴以後自爆增傷怎麼沒有」：爆幾隻扣幾倍，浮出扣血數字（鎖血測試也看得到） */   /* 囊冠飛魘幼體爆開扣血（12-13） */ stealFloat:n=>floatDmg('+'+n, '50%', '22%', false, 'heal'),   /* 吸血（12-12 吸根蚊） */ admBeam: ()=>coffin.veilBeamNow(), updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
     /* ══ 放光（光砲）那一段的整套處理（ver -1449 清圈；-1666 補齊）══
        清畫面上的圈 ＋ 取消這一波還沒出的 ＋ 光退了才從頭算下一次攻擊 ——
        **三件事在 defense 那一支裡**（它才擁有 threats 與排程，鐵律 7/8），
@@ -1760,6 +1760,8 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   if(!_plain && (kind==='delay'||kind==='wrong') && !_rainLanded){
     /* -2496 Ray「攻擊播放時延時先到的話就消掉攻擊圈，所以不會兩動畫衝突」：有動作動畫的怪，延時先到 ⇒ 場上的攻擊圈全消
        （12-03 定為 A、D 互相取消的一半；另一半「A 先到 ⇒ D 倒數歸零」在 defense.releaseAssault） */
+    /* D 爪擊循環期間點錯＝推一爪（12-14 A.L.：「在d播放的期間m的話加速攻擊 每m一次推一次」）：這一下就是那一爪（受擊＋扣血由 clawHit 走），不另外結算 M */
+    if(kind==='wrong' && enemy.suckPush()){ saint.resetSaintCombo(); return; }
     if(kind==='delay' && enemy.hasActionClips()) defense.clearThreat();
     if(ck==='delay' && !_scriptedAtk) coffin.veilArm(ck);   // 敵窗石棺：D 一出手就撤圈、停排程到棺破（12-05 Ray）
     /* ══ 欠著的 M（12-03，Ray：「A 的時候如果 M 了就會欠著 不管 M 幾次就放一次動畫 但是效果與傷害一次結算 此為通用規則」）══
@@ -2908,6 +2910,7 @@ function startIntervalTimer(){
     if(state.intervalDeadline && Date.now()>=state.intervalDeadline){
       // 教學：第二盤在首次防禦成功前不套延時懲罰（只重置期限，手感不受壓）
       if(tutorial.delayPenaltySuppressed()){ resetIntervalDeadline(); return; }
+      if(enemy.suckLooping()){ resetIntervalDeadline(); return; }   // D 爪擊循環期間不另外跑 D（12-14 A.L.）：延時到了只重算期限
       state.combo=0; state.counterStreak=0;  // 斷 combo＝赤爪星的連續反擊中斷（ver -2007）
       // 延時懲罰傷害＝一般怪基礎 × 該怪 DELAY_PENALTY_SCALE（Boss=0.5）；時限已由 effIntervalLimit 減
       if(state.enemyHp>0){

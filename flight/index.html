@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="../orientation.js?v=3634"></script>
-<script src="../script/quests.classic.js?v=3634"></script>   <!-- 任務提示（ver -2886）：與主程式同一份 -->
-<script src="../i18n/ui/langs.classic.js?v=3634"></script>
+<script src="../orientation.js?v=3635"></script>
+<script src="../script/quests.classic.js?v=3635"></script>   <!-- 任務提示（ver -2886）：與主程式同一份 -->
+<script src="../i18n/ui/langs.classic.js?v=3635"></script>
 <script>
 /* 介面字譯文（ver -1909）：這一頁是非模組，程式一開跑就讀字串 —— 所以譯文表要**同步**載
    （document.write，只在選了有譯文的語言時）。
@@ -22,8 +22,8 @@
   }catch(e){} }
   /* 試玩版固定中文（ver -3113，同 i18n.js 的 isDemoBuild 那一行，改一邊要改另一邊）：父頁的 __tivotDemo 或網址 ?demo=1。 */
   try{ if((window.parent && window.parent!==window && window.parent.__tivotDemo===true) || /[?&]demo=1/.test(location.search)) l='zh'; }catch(e){}
-  if(G.script.indexOf(l)>=0) document.write('<script src="../i18n/script/'+l+'.classic.js?v=3634"><\/script>');
-  if(G.ui.indexOf(l)>=0) document.write('<script src="../i18n/ui/'+l+'.classic.js?v=3634"><\/script>');
+  if(G.script.indexOf(l)>=0) document.write('<script src="../i18n/script/'+l+'.classic.js?v=3635"><\/script>');
+  if(G.ui.indexOf(l)>=0) document.write('<script src="../i18n/ui/'+l+'.classic.js?v=3635"><\/script>');
 })();
 function i18nT(s){ var t=window.__TIVOT_TR; return (t && typeof s==='string' && t[s]!=null) ? t[s] : s; }
 document.addEventListener('DOMContentLoaded', function(){
@@ -253,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function(){
   /* ver -2217：門圖含楣（kerberos_gate，＝主遊戲同一張）—— 底圖往上延伸到楣的上緣（--fk-gate-top，負值，layoutFKerb 寫）。
      畫在 ::before：門的子元素（紋章／箭／鉚釘）排在它之後，自然疊在上面。 */
   #fkerbDoor::before{content:'';position:absolute;left:0;right:0;top:var(--fk-gate-top,0px);bottom:0;
-    background-image:url('../resources/vfx/kerberos_gate.webp?v=3634');
+    background-image:url('../resources/vfx/kerberos_gate.webp?v=3635');
     background-repeat:no-repeat;background-size:100% 100%;pointer-events:none;}
   #fkerb.rise #fkerbDoor{transform:translateY(calc(var(--fkerb-rise,0px) * -1));}
   /* 楣與其餘零件：全部是門的子元素＝同一剛體，門上推它們跟著上去
@@ -276,8 +276,8 @@ document.addEventListener('DOMContentLoaded', function(){
       radial-gradient(circle at 50% 22%, rgba(0,0,0,.72) 40%, rgba(0,0,0,0) 78%);
     box-shadow:inset 0 3px 7px rgba(0,0,0,.85);}
   #fkerbGear .fkg-shine{position:absolute;inset:0;mix-blend-mode:screen;opacity:.8;
-    -webkit-mask-image:url("../resources/vfx/kerberos_gear.webp?v=3634");
-    mask-image:url("../resources/vfx/kerberos_gear.webp?v=3634");
+    -webkit-mask-image:url("../resources/vfx/kerberos_gear.webp?v=3635");
+    mask-image:url("../resources/vfx/kerberos_gear.webp?v=3635");
     -webkit-mask-size:100% 100%;mask-size:100% 100%;
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     background:linear-gradient(114deg,
@@ -297,8 +297,8 @@ document.addEventListener('DOMContentLoaded', function(){
     filter:drop-shadow(0 3px 7px rgba(0,0,0,.9)) drop-shadow(0 0 2px rgba(0,0,0,.8));}
   #fkerbPend .fkp-shine{position:absolute;inset:0;pointer-events:none;
     mix-blend-mode:screen;opacity:.85;
-    -webkit-mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3634");
-    mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3634");
+    -webkit-mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3635");
+    mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3635");
     -webkit-mask-size:100% 100%;mask-size:100% 100%;
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     background:linear-gradient(114deg,
@@ -673,23 +673,23 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
        ⚠ 要有，否則交棒那一格齒輪會憑空冒出來（同吊墜的理由）。
        ⚠ 排在 `.fk-plate` 之前 ＝ 團徽之下、槍棺之上。 -->
   <div id="fkerbGear"><i class="fkg-well"></i>
-    <img src="../resources/vfx/kerberos_gear.webp?v=3634" alt=""><i class="fkg-shine"></i></div>
+    <img src="../resources/vfx/kerberos_gear.webp?v=3635" alt=""><i class="fkg-shine"></i></div>
   <div id="fkerbGearSm"><i class="fkg-well"></i>
-    <img src="../resources/vfx/kerberos_gear.webp?v=3634" alt=""></div>
-  <img class="fk-plate" src="../resources/vfx/kerberos_plate.webp?v=3634" alt="">
-  <img class="fk-arrow n" src="../resources/vfx/kerberos_arrow.webp?v=3634" alt="">
-  <img class="fk-arrow e" src="../resources/vfx/kerberos_arrow.webp?v=3634" alt="">
-  <img class="fk-arrow s" src="../resources/vfx/kerberos_arrow.webp?v=3634" alt="">
-  <img class="fk-arrow w" src="../resources/vfx/kerberos_arrow.webp?v=3634" alt="">
-  <img class="fk-rivet r10" src="../resources/vfx/kerberos_rivet.webp?v=3634" alt="">
-  <img class="fk-rivet r2"  src="../resources/vfx/kerberos_rivet.webp?v=3634" alt="">
-  <img class="fk-rivet r4"  src="../resources/vfx/kerberos_rivet.webp?v=3634" alt="">
-  <img class="fk-rivet r8"  src="../resources/vfx/kerberos_rivet.webp?v=3634" alt="">
+    <img src="../resources/vfx/kerberos_gear.webp?v=3635" alt=""></div>
+  <img class="fk-plate" src="../resources/vfx/kerberos_plate.webp?v=3635" alt="">
+  <img class="fk-arrow n" src="../resources/vfx/kerberos_arrow.webp?v=3635" alt="">
+  <img class="fk-arrow e" src="../resources/vfx/kerberos_arrow.webp?v=3635" alt="">
+  <img class="fk-arrow s" src="../resources/vfx/kerberos_arrow.webp?v=3635" alt="">
+  <img class="fk-arrow w" src="../resources/vfx/kerberos_arrow.webp?v=3635" alt="">
+  <img class="fk-rivet r10" src="../resources/vfx/kerberos_rivet.webp?v=3635" alt="">
+  <img class="fk-rivet r2"  src="../resources/vfx/kerberos_rivet.webp?v=3635" alt="">
+  <img class="fk-rivet r4"  src="../resources/vfx/kerberos_rivet.webp?v=3635" alt="">
+  <img class="fk-rivet r8"  src="../resources/vfx/kerberos_rivet.webp?v=3635" alt="">
   <!-- 吊墜（ver -412）：與主遊戲同一套（見 index.html 的 #kerbPend 與 style.css）。
        ⚠ 這一頁**必須也有** —— 遭遇時門是在這裡推上來的，交棒之後主遊戲那一半才接手；
          只有一邊掛吊墜的話，交棒那一格會憑空多出一個東西。 -->
   <div id="fkerbPend"><div class="fkp-swing"><div class="fkp-idle">
-    <img src="../resources/vfx/kerberos_pendant.webp?v=3634" alt=""><i class="fkp-shine"></i>
+    <img src="../resources/vfx/kerberos_pendant.webp?v=3635" alt=""><i class="fkp-shine"></i>
   </div></div></div>
 </div></div>
 <div id="boot">
@@ -711,15 +711,15 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
   <div id="bMsg"><small id="bootMsg"></small></div>
 </div>
 
-<script src="settlement.js?v=3634"></script>
+<script src="settlement.js?v=3635"></script>
 <!-- 閒聊對話的**內容**獨立成一支：方便加台詞、加觸發條件而不必碰引擎。
      ⚠ 一般 <script>（非 module）→ TALKS / talkPeriod / talkPick 是全域，
        而且會在下面這段 inline 之前執行完，所以 inline 內可以直接用。 -->
 <script>if(/[?&]world=undercity/.test(location.search)) document.write('<script src="undercity/world.js?v=918e40d9"><\/script>');</script>
 <script>if(/[?&]world=sanctum/.test(location.search)) document.write('<script src="sanctum/world.js?v=0b4855bb"><\/script>');</script>   <!-- 卡耶爾山谷 → 聖王廳地宮的地底大空洞（ver -2565，build_sanctum.py 產的） -->
 <script>if(!/[?&]world=/.test(location.search)) document.write('<script src="undercity/crowns.js?v=6a3ae090"><\/script>');</script>   <!-- 地表上地底樹的樹冠（ver -2412，build_uc_crowns.py 產的） -->
-<script src="talks.js?v=3634"></script>
-<script src="drg3d.js?v=3634"></script>   <!-- 空中怪 3D（11-23 Ray：「全部空中怪」接入遊戲）：預設 3D，?drg3d=0 關掉；版號由 bust.py 蓋 -->
+<script src="talks.js?v=3635"></script>
+<script src="drg3d.js?v=3635"></script>   <!-- 空中怪 3D（11-23 Ray：「全部空中怪」接入遊戲）：預設 3D，?drg3d=0 關掉；版號由 bust.py 蓋 -->
 
 <script>
 /* 破圖框一律不畫（ver -1881，同主頁 main.js 那一支，這一頁是另一個 document）。 */
@@ -834,7 +834,7 @@ const COLOR_URL  = 'silvermoon_terrain.png?v=b7f074f3'  + TERRAIN_V;
    以前是手寫的，於是從 -911 起就沒有人記得動它 —— 而 HUD 上的版本號正是 Ray
    在手機上確認「我現在跑的是哪一版」的唯一依據（鐵律 7：一個量一個計算點；
    ver -626：版本號不動就等於沒有版本號）。**不要手改。** */
-const FLIGHT_VER = 'ver -3598';
+const FLIGHT_VER = 'ver -3635';
 const MAP_SCALE  = /[?&]world=(cave|undercity|sanctum)/.test(location.search) ? 10 : 20;   // 地底的圖加密成 1536²（ver -2369，build_cave.py 的 SUPER）：一格 10 世界單位，世界大小不變
 const INV_SCALE  = 1/MAP_SCALE;
 const PEAK_SCALE = 520;   // 高度圖 255 對應的世界高度（越大山越陡）
@@ -7449,7 +7449,18 @@ function loadImg(url){
     im.src=url;
   });
 }
-let caveRoomNow=-1, caveRoomT=0;
+let caveRoomNow=-1, caveRoomT=0, caveInRoom=false;
+/* ══ 地下古城：有戰鬥背景的腔室才出敵、而且每進一間必出（12-14 A.L.：「有畫戰鬥背景的都要出敵」）══
+   ⚠ 這份編號清單＝config.js `skyBattle.undercity.rooms` 的鍵 ＋ 10（地下都市＝原本那張底圖）—— 這一頁 import 不到 config，**改一邊要改另一邊**。
+   沒有戰鬥背景的（1 入口、15 出口、腔室之間的通道）不刷：計時凍住。進一間有背景的腔室 ⇒ 1.2 秒內生一隻（場上已經有就不另生）；
+   戰鬥回程重載時，回到的那一間算已經遇過（不然一回來又立刻生一隻）。 */
+const UC_BATTLE_ROOMS=[2,3,4,5,6,7,8,9,10,11,12,13,14,16,17];
+let ucRoomSeen=-1;
+function ucBattleRoom(){ return UNDERCITY && caveInRoom && UC_BATTLE_ROOMS.indexOf(ucRoomNo())>=0; }
+function ucRoomEnter(){ if(!UNDERCITY) return; const n=ucRoomNo();
+  if(ucRoomSeen===-1 && retFromBattle){ ucRoomSeen=n; return; }
+  if(n===ucRoomSeen) return; ucRoomSeen=n;
+  if(UC_BATTLE_ROOMS.indexOf(n)>=0 && !enemy && typeof enemyTimer==='number') enemyTimer=Math.min(enemyTimer, 1200); }
 /* ══ 地下古城：從出口飛出去（ver -2427，Ray：「船持續往外飛一秒就會雲霧撲面，2 秒內畫面全白，轉到飛行地圖入口。
    入口位置還沒定，先從樹海出來」）══
    船在洞外那一條（x < UC_OUT_W）裡累計時間：1 秒起白霧往上撲、2 秒全白 → 回地表，落在地表入口（UC_GATE，-2431 之前先落在樹海）。
@@ -7650,8 +7661,9 @@ function caveRoomTick(){
     const u=((mx-x)*c+(my-y)*s)/a, v=(-(mx-x)*s+(my-y)*c)/b;
     if(u*u+v*v<0.8){ hit=i; break; }
   }
+  caveInRoom = hit>=0;
   if(hit===caveRoomNow || hit<0) return;
-  caveRoomNow=hit;
+  caveRoomNow=hit; ucRoomEnter();
   const R=CAVE_ROOMS[hit], pn=document.getElementById('place');
   document.getElementById('pnm').textContent=(R[7]?R[7]+'　':'')+R[0];   // 腔室編號（ver -2384，Ray 依編號定各腔的視覺主題）
   document.getElementById('pty').textContent='—　'+CAVE_NAME+'　—';
@@ -7707,6 +7719,9 @@ async function loadCaveWorld(){
   caveFalls=CAVE_FALLS.map(f=>[f[0],f[1]]);   // ver -2388：瀑布有自己的清單了（build_cave.py 排），不必再從地貌類別 9 收
   SETTLEMENTS.length=0;       // 地底沒有城（量體、程序房子、城的取樣遮罩全吃這一張表 —— 清這一處就全收，鐵律 8）
   cam.x=CAVE_START[0]; cam.y=CAVE_START[1]; cam.angle=CAVE_START[2];
+  /* 打完仗回來（12-14 A.L.：「為什麼打完會回到入口?」）：restoreFlightPos 早就把離開時的座標讀回來了，
+     這一行起點卻無條件蓋掉 ⇒ 地底一律回入口。回程鑰匙帶座標就照它放回去。 */
+  if(retFromBattle && retCtx && isFinite(retCtx.x) && isFinite(retCtx.y)){ cam.x=retCtx.x; cam.y=retCtx.y; if(isFinite(retCtx.angle)) cam.angle=retCtx.angle; if(isFinite(retCtx.alt)) cam.alt=retCtx.alt; }
   /* 從聖王廳地宮出航回來（-2582）：落在平台前段（SANCTUM_DATA.land）；回程鑰匙只帶城的名字（sailedFrom，restoreFlightPos 讀的） */
   if(SANCTUM && sailedFrom==='holysee_g3'){ const L=(window.SANCTUM_DATA||{}).land; if(L){ cam.x=L[0]; cam.y=L[1]; cam.angle=L[2]; } }
   if(GLON){ try{ if(glInit()){ glUploadWorld(); document.body.classList.add('gl-on'); } }
@@ -18790,6 +18805,219 @@ function ucPropHit(wx,wy){   // 擺設物（-3430）：腳印圓內、而且船�
   for(const S of UC_PROP_SOLIDS){ const dx=wx-S[0], dy=wy-S[1]; if(dx*dx+dy*dy<S[2]*S[2] && cam.alt>S[3]-CAVE_CLEAR && cam.alt<S[4]+CAVE_CLEAR) return true; }
   return false;
 }
+/* 地下古城的怪碰壁繞開（12-14）：照朝向走會撞進岩壁 ⇒ 左右交替轉 20°、40°…120° 找第一個走得過去的方向，只照那個方向位移（朝向不改，追擊照舊轉彎）；全擋住就原地停。 */
+/* ══ 爬牆的怪（12-14 A.L.：「蜘蛛的 3d 敵要在牆壁上爬，不會飛」）══
+   貼著岩壁走：找最近的牆 → 沿牆面切線朝玩家那一側爬、與牆保持 gap；身體側翻 90° 讓腹面貼牆
+   （drg3d 的側傾＝roll×bank，蜘蛛的 bank 是 15° ⇒ roll ±6＝90°）；高度只在牆面上慢慢爬向玩家那一層，夾在地板與天頂之間。
+   附近找不到牆＝落在地上走（roll 0、貼地），朝最近的牆過去。上面追擊段算的朝向／側傾／高度在這裡整個蓋掉。 */
+const WALL_CRAWLERS={ uglake_spider:{ line:[[12149,1700],[12182,1714],[12177,1747],[12205,1775],[12224,1799],[12252,1827],[12289,1845],[12332,1864],[12360,1888],[12388,1911],[12430,1939],[12453,1958],[12491,1986],[12519,2000],[12543,2019],[12566,2033],[12585,2047],[12603,2066],[12613,2080],[12636,2094],[12650,2108],[12669,2117],[12674,2122]], trimEnd:180, zWander:110, gaitK:1.8, clipBias:650, foot:10, footR:260, shy:300, zAbs:980, north:true, gapN:110, flatMax:60, flatMin:240, look:260, seek:3000, gap:40, roll90:6, climb:0.55 } };
+function crawlSolid(x,y,z){ if(ucTrunkHit(x,y) || ucPropHit(x,y)) return true; const ii=caveCell(x,y); if((BIOME[ii]&15)===9) return false; return HGT[ii]>z-25 || CAVECEIL[ii]<z+25; }
+/* 只在腔室北牆（地圖上方那面）爬（12-14 A.L.：「讓牠只在腔室上方那面牆移動」）：
+   生成那一刻找牠所在的腔室，從中心往北找到岩壁、貼上去；之後爬到牆轉向（離牆方向不再朝南）或出了腔室就掉頭。 */
+function crawlRoomAt(x,y){ const mx=x/20, my=y/20;
+  for(let i=0;i<CAVE_ROOMS.length;i++){ const [,cx,cy,a,b,rot]=CAVE_ROOMS[i], c=Math.cos(rot*Math.PI/180), s=Math.sin(rot*Math.PI/180);
+    const u=((mx-cx)*c+(my-cy)*s)/a, v=(-(mx-cx)*s+(my-cy)*c)/b; if(u*u+v*v<1) return i; } return -1; }
+function crawlInRoom(i,x,y){ if(i<0) return true; const [,cx,cy,a,b,rot]=CAVE_ROOMS[i], c=Math.cos(rot*Math.PI/180), s=Math.sin(rot*Math.PI/180), mx=x/20, my=y/20;
+  const u=((mx-cx)*c+(my-cy)*s)/a, v=(-(mx-cx)*s+(my-cy)*c)/b; return u*u+v*v<2.6; }   // 北牆在腔室橢圓外緣之外，給寬一點
+/* 起伏處會穿模（模型陷進岩壁、被地形深度裁掉，12-14 A.L.：「爬到起伏處常常會不見…沒辦法修的話就避開」）⇒
+   生成時沿北牆每 30 量一次牆的位置，挑「最長的一段平順牆面」（相鄰兩點差 <18），只在那一段來回爬；離牆 gapN，不貼死。 */
+/* A.L. 手畫的爬行線（12-14，tools/enemy_review/spider_range.html 畫在 6 號瘴氣沼澤東北那面斜牆上）：
+   每 30 重取樣 → 每一點朝牆的那一側找牆（上中下三個高度），貼到離牆 gapN 的地方 → 輕平滑。牆在哪一側由探測決定（多數決），
+   roll 照那一側算，腹面朝牆。路徑存成已經含離牆距離的座標（gap:0）。 */
+/* ══ 牆面＝一張連續的曲面（12-14 A.L. 給的解法：「確保牆面是連續的面，以怪的足底為錨貼在面上，絕不穿到面下，有起伏就優先 bend 蜘蛛模型」）══
+   路徑每一點（i，沿牆 30 一格）× 高度每 20 一格（k）：沿牆的法線量到牆的距離 D[i][k]（只看那個高度，3 單位一步）。
+   量不到的格（地板以下／天頂以上／太遠）用同一欄最近的有效值補，再做兩次 3×3 平滑 ⇒ 一張沒有洞、沒有台階的連續面。
+   之後所有「離牆多遠」只讀這張面（crawlSurfAt 雙線性內插），不再逐幀現量。 */
+function crawlWallSurface(X,Y,NX,NY,z,W){
+  const R=(W.footR||260)+(W.zWander||0)+40, z0=z-R, dz=20, m=Math.ceil(2*R/dz)+1, n=X.length, D=new Float32Array(n*m), ok=new Uint8Array(n*m);
+  for(let i=0;i<n;i++) for(let k=0;k<m;k++){ const zz=z0+k*dz, x=X[i], y=Y[i], ci=caveCell(x,y);
+    if(zz<HGT[ci]+30 || zz>Math.min(CAVECEIL[ci],1e5)-30) continue;
+    for(let r=-150;r<=500;r+=3) if(crawlSolid(x+NX[i]*r, y+NY[i]*r, zz)){ if(r>-150){ D[i*m+k]=r; ok[i*m+k]=1; } break; } }
+  for(let i=0;i<n;i++){   // 同一欄：沒量到的格用上下最近的有效格補（先往上補、再把開頭那段往下補）
+    let last=-1; for(let k=0;k<m;k++){ if(ok[i*m+k]) last=k; else if(last>=0) D[i*m+k]=D[i*m+last]; }
+    let first=-1; for(let k=0;k<m;k++) if(ok[i*m+k]){ first=k; break; } if(first>0) for(let k=0;k<first;k++) D[i*m+k]=D[i*m+first]; }
+  for(let i=0;i<n;i++){ let any=false; for(let k=0;k<m;k++) if(ok[i*m+k]) any=true; if(!any){ const j=i>0?i-1:i+1; for(let k=0;k<m;k++) D[i*m+k]=D[j*m+k]||200; } }
+  const RAW=D.slice();
+  for(let pass=0;pass<2;pass++){ const E=D.slice(); for(let i=0;i<n;i++) for(let k=0;k<m;k++){ let sum=0,c=0, lo=1e9;
+    for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){ const ii=i+a, kk=k+b; if(ii<0||ii>=n||kk<0||kk>=m) continue; sum+=E[ii*m+kk]; c++; lo=Math.min(lo,RAW[ii*m+kk]); }
+    D[i*m+k]=Math.min(sum/c, lo+6); } }   // 平滑但不准比鄰近的真牆深（深了就是面在牆裡）
+  return { n, m, z0, dz, D };
+}
+function crawlSurfAt(S,f,zz){   // f＝路徑索引（可帶小數）、zz＝高度 ⇒ 那一點離牆的距離（沿法線）
+  const fi=clamp(f,0,S.n-1.001), i=fi|0, t=fi-i, kf=clamp((zz-S.z0)/S.dz,0,S.m-1.001), k=kf|0, u=kf-k, m=S.m, D=S.D;
+  const a=D[i*m+k]+(D[i*m+k+1]-D[i*m+k])*u, b=D[(i+1)*m+k]+(D[(i+1)*m+k+1]-D[(i+1)*m+k])*u; return a+(b-a)*t;
+}
+function crawlHandLine(W){
+  const ri=(caveRoomNow>=0 ? caveRoomNow : crawlRoomAt(enemy.x,enemy.y)); enemy.crawlRoom=ri;
+  const L=W.line, X=[], Y=[];
+  for(let k=0;k<L.length-1;k++){ const [ax,ay]=L[k], [bx,by]=L[k+1], d=Math.hypot(bx-ax,by-ay), m=Math.max(1,Math.round(d/30));
+    for(let t=0;t<m;t++){ X.push(ax+(bx-ax)*t/m); Y.push(ay+(by-ay)*t/m); } }
+  X.push(L[L.length-1][0]); Y.push(L[L.length-1][1]);
+  const ii=caveCell(X[X.length>>1],Y[Y.length>>1]), z=clamp(W.zAbs || (HGT[ii]+(Math.min(CAVECEIL[ii],1e5)-HGT[ii])*0.55), HGT[ii]+80, Math.min(CAVECEIL[ii],1e5)-80);   // zAbs：固定高度（12-14：0.55 算出 1190、再往上爬 110 就高過船的 1100，貼近時整隻出畫面上緣，看起來像被切掉）
+  const hit=(x,y)=>crawlSolid(x,y,z)||crawlSolid(x,y,z-130)||crawlSolid(x,y,z+130);
+  const scan=(x,y,nx,ny)=>{ for(let r=0;r<500;r+=10) if(hit(x+nx*r,y+ny*r)) return r; return 1e9; };
+  let vote=0; const N=X.map((x,i)=>{ const j=Math.min(X.length-1,i+1), h=Math.max(0,i-1), tx=X[j]-X[h], ty=Y[j]-Y[h], tl=Math.hypot(tx,ty)||1; return [-ty/tl, tx/tl]; });
+  X.forEach((x,i)=>{ vote += scan(x,Y[i],N[i][0],N[i][1]) < scan(x,Y[i],-N[i][0],-N[i][1]) ? 1 : -1; });
+  const sg=vote>=0?1:-1; enemy.crawlWallSg=sg;   // 牆在左法線（-ty,tx）那一側＝+1
+  const PX=X.slice(), PY=Y.slice();
+  X.forEach((x,i)=>{ const nx=N[i][0]*sg, ny=N[i][1]*sg, d=scan(x,Y[i],nx,ny); if(d<1e9){ PX[i]=x+nx*(d-W.gapN); PY[i]=Y[i]+ny*(d-W.gapN); } });
+  const sm=a=>a.map((_,i)=>{ const w=a.slice(Math.max(0,i-2),i+3); return w.reduce((p,q)=>p+q,0)/w.length; });
+  const QX=sm(PX), QY=sm(PY), cut=Math.max(0,Math.round((W.trimEnd||0)/30)); if(QX.length-cut>4){ QX.length-=cut; QY.length-=cut; }   // 東南尾端會穿（12-14 A.L.「最右側會穿 注意不要走到那邊」）
+  const NX=N.map(n=>n[0]*sg).slice(0,QX.length), NY=N.map(n=>n[1]*sg).slice(0,QX.length);
+  enemy.crawlPath={ x:QX, y:QY, gap:0, nx:NX, ny:NY }; enemy.crawlT=0.5;
+  enemy.wallSurf=crawlWallSurface(QX,QY,NX,NY,z,W); enemy.crawlDir=Math.random()<0.5?1:-1; enemy.alt=z; enemy.crawlZ=z;
+  return true;
+}
+function crawlNorthWall(){
+  const ri=(caveRoomNow>=0 ? caveRoomNow : crawlRoomAt(enemy.x,enemy.y)); enemy.crawlRoom=ri;   // 腔室＝玩家剛進的那一間（生成就是進腔室觸發的）
+  const R=ri>=0 ? CAVE_ROOMS[ri] : null, ox=R ? R[1]*20 : enemy.x, oy=R ? R[2]*20 : enemy.y, W=WALL_CRAWLERS[enemy.kind];
+  const ii=caveCell(ox,oy), z=clamp(HGT[ii]+(Math.min(CAVECEIL[ii],1e5)-HGT[ii])*0.55, HGT[ii]+80, Math.min(CAVECEIL[ii],1e5)-80);
+  const span=R ? R[3]*20*1.5 : 1500, xs=[], ys=[];
+  for(let x=ox-span;x<=ox+span;x+=30){ let wy=null; if(!crawlSolid(x, oy, z) && !crawlSolid(x, oy+60, z)) for(let r=20;r<4000;r+=10) if(crawlSolid(x, oy-r, z) || crawlSolid(x, oy-r, z-130) || crawlSolid(x, oy-r, z+130)){ if(r>W.gapN+60) wy=oy-r; break; } xs.push(x); ys.push(wy); }   // 起點要在腔室的空地上；牆離中線太近（gapN 塞不下）不算
+  let bi=-1, bl=0, st=-1;
+  for(let i=0;i<=xs.length;i++){ const ok=i<xs.length && ys[i]!=null && (i===0 || ys[i-1]==null || Math.abs(ys[i]-ys[i-1])<70);
+    if(ok && st<0) st=i; if((!ok || i===xs.length) && st>=0){ const end=(ok?i:i-1); if(end-st>bl){ bl=end-st; bi=st; } st=ok?-1:(i<xs.length && ys[i]!=null ? i : -1); } }
+  if(bi<0) return false;
+  /* 包絡：每一點取前後 12 點（約 360）裡最往南凸的牆（y 最大），牆量上中下三個高度（模型有厚度）—— 走在凸起外面，不陷進去；再寬平滑一次
+     （12-14 A.L.「把北牆改平一點 不然會穿模」：路線拉平，凹處離牆遠一點也不要鑽進凸起） */
+  const X=xs.slice(bi,bi+bl+1), Y0=ys.slice(bi,bi+bl+1), E=Y0.map((_,i)=>Math.max(...Y0.slice(Math.max(0,i-12),i+13)));
+  const Y=E.map((_,i)=>{ const w=E.slice(Math.max(0,i-10),i+11); return w.reduce((a,b)=>a+b,0)/w.length; }).map((v,i)=>Math.max(v,E[i]));
+  /* 只留「牆平」的那一段（12-14 A.L.「蜘蛛不要走到會穿模的地方」）：包絡線離真牆 <W.flatMax 的點＝那一帶牆是平的／外凸的，
+     走在上面既不穿進凸起、也不懸在凹處前面；取最長的連續一段（太短就整條照用） */
+  { let b0=-1, bn=0, s0=-1; for(let i=0;i<=Y.length;i++){ const ok=i<Y.length && Y[i]-Y0[i]<W.flatMax;
+      if(ok && s0<0) s0=i; if(!ok && s0>=0){ if(i-s0>bn){ bn=i-s0; b0=s0; } s0=-1; } }
+    if(bn*30>=W.flatMin){ X.splice(0,b0); Y.splice(0,b0); X.length=bn; Y.length=bn; } }
+  enemy.crawlPath={ x:X, y:Y }; enemy.crawlT=0.5; enemy.crawlDir=Math.random()<0.5?1:-1; enemy.alt=z; enemy.crawlZ=z;
+  return true;
+}
+/* ══ 蜘蛛網（12-14 A.L.：「在我停船的這個點張開蜘蛛網，把怪放在那邊，在網上爬行就好」）══
+   web＝A.L. 停船那一點（6 號瘴氣間，座標／航向照抄）：一張直立的圓網，網面朝他當時的船頭方向；半徑 r、中心高 z。
+   蜘蛛貼在網面靠鏡頭那一側（生成那一刻決定，不換邊），在網上慢慢繞（水平 0.32r、垂直 0.26r 的 Lissajous；模型本身比網的格子大，繞太開會爬出網外 —— 3D 副理 12-14 回報），
+   腹面朝網（roll ±90°，同爬牆）。網本身在 drawEnemy3D 畫（webDraw）。 */
+function crawlWebStep(W,dt){
+  const B=W.web, ux=Math.cos(B.ang), uy=-Math.sin(B.ang), fx=-Math.sin(B.ang), fy=-Math.cos(B.ang);
+  if(!enemy.web){ enemy.web=B; enemy.webT=Math.random()*20; enemy.webSide=((cam.x-B.x)*fx+(cam.y-B.y)*fy)<0 ? -1 : 1; }
+  enemy.webT+=dt*0.001;
+  const t=enemy.webT, U=B.r*0.32*Math.sin(t*0.42), V=B.r*0.26*Math.sin(t*0.29+1.1), dU=Math.cos(t*0.42);
+  const off=enemy.webSide*18;
+  enemy.x=B.x+ux*U+fx*off; enemy.y=B.y+uy*U+fy*off; enemy.alt=B.z+V;
+  const d=dU>=0?1:-1; enemy.hx=ux*d; enemy.hy=uy*d;
+  const sx=-fx*enemy.webSide, sy=-fy*enemy.webSide;            // 網在蜘蛛的哪一邊
+  const side=Math.sign(enemy.hx*sy-enemy.hy*sx)||1;
+  enemy.roll=enemy.crawlRoll=-side*W.roll90;
+}
+function webDraw(project, sinp, cosp){
+  const B=enemy && enemy.web; if(!B) return;
+  const ux=Math.cos(B.ang), uy=-Math.sin(B.ang), N=14, RINGS=9;
+  const pt=(a,rr)=>{ const wx=B.x+ux*Math.cos(a)*rr, wy=B.y+uy*Math.cos(a)*rr, z=(wx-cam.x)*(-sinp)+(wy-cam.y)*(-cosp);
+    return z<30 ? null : project(wx,wy,B.z+Math.sin(a)*rr); };
+  ctx.save(); ctx.strokeStyle='rgba(215,225,205,0.42)'; ctx.lineCap='round';
+  const cz=project(B.x,B.y,B.z); ctx.lineWidth=Math.max(0.6, Math.min(2.2, cz[3]*2.2));
+  ctx.beginPath();
+  for(let i=0;i<N;i++){ const a=i*2*Math.PI/N+0.13*Math.sin(i*2.7), p0=pt(a,B.r*0.04), p1=pt(a,B.r*(0.92+0.08*Math.sin(i*1.7))); if(p0&&p1){ ctx.moveTo(p0[0],p0[1]); ctx.lineTo(p1[0],p1[1]); } }
+  for(let k=1;k<=RINGS;k++){ let first=true; for(let i=0;i<=N;i++){ const a=i*2*Math.PI/N+0.13*Math.sin((i%N)*2.7), rr=B.r*(0.1+0.8*k/RINGS)*(0.94+0.06*Math.sin(i*3.1+k)), q=pt(a,rr);
+      if(!q){ first=true; continue; } if(first){ ctx.moveTo(q[0],q[1]); first=false; } else ctx.lineTo(q[0],q[1]); } }
+  ctx.stroke(); ctx.restore();
+}
+/* 北牆巡爬：沿量好的那段路徑左右來回，y＝那一點的牆＋gapN；腹面貼牆（往東爬牆在左 ⇒ roll +、往西 ⇒ roll −） */
+function crawlPathStep(mv,dt){
+  /* 走走停停（12-14 A.L.「動態 停止等動作再更像真的蜘蛛」）：一陣快爬（0.3~1.1 秒、1.4~2.4 倍速，起步快、收步急停）→ 定住 0.6~2.4 秒
+     → 有時掉頭。腳的相位跟著走的距離推（enemy.gaitT，drawEnemy3D 拿它當 3D 的時鐘）——停下來腳就停，不會原地踏步。 */
+  const P=enemy.crawlPath, W=WALL_CRAWLERS[enemy.kind], n=P.x.length, L=(n-1)*30||1;
+  let G=enemy.crawlGo; if(!G){ G=enemy.crawlGo={ mode:'stop', t:400+Math.random()*900, T:1, k:0 }; }
+  G.t-=dt;
+  if(G.t<=0){
+    if(G.mode==='stop'){ G.mode='move'; G.T=G.t=300+Math.random()*800; G.k=1.4+Math.random()*1.0;
+      const room=enemy.crawlDir>0 ? 1-enemy.crawlT : enemy.crawlT; if(Math.random()<0.3 || room<0.06) enemy.crawlDir*=-1; }
+    else { G.mode='stop'; G.t=600+Math.random()*1800; }
+  }
+  /* 船貼太近就躲（12-14 A.L. 停在 (1248,191)：船就在牠的路線上，牠被擠到鏡頭外面、像不見了）：
+     船進到 W.shy 以內 ⇒ 立刻往遠離船的那一頭快爬（真蜘蛛也是這樣）。正式遊戲 420 就開戰，這只在免戰時看得到。 */
+  if(W.shy){ const dx=enemy.x-cam.x, dy=enemy.y-cam.y;
+    if(dx*dx+dy*dy<W.shy*W.shy){ const k=Math.min(n-2,Math.max(0,(enemy.crawlT*(n-1))|0)), tx=P.x[k+1]-P.x[k], ty=P.y[k+1]-P.y[k];
+      enemy.crawlDir=(tx*dx+ty*dy)>=0?1:-1; if(G.mode!=='move' || G.k<2.2){ G.mode='move'; G.T=G.t=700; G.k=2.4; G.zSet=false; } } }
+  let sp=0; if(G.mode==='move'){ const u=1-G.t/G.T; sp=G.k*Math.min(1,u/0.12)*Math.min(1,(1-u)/0.18); }   // 起步 12%、收步 18%
+  enemy.gaitT=(enemy.gaitT||0)+dt*sp*(W.gaitK||1);   // 腳的步頻（12-14 A.L.「移動的時候腳部動作快一點」）
+  /* 上下斜著爬（12-14 A.L.「爬動的時候上下斜向隨機」）：每一陣起步時抽一個高度目標（crawlZ ±zWander，牆是量過上下 130 的，不出那個範圍），垂直速度＝水平走的量×zSlope，
+     水平走＋垂直走＝斜向；停下來就停在那個高度。 */
+  if(W.zWander){
+    if(enemy.crawlAlt==null) enemy.crawlAlt=enemy.crawlZ;
+    if(G.mode==='move' && !G.zSet){ G.zSet=true; G.zTo=enemy.crawlZ+(Math.random()*2-1)*W.zWander; }
+    if(G.mode!=='move') G.zSet=false;
+    const step=mv*sp*(W.zSlope||0.9), dz=G.zTo!=null ? G.zTo-enemy.crawlAlt : 0;   // 垂直速度跟水平走的量成比例 ⇒ 斜著爬；停下來就不動
+    enemy.crawlAlt+=Math.sign(dz)*Math.min(Math.abs(dz),step);
+  }
+  enemy.crawlT+=enemy.crawlDir*mv*sp/L;
+  if(enemy.crawlT>1){ enemy.crawlT=1; G.mode='stop'; G.t=500+Math.random()*900; enemy.crawlDir=-1; }
+  if(enemy.crawlT<0){ enemy.crawlT=0; G.mode='stop'; G.t=500+Math.random()*900; enemy.crawlDir=1; }
+  const f=enemy.crawlT*(n-1), i=Math.min(n-2,Math.max(0,f|0)), t=n>1?f-i:0, j=Math.min(n-1,i+1);
+  enemy.x=P.x[i]+(P.x[j]-P.x[i])*t; enemy.y=P.y[i]+(P.y[j]-P.y[i])*t+(P.gap!=null ? P.gap : W.gapN);
+  { const tx=(P.x[j]-P.x[i])*enemy.crawlDir, ty=(P.y[j]-P.y[i])*enemy.crawlDir, tl=Math.hypot(tx,ty);   // 頭順著牆的走向
+    if(tl>1e-6){ enemy.hx=tx/tl; enemy.hy=ty/tl; } else { enemy.hx=enemy.crawlDir; enemy.hy=0; } }
+  enemy.alt=(enemy.crawlAlt!=null ? enemy.crawlAlt : enemy.crawlZ);
+  { const ci=caveCell(enemy.x,enemy.y); enemy.alt=clamp(enemy.alt, HGT[ci]+90, Math.min(CAVECEIL[ci],1e5)-90); }   // 不鑽地板也不頂天頂
+  /* 足底錨在牆面上（crawlWallSurface 那張連續面）：
+     · 腳印＝以牠為中心、沿牆 ±footR、上下 ±footR 的 7×7 格，逐格讀面的距離；
+     · 有 bend（drg3d 認得 enemy.wallBend）⇒ 身體錨在**中心那一點**的面上，每隻腳照自己那一格的面去彎（凸就往外、凹就往裡）；
+     · 沒有 bend ⇒ 錨在腳印裡**最凸**的那一點（離牆最近），整隻都在面的外側 —— 絕不穿到面下。
+     W.foot＝模型中心到足底的距離（世界單位）。 */
+  if(enemy.wallSurf){
+    const S=enemy.wallSurf, nx=P.nx[i]+(P.nx[j]-P.nx[i])*t, ny=P.ny[i]+(P.ny[j]-P.ny[i])*t, nl=Math.hypot(nx,ny)||1, ux=nx/nl, uy=ny/nl, z=enemy.alt, R=W.footR||260;
+    const N7=7, g=new Float32Array(N7*N7); let mn=1e9; const c=crawlSurfAt(S,f,z);
+    for(let a=0;a<N7;a++) for(let b=0;b<N7;b++){ const du=(a/(N7-1)*2-1)*R, dv=(b/(N7-1)*2-1)*R, d=crawlSurfAt(S, f+du/30*enemy.crawlDir, z+dv); g[a*N7+b]=d; if(d<mn) mn=d; }
+    const bend=!!(window.DRG3D && DRG3D.canBend), anchor=bend ? c : mn;
+    for(let q=0;q<g.length;q++) g[q]-=anchor;   // >0＝那一格牆比錨點深（腳要往牆裡伸）、<0＝牆比錨點凸（腳要往外彎）
+    enemy.wallBend={ n:N7, R, d:g, nx:ux, ny:uy };   // u＝沿頭的方向、v＝世界向上；位移方向＝朝牆（nx,ny）
+    enemy.x+=ux*(anchor-(W.foot||10)); enemy.y+=uy*(anchor-(W.foot||10));
+  }
+  if(enemy.crawlWallSg){   // 手畫線：牆在路徑的哪一側是探測出來的；腹面朝牆（同 crawlWebStep 的算法）
+    const tx=P.x[j]-P.x[i], ty=P.y[j]-P.y[i], tl=Math.hypot(tx,ty)||1, sx=-ty/tl*enemy.crawlWallSg, sy=tx/tl*enemy.crawlWallSg;
+    const side=Math.sign(enemy.hx*sy-enemy.hy*sx)||1; enemy.roll=enemy.crawlRoll=-side*W.roll90;
+  } else enemy.roll=enemy.crawlRoll=enemy.crawlDir*W.roll90;
+}
+function wallCrawl(mv,dt){
+  const W=WALL_CRAWLERS[enemy.kind];
+  if(W.web){ crawlWebStep(W,dt); return; }
+  if(enemy.crawlRoom===undefined){ if(W.line) crawlHandLine(W); else if(W.north) crawlNorthWall(); }
+  if(enemy.crawlPath){ crawlPathStep(mv,dt); return; }
+  const z=enemy.alt;
+  let nx=0, ny=0, dmin=1e9, sx=0, sy=0;
+  for(let i=0;i<16;i++){ const a=i*Math.PI/8, ux=Math.cos(a), uy=Math.sin(a);
+    for(let r=15;r<=W.look;r+=15) if(crawlSolid(enemy.x+ux*r, enemy.y+uy*r, z)){ const w=1/r; nx-=ux*w; ny-=uy*w; if(r<dmin){ dmin=r; sx=ux; sy=uy; } break; } }
+  const px=cam.x-enemy.x, py=cam.y-enemy.y, ii=caveCell(enemy.x,enemy.y), floor=HGT[ii], ceil=Math.min(CAVECEIL[ii], 1e5);
+  const k=1-Math.exp(-dt/220);
+  enemy.crawlRoll = enemy.crawlRoll||0; const first=!enemy.crawlInit; enemy.crawlInit=1;
+  if(dmin<1e9){
+    const nl=Math.hypot(nx,ny)||1; nx/=nl; ny/=nl;                              // 離牆方向
+    let tx=-ny, ty=nx; if(tx*enemy.hx+ty*enemy.hy<0){ tx=-tx; ty=-ty; }         // 沿牆巡爬，順著原本的方向（12-14 A.L.：「不用爬向玩家，在牆爬行就好」）
+    const pull=clamp((dmin-W.gap)*0.25, -mv, mv);                               // 拉回到離牆 gap
+    let mx=tx*mv-nx*pull, my=ty*mv-ny*pull;
+    if(crawlSolid(enemy.x+mx, enemy.y+my, z)){ mx=nx*mv*0.5; my=ny*mv*0.5; }    // 內角：先退離牆一點，下一幀重新找切線
+    /* 只准北牆：這面牆的離牆方向不再朝南（爬到轉角）、或要出腔室了 ⇒ 掉頭，這一步不走 */
+    if(W.north && (ny<0.45 || !crawlInRoom(enemy.crawlRoom, enemy.x+mx, enemy.y+my))){ enemy.hx=-tx; enemy.hy=-ty; mx=-tx*mv; my=-ty*mv; if(crawlSolid(enemy.x+mx,enemy.y+my,z)){ mx=0; my=0; } enemy.x+=mx; enemy.y+=my; tx=-tx; ty=-ty; }
+    else { enemy.x+=mx; enemy.y+=my; }
+    enemy.hx=tx; enemy.hy=ty;
+    /* 鏡頭座標的叉積 >0 ＝牆在前進方向的**右**邊；drg3d 的 roll 正＝背轉向右（腹朝左）⇒ 牆在右要負 roll，腹面才貼牆（12-14 A.L.：「腹貼牆」） */
+    const side=Math.sign(tx*sy-ty*sx)||1;
+    enemy.crawlRoll+=(-side*W.roll90-enemy.crawlRoll)*(first?1:k);
+    const want=clamp(enemy.crawlZ||(enemy.crawlZ=floor+(ceil-floor)*0.55), floor+50, ceil-50);   // 停在牆面中段那一層，不跟玩家高度
+    enemy.alt+=clamp(want-enemy.alt, -mv*W.climb, mv*W.climb);
+  }else{
+    /* 一定在牆上（12-14 A.L.：「牠一定要在牆上」）：附近沒有牆就直接貼到最近那面牆上（剛生成、還在畫面外的時候才會發生） */
+    let best=1e9, gx=0, gy=0;
+    for(let i=0;i<32;i++){ const a=i*Math.PI/16, ux=Math.cos(a), uy=Math.sin(a);
+      for(let r=W.look;r<=W.seek;r+=30) if(crawlSolid(enemy.x+ux*r, enemy.y+uy*r, z)){ if(r<best){ best=r; gx=ux; gy=uy; } break; } }
+    if(best<1e9){ enemy.x+=gx*(best-W.gap); enemy.y+=gy*(best-W.gap); enemy.hx=-gy; enemy.hy=gx; }
+  }
+  enemy.roll=enemy.crawlRoll;   // 追擊段每幀把側傾往 ±1 拉，這裡整個蓋掉
+}
+function caveSteer(mv){
+  const look=Math.max(mv*4, 60);
+  for(const d of [0,20,-20,40,-40,60,-60,80,-80,100,-100,120,-120]){
+    const a=d*Math.PI/180, c=Math.cos(a), s=Math.sin(a), ux=enemy.hx*c-enemy.hy*s, uy=enemy.hx*s+enemy.hy*c;
+    let ok=true; for(let r=Math.min(mv,20); r<=look; r+=20) if(caveSolidAt(enemy.x+ux*r, enemy.y+uy*r)){ ok=false; break; }   // 每 20 檢一次：薄牆不准一步跨過去
+    if(ok && !caveSolidAt(enemy.x+ux*mv, enemy.y+uy*mv)){ enemy.x+=ux*mv; enemy.y+=uy*mv; return; } }
+}
 function caveSolidAt(wx,wy){
   if(ucTrunkHit(wx,wy) || ucPropHit(wx,wy)) return true;
   const ii=caveCell(wx,wy);
@@ -20953,6 +21181,13 @@ ENEMY_KINDS.sky_southlord=Object.assign({}, ENEMY_KINDS.sky2_maw, { name:i18nT('
      定案後把 rarity／fromStage 換成真的，並建戰鬥卡。
    ⚠ 2D 退路（`?drg3d=0`）借**側面飛行圖**（`mon_uglake_<名>_side`，頭朝左），不是正面飛來 —— 暫代。
    · wingHz：翼龍類照羽蛇 0.008；昆蟲類（縫翅刃蟲、群飛蟲、囊冠飛魘）照蜈蚣的蟲翅 0.055（一拍約 114ms，12-11 Ray：「昆蟲類的振翅頻率要高」）；骨蕨懸刺者不拍（只推身體波相位）。 */
+/* 地下古城劇情跑完的旗（12-14）：⚠ 鐵律 9 —— **現在還沒有任何事件插它**（古城的劇情還沒寫）；
+   古城劇情收尾那一拍要 `flags:['undercity_done']`，插了以後這些怪才在大地圖遭遇。 */
+const UC_STORY_DONE='undercity_done';
+const UC_FIXED_KEYS=['uglake_spider','uglake_fireflyqueen'];
+/* 隨機池只放 A／D／M 動畫都做完的（12-14 A.L.：「沒做 ADM 的怪不要放」）：config 的 ENEMY_ATK／ENEMY_DELAY／ENEMY_MISS 三張表都有那一隻才進。
+   ⚠ 這一頁 import 不到 config —— 補完一隻的 ADM 就把牠加進來（現在缺的：吸根蚊（只有 A）、根角鞘翅甲、長軀蜓、燈籠蠟蟬；鐮臂掠飛者／群飛蟲／縫翅刃蟲是 A.L. 指定先放）。 */
+const UC_POOL_KEYS=['uglake_saccrown','uglake_barkwasp','uglake_sicklearm','uglake_swarmling','uglake_sewnwing'];   // 12-14 A.L.：「鐮臂掠飛者、群飛蟲、縫翅刃蟲都放入」（ADM 還沒做也放）
 for(const [k,n,hz,art] of [
   ['scalewing',i18nT('鱗刃風蜥'),0.008],['twinhead',i18nT('根角雙首蛇翼'),0.007],['shieldscorp',i18nT('棘殼滑空蠍蜥'),0.005],
   ['wallroot',i18nT('攀壁根鱗獸'),0.007],['sewnwing',i18nT('縫翅刃蟲'),0.055],['saccrown',i18nT('囊冠飛魘'),0.055],
@@ -20960,8 +21195,12 @@ for(const [k,n,hz,art] of [
   ['rootgnat',i18nT('吸根蚊'),0.055],['barkwasp',i18nT('樹皮巢蜂'),0.055],['fireflyqueen',i18nT('螢光蟲后'),0.055],['hornbeetle',i18nT('根角鞘翅甲'),0.055],['tailhawk',i18nT('長軀蜓'),0.055],['budlantern',i18nT('燈籠蠟蟬'),0.055],   // 12-14：沒有 3D 模型的三隻（2D 側面圖），一起進地下古城遭遇
 ]){
   const img='../resources/enemy/'+(art||'mon_uglake_'+k+'_side')+'.webp';
+  /* 12-14 A.L.：「這些怪目前只限地下古城 等到古城劇情跑完才會在大地圖遭遇」——
+     地下古城裡由 UC_FIXED／UC_POOL 刷（不經過這裡的 rarity）；大地圖：插了 UC_STORY_DONE 才進隨機池（暫填等級 E，同天空怪）。
+     沒有待機動畫的四隻（不在 UC_FIXED／UC_POOL）照舊 S＝哪裡都不刷。 */
+  const inUC=UC_FIXED_KEYS.indexOf('uglake_'+k)>=0 || UC_POOL_KEYS.indexOf('uglake_'+k)>=0;
   ENEMY_KINDS['uglake_'+k]={
-    name:n, plan:'chain', wing:'bird', segs:26, bodyLen:280, vertical:true, rarity:'S',
+    name:n, plan:'chain', wing:'bird', segs:26, bodyLen:280, vertical:true, rarity: inUC ? 'E' : 'S', afterFlag: inUC ? UC_STORY_DONE : null,
     sprite:{ dir:'', dorsal:img, front:img, spanW:420, frontOnly:true, lazy:true, whole:true,
              flapAmp:[0,0,0], wingRest:[0,0,0], head:[0.00,0.20], wings:[0.20,0.60], body:[0.60,1.00] },
     waveAmp:11.0, wavePhase:0.52, waveHz:0.0031, wingHz:hz, wingSmooth:true, turnRate:0.0021, speedK:0.72,
@@ -20979,13 +21218,14 @@ for(const [k,n,hz,art] of [
      劇本遭遇（指定 kind）照舊叫得出 S 的怪，那條路不經過這裡。
      條件給了之後：把它加進 `RARITY_ROLL`、並在 `enemyKindEligible` 補那道守門。 */
 const ENEMY_RARITY_P={E:50,D:20,C:15,B:10,A:5};
-const UC_FIXED={ 6:'uglake_spider', 13:'uglake_fireflyqueen' };   // 地下古城固定遭遇：腔室編號（CAVE_ROOMS[..][7]）→ 怪（12-14 Ray）
-const UC_POOL=['uglake_sewnwing','uglake_saccrown','uglake_sicklearm','uglake_swarmling','uglake_rootgnat','uglake_barkwasp','uglake_hornbeetle','uglake_tailhawk','uglake_budlantern'];   // 其他腔室隨機（等機率）：交件單的地下湖怪、有 Ray 剪過的 I 才進（12-14 Ray「沒跑idle的都不進這個場景」；鱗刃風蜥／雙首蛇翼／蠍蜥／根鱗獸 12-11 已移出地下湖）
+const UC_FIXED={ 6:UC_FIXED_KEYS[0], 13:UC_FIXED_KEYS[1] };   // 地下古城固定遭遇：腔室編號（CAVE_ROOMS[..][7]）→ 怪（12-14 Ray）
+const UC_POOL=UC_POOL_KEYS;   // 其他腔室隨機（等機率）：交件單的地下湖怪、有 Ray 剪過的 I 才進（12-14 Ray「沒跑idle的都不進這個場景」；鱗刃風蜥／雙首蛇翼／蠍蜥／根鱗獸 12-11 已移出地下湖）
 const RARITY_ROLL=['E','D','C','B','A'];               // 抽選的順序（只影響除錯時好不好讀）
 function enemyKindEligible(k, x, y){
   const K=ENEMY_KINDS[k];
   if(K.fromStage && gameStage() < K.fromStage) return false;
   if(K.goneAfter && flagOn(K.goneAfter)) return false;   // 劇情演完就退場的怪（見 ENEMY_KINDS 的 goneAfter）
+  if(K.afterFlag && !flagOn(K.afterFlag)) return false;   // 劇情演完才登場的怪（地下古城的怪：UC_STORY_DONE，12-14）
   if(K.landOnly){
     const mx=(x/MAP_SCALE)|0, my=(y/MAP_SCALE)|0;
     if(mx<0||my<0||mx>=MAPW||my>=MAPH) return false;
@@ -21143,7 +21383,7 @@ function enemyAnimDraw(k, now){
 }
 for(const k of Object.keys(ENEMY_KINDS)){ const sp=ENEMY_KINDS[k].sprite; if(sp && !sp.lazy && !demoSkipKind(k)) loadEnemyArtOf(k); }
 /* 試玩包（ver -3093）：開機只預抓這一章生得出來的怪（章節與「劇情演完退場」兩條），其餘等真的生出來（spawnEnemy）才載 —— 範圍外的怪圖不在包裡。 */
-function demoSkipKind(k){ if(!demoMode()) return false; const K=ENEMY_KINDS[k]; return !!(!K.rarity || (K.fromStage && gameStage() < K.fromStage) || (K.goneAfter && flagOn(K.goneAfter))); }   // 沒有 rarity＝只走劇本遭遇（如王座徘徊者），由 scriptPending 那一支預抓
+function demoSkipKind(k){ if(!demoMode()) return false; const K=ENEMY_KINDS[k]; return !!(!K.rarity || (K.fromStage && gameStage() < K.fromStage) || (K.goneAfter && flagOn(K.goneAfter)) || (K.afterFlag && !flagOn(K.afterFlag))); }   // 沒有 rarity＝只走劇本遭遇（如王座徘徊者），由 scriptPending 那一支預抓
 let enemyTimer=ENEMY_CFG.gapMin*0.35;             // 開場不要立刻刷
 /* ══⚠⚠⚠ 「剛剛才打完一場」＝ 追兵清掉、刷新計時**重排一個完整的間隔**
    （ver -1076，Ray：「劇情船戰打完以後前方立刻有敵人的狀況還在」）══
@@ -21666,7 +21906,7 @@ function waitGearThenBattle(S){
      kind      指定怪種      ahead  生在正前方並直接朝玩家撲（state 直接進 chase）
      speedMul  速度倍率      script 這一隻是哪一條劇本遭遇（交棒時要記旗標） */
 function spawnEnemy(opt){
-  if(CAVE) return;                 // 地底世界的原型：還沒有怪
+  if(CAVE && !UNDERCITY) return;   // 地底原型／聖所還沒有怪；地下古城（UNDERCITY）照 pickEnemyKind 的 UC_FIXED／UC_POOL 刷（12-14 Ray：「地下古城完全不刷怪」）
   opt=opt||{};
   const C=ENEMY_CFG;
   /* 生成方位：一律在**視野之外**。敵人不該在玩家眼前憑空出現 ——
@@ -21758,6 +21998,17 @@ function spawnEnemy(opt){
       hx=enemy.hx; hy=enemy.hy;
     }else if(ap==='cruise') enemy.state='cruise';
   }
+  /* 地下古城（12-14）：預設生在 2800 外 ⇒ 在洞裡幾乎一定埋在岩壁裡。從玩家沿生成方向往外走，停在碰到岩壁前（留 120 的空），
+     最遠不超過原本的距離；那個方向太近（不到 700）就繞 16 個方向挑「能走最遠」的那條。牠追擊時碰壁繞開見 updateEnemy 的 caveSteer。 */
+  if(UNDERCITY){
+    const ray=(ux,uy)=>{ let free=0; for(let r=80;r<=sd;r+=40){ if(caveSolidAt(cam.x+ux*r,cam.y+uy*r)) break; free=r; } return Math.max(0,free-120); };
+    let ux=enemy.x-cam.x, uy=enemy.y-cam.y; { const L0=Math.hypot(ux,uy)||1; ux/=L0; uy/=L0; }
+    let best=ray(ux,uy), bu=ux, bv=uy;
+    if(best<700) for(let i=0;i<16;i++){ const a2=i*Math.PI/8, u2=Math.cos(a2), v2=Math.sin(a2), r2=ray(u2,v2); if(r2>best){ best=r2; bu=u2; bv=v2; } }
+    if(best<300){ enemy=null; enemyTimer=2000; return; }   // 四面都太近（卡在窄縫）：這次不生，2 秒後再試
+    enemy.x=cam.x+bu*best; enemy.y=cam.y+bv*best; enemy.d0=Math.max(300,best);
+    enemy.hx=enemy.cruiseHx=-bu; enemy.hy=enemy.cruiseHy=-bv; hx=enemy.hx; hy=enemy.hy;
+  }
   /* 戰前預載起點（ver -3064，docs/PRELOAD_PLAN_BATTLE.md）：怪一生出來就請父頁開始載牠那一場 ——
      從出現到撞上通常有十幾秒，交棒那一刻（門已推到頂）只剩「等最後一點」。獨立開啟（沒有父頁）就不做。 */
   try{ const P=window.parent && window.parent!==window && window.parent.__tivotFlight;
@@ -21847,6 +22098,7 @@ function updateEnemy(dt,now){
        停著＝看地圖／掛機／整理，不該被怪撞。計時器**凍著**（不扣 dt），
        一開船才繼續倒數。⚠ 0.06 ＝螺旋槳／環境音那條「在動」的同一個門檻。 */
     if(Math.abs(cam.speed)<=0.06) return;
+    if(UNDERCITY && !ucBattleRoom()) return;   // 地下古城：沒有戰鬥背景的地方不刷（計時凍住，UC_BATTLE_ROOMS）
     enemyTimer-=dt;
     if(enemyTimer<=0) spawnEnemy();
     return;
@@ -21867,6 +22119,8 @@ function updateEnemy(dt,now){
   if(enemy.state==='engage'){
     // 提示停留中：敵人停住，時間到就一同消失並重新計時
     if(now-enemy.tEngage>=C.holdMs){
+      /* 爬牆怪在免戰下不撤場（12-14 A.L. 在 (1262,206) 貼近蜘蛛，牠接戰後被收掉，讀起來像穿模不見）：回到爬牆，等船退出接戰距離才可以再接戰 */
+      if(UNDERCITY && WALL_CRAWLERS[enemy.kind] && peaceMode){ enemy.state=enemy.preEngage||'cruise'; enemy.peaceHold=true; return; }
       enemy=null;
       enemyTimer=C.gapMin+Math.random()*(C.gapMax-C.gapMin);
       return;
@@ -21972,7 +22226,9 @@ function updateEnemy(dt,now){
   const lungeK=((enemy.state==='chase'||enemy.state==='engage') && enemy.lunge) ? (1+(C.lungeSpd-1)*enemy.lunge) : 1;
   const mv=MAX_SPD*enemy.spdK*lungeK*dt*0.06;   // 與玩家同一套積分（見 update 的 mv）
                                           // ⚠ spdK 在 spawnEnemy 算好（含劇本遭遇的倍率），這裡只讀
-  enemy.x+=enemy.hx*mv; enemy.y+=enemy.hy*mv;
+  if(UNDERCITY && WALL_CRAWLERS[enemy.kind]) wallCrawl(mv,dt);
+  else if(UNDERCITY) caveSteer(mv);
+  else { enemy.x+=enemy.hx*mv; enemy.y+=enemy.hy*mv; }
 
   /* 軌跡：每前進 trailStep 就記一點。身體是沿這條軌跡排的，
      所以牠轉彎時身體會循著頭走過的路彎過去，而不是整條剛體一起轉。 */
@@ -22003,7 +22259,9 @@ function updateEnemy(dt,now){
   const ENG=(window.DRG3D && DRG3D.has(enemy.kind)) ? DRG3D.tuneOf('engage',enemy.kind) : C.engage;   // 空中怪 3D：各種怪各自的開戰距離（sky3d_tune.json，沒寫＝C.engage）
   const inCircle = !!K.engageR && dist<=K.engageR;
   const introNear = !!(enemy.script && enemy.script.introDist && dist<=enemy.script.introDist);   // 演出型登場提早起演（ver -3064，羽蛇掠過）   // 接戰圈（ver -3024，卡上 engageR；空賊船）：進圓就接戰，下面的「看得到才進」不擋它
-  if((dist<=ENG || nearMissHit || inCircle || introNear) && enemy.state!=='flee' && enemy.state!=='engage'){
+  if(enemy.peaceHold && dist>ENG*1.2) enemy.peaceHold=false;
+  if((dist<=ENG || nearMissHit || inCircle || introNear) && enemy.state!=='flee' && enemy.state!=='engage' && !enemy.peaceHold){
+    enemy.preEngage=enemy.state;
     if(enemy.holdBattle) return;   // 登場演出保留中（ver -741 羽蛇）：開戰由演出收尾自己叫
     if(enemy.script){
       /* ⚠ 上面的 dx/dy 是「玩家−敵人」，投影要的是「敵人−鏡頭」＝取負。 */
@@ -24091,11 +24349,12 @@ function drawEnemy3D(scaleH,horizon,sinp,cosp,now){
      ⚠ 這條 return 只是「不畫」。**進入戰鬥的提示不在這裡** —— 它已經搬到
        畫格主流程，敵人在身後、被山擋住、還沒解碼立繪，都照樣要提示。 */
   if((enemy.x-cam.x)*(-sinp)+(enemy.y-cam.y)*(-cosp) < 40) return;
+  webDraw(project, sinp, cosp);   // 蜘蛛網（畫在蜘蛛之前＝在牠後面）
 
   const S=sky();
   /* 振翅浮動：疊在繪製端而不是寫回 enemy.alt —— 寫回去會跟上面的指數逼近
      互相拉扯，變成一邊追目標一邊被浮動推開，收斂不了。 */
-  const bob=Math.sin(now*0.0031+enemy.phase)*5.5;
+  const bob=(UNDERCITY && WALL_CRAWLERS[enemy.kind]) ? 0 : Math.sin(now*0.0031+enemy.phase)*5.5;   // 爬牆的不飄（12-14 A.L.「蜘蛛不要上下飄」）
   /* 受光：跟船與地形同一盞燈。夜裡壓暗並偏冷（銀月是冷光），
      日夕之交偏暖 —— 常數與 drawShip 的色調同源。 */
   const nightK=clamp(1-S.day*1.2,0,1);
@@ -24117,7 +24376,7 @@ function drawEnemy3D(scaleH,horizon,sinp,cosp,now){
     for(let i=0;i<n;i++){
       const row=Math.ceil(i/2), sgn=i%2 ? 1 : -1, ox=i ? sgn*row*gap : 0, ob=row*gap*0.7, oa=i ? ((i*37)%5-2)*gap*0.12 : 0;
       const wx=enemy.x+hy*ox-hx*ob, wy=enemy.y-hx*ox-hy*ob, dx=wx-cam.x, dy=wy-cam.y, z=dx*(-sinp)+dy*(-cosp);
-      if(z>1) crew.push({ i, wx, wy, z, lat:dx*cosp+dy*(-sinp)+off, alt:enemy.alt+bob+oa, t:now+i*413 });
+      if(z>1) crew.push({ i, wx, wy, z, lat:dx*cosp+dy*(-sinp)+off, alt:enemy.alt+bob+oa, t:(enemy.gaitT!=null ? enemy.gaitT : now)+i*413 });   // 爬牆的走走停停：腳跟著走的距離動（crawlPathStep）
     }
     crew.sort((a,b)=>b.z-a.z);   // 遠的先畫
     for(const c of crew){
@@ -24125,7 +24384,11 @@ function drawEnemy3D(scaleH,horizon,sinp,cosp,now){
       DRG3D.draw({ kind:enemy.kind, ctx, x:(c.lat/c.z+1)*W/2, y:P[1], lat:c.lat, h:cam.alt-c.alt, z:c.z,
         l:hx*cosp+hy*(-sinp), f:hx*(-sinp)+hy*(-cosp), roll:enemy.roll||0, W, VIEWH, now:c.t, slot:n>1 ? c.i : undefined, ent:enemy,   // ent：同一種怪有好幾款（空賊船）時，這一隻用哪一款記在牠身上   // 數量 >1：每一隻各自存一張，抽格照常
         lit:[lit*warmR*coolR, lit*warmG*coolG, lit*warmB*coolB],
-        pxScale:1/sxk, clip:()=>clipByTerrainDepth(zc,sxk,syk) });
+        pxScale:1/sxk, clip:()=>{ const WC=UNDERCITY && WALL_CRAWLERS[enemy.kind];
+          /* 爬牆怪：船跟牠在同一間腔室 ⇒ 不做地形深度裁切（12-14 A.L.「同一個地方被遮」：實測腔室裡這一欄的 ZTOP 在深度 100 就是 0 ——
+             地底的天頂／岩壁讓整欄被判成「前面有地形」，牠貼在牆上就一定被吃掉；同一間腔室裡看自己那面牆不會有東西擋）；別間才照常裁 */
+          if(WC && caveInRoom && caveRoomNow===enemy.crawlRoom) return;
+          clipByTerrainDepth(zc-(WC ? Math.min(WC.clipBias||0, zc*0.7) : 0),sxk,syk); } });   // 爬牆怪：本體離牆只有 gapN，斜看時旁邊的牆面比牠的中心近 ⇒ 整欄被切掉（12-14 A.L. 截圖右半被直切）；深度往前讓一個身長
     }
     if(!side) return;
   }

@@ -1,0 +1,20 @@
+{
+ "canvas": [
+  1536,
+  1024
+ ],
+ "box": [
+  -363,
+  -103,
+  2265,
+  1294
+ ],
+ "frames": 14,
+ "fps": 24,
+ "loop": false,
+ "px": [
+  1344,
+  768
+ ],
+ "src": "死亡墜落（Ray 剪 14 格 uglake_spider_hailuo_cut_43_cut，來源 hailuo_cut_3，與 jumpdown_v1 同框）：打死原地播、背景凍住（deathFx:'drop'）"
+}

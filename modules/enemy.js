@@ -63,6 +63,7 @@ export function slamEnemy(){
    落地那一刻怎麼認：成員出手時記「哪一款、預計幾點打到」，combat 扣血時在 ±ACT_FX_WIN 內就認（同一閃的 takeIssenHit）。 */
 const ACT_FX_WIN=400;
 let actFx=null, lastActIm=null;   // lastActIm＝最近一次出手的群戰成員（聲波從牠身上擴出）
+export function setActFx(key){ actFx={ key, im:null, at:performance.now() }; }   // 單隻也能指定這一下的受擊特效（12-14 骨蕨懸刺者：爪擊＝單爪痕，A＝毒氣不出爪痕）
 function actFxLive(kind){ return (kind==='assault' || kind==='ult' || kind==='delay' || kind==='wrong') && actFx && Math.abs(performance.now()-actFx.at)<ACT_FX_WIN ? actFx : null; }   // ver -2678：延時／點錯也認（那一隻出手演的片寫了 hitFx 就用牠的，Ray：「蠕蟲全攻擊受擊跟音效都一樣」）
 export function actHitSe(kind){ const a=actFxLive(kind); return a ? ((HITFX[a.key]||{}).se || null) : null; }
 /* ══ 聲波（`hitFx:'sonic'`，ver -2652，Ray：「他是聲波攻擊 聲波用程式跑 模糊 效果是讓盤面數字迅速淡出消失 再慢慢淡入回來」）══
@@ -1717,9 +1718,14 @@ export function orbWave(){ const en=curCard(); if(!(en && en.orbAssault)) return
      毒霧（左右兩半）罩在演出窗最上面（z 10，在攻擊圈 #redDots z9 之上、吃掉點擊）⇒ 圈點不到、不能反擊。
    · 圈全沒了（落下／被 D 清掉）：停噴、閉回待機，但毒霧留著 —— 之後的圈照樣被罩住。
    · **清盤**（combat.clearBoard → gasClear）：毒霧被吼散（從嘴往外一衝就淡掉，不往左右散）；牠再播一次張嘴片、不噴毒氣，改在嘴上放吼叫（roar：聲波＋迎面動態模糊）。 */
-let gasOn=false, gasVeil=null, gasT=0, gasW=0, gasVeilFresh=false;
+let gasOn=false, gasVeil=null, gasT=0, gasW=0, gasVeilFresh=false, gasHoldUntil=0;   // gasHoldUntil：噴毒期間爬牆停腳（跟牆一起捲，startWallCrawl 讀）
+/* 嘴在畫面上的哪一點（12-14 A.L.：噴出點與吼叫中心要跟著爬牆的蜘蛛走）：取「現在看得見的那一層」（片子層可見就用它，否則待機層）的實際外框（含爬牆的 scale／translate）× at */
+function gasMouth(el, at){ const top=$('top'); if(!top) return null; const A=at||[0.5,0.5], vis=e=>e && e.isConnected && e.style.visibility!=='hidden' && getComputedStyle(e).display!=='none';
+  const e=(vis(el) && el) || (vis(clipEl) && clipEl) || (vis(idleEl) && idleEl) || $('enemyImg'); if(!e) return null;
+  const hr=top.getBoundingClientRect(), r=e.getBoundingClientRect(); if(!r.width) return null;
+  return { x:r.left-hr.left+r.width*A[0], y:r.top-hr.top+r.height*A[1], W:top.clientWidth, H:top.clientHeight }; }
 function gasPuffs(el, at, col, n, dim){ const op=dim>0 ? dim : 1; const top=$('top'); if(!top) return; const W=top.clientWidth, H=top.clientHeight, C=(col||[132,178,70]).join(','), A=at||[0.5,0.5];
-  let ox=W/2, oy=H*0.45; const e=el || clipEl || idleEl; if(e){ const hr=top.getBoundingClientRect(), r=e.getBoundingClientRect(); if(r.width){ ox=r.left-hr.left+r.width*A[0]; oy=r.top-hr.top+r.height*A[1]; } }
+  let ox=W/2, oy=H*0.45; { const m=gasMouth(el, A); if(m){ ox=m.x; oy=m.y; } }
   for(let k=0;k<n;k++){ const d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.10+Math.random()*0.10);
     d.style.cssText=`left:${ox-sz/2}px;top:${oy-sz/2}px;width:${sz}px;height:${sz}px;z-index:10;pointer-events:none;background:radial-gradient(circle,rgba(${C},.92) 0%,rgba(${C},.65) 45%,rgba(${C},0) 72%);`; top.appendChild(d);
     const ang=(Math.random()-0.5)*1.3, dist=(H-oy)+H*(0.1+Math.random()*0.5), tx=Math.sin(ang)*dist, ty=Math.cos(ang)*dist, life=900+Math.random()*700, delay=Math.random()*160;
@@ -1734,24 +1740,31 @@ function gasVeilOn(G){ if(gasVeil) return; const top=$('top'); if(!top) return; 
 function gasStart(en){ const G=en.gasAssault||{}, fresh=!gasVeil; gasVeilOn(G); if(gasOn) return; gasOn=true;   // 已經起霧了又噴（12-14 Ray：「就算霧了又噴 畫面也不要疊加」）：只張嘴、不再加毒氣團
   const c=clipFor('atk', en), mouth=c ? { dir:c.dir, hit:0, inPlace:true } : null;
   /* 別的動作片正在播（D 撲襲／踉蹌…）就不插嘴：等它播完再張嘴（12-14：插進去會把 D 的甩出打斷、蜘蛛停在畫面外） */
-  const loop=()=>{ if(!gasOn){ if(!clipT) idleBack(); return; } if(clipT && clipKind && clipKind!=='atk'){ setTimeout(loop, 120); return; } if(mouth && clipCache[mouth.dir]) playActionClip('atk', loop, { clip:mouth, hold:true }); };
+  /* D／M 到了就讓位（12-14 Ray：「撲襲是D攻擊 為什麼D沒滿就撲上來了?」—— 以前張嘴循環一直佔著，D 只能排隊，排到圈收掉才播，那時 D 條早已重算，看起來像 D 沒滿就撲）：
+     有東西在排隊 ⇒ 停噴（霧留著）、立刻放排隊的那一支（張嘴片是 hold，播完不會自己接排隊，排著的一律在這裡放） */
+  const loop=()=>{ if(actQ.length){ gasSprayEnd(); if(!nextActQ() && !clipT) idleBack(); return; } if(!gasOn){ if(!clipT) idleBack(); return; } if(clipT && clipKind && clipKind!=='atk'){ setTimeout(loop, 120); return; } if(mouth && clipCache[mouth.dir]) playActionClip('atk', loop, { clip:mouth, hold:true }); };
   /* 每一次都照樣噴（12-14 Ray：「不疊加但是還是要噴出」）：噴一陣（約 0.9 秒）就停 —— 不再整段圈期間一直往上堆；霧已經在的話毒氣團淡一點，畫面不會越噴越濃 */
   gasVeilFresh=true; clearTimeout(gasStart._t); gasStart._t=setTimeout(()=>{ gasVeilFresh=false; }, 900);
+  if(G.se){ const k=G.se; SFX.play(asset(k), sfxGain(k)); }   // 噴毒聲（卡上 gasAssault.se）
   const dim=fresh ? 1 : 0.55; loop(); gasPuffs(null, G.at, G.col, 14, dim); gasT=setInterval(()=>{ if(gasOn && gasVeilFresh) gasPuffs(null, G.at, G.col, 5, dim); }, 160);
   gasW=setInterval(()=>{ if(state.over || !state.threats || !state.threats.length) gasSprayEnd(); }, 120); }
+/* A 落下那一刻噴毒（12-14 Ray：「攻擊圈沒縮完為什麼就噴毒?」—— 取代出圈就噴）：起霧（霧在了就不加濃）＋毒氣團噴一陣＋噴毒聲；霧罩著之後新出的圈就點不到，留到清盤 */
+function gasLand(en, el){ const G=en.gasAssault||{}, fresh=!gasVeil; gasVeilOn(G); gasHoldUntil=performance.now()+1000; if(G.se){ const k=G.se; SFX.play(asset(k), sfxGain(k)); }
+  const dim=fresh ? 1 : 0.55; gasPuffs(el, G.at, G.col, 14, dim); let n=0; const t=setInterval(()=>{ if(++n>4 || state.over){ clearInterval(t); return; } gasPuffs(null, G.at, G.col, 5, dim); }, 160); }
 function gasSprayEnd(){ gasOn=false; clearInterval(gasT); clearInterval(gasW); gasT=gasW=0; }
 /* 清盤：毒霧左右散、張嘴片再播一次（不噴毒），嘴上吼叫＋動態模糊 */
 export function gasClear(){ const en=curCard(), G=en && en.gasAssault; if(!G || !gasVeil) return false; gasSprayEnd();
   const v=gasVeil; gasVeil=null; v.style.pointerEvents='none';
   /* 被吼散（12-14 Ray：「不要往兩邊散開了 就被吼散就好」）：吼叫那一刻整片霧從嘴往外一衝就散（放大＋糊開＋淡出） */
-  setTimeout(()=>{ v.style.transformOrigin=`${((G.at||[0.5,0.5])[0]*100).toFixed(0)}% ${((G.at||[0.5,0.5])[1]*100).toFixed(0)}%`; v.animate([{transform:'scale(1)',filter:'blur(0px)',opacity:1},{transform:'scale(1.6)',filter:'blur(14px)',opacity:0}],{duration:420,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'}); }, 40);
+  setTimeout(()=>{ const m=gasMouth(null, G.at); v.style.transformOrigin=m ? `${m.x.toFixed(0)}px ${m.y.toFixed(0)}px` : `${((G.at||[0.5,0.5])[0]*100).toFixed(0)}% ${((G.at||[0.5,0.5])[1]*100).toFixed(0)}%`;   /* 從嘴（蜘蛛現在的位置）往外一衝 */ v.animate([{transform:'scale(1)',filter:'blur(0px)',opacity:1},{transform:'scale(1.6)',filter:'blur(14px)',opacity:0}],{duration:420,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'}); }, 40);
   setTimeout(()=>v.remove(), 600);
-  const c=clipFor('atk', en), busy=clipT && clipKind && clipKind!=='atk';   // 同一次清盤正在放踉蹌（D 爪擊循環被打退）：不搶那支片，只吼散霧
+  const c=clipFor('atk', en), busy=clipT && clipKind && clipKind!=='atk';
+  if(!busy && G.roarSe){ const k=G.roarSe; SFX.play(asset(k), sfxGain(k)); }   // 吼散毒霧的叫聲（卡上 gasAssault.roarSe）   // 同一次清盤正在放踉蹌（D 爪擊循環被打退）：不搶那支片，只吼散霧
   if(c && !busy) playActionClip('atk', null, { clip:{ dir:c.dir, hit:0, inPlace:true, fx:[{ frame:1, type:'roar', at:G.at||[0.5,0.5] }] } });
-  else spawnSoundwave(null, 4);
+  /* 12-14 Ray：「被擊落不要有音波效果」—— 清盤同時在放踉蹌（被擊落）就只散霧、不出聲波 */
   return true; }
 function gasKill(){ gasSprayEnd(); if(gasVeil){ gasVeil.remove(); gasVeil=null; } }
-export function orbThreat(th){ const en=curCard(); if(en && en.gasAssault){ gasStart(en); return null; } if(!(en && en.orbAssault) || !th || !th.el) return null;
+export function orbThreat(th){ const en=curCard(); if(!(en && en.orbAssault) || !th || !th.el) return null;
   const h=headPoint(), tr=th.el.getBoundingClientRect(), tx=tr.left+tr.width/2, ty=tr.top+tr.height/2, R=Math.max(10, Math.min(innerWidth,innerHeight)*0.035);
   { const L=[].concat(en.orbSe||[]); if(L.length){ const k=L[Math.floor(Math.random()*L.length)]; SFX.play(asset(k), sfxGain(k)); } }   // 光點分出來的聲音（卡上 orbSe，每顆隨機一支；12-03）
   const o=document.createElement('div'); o.className='dragon-orb';
@@ -1964,7 +1977,10 @@ function flyBackIn(el, base){ if(!el) return 0; const host=$('top'), hr=host && 
    · **清盤**（combat.clearBoard → suckRelease）：停吸、放 R（hit／fall 音），R 播完藏 waitMs → 從畫面外飛回（flyin 音）→ 接回 I
    ⚠ 清盤只有在**已經開始吸**之後才算擊退（A 還在撲的途中清盤不觸發 R）。
    ⚠ 所有計時器／循環音收在 suckStop 一支（stopAll／換怪都叫它，鐵律 8）。 */
-let suckOn=false, suckCfg=null, suckTimers=[], suckSnd=null, suckIdleSnd=null, suckDrainT=0;
+let suckOn=false, suckCfg=null, suckTimers=[], suckSnd=null, suckIdleSnd=null, suckDrainT=0, suckPushFn=null;
+/* D 爪擊循環（suck.on==='delay'，骨蕨懸刺者）正在跑：期間延時不另外跑 D（combat 延時計時器問它，12-14 A.L.） */
+export function suckLooping(){ return !!(suckOn && suckCfg && suckCfg.on==='delay' && clipT && clipKind==='delay'); }
+export function suckPush(){ return suckLooping() && suckPushFn ? suckPushFn() : false; }
 function suckSe(k){ return (suckCfg && suckCfg.se && suckCfg.se[k]) || null; }
 function suckPlay(k){ const key=suckSe(k); if(key) SFX.play(asset(key), sfxGain(key)); }
 function suckIdle(on){
@@ -1972,7 +1988,7 @@ function suckIdle(on){
   const key=on && suckSe('idle'); if(key && !state.over) suckIdleSnd=SFX.playLoop(asset(key), sfxGain(key)); }
 function suckClear(){ suckTimers.forEach(clearTimeout); suckTimers=[]; clearInterval(suckDrainT); suckDrainT=0;
   if(suckSnd){ try{ suckSnd.stop(150); }catch(_){} suckSnd=null; } }
-export function suckStop(){ if(suckCfg && driftPin) driftPin=downNear; suckClear(); suckIdle(false); suckOn=false; suckCfg=null; state.suckHold=false; }
+export function suckStop(){ suckPushFn=null; if(suckCfg && driftPin) driftPin=downNear; suckClear(); suckIdle(false); suckOn=false; suckCfg=null; state.suckHold=false; }
 /* 換怪那一刻：這一隻有 suck 就開 I 的嗡嗡聲 */
 function suckArm(en){ suckStop(); if(en && en.suck){ suckCfg=en.suck; suckIdle(true); } }
 /* 被吸那一下的手感：整個畫面抖一下＋紅暈一閃（每扣一次血一次） */
@@ -1997,8 +2013,11 @@ function suckBegin(SU, tHit, tFrom){
   }, tFrom)); }
 export function suckRelease(){
   if(!suckOn || !suckCfg) return false;
-  const SU=suckCfg; suckOn=false; suckClear();
+  /* D 途中被打死（12-14 A.L.：「d途中打死就不用回待機 掉下去就結束」）：不放踉蹌／不飛回，片子照舊循環到收尾（purgeEnemy 的 drop 接手：停在當下那一格直接掉下去） */
+  if(!(state.enemyHp>0)){ suckOn=false; suckPushFn=null; suckClear(); return true; }
+  const SU=suckCfg; suckOn=false; suckPushFn=null; suckClear();
   clearTimeout(clipT); clipT=0; clipKind=null;
+  dropActQ();   // 循環期間又到期的 D／A 排著的全作廢（12-14 Ray：「D沒滿就撲上來」—— 以前踉蹌播完立刻補播排隊的 D，D 條根本沒滿）
   if(SU.r && clipCache[SU.r] && clipCache[SU.r].fr){
     const fps=(clipCache[SU.r].j && clipCache[SU.r].j.fps)||24, se=SU.se||{};
     suckPlay('hit'); if(se.fall) suckTimers.push(setTimeout(()=>suckPlay('fall'), (se.fallAt||0)*1000/fps));
@@ -2114,7 +2133,13 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
       const na=el.animate(kf.map(q=>({...q, easing: c.nearSteps>0 ? `steps(${c.nearSteps},end)` : 'ease-in-out'})),{duration:T}); if(c.nearOrigin) na.onfinish=()=>{ el.style.transformOrigin=FAR_ORIGIN; }; } }   /* `nearSteps`＝位移每一段只跳這幾格（ver -2913，Ray：「位移少幀」——像手繪抽格，不平滑補間） */   /* ease 逐段套，峰值才準準落在 hit 那一格（-2485） */
   let t0=performance.now()-tAt(F0); const tHitAbs=t0+tHit;
   const SU0=(curCard()||{}).suck, SU=(SU0 && kind===(SU0.on||'atk') && !(opts && opts.clip) && !(opts && opts.hold)) ? SU0 : null; let suckPass=0;   // suck.on：哪一種動作接手循環（吸根蚊 A；骨蕨懸刺者 D＝撲襲，12-14）   // 吸血（12-12，吸根蚊）：A 接手吸血流程
-  if(SU) suckBegin(SU, tHit, Math.max(0, tAt(Math.min(N-1, SU.from||hitF+1))-tAt(F0)));   // t0 可平移：`loopSeg` 循環時把時間軸往後推（ver -3163）
+  if(SU) suckBegin(SU, tHit, Math.max(0, tAt(Math.min(N-1, SU.from||hitF+1))-tAt(F0)));
+  /* D 爪擊循環期間點錯（M）＝推一爪（12-14 A.L.：「在d播放的期間m的話加速攻擊 每m一次推一次」）：
+     片子直接跳到下一個爪格、當場出那一爪（受擊＋扣 clawDmg），之後照原節奏往下播；combat 的點錯那一支先問 suckPush() */
+  if(SU && SU.claws && SU.claws.length){ const CL=SU.claws.slice().sort((a,b)=>a-b);
+    suckPushFn=()=>{ if(!suckOn || !clipT || clipKind!==kind || state.over) return false;
+      let tg=CL.find(f=>f>i); if(tg==null || tg>=N){ tg=CL[0]; suckPass++; }
+      clearTimeout(clipT); i=tg-1; t0=performance.now()-tAt(tg); step(); return true; }; }   // t0 可平移：`loopSeg` 循環時把時間軸往後推（ver -3163）
   /* 出場片的起手音一隻怪只放一次（ver -3002，Ray 訓練用聖徒：「出場音跑一次就好」）—— 出場片可能被重叫（立繪重載、門開），音不跟著重來 */
   if(kind!=='enter' || enterSeDone!==enemySeq){ if(kind==='enter') enterSeDone=enemySeq; windupSe(c.windupSe, c.windupMs, ()=>clipT || i<N, c.windupFit); }
   stepSes(c, fps, ()=>!!clipT);
@@ -2133,7 +2158,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     spinA=el.animate([{transform:'none'},{transform:`translate(${(dv[0]/dl*D).toFixed(0)}px, ${(dv[1]/dl*D).toFixed(0)}px) rotate(${SP.deg||-150}deg)`}],{duration:SP.ms||900,easing:'cubic-bezier(.4,0,.8,.6)',fill:'forwards'}); xformAnims.push(spinA); } const TBL=(c.topBurst && typeof c.topBurst==='object' && c.topBurst.leadFrames>0 && !(opts && opts.hold)) ? c.topBurst.leadFrames : 0;   // 光圈提早幾格發動（12-03 Ray：「光圈發動再早一點」）
   const step=()=>{ i++;
     /* `leap:{from,ms,at,ang,scale}`（12-14 Ray：「往下跑的時候角度隨機在4~8點鐘方向」）：播到第 from 格起不再播片，停在上一格、由程式朝隨機方向（6 點鐘＝0°，ang 範圍，正＝往 4 點鐘）甩出敵窗，身體轉向行進方向；甩完跳到片尾 */
-    if(c.leap && i===c.leap.from && !leapt){ leapt=true; const LP=c.leap, host=$('top'), hw=host?host.clientWidth:800, hh=host?host.clientHeight:400;
+    if(c.leap && i===c.leap.from && !leapt){ leapt=true; if(c.leap.se){ const k=c.leap.se; SFX.play(asset(k), sfxGain(k)); } const LP=c.leap, host=$('top'), hw=host?host.clientWidth:800, hh=host?host.clientHeight:400;
       const a=leapAng, D=Math.hypot(hw,hh)+Math.max(r.width,r.height)*0.6, ms=LP.ms||240, rot=(-a*180/Math.PI).toFixed(1);
       if(leapTurn){ try{ leapTurn.cancel(); }catch(_){} leapTurn=null; leapTurnG=null; }
       const la=el.animate([{transform:`rotate(${rot}deg)`},{transform:`translate(${(Math.sin(a)*D).toFixed(0)}px, ${(Math.cos(a)*D).toFixed(0)}px) rotate(${rot}deg) scale(${LP.scale||1.4})`}],{duration:ms,easing:'cubic-bezier(.5,0,.9,.5)',fill:'forwards'}); xformAnims.push(la);
@@ -2152,7 +2177,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(c.loopSeg && i===c.loopSeg.to+1 && performance.now()-tHitAbs < c.loopSeg.ms){ t0 += tAt(c.loopSeg.to+1)-tAt(c.loopSeg.from); i=c.loopSeg.from; }   // 撤離：中途那一格就起飛（ver -3159，Ray：「第二下振翅時上飛」）
     if(c.hitFx && c.strikes && i<hitF && c.strikes.indexOf(i)>=0) strikeFx(c.hitFx);   // 前面幾下各補一道特效＋音效（單隻也跟著片子的打擊節奏，ver -2663）
     if(SU && i===N && state.suckHold && SU.loop && SU.loop[0]<N){ t0 += tAt(N)-tAt(SU.loop[0]); i=SU.loop[0]; suckPass++; }
-    if(SU && SU.claws && SU.claws.indexOf(i)>=0 && !state.over) suckClaw(SU, !(suckPass===0 && i===hitF));   // 每一爪：敵窗震動＋單爪受擊（第一輪打到那一格的傷害由 A 自己結算，12-14）   // 吸血循環：播完回 loop[0]，直到清盤（suckRelease 收掉這支）
+    if(SU && SU.claws && SU.claws.indexOf(i)>=0 && !state.over && state.enemyHp>0) suckClaw(SU, !(suckPass===0 && i===hitF));   // 每一爪：敵窗震動＋單爪受擊（第一輪打到那一格的傷害由 A 自己結算，12-14）   // 吸血循環：播完回 loop[0]，直到清盤（suckRelease 收掉這支）
     if(CR && i===cvFrom) applyCover();
     if(i<N){ el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
     if(spinA){ if(spunMs>0 && i===N){ clipT=setTimeout(step, spunMs); spunMs=0; return; } el.style.visibility='hidden'; try{ spinA.cancel(); }catch(_){} spinA=null; el.style.transformOrigin=''; }   // 轉出完：藏起來、拆動畫（接 flyBack 或回待機）
@@ -3088,7 +3113,7 @@ function clipFx(f, el){
       a.onfinish=()=>d.remove(); setTimeout(()=>d.remove(), life+delay+200); }
     return; }
   /* 爆煙（ver -2976，Ray 裂肉獸：「蓄力 然後接程式爆煙遮住敵人區」）：`col`＝[r,g,b]，`n`＝幾團，`ms`＝撐多久；從牠身上炸開、整個敵人區被罩住再慢慢散。 */
-  if(f.type==='gasSpray'){ gasPuffs(el, f.at, f.col || ((curCard()||{}).gasAssault||{}).col, f.n||16, gasVeil ? 0.55 : 1); return; }   // 毒氣噴一口（骨蕨懸刺者 A 落下那一下，12-14）
+  if(f.type==='gasSpray'){ gasLand(curCard()||{}, el); return; }   // A 落下（攻擊圈縮完）才噴毒起霧（12-14 Ray：「攻擊圈沒縮完為什麼就噴毒?」）   // 毒氣噴一口（骨蕨懸刺者 A 落下那一下，12-14）
   if(f.type==='smokeBurst'){ const top=$('top'); if(!top) return; const W=top.clientWidth, H=top.clientHeight, C=(f.col||[214,222,214]).join(','), N=f.n||34, ms=f.ms||2600;
     let ox=W/2, oy=H*0.55; if(el){ const hr=top.getBoundingClientRect(), r=el.getBoundingClientRect(); if(r.width){ ox=r.left-hr.left+r.width*(f.at?f.at[0]:0.5); oy=r.top-hr.top+r.height*(f.at?f.at[1]:0.45); } }
     for(let k=0;k<N;k++){ const d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.22+Math.random()*0.22);
@@ -3334,9 +3359,9 @@ function spawnRubble(o, n, speed){
   requestAnimationFrame(tick);
 }
 let idleFr=null;
-let idleRate=1, idleI=0;   // idleRate：子彈時間放慢待機影格（ver -3048，combat.bulletTime 叫 setIdleRate）
+let idleRate=1, idleI=0, idleFreeze=false, idleMul=1;   // idleFreeze／idleMul：爬牆的（startWallCrawl）停著凍在第 0 格、爬的時候照爬速加快   // idleRate：子彈時間放慢待機影格（ver -3048，combat.bulletTime 叫 setIdleRate）
 function runIdle(keep){ clearInterval(idleT); if(!idleEl || !idleFr) return; if(!keep) idleI=0; idleEl.src=idleFr[idleI%idleFr.length].src; framePad(idleEl);   // 動作片的裁邊 padding 收掉
-  idleT=setInterval(()=>{ idleI=(idleI+1)%idleFr.length; idleEl.src=idleFr[idleI].src; nearTick(); }, 1000/(((idleJ&&idleJ.fps)||8)*idleRate)); }
+  idleT=setInterval(()=>{ if(idleFreeze) return; idleI=(idleI+1)%idleFr.length; idleEl.src=idleFr[idleI].src; nearTick(); }, 1000/(((idleJ&&idleJ.fps)||8)*idleRate*idleMul)); }
 export function setIdleRate(r){ idleRate=r>0 ? r : 1; if(idleT && !clipT) runIdle(true); }
 function stopIdleLoop(){ farKill(); downFor=null; downNear=false; if(nearAnim){ try{ nearAnim.cancel(); }catch(_){} nearAnim=null; } clearInterval(idleT); idleT=0; clearTimeout(clipT); clipT=0; clipKind=null; dropActQ(); if(clipEl){ clipEl.remove(); clipEl=null; } idleFr=null; if(idleEl){ idleEl.remove(); idleEl=null; }
   const e=$('enemyImg'); if(e && e.style.visibility==='hidden' && !document.querySelector('#top .en-fall')) e.style.visibility=''; }
@@ -3419,6 +3444,8 @@ function skyMiasma(o, ctx, W, H, t, offPx, M){
         A=A+L.a*miaS(0.30,0.75,n)*vy*(1-A); }
       A=Math.min(1, A*k + 0.10*k*vy*vy); const i=row+x*4; D[i]=MIA_COL[0]; D[i+1]=MIA_COL[1]; D[i+2]=MIA_COL[2]; D[i+3]=A*255; } }
   o.mcx.putImageData(o.mimg,0,0); ctx.imageSmoothingEnabled=true; ctx.drawImage(o.mc,0,0,W,H); }
+/* 打死墜落（deathFx:'drop'）：背景停住不捲（時間軸凍結），而且陪到閉棺蓋上才收（同 skyfall 的 dying） */
+export function skyFreeze(){ if(!sky) return; sky.frozen=true; sky.dying=true; }
 export function stopSkyBattle(force){
   if(!sky) return;
   /* 龍正在斜墜（deathFx:'skyfall'）時，打贏的 stopAll 不要當場拆背景（ver -2459，Ray：「背景不要黑掉」）——
@@ -3440,7 +3467,10 @@ export function skyDefeatHide(){
   for(const el of [idleEl, $('enemyImg')]) if(el){ el.style.transition='opacity .3s'; el.style.opacity='0'; }
 }
 /* 這一隻用哪一套視差背景：卡上的 `sky` 優先；從地下古城交棒來的（state.ucRoom）一律用 undercity 那一套（換成那一間的底圖，-3423） */
-function skyKeyOf(en){ return en ? (en.sky || (state.ucRoom ? 'undercity' : null)) : null; }
+/* 固定遭遇的怪（卡上 `ucHome`：螢光蟲后 13、骨蕨懸刺者 6）戰鬥背景一律用自己那一間（12-14 Ray：「為什麼星孔間有樹蔓」——
+   追擊途中被追到別的腔室／通道才撞上，交棒帶的腔室號就不是牠那一間，沒有底圖的號碼會退回最終腔室那張有樹蔓的）。 */
+function ucRoomOf(en){ return (en && en.ucHome) || state.ucRoom || 0; }
+function skyKeyOf(en){ return en ? (en.sky || (ucRoomOf(en) ? 'undercity' : null)) : null; }
 export function restoreSkyBattle(){ const en=(GAME_CONFIG.enemies||{})[state.currentEnemyKey]; setSkyBattle(skyKeyOf(en)); }
 function setSkyBattle(key){
   stopSkyBattle(true);
@@ -3451,7 +3481,11 @@ function setSkyBattle(key){
   /* 地下古城：底圖換成「最後進過的那一間」（-3423，Ray：「把各腔室都生空戰背景然後接上」）——
      飛行頁交棒時帶來（state.ucRoom，腔室編號）；C.rooms 有那一間的圖就換底圖，中景樹／近景樹照舊（龍的攻擊演出靠近景樹遮）。
      沒有那一間（地下都市、還沒生的）＝原本那張 */
-  if(C.rooms && state.ucRoom && C.rooms[state.ucRoom]){ const R=C.rooms[state.ucRoom];
+  let ucR=ucRoomOf(curCard());
+  /* ⚠ 樹蔓只准出現在最終腔室 10 地下都市（Ray 講過多次：「只有最後的地下都市腔室有樹蔓」）。
+     其他號碼沒有自己的空戰底圖（1 入口、15 出口、沒帶到號碼…）一律不准退回那張有樹蔓的：改用敵卡 bg 那一間（uc_room_N），再沒有就 16。 */
+  if(C.rooms && ucR!==10 && !C.rooms[ucR]){ const m=String((curCard()||{}).bg||'').match(/uc_room_(\d+)/), n=m ? (m[1]|0) : 0; ucR=(n && n!==10 && C.rooms[n]) ? n : 16; }
+  if(C.rooms && ucR && C.rooms[ucR]){ const R=C.rooms[ucR];
     /* 長條（-3424，Ray：「單張接圖不行 要好幾張接一起 不然重復太快」）：{src, aspect}＝好幾張接成一條；
        捲動速度不變（一張的寬走 baseSec 秒），所以一圈的秒數照長條比例拉長 */
     if(typeof R==='string') C={ ...C, base:R };
@@ -3462,7 +3496,7 @@ function setSkyBattle(key){
     C={ ...C, wall:true };
     /* 前後景件（12-14 Ray：「其他腔室要視3D狀況放石柱之類的前後景」）：那一間寫了 `props` ⇒ 中景改捲那一間的三件（畫在 sky-props 畫布上），
        近景剪影改用同三件（照件的長寬比、壓成剪影），近景的節奏與龍的攻擊演出照舊。件與數值在 config 的 `skyBattle.undercity.props` */
-    if(R.props && C.props){ const P=C.props, urls=['a','b','c'].map(k=>`${P.dir}uc_prop_${state.ucRoom}_${k}.webp`);
+    if(R.props && C.props){ const P=C.props, urls=['a','b','c'].map(k=>`${P.dir}uc_prop_${ucR}_${k}.webp`);
       C={ ...C, prop:{ ...P, full:R.props==='full', urls }, near:urls, nearScale:P.nearScale, nearEvery:P.nearEvery, nearSweep:P.nearSweep }; }
     if(R.dim) C={ ...C, dim:R.dim };            // 底圖壓暗（6 瘴氣間 0.6）
     if(R.miasma) C={ ...C, miasma:R.miasma }; }   // 底部瘴氣（6 瘴氣間；skyMiasma）
@@ -3500,7 +3534,8 @@ function setSkyBattle(key){
   sky={ C, showT, els:[base,mid,near,lv].concat(pcv ? [pcv] : []), raf:0, t0:performance.now(), last:performance.now(), nearAt:(C.wall && !C.prop) ? Infinity : performance.now()+rnd(3,6)*1000, nearT:-1, nearPause:false, lunge:null };
   const tick=now=>{
     if(!sky) return;
-    const dt=Math.min(now-sky.last,60); sky.last=now;
+    let dt=Math.min(now-sky.last,60); sky.last=now;
+    if(sky.frozen){ sky.t0+=dt; if(sky.nearT>=0) sky.nearT+=dt; if(isFinite(sky.nearAt)) sky.nearAt+=dt; dt=0; }   // 背景凍住（skyFreeze）：時間不往前走
     const H=top.clientHeight, W=top.clientWidth, tw=H*(C.aspect||1.5), t=(now-sky.t0)/1000;
     const bw=H*(C.baseAspect||C.aspect||1.5);   // 底圖一圈的寬（長條＝好幾張接起來）
     base.style.backgroundSize=`${bw}px ${H}px`; mid.style.backgroundSize=`${tw}px ${H}px`;
@@ -3575,7 +3610,47 @@ function fwdOf(en){ return (en && en.fit && en.fit.flip) ? 1 : -1; }
 let airDrift=null, airInAnim=null, driftPin=false, introQ=false;
 /* settle 收回動畫（fill:forwards）掛在待機層上：片子中途被別支片／遠影打斷時一定要收，不然那個縮放會黏在待機層上，之後每一支片都跟著縮（12-04 Ray：「大小常常會跳」）。 */
 let settleEnd=null; function killSettle(){ if(settleEnd){ const f=settleEnd; settleEnd=null; f(); } }   // introQ：遠景黑影開場＋出場片期間，A／D／M 一律排隊不打斷（12-04 覺醒態入場）   // driftPin：pinFrame 片播放中漂移停手、縮放位移歸零（12-04 飛離貼框：漂移會把片框推離敵窗上下緣，Kling 的切邊就露出來）
+/* ══ 爬牆游走（12-14 Ray 在 _undercity_skybattle/base/spider_test.html 調的，地圖副理交接；卡上 `drift:{ wall:{…} }`）══
+   待機＝在牆上往隨機目標慢慢爬（每秒 0.05×spd 個畫面寬高），到了停 wait 秒；停著＝凍在待機第 0 格、跟著牆一起捲。
+   大小：整隻（待機格就是裁好的蜘蛛）高＝畫面高×size×1024/994（試看頁量的是外框 BOX 高）；上緣不准碰洞頂 ceil。
+   出招（非待機片）期間也停著跟牆捲；滿版片（cover，driftPin）期間全部歸零，收招後 0.6 秒從原位滑回牆上。
+   影子：drop-shadow 往下略偏右（試看頁那一組）。三層（底圖／待機層／片子層）共用同一個縮放原點（待機層中心），所以換片不跳。 */
+function wallOff(el){ const top=$('top'); let x=0, y=0, n=el; while(n && n!==top){ x+=n.offsetLeft; y+=n.offsetTop; n=n.offsetParent; } return n===top ? { x, y } : null; }
+function startWallCrawl(en, WC){
+  const spd=WC.spd??1.4, size=WC.size??0.35, ceil=WC.ceil??0.16, yMax=WC.yMax??0.72, xr=WC.x||[0.15,0.85], wr=WC.wait||[1.5,4.5];
+  const sha=WC.shadow??0.8, sho=WC.shadowOff??0.035;
+  const minY=()=>ceil+size/2+0.02;
+  const pick=o=>{ const lo=minY(), hi=Math.max(lo,yMax); o.tx=xr[0]+Math.random()*(xr[1]-xr[0]); o.ty=lo+Math.random()*(hi-lo); };
+  const S={ raf:0, t0:performance.now(), wall:true, x:0.5, y:Math.max(minY(),0.45), tx:0.5, ty:0.5, wait:0, last:performance.now(), pinned:false, ease:0 };
+  pick(S); airDrift=S; idleMul=Math.max(0.4,spd);
+  const tick=now=>{ if(airDrift!==S) return;
+    const dt=Math.min(60, now-S.last)/1000; S.last=now;
+    const top=$('top'), W=top?top.clientWidth:390, H=top?top.clientHeight:400;
+    const busy=(!!clipT && clipKind && clipKind!=='idle') || gasOn || now<gasHoldUntil;   // 噴毒／吼叫期間腳不動、跟牆一起捲（12-14 A.L.）
+    if(driftPin || flock){ S.pinned=true; for(const el of [idleEl, clipEl]) if(el && /drop-shadow/.test(el.style.filter)) el.style.filter='';
+      S.raf=requestAnimationFrame(tick); return; }
+    if(S.pinned){ S.pinned=false; S.ease=now; }
+    /* 牆的捲速（同 setSkyBattle 的底圖）：停著／出招時照它往捲動方向走 */
+    let wsp=0; if(sky && sky.C){ const C2=sky.C, dir=((curCard()||{}).skyDir===-1)?-1:1; wsp=-dir*H*(C2.baseAspect||C2.aspect||1.5)/C2.baseSec/W; }
+    if(busy || S.wait>0){ if(!busy) S.wait-=dt; S.x+=wsp*dt; }
+    else { const dx=S.tx-S.x, dy=S.ty-S.y, d=Math.hypot(dx,dy), st=0.05*spd*dt;
+      if(d<=st){ S.x=S.tx; S.y=S.ty; S.wait=wr[0]+Math.random()*(wr[1]-wr[0]); pick(S); } else { S.x+=dx/d*st; S.y+=dy/d*st; } }
+    S.x=Math.max(0.08, Math.min(0.92, S.x)); { const lo=minY(); if(S.y<lo) S.y=lo; if(S.ty<lo) S.ty=lo; }
+    idleFreeze = busy || S.wait>0;
+    /* 縮放原點＝待機層（沒有就底圖）在版面上的中心 */
+    const ref=idleEl || $('enemyImg'), ro=ref && wallOff(ref);
+    if(ro && ref.offsetHeight){ const ox=ro.x+ref.offsetWidth/2, oy=ro.y+ref.offsetHeight/2;
+      let sc=H*size*(1024/994)/ref.offsetHeight, tx=S.x*W-ox, ty=S.y*H-oy;
+      if(S.ease){ const a=Math.min(1,(now-S.ease)/600), e=a*a*(3-2*a); sc=1+(sc-1)*e; tx*=e; ty*=e; if(a>=1) S.ease=0; }
+      const so=sho*H/sc, shadow=sha>0 ? `drop-shadow(${(so*0.35).toFixed(1)}px ${so.toFixed(1)}px ${Math.max(2,so*0.6).toFixed(1)}px rgba(8,10,4,${sha}))` : '';
+      for(const el of motionTargets()){ if(!el) continue; const o=wallOff(el); if(!o) continue;
+        el.style.transformOrigin=`${(ox-o.x).toFixed(1)}px ${(oy-o.y).toFixed(1)}px`; el.style.scale=sc.toFixed(4); el.style.translate=`${tx.toFixed(1)}px ${ty.toFixed(1)}px`;
+        if(el!==$('enemyImg') && (!el.style.filter || /drop-shadow/.test(el.style.filter))) el.style.filter=shadow; } }
+    S.raf=requestAnimationFrame(tick); };
+  S.raf=requestAnimationFrame(tick);
+}
 function stopAirDrift(reset){
+  if(airDrift && airDrift.wall){ idleFreeze=false; idleMul=1; for(const el of [$('enemyImg'), idleEl, clipEl]) if(el){ el.style.scale=''; el.style.translate=''; el.style.transformOrigin=''; if(/drop-shadow/.test(el.style.filter)) el.style.filter=''; } }
   driftPin=false; if(airDrift){ cancelAnimationFrame(airDrift.raf); airDrift=null; }
   if(airAtk){ const a=airAtk; airAtk=null; try{ a.cancel(); }catch(_){} }   // 攻擊途中被打死／換怪：歸回原位
   if(reset && airInAnim){ const a=airInAnim; airInAnim=null; try{ a.cancel(); }catch(_){} }   // 換怪：上一隻還在飛進來
@@ -3819,6 +3894,7 @@ function startAirDrift(en){
   /* 卡上 `drift:{amp}`（12-12 Ray：「飛行怪都要有遠近上下左右飄移感」）：地下古城捲動背景裡的飛行怪（isAirBio 不算它）也漂；amp＝幅度倍率（滿版接 A 的吸根蚊 0.5，不出框）。
      這種卡沒有 airEnter ⇒ 一開始就從 0 淡入。 */
   const DR=en && en.drift;
+  if(DR && DR.wall) return startWallCrawl(en, DR.wall);
   if(!isAirBio(en) && !isAirShip(en) && !DR) return;
   const fl=en.fit && en.fit.flip ? -1 : 1, ph=Math.random()*100, amp=(DR && DR.amp>0) ? DR.amp : 1;
   const S={ raf:0, t0:DR ? performance.now() : Infinity }; airDrift=S;   // t0＝入場演完那一刻（airEnter 的 done 設），之前振幅 0
@@ -5865,8 +5941,30 @@ function flyOutUp(el, fo){ if(!el) return; const top=$('top'), tr=top && top.get
 /* 被清盤爆擊打中的踉蹌（ver -3175，Ray 王座徘徊者：「被清盤爆擊也要踉蹌」）：ENEMY_DOWN 那一支寫了 `critStagger:true` ＝把它的 `pre`（擊敗前那段原地踉蹌）整段播一次，播完回待機。 */
 export function playCritStagger(){ const b=clipFor('down'), c=b && (b.crit || b.pre); if(!(b && b.critStagger && c && clipCache[c.dir])) return 0; return playActionClip('down', null, { clip:c }); }   // `crit`（12-06 守墓者）：爆擊踉蹌另給一支、不當擊敗前的 pre；沒寫就沿用 pre（王座徘徊者）
 let diveFor=null;   // deathFx:'dive' 演過的那一隻（冪等；換怪自然對不上）
+let deathSeFor=null, dropFor=null;
 export function purgeEnemy(){ larvaeClear(); bwClingClear(); bwSndStop(); fqUnblind(); document.querySelectorAll('.fq-flash').forEach(e=>e.remove());   // 囊冠飛魘的幼體跟著撤（12-13）
   const en = GAME_CONFIG.enemies[state.currentEnemyKey];
+  /* `deathFx:'drop'`（12-14 A.L. 骨蕨懸刺者：「打死直接墜落 背景不要動」）：停在當下那一格、那個位置（爬牆的縮放位移照留），
+     直接往下加速掉出敵窗；捲動背景同時凍住（skyFreeze），陪到閉棺才收。回傳毫秒數 ⇒ combat 等牠掉完才 win()。冪等。 */
+  if(en && en.deathFx==='drop'){ if(dropFor===state.currentEnemyKey) return 0; dropFor=state.currentEnemyKey;
+    if(en.deathSe){ deathSeFor=state.currentEnemyKey; const k=en.deathSe; SFX.play(asset(k), sfxGain(k)); }
+    const vis=e=>e && e.isConnected && e.style.visibility!=='hidden' && e.getBoundingClientRect().width>0;
+    const el=(vis(clipEl) && clipEl) || (vis(idleEl) && idleEl) || $('enemyImg'); if(!el) return 0;
+    const keep={ scale:el.style.scale, translate:el.style.translate, origin:el.style.transformOrigin, filter:el.style.filter };
+    const inD=suckOn || (!!clipT && (clipKind==='delay' || clipKind==='retract'));   // D 途中（撲襲／爪擊循環／被擊落）打死：不回待機、不播死亡片，停在當下那一格直接掉下去（12-14 A.L.）
+    suckStop(); gasKill(); clearTimeout(clipT); clipT=0; clearInterval(idleT); idleT=0; stopAirDrift(false);
+    el.style.scale=keep.scale; el.style.translate=keep.translate; el.style.transformOrigin=keep.origin; el.style.filter=keep.filter;   // stopAirDrift 會把爬牆的縮放位移歸零 —— 掉落要從牠當下的樣子開始
+    for(const o of [idleEl, clipEl, $('enemyImg')]) if(o && o!==el) o.style.visibility='hidden';
+    skyFreeze();
+    /* 剪好的死亡片（ENEMY_DOWN，12-14 A.L. 剪 14 格：片子自己往下掉出畫面）：原地播、停最後一格（空），不用程式掉落 */
+    if(!inD){ const dc=clipFor('down', en), L=dc && clipCache[dc.dir]; if(L && L.fr){ if(idleEl){ idleEl.style.visibility=''; if(clipEl && clipEl!==idleEl) clipEl.style.visibility='hidden'; }   /* 片子播在待機層上（inPlace）：死在 D 滿版途中也要把待機層叫回來 */
+        playActionClip('down', null, { hold:true, clip:dc }); downFor=state.currentEnemyKey;
+        return Math.round(L.fr.length*1000/((L.j && L.j.fps)||24))+250; } }
+    const H=($('top')||{}).clientHeight||400, sc=parseFloat(keep.scale)||1, ms=en.dropMs||900;
+    el.style.animation='none'; el.style.transition='none';
+    el._fallAnim=el.animate([{ transform:'none' }, { transform:`translateY(${Math.round(H*1.4/sc)}px)` }], { duration:ms, easing:'cubic-bezier(.55,0,1,.6)', fill:'forwards' });
+    return ms+150; }
+  if(en && en.deathSe && deathSeFor!==state.currentEnemyKey){ deathSeFor=state.currentEnemyKey; const k=en.deathSe; SFX.play(asset(k), sfxGain(k)); }   // 卡上 deathSe：擊敗那一聲（12-14 骨蕨懸刺者；overkill 期間重複叫到只響一次）
   stopAirDrift(false);   // 死亡就停在當下那一格（ver -2499）
   /* 倒地片（ENEMY_DOWN，ver -2858）：播一次、停在最後一格（opts.hold），不淨化、不回待機；換下一隻怪時 stopIdleLoop 收掉。
      冪等：overkill 期間重複叫到不重播。片子還沒載好（回 0）就退回原本的死法。 */

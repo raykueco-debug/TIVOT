@@ -2116,6 +2116,7 @@ export const ENEMIES = {
       stageScale:1,
       stack:0,   // 一次一顆圈
       image:'enemy_uglake_fireflyqueen_side',
+      ucHome:13,   // 固定在 13 星孔廳（12-14）：戰鬥背景一律黑幕＋發光蟲，不管在哪裡撞上（enemy.ucRoomOf）
       bg:'undercity_skybattle/uc_room_16',   // 16 號腔室（_uglake_spec 吸根蚊那一列）的空戰底圖
       fit:{ mode:'contain', pos:'center center' },
       hp:270,   // ＝羽蛇（暫填）
@@ -2191,7 +2192,8 @@ export const ENEMIES = {
       stageScale:1,
       stack:1,
       image:'enemy_uglake_spider_front',
-      drift:{ amp:1, flat:true },   // 12-13 Ray：「蜘蛛要上下左右平移」—— 在牆上爬：上下左右平移、不做遠近
+      ucHome:6,   // 固定在 6 瘴氣間（12-14）：戰鬥背景一律瘴氣間（enemy.ucRoomOf）
+      drift:{ wall:{ spd:1.4, size:0.35, ceil:0.16, yMax:0.72, x:[0.15,0.85], wait:[1.5,4.5], shadow:0.8, shadowOff:0.035 } },   // 12-14 爬牆游走（Ray 在瘴氣間試看頁 spider_test.html 調的值；enemy.startWallCrawl）   // 12-13 Ray：「蜘蛛要上下左右平移」—— 在牆上爬：上下左右平移、不做遠近
       bg:'undercity_skybattle/uc_room_6',   // 6 瘴氣間（Ray：「背景是瘴氣森林的捲動地圖」—— 藤蔓石壁、牠在牆上爬）
       fit:{ mode:'contain', pos:'center center' },
       hp:340,   // ＝裹屍寡婦（暫填）
@@ -2200,15 +2202,18 @@ export const ENEMIES = {
       delayPenalty:{ seconds:5 },
       special:[],
       boardGrids:[9,9,9,16,16],
-      hitFx:{ delay:'claw1', wrong:'bite', assault:'claw1' },   // 12-14 Ray：「每一爪都要配單爪受擊」
+      hitFx:{ delay:'claw1', wrong:'bite', assault:'gas_hit' },   // A＝毒氣不出爪痕（12-14）；每一爪的單爪受擊由 clawHit 指定 claw1
       loot:[],
       /* 12-14 Ray：「讓左右攻擊loop直到清盤才接踉蹌」「每一爪都要配單爪受擊與演出窗震動」
          借吸根蚊的循環機制（suck）：A＝海螺撲襲，播完在 12~38 循環；每一爪（claws 那幾格）＝單爪受擊（hitFx.assault）＋敵窗震動，
          第一爪照 A 的傷害，之後每一爪扣 clawDmg；清盤 ⇒ 接踉蹌（r，rStay：不飛走，播完回待機）。perSec:0＝不吸血。 */
-      gasAssault:{ at:[0.50,0.47], col:[132,178,70] },   // A 毒氣（12-14 Ray）：出圈就張嘴噴毒氣罩住演出窗、圈點不到（enemy.gasStart）
+      gasAssault:{ at:[0.50,0.47], col:[132,178,70], se:'se_spider_gas', roarSe:'se_spider_roar' },   // 12-14 A.L.：「蜘蛛音都先用1」
+      deathSe:'se_spider_death',   // 擊敗哀號（enemy.purgeEnemy）
+      deathFx:'drop',   // 12-14 A.L.：「打死直接墜落 背景不要動」—— 停在當下姿勢往下掉出敵窗、背景凍住（死亡動畫剪好後換成那一支）
+      // A 毒氣（12-14 Ray）：圈縮完才噴毒起霧，霧罩著時圈點不到，清盤吼散（enemy.gasLand／gasClear）
     suck:{ on:'delay', loop:[12,38], from:12, perSec:0, claws:[12,27], clawDmg:7, shake:0.012,
-             r:'resources/enemy/anim/mon_uglake_spider_front_stagger_v1/', rStay:true,
-             rSpin:{ at:[0.41,0.66], deg:-45, ms:500, dir:[-0.7,1] }, rBack:{ ms:1100, waitMs:500 } },   // 12-14 Ray：「播放同時以左胸那朵花為圓心 逆時針轉 並向左下移出」；轉出後空一下，待機從畫面外飛回
+             r:'resources/enemy/anim/mon_uglake_spider_front_stagger_v1/', rStay:true, se:{ hit:'se_rootgnat_hit', fall:'se_spider_knock', fallAt:2 },   // 被擊落：暫用吸根蚊的被打／墜落（12-14 配音）
+             rSpin:{ at:[0.41,0.66], deg:-45, ms:500, dir:[-0.7,1] }, rBack:{ ms:1100, waitMs:500, se:'se_spider_crawl' } },   // 12-14 Ray：「播放同時以左胸那朵花為圓心 逆時針轉 並向左下移出」；轉出後空一下，待機從畫面外飛回
     },
     /* ══ 囊冠飛魘（地下湖，12-13 Ray 改戰法：「ADM都是轉頭噴血 但是玩家反擊他就會從背後往後噴出卵 然後幼體進入 每一個幼體都帶攻擊圈
        點掉就爆掉不扣血 沒點掉就出轉頭噴血 噴的時候還留存的幼體每一隻都會同時爆掉 每多一隻玩家受的傷害越多 且血濺數字窗」）══
