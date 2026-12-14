@@ -110,6 +110,7 @@ Object.assign(DEF, {
   uglake_swarmling:  UG('swarmling',  { cut:[0.45,0.65,0.85], amp:[0.22,0.20,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:-0.20, amp:0.04, waves:0.8 }, UGBUG({ y:-0.08, x:0.55, z:-0.25 })),
   uglake_saccrown:   UG('saccrown',   { cut:[0.40,0.60,0.80], amp:[0.20,0.18,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:0.10, amp:0.04, waves:0.8 }, UGBUG({ y:-0.12, x:0.62, z:-1.5 })),
   uglake_shieldscorp:UG('shieldscorp',{ cut:[0.25,0.50,0.75], amp:[0.06,0.07,0.08], rest:[0.01,0.02,0.02], lag:0.10, down:0.50 }, { from:-0.20, amp:0.10, waves:1.0 }),
+  uglake_rootgnat:   UG('rootgnat',   { cut:[0.40,0.60,0.80], amp:[0.20,0.18,0.16], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:-0.30, amp:0.04, waves:0.8 }, UGBUG({ y:0.0, x:0.60, z:-0.50 })),   // 吸根蚊（12-14 A.L.「做成 3D」：GPT 四視圖 12-11 提案 → match4／prep4／Hunyuan／bake）：翅往後掠（|x|>0.6 那幾欄 z<-0.25、y 上揚），長腳垂在身下 y<0
   uglake_spider:     UG('spider',     UGNOFLAP, { from:-0.30, amp:0.03, waves:0.6 }, { file:'mon3d_rig150', bodyHz:0.004, legs:{ spider:true, x:0.30, amp:0.38, waves:4.0, hz:0.012 } }),   // 蜘蛛步態：x＝身體半寬（散點圖量的），amp＝每隻腳前後掃的角度（rad，約 ±22°），waves＝方位角的相位倍數（4 ⇒ 相鄰腳差半拍），hz＝一步約 0.5 秒；file mon3d_rig150＝後面那對垂腳綁骨往後上舉 150°、不走（tools/sky3d/rig_legs.py --hw 0.2 --zmax -0.2 --deg 150）；最前面那對垂著、前後擺（shader 的 pm，Ray 12-11「把拿掉的前腳加回去 動法跟中間那一對一樣」），那兩隻不走不顫（權重在頂點 alpha）
 });
 const MAXPX=1024;                       // 畫布上限（裝置像素）：一次配好，每禎只換 viewport
