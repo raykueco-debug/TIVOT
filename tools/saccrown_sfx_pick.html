@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>囊冠飛魘 音效候選</title>
+<style>
+body{font:15px/1.5 system-ui,"Microsoft JhengHei";background:#15131a;color:#eee;margin:24px;max-width:760px}
+h2{margin:22px 0 6px;font-size:17px;color:#e9c46a}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0}
+.row b{width:170px;font-weight:500}
+audio{height:32px;width:420px}
+small{color:#999}
+</style>
+<h1>囊冠飛魘 音效候選（12-14，ElevenLabs）</h1>
+<small>挑好告訴我號碼即可（例：點爆 2、脹破 3）。點爆 0.5 秒、脹破 1 秒、噴卵 1.2 秒、噴血球 2 秒。</small>
+<div id="list"></div>
+<script>
+const G=[
+ ['點爆（小）＝噴血球撞上畫面時小聲連播 1→4', 'pop',[1,2,3,4]],
+ ['脹破（大）＝所有爆破，已接 #1', 'burst',[1,2,3,4]],
+ ['（舊）A／D／M 噴血球（嘔吐感，不用）', 'blood',[1,2,3,4]],
+ ['噴血球・泡泡噴射 降調 0.75（遊戲裡 1→4 快速連播、重疊）', 'bubblelow',[1,2,3,4]],
+ ['噴血球・泡泡噴射 原調', 'bubble',[1,2,3,4]],
+ ['（舊）噴血球・噴射段（血柱）', 'spray',[1,2,3,4]],
+ ['噴卵・單顆濕噗（遊戲裡四支輪流連播 7 次）', 'egg1',[1,2,3,4]],
+ ['（舊）噴卵整段', 'eggs',[1,2,3,4]],
+];
+const L=document.getElementById('list');
+for(const [t,b,ns] of G){
+  L.insertAdjacentHTML('beforeend',`<h2>${t}</h2>`);
+  ns.forEach(n=>L.insertAdjacentHTML('beforeend',`<div class="row"><b>#${n} ${b}_${n}</b><audio controls preload="none" src="../resources/audio/se/_cand_saccrown/${b}_${n}.mp3"></audio></div>`));
+}
+</script>

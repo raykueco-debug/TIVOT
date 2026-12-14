@@ -3784,3 +3784,5 @@ when	from	to	reason
 20261213-202854	resources/background/undercity_skybattle/uc_room_14.webp	_recycle/resources/background/undercity_skybattle/uc_room_14.webp	12-13 Ray「換上去」：換成本機調色後的長捲軸
 20261213-202854	resources/background/undercity_skybattle/uc_room_16.webp	_recycle/resources/background/undercity_skybattle/uc_room_16.webp	12-13 Ray「換上去」：換成本機調色後的長捲軸
 20261213-202854	resources/background/undercity_skybattle/uc_room_17.webp	_recycle/resources/background/undercity_skybattle/uc_room_17.webp	12-13 Ray「換上去」：換成本機調色後的長捲軸
+20261214-203056	resources/audio/se/se_saccrown_bubble.mp3	_recycle/resources/audio/se/se_saccrown_bubble.mp3	囊冠飛魘噴射段改成泡泡組 bubble1~4 連播，這支單檔(=bubblelow_1)不再用
+20261214-203056	resources/audio/se/se_saccrown_spray.mp3	_recycle/resources/audio/se/se_saccrown_spray.mp3	囊冠飛魘噴射段改成泡泡組 bubble1~4 連播，這支單檔(=bubblelow_1)不再用

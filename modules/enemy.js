@@ -2110,8 +2110,8 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   if(opts && opts.onHit) setTimeout(opts.onHit, tHit);
   { const LV=(curCard()||{}).larvae; if(LV && (kind==='atk'||kind==='delay'||kind==='miss') && !(opts && opts.clip)){ const tStart=performance.now(); setTimeout(()=>larvaeBurstAll(LV, tStart), tHit); } }   // 12-13 Ray「幼體被噴以後自爆增傷怎麼沒有」：任何一口 A／D／M 噴血都炸場上幼體 —— 但只炸這一口開噴之前就在場的（反擊引發的那口 M 不會炸到它自己放出來的幼體）   // 12-13 Ray「這一段你是當屁嗎」：只有幼體圈縮完引發的那一口噴血才炸全場幼體 —— 原本 A／D／M 每一口都炸，反擊引發的 M 一噴就把剛飄進來（圈還沒出）的幼體全炸掉
   { const FQ=(curCard()||{}).fqGlow; if(FQ && !(opts && opts.clip)){   // 螢光蟲后（12-13 Ray）：M/A＝尾部閃光致盲；D＝無數光點高速襲擊（全程式）
-    if(kind==='atk'||kind==='miss') setTimeout(()=>fqBlind(el, FQ), Math.max(0, tHit-(FQ.flashLead||120)));
-    else if(kind==='delay'){ const SW=FQ.swarm||{}, tF=SW.from!=null ? Math.min(tHit, SW.from*1000/fps) : 0, FQd=SW.tail ? { ...FQ, tail:SW.tail } : FQ;   // 12-13 Ray「女王發動光點攻擊要展翅震動張開手腳鳴叫再歸位」：D 播展翅鳴叫片，第 swarm.from 格（鳴叫）起才放光點；片子框不同，尾巴位置用 swarm.tail
+    if(kind==='miss') setTimeout(()=>fqBlind(el, FQ), Math.max(0, tHit-(FQ.flashLead||120)));   // 12-14 A.L.「AD 都是光點攻擊」：只剩 M 是尾部閃光致盲
+    else if(kind==='atk'||kind==='delay'){ const SW=FQ.swarm||{}, tF=(kind==='delay' && SW.from!=null) ? Math.min(tHit, SW.from*1000/fps) : 0, FQd=SW.tail ? { ...FQ, tail:SW.tail } : FQ;   // 12-13 Ray「女王發動光點攻擊要展翅震動張開手腳鳴叫再歸位」：D 播展翅鳴叫片，第 swarm.from 格（鳴叫）起才放光點；片子框不同，尾巴位置用 swarm.tail
       setTimeout(()=>fqSwarm(el, FQd, tHit-tF), tF); } } }   // 囊冠飛魘：轉頭噴血打到那一格，場上幼體全部一起爆（12-13 Ray）   // 囊冠飛魘：A／D 噴卵後放幼體（12-13）
   { const BN=(curCard()||{}).bwNest; if(BN && !(opts && opts.clip)){ if(kind==='atk') bwDash(el, BN, tHit, T); else if(kind==='delay'||kind==='miss') bwSpawn(el, BN, tHit); } }   // 樹皮巢蜂（12-13 Ray）：D／M 放小蜂纏窗、A 離開畫面衝刺劃過
   if(opts && opts.onStart) opts.onStart();
@@ -2638,6 +2638,7 @@ function larvaSpray(el, SP){
   const m=SP.from||SP.mouth||[0.06,0.5], mx=r.left-tr.left+r.width*m[0], my=r.top-tr.top+r.height*m[1], H=tr.height, W=tr.width, R=SP.dir==='right';
   const host=document.createElement('div'); host.style.cssText='position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden;'; top.appendChild(host);
   const n=SP.n||40, ms=SP.ms||600;
+  if(SP.se){ const L=[].concat(SP.se), k=SP.seN||6; for(let j=0;j<k;j++){ const key=L[j%L.length]; setTimeout(()=>SFX.play(asset(key), sfxGain(key)*(SP.seVol||1)), (j/k)*ms*0.9 + Math.random()*ms*0.08); } }   // 一顆一顆射出（12-14 A.L.「噴卵應該是像一顆顆射出 生單音 然後連播」）：噴卵期間連播 seN 次、幾支輪流、間隔微亂
   for(let k=0;k<n;k++){
     const sz=W*(0.025+Math.random()*0.045), d=Math.random()*ms, dur=420+Math.random()*420;
     const ang=(R ? 0 : Math.PI)+(Math.random()-0.5)*1.1, dist=(R ? W-mx : mx)+W*(0.15+Math.random()*0.35), dx=Math.cos(ang)*dist, dy=Math.sin(ang)*dist*0.9+H*0.05*Math.random();
@@ -2764,14 +2765,14 @@ function fqSwarm(el, FQ, tHit){
   if(state.over || state.enemyHp<=0) return;
   const app=$('app')||document.body, P=fqTailPt(el, FQ), W=P.ar.width, H=P.ar.height, grid=$('grid');
   const gr=grid ? grid.getBoundingClientRect() : null, ox=P.ar.left, oy=P.ar.top;
-  const SW=FQ.swarm||{}, n=SW.n||70, span=Math.max(200, tHit-120);
+  const SW=FQ.swarm||{}, span=Math.max(200, tHit-120, SW.spanMs||0), n=Math.round((SW.n||70)*Math.max(1, span/(SW.baseMs||700)));   // n＝每 baseMs 幾顆（舊版 D 約 700ms 70 顆），時長拉長就照比例加，密度不變   // spanMs：光點掃過的總時長下限（12-14 A.L.「持續時間長一點」），顆數照比例加，密度不變
   fqTailGlow(app, P.x, P.y, (P.w||W*0.5)*0.45, Math.min(500, span));
   const tr=($('top')||app).getBoundingClientRect(), TH=tr.height||H*0.5;
   const host=document.createElement('div'); host.style.cssText=`position:absolute;left:0;right:0;top:${tr.top-oy}px;height:${TH}px;z-index:47;pointer-events:none;overflow:hidden;`; app.appendChild(host);   // 裁在敵窗內，不蓋數字盤
   /* 12-13 Ray：「光點攻擊慢一點點 由左至右由大到小有快有慢整個掃過畫面」
      起點：畫面外左邊（整個畫面高度撒開）；終點：畫面外右邊；近大→遠小；每顆速度不同（快慢混著），整體比上一版慢一點 */
   for(let k=0;k<n;k++){
-    const d=Math.random()*Math.max(300, span*0.8), dur=260+Math.random()*420;   // 12-13 Ray「再快一點」
+    const DU=SW.dur||[260,420], d=Math.pow(Math.random(), SW.tail2||1)*Math.max(300, span*0.8), dur=DU[0]+Math.random()*DU[1];   // dur：每顆飛過的毫秒（12-14 A.L.「速度快一點」由卡上 swarm.dur 調）；tail2>1＝出發時間往前集中、結束段越來越稀（12-14 A.L.「結束段稀落一點」）   // 12-13 Ray「再快一點」
     const sz=W*(0.012+Math.random()*0.014), big=3+Math.random()*4, small=0.25+Math.random()*0.35;
     const sx=-W*(0.08+Math.random()*0.25), sy=TH*(Math.random()*1.05-0.02);   // 12-13 Ray「掃演出窗就好 不要掃到數字窗」：只在敵窗（#top）高度內
     const ex=W*(1.08+Math.random()*0.25), ey=sy+(Math.random()-0.5)*TH*0.25;
@@ -2814,7 +2815,7 @@ function bwShootDown(o, quiet){ const B=bwCling; if(!B || o.dead) return; o.dead
   if(o.ring){ o.ring.remove(); o.ring=null; }
   if(!quiet){ try{ SFX.gunshot(); }catch(_){} }
   const W=B.host.clientWidth||360, base=r.style.transform||'';
-  /* 12-13 Ray「碎得不夠明顯」：先在原地炸開（各塊往自己的方向彈開、閃白、放大），停半拍，再一起往右高速飛走；外加白色衝擊閃光＋小碎片 */
+  /* 12-13 Ray「碎得不夠明顯」：各塊往自己的方向彈開、閃白；外加白色衝擊閃光＋小碎片。12-14 A.L.：不停在原地 —— 碎開的同時就往右高速飛散 */
   const L=parseFloat(r.style.left)||0, T=parseFloat(r.style.top)||0, w=o.w, cx=L+w/2, cy=T+w/2;
   const SPLIT={ head:[0,-0.32], wingL:[-0.42,-0.22], wingR:[0.42,-0.22], body:[0,0.30] };
   { const f=document.createElement('div'); f.style.cssText=`position:absolute;left:${cx-w*0.45}px;top:${cy-w*0.45}px;width:${w*0.9}px;height:${w*0.9}px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,236,190,.55) 35%,rgba(255,220,150,0) 70%);mix-blend-mode:screen;`;
@@ -2826,14 +2827,13 @@ function bwShootDown(o, quiet){ const B=bwCling; if(!B || o.dead) return; o.dead
     const dx=W*(1.1+Math.random()*0.4)+w, dy=sy*1.6+(Math.random()-0.5)*0.4*w, rot=r1+(r1<0?-1:1)*(200+Math.random()*240), ms=760+Math.random()*120;
     try{ pc.animate([
       {transform:`translate(0,0) ${base}`,filter:'brightness(3)',opacity:1},
-      {transform:`translate(${sx.toFixed(0)}px,${sy.toFixed(0)}px) ${base} rotate(${r1.toFixed(0)}deg) scale(1.12)`,filter:'brightness(1.6)',opacity:1,offset:.2},
-      {transform:`translate(${(sx*1.15).toFixed(0)}px,${(sy*1.15).toFixed(0)}px) ${base} rotate(${(r1*1.2).toFixed(0)}deg) scale(1.1)`,filter:'brightness(1)',opacity:1,offset:.42},
+      {transform:`translate(${(sx+dx*0.22).toFixed(0)}px,${(sy+dy*0.22).toFixed(0)}px) ${base} rotate(${(r1*1.4).toFixed(0)}deg) scale(1.08)`,filter:'brightness(1.4)',opacity:1,offset:.18},   /* 12-14 A.L.「碎掉瞬間就要往右邊飛散 不要停在原地散開再飛走」：拆開的同時就往右飛，不再原地停半拍 */
       {transform:`translate(${(sx+dx).toFixed(0)}px,${(sy+dy).toFixed(0)}px) ${base} rotate(${rot.toFixed(0)}deg) scale(.95)`,filter:'brightness(.85)',opacity:.3}],{duration:ms,easing:'cubic-bezier(.25,.8,.6,1)',fill:'forwards'}); }catch(_){}
     setTimeout(()=>pc.remove(), ms+40); }
   for(let i=0;i<9;i++){ const c=document.createElement('i'), sz=w*(0.04+Math.random()*0.05), ang=Math.random()*6.283, d0=w*(0.35+Math.random()*0.35);
     c.style.cssText=`position:absolute;left:${cx}px;top:${cy}px;width:${sz}px;height:${sz*0.6}px;background:${Math.random()<.5?'#5b4632':'#d9c9a4'};clip-path:polygon(0 0,100% 30%,60% 100%);pointer-events:none;`;
     B.host.appendChild(c); const ex=Math.cos(ang)*d0, ey=Math.sin(ang)*d0, ms=600+Math.random()*250;
-    try{ c.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:`translate(${ex.toFixed(0)}px,${ey.toFixed(0)}px) rotate(${(Math.random()*360).toFixed(0)}deg)`,opacity:1,offset:.35},{transform:`translate(${(ex+W*0.9).toFixed(0)}px,${(ey+w*0.3).toFixed(0)}px) rotate(${(400+Math.random()*400).toFixed(0)}deg)`,opacity:0}],{duration:ms,easing:'cubic-bezier(.25,.8,.6,1)',fill:'forwards'}); }catch(_){}
+    try{ c.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:`translate(${(ex+W*0.25).toFixed(0)}px,${ey.toFixed(0)}px) rotate(${(Math.random()*360).toFixed(0)}deg)`,opacity:1,offset:.25},{transform:`translate(${(ex+W*0.9).toFixed(0)}px,${(ey+w*0.3).toFixed(0)}px) rotate(${(400+Math.random()*400).toFixed(0)}deg)`,opacity:0}],{duration:ms,easing:'cubic-bezier(.25,.8,.6,1)',fill:'forwards'}); }catch(_){}
     setTimeout(()=>c.remove(), ms+40); }
   r.remove();
   if(B.list.every(q=>q.dead)){ clearInterval(B.t); bwCling=null; bwSwarm(false); setTimeout(()=>B.host.remove(), 950); } }
@@ -3062,7 +3062,7 @@ function groundSparks(pts, n){
      由小變大、往四周散開飛出畫面 —— 讀起來是朝鏡頭砸過來。一張 canvas，約 0.9 秒拆掉。 */
 function clipFx(f, el){
   if(!f) return;
-  if(f.se) SFX.play(asset(f.se), sfxGain(f.se));   // 這一格順手放一支音效（ver -2700，巨像飛石：石塊音）
+  if(f.se) SFX.play(asset(f.se), sfxGain(f.se)*(f.vol>0 ? f.vol : 1));   // vol：這一格的音量倍率（12-14 囊冠飛魘撞上畫面的小聲連播）   // 這一格順手放一支音效（ver -2700，巨像飛石：石塊音）
   /* `at:[u,v]`＝噴口在這一格畫面上的比例座標（ver -2700，巨像正拳：飛石從拳頭朝鏡頭飛來）；沒寫＝畫面下方中央的瓦礫堆（-2524 原行為） */
   if(f.type==='quake'){ if(api.coffinQuake) api.coffinQuake(f.on ? 'clip' : 'clipEnd'); return; }   // 動作全程連震（12-05 守墓者射棺：on 起手、off 收成大餘震）
   if(f.type==='rubble'){ let o=null;

@@ -2102,7 +2102,7 @@ export const ENEMIES = {
        動畫只有 I（Gemini 側飛圖 → Wan → Ray 剪 21 格 → 逆時針 20 度）；A/D/M 播 I＋程式特效（fqGlow）。數值整組照吸根蚊暫填；只有測試戰 `test_fireflyqueen` 叫得出來，不進任何怪池。 */
     uglake_fireflyqueen: {
       name:'螢光蟲后',
-      fqGlow:{ tail:[0.84,0.82], flashLead:120, flashMs:1100, holdMs:900, revealMs:3200, swarm:{ n:70, from:10, tail:[0.665,0.69] } },   // 12-13 Ray：M/A＝尾部閃光致盲（數字消失→依序浮回），D＝無數光點高速襲擊；全程式（enemy.js fqBlind／fqSwarm）
+      fqGlow:{ tail:[0.84,0.82], flashLead:120, flashMs:1100, holdMs:900, revealMs:3200, swarm:{ n:70, from:10, tail:[0.665,0.69], spanMs:1800, dur:[170,280], tail2:1.8 } },   // 12-13 Ray：M/A＝尾部閃光致盲（數字消失→依序浮回），D＝無數光點高速襲擊；全程式（enemy.js fqBlind／fqSwarm）
       story:0, counterStagger:1, boss:0,
       Ganymede:-0.2,
       weaponMod:{ '重機槍':[1,0.3], '霰彈槍':[1.5,-0.5], '萊福槍':[1,0] },   // ＝羽蛇（暫填）
@@ -2254,7 +2254,7 @@ export const ENEMIES = {
       drift:{ amp:0.5 },   // 飛行怪遠近上下左右漂
       noHitFx:true,   // 12-13 Ray：「受擊牙印等效果拿掉只留震動」—— 扣血只留畫面震動（不放齒痕／紅閃／受擊音／受擊語音／「被擊中」）
       loot:[],
-      larvae:{ from:'right', spray:{ from:[0.55,0.55], dir:'right', n:42, ms:600 }, spawnMs:450, n:[3,5], max:5, kinds:[1,2,3,4], ringMs:[3800,5200], tapDmg:0, burstDmg:8, se:'se_kerberos_pop' },   // 12-13 Ray 改戰法（見上）：反擊⇒背後噴卵放幼體；每隻帶圈，點掉不扣血；圈縮完⇒轉頭噴血，場上幼體全爆＝burstDmg×隻數＋血濺數字盤
+      larvae:{ from:'right', spray:{ from:[0.55,0.55], dir:'right', n:42, ms:600, se:['se_saccrown_egg1','se_saccrown_egg2','se_saccrown_egg3','se_saccrown_egg4'], seN:7 }, spawnMs:450, n:[3,5], max:5, kinds:[1,2,3,4], ringMs:[3800,5200], tapDmg:0, burstDmg:8, se:'se_saccrown_burst' },   // 12-13 Ray 改戰法（見上）：反擊⇒背後噴卵放幼體；每隻帶圈，點掉不扣血；圈縮完⇒轉頭噴血，場上幼體全爆＝burstDmg×隻數＋血濺數字盤
     },
     /* ══ 地下湖遭遇怪的暫用戰鬥卡（12-14 Ray：「其他隨機 3d飛行怪也放入」「沒跑idle的都不進這個場景」；鱗刃風蜥等 4 隻 12-11 已移出地下湖）══
        飛行頁地下古城隨機遭遇交棒進來用。只有 I（Ray 剪的側面飛行待機），A/D/M 先播 I，數值整組照吸根蚊暫填；動畫做好再補。 */
