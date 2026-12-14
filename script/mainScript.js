@@ -40,7 +40,8 @@
 /* ⚠⚠ 以下全部是**示範用的佔位內容**，等 Ray 的正式主線稿替換。
    放著的目的只有一個：讓「首頁 story 鈕 → 播主線 → 存讀檔」整條流程
    現在就跑得起來、測得出來。正式開稿時整段刪掉重寫。 */
-import { trTree } from '../i18n/scriptTr.js';   // 劇本譯文（只在非中文時就地換字，ver -1908）
+import { trTree } from '../i18n/scriptTr.js';
+import { UC_ALTAR } from './uc_story.js';   // 地下古城 → 深淵樹海（12-14，A.L. 的稿）   // 劇本譯文（只在非中文時就地換字，ver -1908）
 export const MAIN_SCRIPT = {
 
   /* ══ 地宮：追擊 → 戰鬥教學 → 璐娜莉亞登場（Ray 的第一段正式稿）══════════
@@ -608,6 +609,18 @@ export const MAIN_SCRIPT = {
       { speaker:'ANYA', text:'……', checkpoint:true,
         portrait:{ char:'ANYA', expr:'nervous' } },
     ],
+  },
+
+
+  /* ══ 地下古城 → 深淵樹海（12-14，A.L. 的稿；取代羅賽爾廢城那一套）══
+     由飛行頁（地下古城，靠近大樹旁的平台）交棒進來：`__tivotFlight.scene('uc_altar')`。
+     內容在 `script/uc_story.js`（檔頭寫了稿上的寫法怎麼解）。 */
+  uc_altar: {
+    sceneId:'uc_altar',
+    next:null,
+    context:'scene',
+    sides:{ RENNA:'L', NOUVELLE:'L', SORANA:'R', ANYA:'R' },
+    lines: UC_ALTAR,
   },
 
 };

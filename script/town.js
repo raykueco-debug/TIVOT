@@ -6824,7 +6824,7 @@ export const TOWNS = {
           ren('handout','明天航行許可就會下來了，今天先好好休息。'),
           /* ver -1814（Ray：「索菲雅事件結束後就不鎖出航」）：`ss_depart` 改在這裡插 —— 出航鎖（`sail.hold.until`）、
              飛行頁的出發對話 ④（開圖標廢城、解除禁航）都讀它，一起提前。隔天早上那道閘門看到旗已插就不再觸發。 */
-          ren('handout','羅賽爾的深淵樹海很大喔，養足體力再出發吧。', { aff:{ sorana:5 }, flags:['ss_depart'] }),   // ver -1813 Ray：聖索菲亞事件結束 索好感 +5
+          ren('handout','深淵樹海很大喔，養足體力再出發吧。', { aff:{ sorana:5 }, flags:['ss_depart'] }),   // ver -1813 Ray：聖索菲亞事件結束 索好感 +5
         ] } ],
         /* ── 走出旅店（合流之後第一次離開這一格）── `onLeave`（同東泊 -1532）。
            ⚠ 蕾娜 `remind` ver -1793 交件，已換上。

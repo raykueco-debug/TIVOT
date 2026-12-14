@@ -772,6 +772,12 @@ window.__tivotFlight = {
     closeFlightFrame();
     story.open({ scene:'lake_deck' });
   },
+  /* 飛行頁 → 主線 scene（12-14，地下古城大樹旁的平台 → `uc_altar`）：同 lakeScene，收掉飛行畫面、劇情接手。 */
+  scene(id){
+    try{ town.close(); }catch(_){}
+    closeFlightFrame();
+    story.open({ scene:id });
+  },
   /* 遭遇 → 進戰鬥。門已經在飛行頁推到頂了，這裡**接著演**（撞頂 → 解鎖 → 圓盤 → 開門）。 */
   battle(req){
     /* ver -845：交棒即殺（Ray：「不是可操控的飛行畫面就 kill」）——
@@ -1354,7 +1360,8 @@ function sailOut(from){
 }
 /* ⚠ 劇情的出航拍也要帶**這座城的出港位**（ver -956）：以前這一條沒傳，
    於是從夏爾村走劇情出航會退回帝都出港位（同城鎮那顆「出航」的老毛病）。 */
-story.setFlightOpener(()=>{ const f=town.sailFrom(); town.suspend(); sailOut(f); });
+/* `goFlight:{x,y}`（12-14，深淵樹海那一段）＝劇情不在城裡、直接指定起飛點（地圖格）；寫 `true` 照舊問城鎮。 */
+story.setFlightOpener(g=>{ const f=(g && typeof g==='object' && isFinite(g.x)) ? g : town.sailFrom(); town.suspend(); sailOut(f); });
 
 /* ── 語言切換鈕（zh→en→ja→es 循環）──
  *  鈕面顯示「按下會切換到的下一個語言」，且用該語言自己的文字——

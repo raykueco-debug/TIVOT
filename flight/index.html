@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="../orientation.js?v=3578"></script>
-<script src="../script/quests.classic.js?v=3578"></script>   <!-- 任務提示（ver -2886）：與主程式同一份 -->
-<script src="../i18n/ui/langs.classic.js?v=3578"></script>
+<script src="../orientation.js?v=3598"></script>
+<script src="../script/quests.classic.js?v=3598"></script>   <!-- 任務提示（ver -2886）：與主程式同一份 -->
+<script src="../i18n/ui/langs.classic.js?v=3598"></script>
 <script>
 /* 介面字譯文（ver -1909）：這一頁是非模組，程式一開跑就讀字串 —— 所以譯文表要**同步**載
    （document.write，只在選了有譯文的語言時）。
@@ -22,8 +22,8 @@
   }catch(e){} }
   /* 試玩版固定中文（ver -3113，同 i18n.js 的 isDemoBuild 那一行，改一邊要改另一邊）：父頁的 __tivotDemo 或網址 ?demo=1。 */
   try{ if((window.parent && window.parent!==window && window.parent.__tivotDemo===true) || /[?&]demo=1/.test(location.search)) l='zh'; }catch(e){}
-  if(G.script.indexOf(l)>=0) document.write('<script src="../i18n/script/'+l+'.classic.js?v=3578"><\/script>');
-  if(G.ui.indexOf(l)>=0) document.write('<script src="../i18n/ui/'+l+'.classic.js?v=3578"><\/script>');
+  if(G.script.indexOf(l)>=0) document.write('<script src="../i18n/script/'+l+'.classic.js?v=3598"><\/script>');
+  if(G.ui.indexOf(l)>=0) document.write('<script src="../i18n/ui/'+l+'.classic.js?v=3598"><\/script>');
 })();
 function i18nT(s){ var t=window.__TIVOT_TR; return (t && typeof s==='string' && t[s]!=null) ? t[s] : s; }
 document.addEventListener('DOMContentLoaded', function(){
@@ -253,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function(){
   /* ver -2217：門圖含楣（kerberos_gate，＝主遊戲同一張）—— 底圖往上延伸到楣的上緣（--fk-gate-top，負值，layoutFKerb 寫）。
      畫在 ::before：門的子元素（紋章／箭／鉚釘）排在它之後，自然疊在上面。 */
   #fkerbDoor::before{content:'';position:absolute;left:0;right:0;top:var(--fk-gate-top,0px);bottom:0;
-    background-image:url('../resources/vfx/kerberos_gate.webp?v=3578');
+    background-image:url('../resources/vfx/kerberos_gate.webp?v=3598');
     background-repeat:no-repeat;background-size:100% 100%;pointer-events:none;}
   #fkerb.rise #fkerbDoor{transform:translateY(calc(var(--fkerb-rise,0px) * -1));}
   /* 楣與其餘零件：全部是門的子元素＝同一剛體，門上推它們跟著上去
@@ -276,8 +276,8 @@ document.addEventListener('DOMContentLoaded', function(){
       radial-gradient(circle at 50% 22%, rgba(0,0,0,.72) 40%, rgba(0,0,0,0) 78%);
     box-shadow:inset 0 3px 7px rgba(0,0,0,.85);}
   #fkerbGear .fkg-shine{position:absolute;inset:0;mix-blend-mode:screen;opacity:.8;
-    -webkit-mask-image:url("../resources/vfx/kerberos_gear.webp?v=3578");
-    mask-image:url("../resources/vfx/kerberos_gear.webp?v=3578");
+    -webkit-mask-image:url("../resources/vfx/kerberos_gear.webp?v=3598");
+    mask-image:url("../resources/vfx/kerberos_gear.webp?v=3598");
     -webkit-mask-size:100% 100%;mask-size:100% 100%;
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     background:linear-gradient(114deg,
@@ -297,8 +297,8 @@ document.addEventListener('DOMContentLoaded', function(){
     filter:drop-shadow(0 3px 7px rgba(0,0,0,.9)) drop-shadow(0 0 2px rgba(0,0,0,.8));}
   #fkerbPend .fkp-shine{position:absolute;inset:0;pointer-events:none;
     mix-blend-mode:screen;opacity:.85;
-    -webkit-mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3578");
-    mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3578");
+    -webkit-mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3598");
+    mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3598");
     -webkit-mask-size:100% 100%;mask-size:100% 100%;
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     background:linear-gradient(114deg,
@@ -673,23 +673,23 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
        ⚠ 要有，否則交棒那一格齒輪會憑空冒出來（同吊墜的理由）。
        ⚠ 排在 `.fk-plate` 之前 ＝ 團徽之下、槍棺之上。 -->
   <div id="fkerbGear"><i class="fkg-well"></i>
-    <img src="../resources/vfx/kerberos_gear.webp?v=3578" alt=""><i class="fkg-shine"></i></div>
+    <img src="../resources/vfx/kerberos_gear.webp?v=3598" alt=""><i class="fkg-shine"></i></div>
   <div id="fkerbGearSm"><i class="fkg-well"></i>
-    <img src="../resources/vfx/kerberos_gear.webp?v=3578" alt=""></div>
-  <img class="fk-plate" src="../resources/vfx/kerberos_plate.webp?v=3578" alt="">
-  <img class="fk-arrow n" src="../resources/vfx/kerberos_arrow.webp?v=3578" alt="">
-  <img class="fk-arrow e" src="../resources/vfx/kerberos_arrow.webp?v=3578" alt="">
-  <img class="fk-arrow s" src="../resources/vfx/kerberos_arrow.webp?v=3578" alt="">
-  <img class="fk-arrow w" src="../resources/vfx/kerberos_arrow.webp?v=3578" alt="">
-  <img class="fk-rivet r10" src="../resources/vfx/kerberos_rivet.webp?v=3578" alt="">
-  <img class="fk-rivet r2"  src="../resources/vfx/kerberos_rivet.webp?v=3578" alt="">
-  <img class="fk-rivet r4"  src="../resources/vfx/kerberos_rivet.webp?v=3578" alt="">
-  <img class="fk-rivet r8"  src="../resources/vfx/kerberos_rivet.webp?v=3578" alt="">
+    <img src="../resources/vfx/kerberos_gear.webp?v=3598" alt=""></div>
+  <img class="fk-plate" src="../resources/vfx/kerberos_plate.webp?v=3598" alt="">
+  <img class="fk-arrow n" src="../resources/vfx/kerberos_arrow.webp?v=3598" alt="">
+  <img class="fk-arrow e" src="../resources/vfx/kerberos_arrow.webp?v=3598" alt="">
+  <img class="fk-arrow s" src="../resources/vfx/kerberos_arrow.webp?v=3598" alt="">
+  <img class="fk-arrow w" src="../resources/vfx/kerberos_arrow.webp?v=3598" alt="">
+  <img class="fk-rivet r10" src="../resources/vfx/kerberos_rivet.webp?v=3598" alt="">
+  <img class="fk-rivet r2"  src="../resources/vfx/kerberos_rivet.webp?v=3598" alt="">
+  <img class="fk-rivet r4"  src="../resources/vfx/kerberos_rivet.webp?v=3598" alt="">
+  <img class="fk-rivet r8"  src="../resources/vfx/kerberos_rivet.webp?v=3598" alt="">
   <!-- 吊墜（ver -412）：與主遊戲同一套（見 index.html 的 #kerbPend 與 style.css）。
        ⚠ 這一頁**必須也有** —— 遭遇時門是在這裡推上來的，交棒之後主遊戲那一半才接手；
          只有一邊掛吊墜的話，交棒那一格會憑空多出一個東西。 -->
   <div id="fkerbPend"><div class="fkp-swing"><div class="fkp-idle">
-    <img src="../resources/vfx/kerberos_pendant.webp?v=3578" alt=""><i class="fkp-shine"></i>
+    <img src="../resources/vfx/kerberos_pendant.webp?v=3598" alt=""><i class="fkp-shine"></i>
   </div></div></div>
 </div></div>
 <div id="boot">
@@ -711,15 +711,15 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
   <div id="bMsg"><small id="bootMsg"></small></div>
 </div>
 
-<script src="settlement.js?v=3578"></script>
+<script src="settlement.js?v=3598"></script>
 <!-- 閒聊對話的**內容**獨立成一支：方便加台詞、加觸發條件而不必碰引擎。
      ⚠ 一般 <script>（非 module）→ TALKS / talkPeriod / talkPick 是全域，
        而且會在下面這段 inline 之前執行完，所以 inline 內可以直接用。 -->
 <script>if(/[?&]world=undercity/.test(location.search)) document.write('<script src="undercity/world.js?v=918e40d9"><\/script>');</script>
 <script>if(/[?&]world=sanctum/.test(location.search)) document.write('<script src="sanctum/world.js?v=0b4855bb"><\/script>');</script>   <!-- 卡耶爾山谷 → 聖王廳地宮的地底大空洞（ver -2565，build_sanctum.py 產的） -->
 <script>if(!/[?&]world=/.test(location.search)) document.write('<script src="undercity/crowns.js?v=6a3ae090"><\/script>');</script>   <!-- 地表上地底樹的樹冠（ver -2412，build_uc_crowns.py 產的） -->
-<script src="talks.js?v=3578"></script>
-<script src="drg3d.js?v=3578"></script>   <!-- 空中怪 3D（11-23 Ray：「全部空中怪」接入遊戲）：預設 3D，?drg3d=0 關掉；版號由 bust.py 蓋 -->
+<script src="talks.js?v=3598"></script>
+<script src="drg3d.js?v=3598"></script>   <!-- 空中怪 3D（11-23 Ray：「全部空中怪」接入遊戲）：預設 3D，?drg3d=0 關掉；版號由 bust.py 蓋 -->
 
 <script>
 /* 破圖框一律不畫（ver -1881，同主頁 main.js 那一支，這一頁是另一個 document）。 */
@@ -834,7 +834,7 @@ const COLOR_URL  = 'silvermoon_terrain.png?v=b7f074f3'  + TERRAIN_V;
    以前是手寫的，於是從 -911 起就沒有人記得動它 —— 而 HUD 上的版本號正是 Ray
    在手機上確認「我現在跑的是哪一版」的唯一依據（鐵律 7：一個量一個計算點；
    ver -626：版本號不動就等於沒有版本號）。**不要手改。** */
-const FLIGHT_VER = 'ver -3578';
+const FLIGHT_VER = 'ver -3598';
 const MAP_SCALE  = /[?&]world=(cave|undercity|sanctum)/.test(location.search) ? 10 : 20;   // 地底的圖加密成 1536²（ver -2369，build_cave.py 的 SUPER）：一格 10 世界單位，世界大小不變
 const INV_SCALE  = 1/MAP_SCALE;
 const PEAK_SCALE = 520;   // 高度圖 255 對應的世界高度（越大山越陡）
@@ -3982,7 +3982,7 @@ const PLACES=[
      `town:'loneisle'`（ver -2226）＝降落鈕（`nearestTown` 兼掃 PLACES），落在 `script/town.js` 那座的 `entry`（島心廣場）。
      ⚠ 不進 SETTLEMENTS：那張表會自動拉公路（MST）—— 一座孤島會被一條路跨雲海接到大陸。 */
   {x:2012, y:1150, name:i18nT('孤舟島'), n:i18nT('孤舟島'), type:i18nT('工匠村落'), ruin:'loneisle', town:'loneisle', townLike:true},   // 有旅店＝城鎮，不吃探索點的開啟鎖
-  {x:183, y:762, name:i18nT('羅賽爾廢城'), n:i18nT('羅賽爾廢城'), type:i18nT('遺蹟'), ruin:'dunmor', town:'dunmor', openFlag:'ss_raid_home'},   // 開啟：聖索菲亞救回蘿法之後（推定，等 Ray 定）／ver -1753：正名＋接上拓樸（降落鈕）
+  {x:183, y:762, name:i18nT('羅賽爾廢城'), n:i18nT('羅賽爾廢城'), type:i18nT('遺蹟'), ruin:'dunmor', town:'dunmor', openFlag:'dunmor_open'},   /* 12-14 A.L.「羅賽爾廢城劇本作廢」：降落關掉 —— `dunmor_open` 現在沒有人插（鐵律 9），要重開廢城由新劇情插 */   // 開啟：聖索菲亞救回蘿法之後（推定，等 Ray 定）／ver -1753：正名＋接上拓樸（降落鈕）
 ];
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -6663,6 +6663,16 @@ function say(beats, at, opts){
   resize();   // ver -1770：對白期間 2D 撐 DPR 2（見 applyResize）
   for(const b of beats) portraitArt(b.who);   // 先把圖抓好，輪到誰才上場
   castEnter(beats[0].who, at);
+  beatSe(beats[0]);
+}
+/* 拍上的音效（12-14，地下古城劇情的「地圖音」「蟲系咆哮」）：`se:'檔名'`（resources/audio/se/，含副檔名或不含都行；
+   不含就當 .m4a）。每一支第一次用到才建 Audio；走 playSfx（分軌音量在那一支乘）。 */
+const BEAT_SE={};
+function beatSe(b){
+  if(!b || !b.se) return;
+  const f=/\.(m4a|mp3)$/.test(b.se) ? b.se : b.se+'.m4a';
+  const a=BEAT_SE[f] || (BEAT_SE[f]=new Audio('../resources/audio/se/'+f));
+  if(!muted) playSfx(a);
 }
 
 /* 推進一句。回傳 true＝這次點擊被對白吃掉（呼叫端就不要再當成操舵/感應）。 */
@@ -6680,6 +6690,7 @@ function sayAdvance(now){
     sayEndAt=now; castClear(now);
   }else{
     castEnter(sayQueue[sayIdx].who, now);
+    beatSe(sayQueue[sayIdx]);
   }
   return true;
 }
@@ -6831,6 +6842,7 @@ function senseRingCheck(now){
     /* 教學（ver -1104）：等這一整段演出落地才接下一句 —— 光圈與心跳還在跑的時候
        把對白壓上去，兩段演出會疊在一起。 */
     if(s9Tutor==='sense') setTimeout(()=>s9GateHit('sense'), 1400);
+    ucGateSense();   // 地下古城入口（12-14，UC_STORY）
   }
 }
 
@@ -7492,6 +7504,7 @@ function ucDragonLoad(){
 function ucDragonTick(now){
   const dt=ucDrgLast ? Math.min(now-ucDrgLast,60) : 0; ucDrgLast=now;
   if(!UNDERCITY || ucOutGone || battleGoing || ucDrgState<0 || flagOn(UC_DRG.done)) return;
+  if(ucStoryOn() && !flagOn('uc_bug_post')) return;   // 主線：第一場戰鬥（蟲）演完才遇得到龍（12-14）
   const T=UC_TRUNKS[0]; if(!T) return;
   const dT=Math.hypot(cam.x-T.x, cam.y-T.y);
   if(!ucDrg && dT>UC_DRG.load) return;
@@ -7518,9 +7531,14 @@ function ucDragonTick(now){
   }else if(D.st==='turn'){
     const A=ucDrgA.turn; if(now-D.t0 >= A.J.frames/A.J.fps*1000){ D.st='front'; D.t0=now; }
   }else{
+    if(D.hold) return;   // 戰前對白中：停在原地（12-14）
     const tx=cam.x-sinp*CAVE_SHIP_AHEAD, ty=cam.y-cosp*CAVE_SHIP_AHEAD, dx=tx-D.x, dy=ty-D.y, d=Math.hypot(dx,dy)||1;
     D.x+=dx/d*UC_DRG.frontSpd*dt; D.y+=dy/d*UC_DRG.frontSpd*dt; D.z+=(cam.alt-D.z)*Math.min(1,dt*0.002);
-    if(d<UC_DRG.hit){ ucDrg=null; toBattle('tree_dragon', { done:UC_DRG.done, battle:UC_DRG.battle }); }
+    if(d<UC_DRG.hit){
+      const go=()=>{ ucDrg=null; toBattle('tree_dragon', { done:UC_DRG.done, battle:UC_DRG.battle }); };
+      if(ucStoryOn()){ D.hold=true; ucSay(UC_T_DRG, null, go); }   // 主線：戰前對白（12-14，A.L. 的稿）
+      else go();
+    }
   }
 }
 /* ══ 龍的這一幀要畫哪一格、畫在哪（GL 與 2D 共用，鐵律 7）══ */
@@ -12499,6 +12517,7 @@ function update(dt,now){
   if(CAVE) caveRoomTick();
   if(UNDERCITY) ucOutTick(now);   // 從 1 號的出口飛出洞外（ver -2427）
   if(UNDERCITY) ucDragonTick(now);   // 中央大樹的樹寄生石龍遭遇（ver -2446）
+  ucStoryTick(now);   // 地下古城 → 深淵樹海的飛行段劇情（12-14，UC_STORY）
   noflyCheck(now);        // 禁航區的空氣牆（ver -1136）：撞到就退回去並掉頭
   /* 雲海的擴張跟著**實際位移**走（ver -1080）—— 這裡是船真的移動的唯一一行。 */
   skyZoom += mv/SKY_ZOOM_PER;
@@ -15081,7 +15100,8 @@ function carveUcGate(raw){
     }
   }
 }
-const UC_GATE_PLACE = { cave:true, uc:true, name:i18nT('地下古城') };
+/* openFlag（12-14 劇情）：安雅在航線上感知到入口之後才開（`uc_gate_found`，UC_STORY 那一段插；沒有人拔）。 */
+const UC_GATE_PLACE = { cave:true, uc:true, name:i18nT('地下古城'), openFlag:'uc_gate_found' };
 /* ══ 地底大空洞的地表入口（ver -2565，Ray：「入口：卡耶爾山谷，船從那裡駛入洞穴」）══
    卡耶爾山谷是 -1235～-1237 手刻的那道谷（TERRAIN_VALLEY），谷頭在 (938,712)、往北就是聖王廳 (934,606)。
    ⇒ 在谷頭往山裡（谷的反方向）挖一道越來越暗、越來越窄的裂口＝洞口；谷頭上空亮「進入 地底大空洞」（長按）。
@@ -22447,10 +22467,11 @@ const DEPART_TALKS=[
   /* ⚠ ver -1832：`need` 由 `ss_depart` 改成 `ss_raid_home` —— -1814 起兩支在同一拍插，意思一樣；
      但 -1814 之前的存檔只有後者（`ss_depart` 要等隔天早上才插），起飛時這一段會輪不到。 */
   { flag:'ss_depart_talk', need:'ss_raid_home',
-    intro:{ who:'renna/pointmap', text:i18nT('那麼，直接往羅賽爾的方向前進吧。') },
-    markName:i18nT('羅賽爾廢城'),
+    /* 12-14 A.L. 新稿（廢城劇本作廢）：目的地改標深淵樹海（UC_CROWN_SITE，地圖上的名字＝UC_CROWN_NAME）。 */
+    intro:{ who:'renna/pointmap', text:i18nT('那麼，直接往深淵樹海的方向前進吧。') },
+    mark:[UC_CROWN_SITE.x, UC_CROWN_SITE.y, i18nT('深淵樹海')],
     lines:[
-      { name:i18nT('蕾娜'), text:i18nT('目的地就在大陸西南方的羅賽爾半島。') },
+      { name:i18nT('蕾娜'), text:i18nT('目的地就在南方不遠的羅賽爾王國境內。') },
     ],
     outro:{ who:'renna/talkwork', text:i18nT('做好準備喔，我們沒有著水許可，附近的城鎮都不能登陸。') },
     flags:['nofly_lifted'] },
@@ -22924,6 +22945,184 @@ function liNagTick(){
   say(LI_NAG[Math.min(liNagN, LI_NAG.length-1)], performance.now(), { sides:LI_SIDES });
   liNagN++;
 }
+/* ══════════════════════════════════════════════════════════════════════
+   UC_STORY：地下古城 → 深淵樹海的飛行段（12-14，A.L. 的稿，台詞一字未改；取代羅賽爾廢城那一套）
+   ──────────────────────────────────────────────────────────────────────
+   後半（祭壇平台 → 深淵樹海 → 米夏）是主線 scene `uc_altar`（script/uc_story.js）；這裡管到「先試著靠岸吧」。
+   一支旗一段（演完才記，鐵律 9：誰插＝那一段演完；沒有人拔）：
+     uc_updraft     樹海上空：上升氣流無法降落 → 大地圖標兩座小島
+     uc_isles       抵達小島空域：明塔卡推理
+     uc_gate_found  依航線感知（senseRingCheck → ucGateSense）→ 地下古城入口開（UC_GATE_PLACE.openFlag）
+     uc_river       進地底河（地下古城那一頁）
+     uc_bug_won     第一場戰鬥打贏（劇本遭遇的 done，打贏才記）／uc_bug_post 戰後那一段
+     uc_treedragon_won 樹寄生龍打贏（既有的 UC_DRG.done）／uc_drg_post 戰後那一段
+   試飛（free_flight）／沒跑主線：整段不演（ucStoryOn）。
+   ⚠ 稿上「（主角空白）……」＝主角空白框，後半句不印（同全專案）；「安：」空白＝安雅上台不說話。
+   ⚠ 地圖音＝se_page3（我的判讀）；蟲系咆哮＝se_enemy_bug01；龍吟＝se_enemy_dragonroar。 */
+const UC_SIDES={ renna:'L', nouvelle:'L', sorana:'R', anya:'R' };
+/* 兩座小島（地圖格）＝ build_world1908.py 的 EXTRA_KEEP（Alnilam／Alnitak），改一邊要改另一邊。 */
+const UC_ISLES=[[455.8,946.7],[507.8,1057.6]];
+const UC_UPDRAFT_R=3000, UC_ISLE_R=1600, UC_SENSE_R=1800, UC_PLATFORM_PAD=1000;
+const UC_T_UPDRAFT=[
+  { who:'sorana/surprise',   text:i18nT('嗚哇！') },
+  { who:'sorana/panic',      text:i18nT('不行！樹海的上升氣流太強了！根本沒辦法降落！') },
+  { who:'renna/think',       text:i18nT('麻煩了呢，附近也沒有合適的水域……') },
+  { who:'nouvelle/think',    text:i18nT('還是……要改走陸路？') },
+  { who:'renna/lookawaytalk',text:i18nT('安雅小姐的入國許可會是個問題啊。') },
+  { who:'anya/stare',        text:'' },
+  { who:'nouvelle/worry',    text:i18nT('安雅，怎麼了嗎？') },
+  { who:'anya/point',        text:i18nT('那個方向，有東西！') },
+  { who:'sorana/watch',      text:i18nT('那兩座小島嗎？') },
+];
+const UC_T_UPDRAFT_MAP=[ { name:i18nT('蕾娜'), text:i18nT('那是……阿爾尼塔島跟阿爾尼蘭島。'),
+  mark:[(UC_ISLES[0][0]+UC_ISLES[1][0])/2, (UC_ISLES[0][1]+UC_ISLES[1][1])/2, i18nT('阿爾尼塔島・阿爾尼蘭島')] } ];
+const UC_T_UPDRAFT2=[ { who:'nouvelle/talk', text:i18nT('去那邊看看吧，說不定有什麼線索呢？') } ];
+const UC_T_ISLES=[
+  { who:'sorana/upset',      text:i18nT('什麼都沒有嘛！') },
+  { who:'anya/panic',        text:'' },
+  { who:'renna/think',       text:i18nT('阿爾尼塔跟阿爾尼蘭……總覺得還缺了什麼。'), se:'se_page3' },
+  { who:'player',            text:'' },   // （主角空白）阿爾尼塔、阿爾尼蘭，還少……明塔卡。
+  { who:'renna/surprise',    text:i18nT('明……塔卡？'), se:'se_page3' },
+  { who:'renna/shock',       text:i18nT('！！') },
+  { who:'renna/talkserious', text:i18nT('果然沒錯……阿爾尼塔跟阿爾尼蘭島的位置，分別對應獵戶座腰帶的兩顆星！') },
+  { who:'nouvelle/think',    text:i18nT('獵戶座腰帶，不是應該有三顆星嗎？') },
+  { who:'renna/talkwork',    text:i18nT('對。可是地圖上卻沒有第三顆星『明塔卡』。') },
+  { who:'sorana/confuse',    text:i18nT('明塔卡？') },
+  { who:'renna/talkserious', text:i18nT('就是赤月古文的『腰帶』。這地圖……不，這個世界或許還藏著一個本應存在的東西。') },
+  { who:'sorana/confuse',    text:i18nT('地圖上沒有的東西要怎麼找啦？') },
+  { who:'renna/think',       text:i18nT('……') },
+  { who:'renna/command',     text:i18nT('把船停在最外側的阿爾尼塔島，船首轉向阿爾尼蘭，然後直線往大陸的方向開過去，再讓安雅小姐感知看看。') },
+  { who:'anya/nervous',      text:i18nT('好、好！') },
+];
+const UC_T_GATE=[
+  { who:'nouvelle/surprise', text:i18nT('咦？這個遺蹟，一直都在這裡的嗎？') },
+  { who:'renna/think',       text:i18nT('聖王廳的目錄裡，沒有這一筆呢。') },
+  { who:'sorana/confuse',    text:i18nT('跟夏爾村附近莫名其妙冒出來的那個一樣嗎？') },
+  { who:'renna/lookaway',    text:i18nT('不曉得，索菈娜小姐的記憶太不可靠了。') },
+  { who:'sorana/embarrass',  text:'' },   // 尷尬笑
+  { who:'nouvelle/think',    text:i18nT('不過，那好像是個地底入口？') },
+  { who:'renna/ask',         text:i18nT('船有辦法開進去嗎？') },
+  { who:'player',            text:'' },   // （主角空白）洞穴裡的風我可說不準。
+  { who:'nouvelle/explain',  text:i18nT('有喚風術式，空間夠大的話應該可以。') },
+  { who:'sorana/excite2',    text:i18nT('好耶！探險囉！') },
+  { who:'anya/scare',        text:'' },   // 怕
+  { who:'sorana/smirk',      text:i18nT('不要怕，最多就是些幽靈而已——') },   // 壞笑
+  { who:'renna/upset',       text:i18nT('哪有那麼多幽靈啦！走啦！') },
+];
+const UC_T_RIVER=[
+  { who:'renna/surprise',    text:i18nT('竟然有這麼大一條地底河……') },
+  { who:'nouvelle/worry',    text:i18nT('好暗，船燈不能再亮一點嗎？') },
+  { who:'sorana/confuse',    text:i18nT('很暗？會嗎？') },
+  { who:'renna/think',       text:i18nT('森住民都是鷹眼，傳聞似乎是真的呢。') },
+  { who:'anya/talkshy',      text:i18nT('好像、習慣一點了……') },
+  { who:'renna/front',       text:i18nT('嗯……那就出發吧。') },
+  { who:'renna/remind',      text:i18nT('小心別撞上岩壁喔。') },
+];
+const UC_T_BUG=[
+  { who:'renna/intense2',    text:i18nT('果然有呢，禍魘。') },
+  { who:'anya/scare',        text:i18nT('噫！'), se:'se_enemy_bug01' },   // 蟲系咆哮
+  { who:'renna/smile',       text:i18nT('啊，原來安雅小姐怕蟲啊。') },
+  { who:'anya/nod',          text:'' },
+  { who:'sorana/think',      text:i18nT('我懂……看起來就很難吃的樣子。') },
+  { who:'renna/upset',       text:i18nT('妳才不懂啊！評判的標準很奇怪吧！') },
+  { who:'nouvelle/stare',    text:i18nT('……') },
+  { who:'sorana/talk',       text:i18nT('哪有，妳看諾薇兒就很冷靜啊。') },
+  { who:'nouvelle/faint',    text:'' },   // 昏厥
+  { who:'anya/panic',        text:i18nT('昏倒了！') },
+  { who:'sorana/panic',      text:i18nT('現在這麼忙、別睡啊！') },
+];
+const UC_T_BUG_POST=[
+  { who:'nouvelle/apologize',text:i18nT('對不起……我其實……很怕蟲子。') },
+  { who:'renna/ask',         text:i18nT('上次那隻蜈蚣也沒見妳這樣啊？') },
+  { who:'nouvelle/sad',      text:i18nT('因為這裡又黑又窄的……比平常更可怕……') },
+  { who:'anya/nod',          text:i18nT('同伴。') },
+  { who:'sorana/smirk',      text:i18nT('那我的同伴就是蕾娜囉。') },
+  { who:'renna/awkward',     text:i18nT('……總覺得不能接受呢。') },
+];
+const UC_T_DRG=[
+  { who:'sorana/surprise',   text:i18nT('哇！那是什麼東西！'), se:'se_enemy_dragonroar.mp3' },
+  { who:'anya/scare',        text:i18nT('沒有翅膀、也會飛！') },
+  { who:'nouvelle/worry',    text:i18nT('總感覺跟一般的禍魘不一樣……') },
+  { who:'renna/intense2',    text:i18nT('那大概……不是禍魘。') },
+  { who:'nouvelle/shock2',   text:i18nT('！！') },
+  { who:'renna/shock',       text:i18nT('深淵之主……想不到竟然在這種地方！') },
+  { who:'sorana/battlecry',  text:i18nT('管牠什麼東西，不打下來的話倒楣的就是我們了！') },
+];
+const UC_T_DRG_POST=[
+  { who:'sorana/scare',      text:i18nT('好可怕的東西……死了嗎？') },
+  { who:'player',            text:'' },   // （主角空白）不好說。不過暫時是動不了了。
+  { who:'nouvelle/relief',   text:i18nT('姑且安全了嗎……') },
+  { who:'renna/talkserious', text:i18nT('如果那就是深淵之主，不會那麼容易死的。') },
+  { who:'sorana/confuse',    text:i18nT('剛剛就想問了，那是什麼？') },
+  { who:'renna/talkwork',    text:i18nT('在『永夜』之前就存在的特異生物。生物學分類的話，比較接近大型空魚。') },
+  { who:'anya/surprise',     text:i18nT('那、是魚？') },
+  { who:'renna/lookaway',    text:i18nT('倒也不是。可以想成是數千年前也發生過的『永夜』遺留下來的東西。') },
+  { who:'renna/talkserious', text:i18nT('兩年前出現的禍魘，再過個幾世紀應該也會被當成一般的生物看待吧。') },
+  { who:'sorana/idea',       text:i18nT('所以……會變得跟空魚一樣，可以吃囉？') },
+  { who:'renna/sigh',        text:i18nT('……有時候我真的很羨慕索菈娜小姐的思考方式。') },
+  { who:'anya/stare',        text:'' },
+  { who:'nouvelle/worry',    text:i18nT('安雅？') },
+  { who:'anya/point',        text:i18nT('有東西，在那個大樹的方向！') },
+  { who:'sorana/watch',      text:i18nT('真的。好像還有個平台！') },
+  { who:'renna/command',     text:i18nT('先試著靠岸吧。') },
+];
+function ucStoryOn(){ return !freeFlight() && hasStageKey(); }
+let ucStoryBusy=false, ucBugAt=0, ucAltarGone=false;
+function ucSay(lines, flag, then){
+  ucStoryBusy=true;
+  say(lines, performance.now(), { sides:UC_SIDES, done:()=>{ ucStoryBusy=false; if(flag) addFlag(flag); if(then) then(); } });
+}
+function ucStoryTick(now){
+  if(!ucStoryOn() || ucStoryBusy || sayQueue || mapOpen || battleGoing || takeoffBusy()) return;
+  if(flagOn('dm_altar_done')) return;   // 後半（祭壇→米夏）演完了＝這一段整個過去了（舊存檔走過廢城那一版也一樣）
+  if(!UNDERCITY){
+    if(CAVE) return;
+    if(flagOn('ss_depart_talk') && !flagOn('uc_updraft')){
+      if(Math.hypot(cam.x-UC_CROWN_SITE.x*MAP_SCALE, cam.y-UC_CROWN_SITE.y*MAP_SCALE) > UC_UPDRAFT_R) return;
+      ucStoryBusy=true;
+      say(UC_T_UPDRAFT, performance.now(), { sides:UC_SIDES, done:()=>{
+        const M=UC_T_UPDRAFT_MAP[0].mark;
+        openMapView(); setMapMark(M[0], M[1], M[2]); setTimeout(()=>mapPanTo(M[0], M[1], 1100), 350);
+        mapDlgStart(UC_T_UPDRAFT_MAP.slice());
+        mapClosedCb=()=>{ ucStoryBusy=false; ucSay(UC_T_UPDRAFT2, 'uc_updraft'); };
+      }});
+      return;
+    }
+    if(flagOn('uc_updraft') && !flagOn('uc_isles')){
+      if(!UC_ISLES.some(([x,y])=>Math.hypot(cam.x-x*MAP_SCALE, cam.y-y*MAP_SCALE) < UC_ISLE_R)) return;
+      ucSay(UC_T_ISLES, 'uc_isles');
+    }
+    return;
+  }
+  /* ── 地下古城那一頁 ── */
+  if(!flagOn('uc_river')){ ucSay(UC_T_RIVER, 'uc_river', ()=>{ ucBugAt=performance.now()+20000; }); return; }
+  if(!flagOn('uc_bug_won')){
+    if(!ucBugAt){ ucBugAt=now+8000; return; }     // 重整／打輸回來：過幾秒再撞上
+    if(now<ucBugAt) return;
+    ucBugAt=now+8000;
+    ucSay(UC_T_BUG, null, ()=>toBattle('uglake_rootgnat', { battle:'uc_bug_fight', done:'uc_bug_won' }));
+    return;
+  }
+  if(!flagOn('uc_bug_post')){ ucSay(UC_T_BUG_POST, 'uc_bug_post'); return; }
+  if(flagOn(UC_DRG.done) && !flagOn('uc_drg_post')){ ucSay(UC_T_DRG_POST, 'uc_drg_post'); return; }
+  /* 靠岸：大樹旁的平台 ⇒ 交棒主線 scene（後半在 script/uc_story.js） */
+  if(flagOn('uc_drg_post') && !flagOn('uc_altar_done') && !ucAltarGone){
+    const T=UC_TRUNKS[0]; if(!T) return;
+    if(Math.hypot(cam.x-T.x, cam.y-T.y) > T.Rb+UC_PLATFORM_PAD) return;
+    ucAltarGone=true; flightAudio(false);
+    if(embedded()){ try{ window.parent.__tivotFlight.scene('uc_altar'); return; }catch(_){} }
+    console.warn('[uc_story] 沒有父頁掛鉤，祭壇平台那一段要從主遊戲開');
+  }
+}
+/* 感知落地那一刻（senseRingCheck）：在入口的航線上 ⇒ 入口現身。 */
+function ucGateSense(){
+  if(!ucStoryOn() || CAVE || !flagOn('uc_isles') || flagOn('uc_gate_found')) return;
+  const ex=(UC_GATE.x-UC_GATE.dx*6)*MAP_SCALE, ey=(UC_GATE.y-UC_GATE.dy*6)*MAP_SCALE;
+  if(Math.hypot(cam.x-ex, cam.y-ey) > UC_SENSE_R) return;
+  addFlag('uc_gate_found');
+  ucStoryBusy=true;
+  setTimeout(()=>{ ucStoryBusy=false; ucSay(UC_T_GATE, null); }, 1400);
+}
 function crFlightMaybe(){
   if(freeFlight()) return false;
   if(sayQueue || mapOpen) return false;
@@ -22933,6 +23132,7 @@ function crFlightMaybe(){
   if(gameStage()===16) setGameStage(17);
   if(!talkStageIn(17,17)) return false;   // 章節窗（同 S14 那一支）
   say(CR_A, performance.now(), { sides:CR_SIDES, done:()=>{
+    addFlag('undercity_done');   // 12-14：地下古城劇情收尾＝「船頭向東」這一拍（地下古城的怪從此進大地圖隨機遭遇，UC_STORY_DONE）
     const M=markOf(i18nT('帝都'));
     openMapView();
     if(M){ setMapMark(M[0], M[1], M[2]||''); setTimeout(()=>mapPanTo(M[0], M[1], 1100), 350); }
