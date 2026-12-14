@@ -214,6 +214,9 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('key'); ap.add_argument('raw'); ap.add_argument('outdir')
     ap.add_argument('--hi', type=int, default=30000); ap.add_argument('--lo', type=int, default=17000)
     ap.add_argument('--crop', default=''); ap.add_argument('--planez', default=''); ap.add_argument('--cropn', default=''); ap.add_argument('--keep', type=float, default=0.02); ap.add_argument('--cells', default='_cells')   # 例：_cells_vein5_60（wing_veins.py 產的）
+    ap.add_argument('--taper', default='')   # 尾端收尖（12-14 螢光蟲后：平板把腹部截成方塊）："ox,oy,oz,dx,dy,dz,t0,t1,k,box..." 沿軸 d 從 t0 到 t1 把橫截面縮到 (1−k)；只動 box（x0,y0,z0,x1,y1,z1）裡的頂點
+    ap.add_argument('--glowt', default='')  # 自發光改用軸向（配 --taper 同一條軸）："t0,t1"＝軸向 t 在 t0~t1、且在 taper 的 box 裡
+    ap.add_argument('--glow', default='')   # 自發光區（12-14 螢光蟲后尾燈）："y0,y1,cx,cz,rx,rz"＝沿 y 的橢圓柱；alpha 128＝drg3d.js 著色器不吃明暗、不描邊
     ap.add_argument('--sail', action='store_true')   # 空賊船：帆塗單色、不吃貼圖（sail_mask）
     ap.add_argument('--keel', action='store_true'); ap.add_argument('--keeldeg', type=int, default=2); ap.add_argument('--keellift', type=float, default=0.5); ap.add_argument('--keelsm', type=float, default=0.0)   # >0＝改用平滑（σ＝船身長的比例），不用多項式   # 空賊船：船底拉成平滑弧（keel_arc）
     a = ap.parse_args()
@@ -235,6 +238,15 @@ def main():
     keep = ids[cnt >= cnt.max() * a.keep]; I = I[np.isin(comp, keep)]
     print('components', len(ids), 'kept', len(keep), 'faces', len(I))
     used = np.unique(I); rm = -np.ones(len(P), np.int64); rm[used] = np.arange(len(used)); P = P[used]; I = rm[I]
+    TP = None
+    if a.taper:
+        v = [float(x) for x in a.taper.split(',')]; O = np.array(v[0:3]); d = np.array(v[3:6]); d /= np.linalg.norm(d)
+        t0, t1, k = v[6:9]; bx = np.array(v[9:15]); TP = (O, d, bx)
+        inb = np.all((P >= bx[:3]) & (P <= bx[3:]), 1); s = (P - O) @ d
+        u = np.clip((s - t0) / (t1 - t0), 0, 1); f = 1 - k * (1 - np.sqrt(1 - u * u))   # 橢圓弧：尾端收成圓頭
+        f = 1 - (1 - f) * np.clip((bx[5] - P[:, 2]) / 0.12, 0, 1)   # box 的 z 上緣往內 0.12 漸變，不留階梯（腿在那一側）
+        r = P - O - np.outer(s, d); P = np.where(inb[:, None], O + np.outer(s, d) + r * f[:, None], P)
+        print('taper 頂點', int((inb & (s > t0)).sum()))
     if a.keel: P = keel_arc(P, deg=a.keeldeg, lift=a.keellift, sm=a.keelsm)
     cells = load_cells(a.key, a.cells); os.makedirs(a.outdir, exist_ok=True)
     sail = sail_mask(cells['side']) if a.sail else None
@@ -245,6 +257,20 @@ def main():
         vol = np.einsum('ij,ij->i', Q[F[:, 0]], np.cross(Q[F[:, 1]], Q[F[:, 2]])).sum()
         if vol < 0: F = F[:, [0, 2, 1]]
         N = vnormals(Q, F); Cv = vcolors(Q, N, cells, sail)
+        if a.glowt and TP is not None:
+            O, d, bx = TP; g0, g1 = (float(x) for x in a.glowt.split(','))
+            s = (Q - O) @ d; inn = np.all((Q >= bx[:3]) & (Q <= bx[3:]), 1) & (s >= g0)
+            sv = np.clip((s - g0) / (g1 - g0), 0, 1) ** 0.6
+            dim, hot = np.array([235, 170, 40.]), np.array([255, 245, 150.])
+            Cv[inn, :3] = (dim + (hot - dim) * sv[inn, None]).round(); Cv[inn, 3] = 128
+            print('glow 頂點', int(inn.sum()), '/', len(Q))
+        if a.glow:
+            y0, y1, cx, cz, rx, rz = (float(x) for x in a.glow.split(','))
+            inn = (Q[:, 1] >= y0) & (Q[:, 1] <= y1) & (((Q[:, 0] - cx) / rx) ** 2 + ((Q[:, 2] - cz) / rz) ** 2 < 1)
+            s = np.clip((y1 - Q[:, 1]) / (y1 - y0), 0, 1) ** 0.6      # 越靠尾端越亮
+            dim, hot = np.array([235, 170, 40.]), np.array([255, 245, 150.])
+            Cv[inn, :3] = (dim + (hot - dim) * s[inn, None]).round(); Cv[inn, 3] = 128
+            print('glow 頂點', int(inn.sum()), '/', len(Q))
         f = os.path.join(a.outdir, f'mon3d{tag}.glb'); save_glb(f, Q, N, Cv, F)
         print(f, len(Q), 'v', len(F), 'f', os.path.getsize(f) // 1024, 'KB', 'vol', round(vol, 3))
     atlas(cells, os.path.join(a.outdir, 'mon3d_atlas.webp')); print('atlas ok')

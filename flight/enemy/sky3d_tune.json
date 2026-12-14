@@ -2,13 +2,15 @@
  "size": {
   "bldragon": 0.5,
   "sky_ribwhale": 0.5,
-  "sky_boneray": 0.5
+  "sky_boneray": 0.5,
+  "uglake_spider": 0.85
  },
  "engage": {
   "bldragon": 690,
   "sky_ribwhale": 800,
   "sky_boneray": 700,
-  "sky_mawbat": 460
+  "sky_mawbat": 460,
+  "uglake_spider": 420
  },
  "count": {},
  "anim": {},

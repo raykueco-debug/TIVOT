@@ -116,7 +116,7 @@ Object.assign(DEF, {
   uglake_tailhawk:   UG('tailhawk',   { cut:[0.30,0.55,0.80], amp:[0.20,0.18,0.16], rest:[0.03,0.04,0.04], lag:0.04, down:0.50 }, { from:-0.20, amp:0.08, waves:1.0 }, UGBUG({ y:-0.10, x:0.30, z:0.10 })),   // 長軀蜓（12-14）：四片窄翅、長尾
   uglake_budlantern: UG('budlantern', { cut:[0.30,0.55,0.80], amp:[0.14,0.14,0.14], rest:[0.02,0.03,0.03], lag:0.06, down:0.50 }, { from:-0.30, amp:0.04, waves:0.6 }, UGBUG({ y:-0.10, x:0.35, z:-0.40 })),   // 燈籠蠟蟬（12-14）：寬圓前翅，蛾式慢拍
   uglake_fireflyqueen:UG('fireflyqueen',{ cut:[0.55,0.70,0.85], amp:[0.18,0.16,0.14], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:-0.30, amp:0.03, waves:0.6 }, UGBUG({ y:-0.20, x:0.55, z:-0.70 })),   // 螢光蟲后（12-14）：Gemini 四方向圖 v3（12-13）組四視圖；直立懸停姿，翅在背上 |x|>0.55、y>0.3
-  uglake_spider:     UG('spider',     UGNOFLAP, { from:-0.30, amp:0.03, waves:0.6 }, { file:'mon3d_rig150', bodyHz:0.004, legs:{ spider:true, x:0.30, amp:0.38, waves:4.0, hz:0.012 } }),   // 蜘蛛步態：x＝身體半寬（散點圖量的），amp＝每隻腳前後掃的角度（rad，約 ±22°），waves＝方位角的相位倍數（4 ⇒ 相鄰腳差半拍），hz＝一步約 0.5 秒；file mon3d_rig150＝後面那對垂腳綁骨往後上舉 150°、不走（tools/sky3d/rig_legs.py --hw 0.2 --zmax -0.2 --deg 150）；最前面那對垂著、前後擺（shader 的 pm，Ray 12-11「把拿掉的前腳加回去 動法跟中間那一對一樣」），那兩隻不走不顫（權重在頂點 alpha）
+  uglake_spider:     UG('spider',     UGNOFLAP, null, { file:'mon3d_top', bodyHz:0.004, ik:{ hz:0.010, duty:0.62, stride:0.20, lift:0.14, wave:0.06 } }),   // 12-14 A.L.「動作太軟了…去找骨架參考」→「可以，換上正式」：俯視圖重生的平攤蜘蛛（tools/sky3d/reorient.py＋bake --cropn 削頂板），每隻腳兩根剛體骨（tools/sky3d/rig_spider_ik.py → mon3d_top_ik.json），ikBones 跑交替四足＋兩骨 IK；舊的頂點彎腳（legs）與尾波不用   // 舊：file mon3d_rig150＋legs:{spider…}（12-11 Ray 那一套，檔案留在資料夾）
 });
 const MAXPX=1024;                       // 畫布上限（裝置像素）：一次配好，每禎只換 viewport
 let cv=null, g=null, prog=null, U={}, initErr='';
@@ -125,6 +125,9 @@ const stat={ frames:0, ms:0, held:0 };
 
 const VS=`#version 300 es
 in vec3 p; in vec3 n; in vec4 c;
+in vec3 bw;                             // 綁骨（DEF.ik，tools/sky3d/rig_spider_ik.py）：骨A、骨B、B 的權重×255；沒綁＝(0,0,0) ⇒ 0 號骨＝單位矩陣
+uniform mat4 uB[17];                    // 0＝身體（單位）、1+2i＝第 i 隻腳的大腿、2+2i＝小腿 —— 每根都是剛體（JS 那邊 IK 算好）
+uniform float uSkin;
 uniform float uS, uOut;                 // 世界尺度、描邊外擴（模型單位）
 uniform vec2 uYaw;                      // 航向在鏡頭座標：(橫向, 進深)
 uniform vec3 uO;                        // 中心：橫向、(鏡頭高−牠高)、進深
@@ -139,11 +142,17 @@ uniform float uYmin;
 uniform vec3 uWave;                     // 全身上下波（像飛鰩）：幅度（×半翼展）、波數、相位
 uniform vec4 uLeg;                      // 腳的範圍（DEF.legs）：開關 w＝1 昆蟲類（y 上限、|x| 上限、z 下限）／w＝2 蜘蛛（x＝身體半寬，|x| 以外全是腳）
 uniform vec3 uLegM;                     // 腳自己的動作：幅度（×半翼展）、波數、相位（腳的時鐘，跟翅分開）
+uniform vec3 uKnee;                     // 有關節的蜘蛛腳（DEF.legs.knee，12-14 A.L.「腳要有節」）：x＝膝蓋離髖的水平距離、y＝膝蓋高度、z＝邁步時膝下那段折起的角度（rad）；x＝0 ⇒ 舊的整隻剛體掃
 uniform float uRoll;                    // 側傾（rad，繞機身前後軸；正＝右翼往下，轉右彎）
 out vec3 vC; out vec3 vN; out vec3 vP; out vec3 vN0; out float vA;   // vA＜0.5＝這個頂點不吃貼圖（空賊船的帆：bake.py --sail）
 vec2 rot(vec2 q, float a){ float s=sin(a), co=cos(a); return vec2(co*q.x-s*q.y, s*q.x+co*q.y); }
 void main(){
   vec3 P=p+n*uOut, N=n;
+  if(uSkin>0.5){   /* 剛體骨（12-14 A.L.「動作太軟了…去找骨架參考」）：每個頂點跟著自己那根骨整塊轉，只有關節那一圈兩根混合 */
+    int ia=int(bw.x+0.5), ib=int(bw.y+0.5); float wb=bw.z/255.0;
+    mat4 MA=uB[ia], MB=uB[ib];
+    P=mix((MA*vec4(P,1.0)).xyz,(MB*vec4(P,1.0)).xyz,wb); N=normalize(mix(mat3(MA)*N,mat3(MB)*N,wb));
+  }
   /* 蜘蛛的警戒腳（12-11 Ray 圈圖：「這兩條腳一直左右扭 不要動 舉高 保持爪度」→「綁骨架進3D修吧」）：
      姿勢在模型裡（tools/sky3d/rig_legs.py：後面那一對綁骨、繞髖往後上翻，存成 mon3d_rig），
      綁骨的權重寫在頂點色 alpha（255−w×127）。這裡只讀它：rm＝那一隻腳的權重 ⇒ 不走、不吃尾波與身體波。 */
@@ -182,9 +191,20 @@ void main(){
        改成繞自己的髖（y −0.08、z 0.55）前後擺＋往前擺回時抬腳，與中間那對同一個相位式、同一個幅度 */
     float pm=(1.0-smoothstep(-0.12,-0.04,p.y))*smoothstep(0.41,0.47,p.z)*smoothstep(0.80,0.88,th)*smoothstep(0.14,0.20,ax)*(1.0-rm);
     float sw=sin(ph)*uLegM.x*lw*(1.0-rm)*(1.0-pm);     // 掃角（rad）；舉著的那對（rm，見最上面）不走、前垂腳（pm）改前後擺
+    if(uKnee.x>0.0){
+      /* 有關節的邁步（平攤版，12-14）：往前邁的那半拍（cos(ph)>0）腳在「自己那一面直立平面」裡折起 ——
+         大腿繞髖往上抬 ×0.5、膝下那段繞膝蓋往內收 ×0.6，著地那半拍伸直推回去（掃角照舊）。 */
+      float fs=max(0.0,cos(ph))*lw*(1.0-rm)*(1.0-pm);
+      vec2 q0=vec2(P.x,P.z)-hip; float rr=length(q0); vec2 dr=q0/max(rr,1e-4);
+      float a1=fs*uKnee.z*0.5, a2=-fs*uKnee.z*0.6;   // a1＞0 大腿往上抬、a2＜0 膝下那段往內收（膝角變小＝折起），腳尖離地往回收
+      vec2 v=rot(vec2(rr,P.y),a1), K=rot(uKnee.xy,a1);
+      float kw=smoothstep(uKnee.x-0.06,uKnee.x+0.06,rr);
+      v=mix(v, rot(v-K,a2)+K, kw);
+      P.x=hip.x+dr.x*v.x; P.z=hip.y+dr.y*v.x; P.y=v.y;
+    }
     vec2 q=vec2(P.x,P.z)-hip; float cs=cos(sw*sd), sn=sin(sw*sd);
     q=vec2(cs*q.x-sn*q.y, sn*q.x+cs*q.y)+hip; P.x=q.x; P.z=q.y;
-    P.y+=max(0.0,cos(ph))*uLegM.x*0.45*uHs*u*lw*(1.0-rm)*(1.0-pm);   // 往前掃回的那半拍抬腳
+    if(uKnee.x<=0.0) P.y+=max(0.0,cos(ph))*uLegM.x*0.45*uHs*u*lw*(1.0-rm)*(1.0-pm);   // 往前掃回的那半拍抬腳（有關節的走上面那段折腳）
     if(pm>0.0){
       float dd=clamp((-0.08-p.y)/0.7,0.0,1.0);          // 離髖越遠擺越大（同中間那對的 u）
       float a=sin(ph)*uLegM.x*pm, ca=cos(a), sa=sin(a); vec2 pv=vec2(0.55,-0.08); vec2 q2=vec2(P.z,P.y)-pv;
@@ -224,8 +244,9 @@ out vec4 o;
 /* 四視圖投影：模型外框線性對到圖集的四格（正／背／側／俯），依原始法線混合 */
 vec4 cell(vec2 uv, float i){ uv=clamp(uv,0.004,0.996); return texture(uTex, (uv+vec2(mod(i,2.0), floor(i/2.0)))*0.5); }
 void main(){
-  if(uLine>0.5){ if(vA<0.5) discard; o=vec4(uLineC,1.0); return; }   // 帆不描邊：薄帆破洞會透出一點一點的深色（Ray 11-22「帆單色不要有紋」）
-  if(vA<0.5){ o=vec4(vC*0.92*uLit,1.0); return; }                     // 帆：單色、不分明暗、不吃貼圖
+  if(uLine>0.5){ if(vA<0.75) discard; o=vec4(uLineC,1.0); return; }   // 發光區也不描邊（光不該有黑框）   // 帆不描邊：薄帆破洞會透出一點一點的深色（Ray 11-22「帆單色不要有紋」）
+  if(vA<0.25){ o=vec4(vC*0.92*uLit,1.0); return; }                     // 帆：單色、不分明暗、不吃貼圖
+  if(vA<0.75){ o=vec4(vC,1.0); return; }                               // 自發光（alpha 128，12-14 螢光蟲后尾燈）：不吃環境光、不分明暗
   vec3 R=uMax-uMin, q=(vP-uMin)/R;
   vec3 col=vC;
   if(uUseTex>0.5 && vA>0.5){
@@ -255,7 +276,7 @@ function init(){
     if(!g) throw new Error('沒有 WebGL2');
     prog=g.createProgram(); g.attachShader(prog,sh(g.VERTEX_SHADER,VS)); g.attachShader(prog,sh(g.FRAGMENT_SHADER,FS)); g.linkProgram(prog);
     if(!g.getProgramParameter(prog,g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(prog));
-    for(const k of ['uS','uOut','uYaw','uO','uF','uHalf','uR','uCut','uHy','uAng','uHs','uTail','uZr','uRoll','uWave','uTent','uLeg','uLegM','uYmin','uLit','uLine','uLineC','uTex','uMin','uMax','uUseTex']) U[k]=g.getUniformLocation(prog,k);
+    for(const k of ['uS','uOut','uYaw','uO','uF','uHalf','uR','uCut','uHy','uAng','uHs','uTail','uZr','uRoll','uWave','uTent','uLeg','uLegM','uKnee','uB','uSkin','uYmin','uLit','uLine','uLineC','uTex','uMin','uMax','uUseTex']) U[k]=g.getUniformLocation(prog,k);
   }catch(e){ initErr=String(e); g=null; console.warn('[mon3d] GL 建不起來',e); }
   return !!g;
 }
@@ -307,6 +328,7 @@ function loadV(kind,v){
     const put=(arr,name,size,type,norm)=>{ const b=g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER,b); g.bufferData(g.ARRAY_BUFFER,arr,g.STATIC_DRAW);
       const l=g.getAttribLocation(prog,name); if(l<0) return; g.enableVertexAttribArray(l); g.vertexAttribPointer(l,size,type,norm,0,0); };
     put(P.a,'p',3,g.FLOAT,false); put(N.a,'n',3,g.FLOAT,false); put(C.a,'c',4,g.UNSIGNED_BYTE,true);
+    R.put=put;
     const ib=g.createBuffer(); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER,I.a,g.STATIC_DRAW);
     g.bindVertexArray(null);
     R.nIdx=I.A.count; R.idxT=I.A.componentType;
@@ -323,9 +345,55 @@ function loadV(kind,v){
       g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im); g.generateMipmap(g.TEXTURE_2D);
       g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR); R.texOK=true; };
     im.src=base+'_atlas.webp';
-    R.state=2;
+    if(D.ik){   /* 綁骨資料（rig_spider_ik.py 寫的 <檔>_ik.json）：到了才算載好 —— 沒骨的話腳會整片不動 */
+      fetch(base+(LO?'_lo':'')+'_ik.json').then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(js=>{
+        const raw=atob(js.bw), bw=new Uint8Array(raw.length); for(let i=0;i<raw.length;i++) bw[i]=raw.charCodeAt(i);
+        g.bindVertexArray(R.vao); R.put(bw,'bw',3,g.UNSIGNED_BYTE,false); g.bindVertexArray(null);
+        R.ik=js.legs; R.state=2;
+      }).catch(e=>{ R.state=-1; R.err='ik '+e; console.warn('[mon3d] 骨載不到', kind, e); });
+    } else R.state=2;
     console.log('[mon3d]', key, (R.nIdx/3)|0, '面', '鉸鏈', R.hinge.map(h=>h.map(v=>+v.toFixed(3))));
   }).catch(e=>{ R.state=-1; R.err=String(e); console.warn('[mon3d] 載不到', kind, e); });
+}
+
+/* ══ 蜘蛛腳 IK（12-14 A.L.「動作太軟了 你沒辦法做出正確的動作嗎? 去找骨架參考」）══
+   參考：蜘蛛走路是**交替四足步態**（alternating tetrapod：L1 R2 L3 R4 ／ R1 L2 R3 L4 兩組輪流），著地比例 >60%
+   （PMC6935789 Grammostola rosea 的 duty factor；Spagna 2011 Hololena），膝（股節-膝節）與跗蹠關節靠液壓伸直、彎折很銳利。
+   作法同遊戲界的程序式蜘蛛：每隻腳的腳尖有目標點 —— 著地那段**釘在地上**（相對身體往後退＝身體往前走），
+   抬腳那段沿弧線往前搬；再用兩骨 IK（髖→膝→腳尖）解出膝蓋，每根骨整塊剛體轉（不再是頂點各自彎，那就是「軟」的原因）。
+   DEF.ik：{ hz 每秒步數係數, duty 著地比例, stride 步幅（模型單位）, lift 抬腳高, wave 同組前後腳的時間差（相位） } */
+function ikBones(legs, t, P){
+  const out=new Float32Array(17*16); out[0]=out[5]=out[10]=out[15]=1;
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], len=a=>Math.sqrt(dot(a,a)), nrm=a=>mul(a,1/Math.max(len(a),1e-9));
+  const crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const perp=(v,u)=>nrm(sub(v,mul(u,dot(v,u))));
+  /* 剛體：把 rest 骨（起點 A0、方向 e0、極向 p0）搬到新骨（起點 A、方向 e、極向 p）：M＝T(A)·R·T(−A0)，R＝[e p e×p]·[e0 p0 e0×p0]ᵀ */
+  const put=(k,A0,e0,p0,A,e,p)=>{
+    const q0=crs(e0,p0), q=crs(e,p), Rm=[];
+    for(let r=0;r<3;r++) for(let c=0;c<3;c++) Rm[r*3+c]=e[r]*e0[c]+p[r]*p0[c]+q[r]*q0[c];
+    const o=k*16; for(let c=0;c<3;c++) for(let r=0;r<3;r++) out[o+c*4+r]=Rm[r*3+c];
+    for(let r=0;r<3;r++) out[o+12+r]=A[r]-(Rm[r*3]*A0[0]+Rm[r*3+1]*A0[1]+Rm[r*3+2]*A0[2]);
+    out[o+15]=1;
+  };
+  for(const L of legs){
+    const H=L.hip, K0=L.knee, T0=L.tip, l1=len(sub(K0,H)), l2=len(sub(T0,K0));
+    const g=((L.rank+(L.side>0?0:1))&1)*0.5;                 // 交替四足：同一側前後相鄰的兩隻、左右對稱的兩隻都差半拍
+    const ph=((t+g+L.rank*P.wave)%1+1)%1;
+    let off, lift;
+    if(ph<P.duty){ const u=ph/P.duty; off=P.stride*(0.5-u); lift=0; }      // 著地：腳尖釘在地上，相對身體等速往後
+    else { const u=(ph-P.duty)/(1-P.duty), e=0.5-0.5*Math.cos(Math.PI*u); off=P.stride*(e-0.5); lift=P.lift*Math.sin(Math.PI*u); }   // 抬腳：弧線往前搬
+    const T=[T0[0], T0[1]+lift, T0[2]+off];
+    const u0=nrm(sub(T0,H)), pole=perp(sub(K0,H),u0);
+    let d=sub(T,H), dist=len(d); const u=nrm(d);
+    dist=Math.min(Math.max(dist,Math.abs(l1-l2)+1e-3),l1+l2-1e-3);
+    const a=(l1*l1-l2*l2+dist*dist)/(2*dist), hh=Math.sqrt(Math.max(0,l1*l1-a*a));
+    const v=perp(pole,u), K=add(H,add(mul(u,a),mul(v,hh))), Tt=add(H,mul(u,dist));
+    const e10=nrm(sub(K0,H)), e1=nrm(sub(K,H)), e20=nrm(sub(T0,K0)), e2=nrm(sub(Tt,K));
+    put(1+2*L.i, H, e10, perp(pole,e10), H, e1, perp(v,e1));
+    put(2+2*L.i, K0, e20, perp(pole,e20), K, e2, perp(v,e2));
+  }
+  return out;
 }
 
 /* 一拍的波形：與 2D 那支 flapWave 同一個形狀（下拍快、上收慢）。
@@ -408,8 +476,12 @@ function draw(o){
   else g.uniform4f(U.uTail,0,0,0,0);
   g.uniform3f(U.uWave, tuneOf('wave',kind), tuneOf('waveN',kind), tb*6.2832);
   { const L=D.legs; if(L){ const tl=((o.now*tuneOf('anim',kind)*L.hz)/(2*Math.PI))%1;
-      if(L.spider) g.uniform4f(U.uLeg,L.x,0,0,2); else g.uniform4f(U.uLeg,L.y,L.x,L.z,1); g.uniform3f(U.uLegM,L.amp,L.waves,tl*6.2832); }
-    else { g.uniform4f(U.uLeg,0,0,0,0); g.uniform3f(U.uLegM,0,0,0); } }
+      if(L.spider) g.uniform4f(U.uLeg,L.x,0,0,2); else g.uniform4f(U.uLeg,L.y,L.x,L.z,1); g.uniform3f(U.uLegM,L.amp,L.waves,tl*6.2832);
+      const K=L.knee; g.uniform3f(U.uKnee, K?K[0]:0, K?K[1]:0, K?K[2]:0); }
+    else { g.uniform4f(U.uLeg,0,0,0,0); g.uniform3f(U.uLegM,0,0,0); g.uniform3f(U.uKnee,0,0,0); } }
+  { const IK=D.ik;   /* 綁骨的腳（ikBones）：骨架每一幀重算，0 號骨＝身體不動 */
+    if(IK && R.ik){ g.uniformMatrix4fv(U.uB,false,ikBones(R.ik,(o.now*tuneOf('anim',kind)*IK.hz)/(2*Math.PI),IK)); g.uniform1f(U.uSkin,1); }
+    else g.uniform1f(U.uSkin,0); }
   { const y0=R.bbMin[1], y1=R.bbMax[1]; g.uniform1f(U.uYmin,y0);
     g.uniform4f(U.uTent, y0+(y1-y0)*tuneOf('tentY',kind), tuneOf('tent',kind), tuneOf('tentN',kind), tb*6.2832); }
   g.uniform3fv(U.uLit,o.lit);
