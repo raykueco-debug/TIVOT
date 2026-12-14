@@ -159,6 +159,85 @@ function startBattleBgFx(stem, url){
   o.loop=loop; o.raf=requestAnimationFrame(loop);
   return true;
 }
+/* ══ 平台上升＝後方樹蔓往下捲（12-14 A.L.：「這一戰的背景是平台不斷往上升 所以後方要有樹蔓不斷下降 要分層捲軸」）══
+   卡上 `riseVines:{ horizon, layers:[{ src, sec, x, w, bright, op }] }`：
+   · horizon＝平台邊緣在背景圖的高度比例（樹蔓只畫在它以上的黑幕裡，地板擋在前面）
+   · 每一層一張可上下無縫接的直條（resources/enemy/lift_vines/），x／w＝在背景圖上的左緣與寬（比例），sec＝往下捲一整張要幾秒（近的快）
+   ⚠ 對位照 #top 的背景（center/cover）換算，跟背景同一把尺；視窗大小一變就重排。
+   ⚠ 樹蔓原本只准在 10 號房的空戰背景出現 —— 這一戰是 A.L. 12-14 親口指定的例外。 */
+let riseVinesEn=null;
+function layoutRiseVines(){
+  const topEl=$('top'), box=$('enRiseVines'), RV=riseVinesEn&&riseVinesEn.riseVines;
+  if(!topEl||!box||!RV) return;
+  const W=topEl.clientWidth, H=topEl.clientHeight, BW=1536, BH=1024;
+  const k=Math.max(W/BW, H/BH), bx=(W-BW*k)/2, by=(H-BH*k)/2;
+  box.style.height=Math.max(0, by+(RV.horizon||0.704)*BH*k)+'px';
+  [...box.children].forEach((el,i)=>{
+    const L=RV.layers[i]; if(!L) return;
+    const w=(L.w||1)*BW*k, tile=w*(L.ar||0.5234);
+    el.style.left=(bx+(L.x||0)*BW*k)+'px'; el.style.width=w+'px';
+    el.style.backgroundSize=w+'px '+tile+'px';
+    if(el._anim) el._anim.cancel();
+    el._anim=el.animate([{backgroundPositionY:'0px'},{backgroundPositionY:tile+'px'}],{duration:(L.sec||8)*1000, iterations:Infinity, easing:'linear'});
+  });
+}
+function setRiseVines(en){
+  const topEl=$('top'); if(!topEl) return;
+  let box=$('enRiseVines');
+  if(!en || !en.riseVines){ if(box){ [...box.children].forEach(c=>c._anim&&c._anim.cancel()); box.remove(); } riseVinesEn=null; return; }
+  riseVinesEn=en;
+  if(box) box.remove();
+  box=document.createElement('div'); box.id='enRiseVines';
+  box.style.cssText='position:absolute;left:0;right:0;top:0;overflow:hidden;pointer-events:none;';
+  for(const L of en.riseVines.layers){
+    const d=document.createElement('div');
+    d.style.cssText='position:absolute;top:0;bottom:0;background-repeat:repeat-y;background-position-x:0;';
+    d.style.backgroundImage='url("'+L.src+'")';
+    d.style.filter='brightness('+(L.bright==null?1:L.bright)+')'; d.style.opacity=(L.op==null?1:L.op);
+    box.appendChild(d);
+  }
+  topEl.insertBefore(box, topEl.firstChild);
+  layoutRiseVines();
+  if(!setRiseVines._rs){ setRiseVines._rs=1; addEventListener('resize', ()=>{ if(riseVinesEn) layoutRiseVines(); }); }
+}
+
+/* ══ 整格的出場片（12-14 A.L. 樹寄生龍二番戰：從平台下方攀上 → 對鏡頭吼 → 歸位）══
+   卡上 `entryFilm:{ dir, hold:{frame,n}, shake }`：片子是**整個敵窗**的畫面（背景＋龍一起，不透明），蓋在敵窗最上層播，播完淡掉露出真的背景與立繪。
+   · hold＝第 frame 格停 n 格（A.L.：「188 loop 20 次」＝輸出的第 33 格），那一段敵窗劇烈震動（shake＝振幅，敵窗寬的比例）
+   · 播放期間押住敵人的主動攻擊（enemyAtkSuppressUntil，defense 排程會讓）
+   · 一隻怪只播一次（enemySeq）。 */
+let entryFilmSeq=-1;
+function playEntryFilm(en){
+  const old=$('enEntryFilm'); if(old) old.remove();
+  const EF=en && en.entryFilm, topEl=$('top'); if(!EF || !topEl || entryFilmSeq===enemySeq) return;
+  entryFilmSeq=enemySeq;
+  fetch(EF.dir+'anim.json').then(r=>r.json()).then(j=>{
+    const N=j.frames|0, fps=j.fps||24, holds=(j.holds||[]).slice(); if(!N) return;
+    if(EF.hold && EF.hold.frame<N) holds[EF.hold.frame]=EF.hold.n;
+    const seq=[]; for(let i=0;i<N;i++) for(let k=0;k<Math.max(1,holds[i]||1);k++) seq.push(i);
+    const fr=Array.from({length:N},(_,i)=>{ const f=new Image(); f.src=EF.dir+'frame_'+String(i).padStart(2,'0')+'.webp'; return f; });
+    const el=document.createElement('img'); el.id='enEntryFilm'; el.alt='';
+    el.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;z-index:4;pointer-events:none;';
+    const T=seq.length*1000/fps; state.enemyAtkSuppressUntil=Math.max(state.enemyAtkSuppressUntil||0, Date.now()+T+600);
+    /* 背景先出（12-14 A.L.）：龍先藏起來，背景（含往下捲的樹蔓）亮著 bgFirst 毫秒，片子才開始 */
+    const hideLive=on=>{ for(const e of [$('enemyImg'), ...topEl.querySelectorAll('.en-idle')]) if(e) e.style.opacity=on?'0':''; };
+    hideLive(true);
+    Promise.all([...fr.map(f=>f.decode ? f.decode().catch(()=>{}) : 0), new Promise(r=>setTimeout(r, EF.bgFirst!=null?EF.bgFirst:900))]).then(()=>{
+      if(entryFilmSeq!==enemySeq){ hideLive(false); return; }
+      const vg=$('topVignette'); if(vg) topEl.insertBefore(el, vg); else topEl.appendChild(el);
+      state.enemyAtkSuppressUntil=Math.max(state.enemyAtkSuppressUntil||0, Date.now()+T+600);
+      let p=0, shook=false; const t0=performance.now();
+      const step=()=>{ if(!el.isConnected) return;
+        const q=Math.floor((performance.now()-t0)*fps/1000);
+        if(q>=seq.length){ hideLive(false); el.animate([{opacity:1},{opacity:0}],{duration:260}).onfinish=()=>el.remove(); return; }
+        if(q!==p || !el.src){ p=q; el.src=fr[seq[q]].src; }
+        if(EF.hold && seq[q]===EF.hold.frame && !shook){ shook=true; const ms=(EF.hold.n||1)*1000/fps, A=topEl.clientWidth*(EF.shake||0.05), kf=[];   // 劇烈：整段等幅，不衰減
+          for(let k=0;k<Math.round(ms/35);k++) kf.push({ translate:`${((Math.random()*2-1)*A).toFixed(1)}px ${((Math.random()*2-1)*A).toFixed(1)}px` }); kf.push({ translate:'0 0' });
+          topEl.animate(kf,{ duration:ms, easing:'linear' }); }
+        requestAnimationFrame(step); };
+      el.src=fr[seq[0]].src; el.animate([{opacity:0},{opacity:1}],{duration:200}); requestAnimationFrame(step); });
+  }).catch(()=>{});
+}
 function setBattleBgVideo(nm){
   battleVidName=nm||'';
   const stem=String(nm||'').split('?')[0].replace(/^.*\//,'').replace(/\.\w+$/,'').toLowerCase(), src=stem && BG_ANIM[stem];
@@ -6364,6 +6443,7 @@ export function setEnemy(key, opts){ gasKill();
     { const on=!plate && !skyKeyOf(en) && /^sky_/i.test(nm); setSkyPan(on ? nm : null, on ? story.bgUrl(nm) : ''); }
     /* 前景切塊（卡上 `fgCut`，ver -2756，Ray：「取原背景的一部份疊上去…照地上殘磚的紋路切」）：
        同一張背景切出來的透明圖、跟背景一樣 center/cover ⇒ 自動對齊，疊在敵人上面（紫黑之爪：磚堆擋住黑翼根部） */
+    setRiseVines(en); playEntryFilm(en);   // 12-14 A.L.：升降梯平台戰——後方樹蔓分層往下捲（平台在上升）
     { let fg=$('enFgCut'); if(en.fgCut){ if(!fg){ fg=document.createElement('div'); fg.id='enFgCut'; const vg=$('topVignette'); if(vg) topEl.insertBefore(fg, vg); else topEl.appendChild(fg); }   // 插在暗角之前：跟後景一起被壓暗，色調才一樣
         fg.style.backgroundImage='url("'+en.fgCut+'")'; } else if(fg) fg.remove(); }
   }

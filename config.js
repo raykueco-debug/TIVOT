@@ -122,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.14-3671';
+export const VERSION = 'ver 2026.12.14-3686';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2409,7 +2409,7 @@ export const GAME_CONFIG = {
        · uc_lift_dragon：升降梯平台戰（龍趴在平台上跟著升降梯，背景不斷下移）—— ⚠ 佔位：暫借樹寄生龍的卡與背景，
          「背景不斷下移」的戰鬥演出要空戰／背景副理做。 */
     uc_bug_fight:   { enemy:'uglake_rootgnat', ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180, story:1, partner:'sorana', partners:['sorana','anya'] },
-    uc_lift_dragon: { enemy:'tree_dragon', story:1 },
+    uc_lift_dragon: { enemy:'tree_dragon_lift', story:1 },   // 12-14 A.L.：二番戰改用攀在平台邊緣的那一張（背景 uc_lift_platform）
     dm_misha:        { enemy:'misha', allowLose:true },
     /* ══ 守墓者（ver -1525）══ 三張追擊、一張決戰（規格 §九）。
        ⚠ 都不寫 `sessionEnd`：追擊那三場是一場一結算（玩家被追上就打一場）；
@@ -4962,6 +4962,7 @@ export const ASSETS = {
   enemy_sky_boneray: "resources/enemy/mon_sky_boneray.webp?v=534952bb",   // 骨刺飛鰩（ver -2268）
   enemy_sky_ribwhale: "resources/enemy/mon_sky_ribwhale.webp?v=a77e60f0",   // 浮空骨鯨（ver -2268）
   enemy_tree_dragon_low: "resources/enemy/mon_tree_dragon_low.webp",
+  enemy_tree_dragon_lift: "resources/enemy/mon_tree_dragon_lift.webp",   // 樹寄生龍二番戰（升降梯平台，攀在邊緣；12-14 A.L. 給的圖、GPT 重畫 alpha）
   se_enemy_dragonroar: "resources/audio/se/se_enemy_dragonroar.mp3",   // 樹寄生石龍主動攻擊（衝出那一刻，ver -2450）   // 樹寄生石龍（地下古城空戰，ver -2444）：從下方仰看、頭朝右
   enemy_sky_mawbat: "resources/enemy/mon_sky_mawbat.webp?v=ae6570e7",   // 裂口巨蝠（ver -2268）
   enemy_sky_eyemoth: "resources/enemy/mon_sky_eyemoth.webp?v=9c313139",   // 千眼巨蛾（ver -2268）
