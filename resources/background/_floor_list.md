@@ -3,7 +3,7 @@
 規矩見 `tools/floor_masks.py` 檔頭。✔＝遮罩已交；⚠＝欠遮罩（新圖要補）。
 「無地面」＝遮罩全透明（整張沒有可站的地面，影子不畫）。
 
-共 313 張（天空背景不切）：✔ 313／⚠ 0
+共 315 張（天空背景不切）：✔ 313／⚠ 2
 
 | 狀態 | 背景 | 遮罩 | 差分數 | 備註 | 用在 |
 |---|---|---|---|---|---|
@@ -237,6 +237,8 @@
 | ✔ | tomb_vestibule | resources/background/tomb/tomb_vestibule_floor.webp | 1 | 牆底約0.69、中央拱門後延伸到0.66／右側階梯與碎石不算 | tomb:vestibule |
 | ✔ | tomb_waterstair | resources/background/tomb/tomb_waterstair_floor.webp | 1 | 只算前景石地（0.72以下）／中央水道當深水不算，兩側石階塊不算 | tomb:waterstair |
 | ✔ | tomb_wellyard | resources/background/tomb/tomb_wellyard_floor.webp | 1 | 柱腳線約0.76／井身挖掉，井座台階算地 | tomb:wellyard |
+| ⚠ 欠 | uc_room_16 | — | 1 |  | card |
+| ⚠ 欠 | uc_room_6 | — | 1 |  | card |
 | ✔ | vela_inn | resources/background/verafond/vela_inn_floor.webp | 4 | 櫃台底約0.65、右牆腳斜線／左沙發茶几、樓梯不算 | verafond:inn |
 | ✔ | vela_innroom_broken | resources/background/verafond/vela_innroom_broken_floor.webp | 1 | 地毯，窗牆底約0.55／左側床不算 | card |
 | ✔ | ws_0_0_dusk | resources/background/winsmoor_siege/ws_0_0_dusk_floor.webp | 1 | 石板廣場，鐵鍊護欄底約0.60、右遠0.545／左倒路燈碎石不算 | winsmoor_siege:w0_0 |
