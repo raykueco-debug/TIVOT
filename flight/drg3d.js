@@ -74,6 +74,11 @@ const DEF={
   serpent:     { dir:'enemy/flm_serpent/', file:'mon3d', spanK:0.26,
                  flap:{ cut:[0.14,0.45,0.74], amp:[0.16,0.18,0.20], rest:[0.02,0.04,0.05], lag:0.08, down:0.42 },
                  tail:{ from:0.45, amp:0.12, waves:1.4 } },
+  /* 樹寄生龍（12-14 A.L.「樹寄生龍也要出3D」「龍是很長的 像蛇一樣扭動」）：直身模型（身長≈頭的 15 倍），扭動全由 slither 左右行進波演；
+     沒有翅膀不拍。長條的怪用外接球對大小（fit:'rad'）：身長≈2D 遭遇動畫的 worldW。 */
+  tree_dragon: { dir:'enemy/flm_tree_dragon/', file:'mon3d', spanK:1.0, fit:'rad', atlas:'long',   // 長條圖集：方格會把 15:1 的側面／俯視壓成條紋
+                 flap:{ cut:[0.3,0.6,0.9], amp:[0,0,0], rest:[0,0,0], lag:0, down:0.5 },
+                 slither:{ hz:0.004 } },   // 幅度／波數／左右佔比在面板（TUNE_KDEF 預設 0.06／1.4／0.35）
   centipede:   { dir:'enemy/flm_centipi/', file:'mon3d', spanK:0.17,
                  flap:{ cut:[0.12,0.45,0.75], amp:[0.20,0.18,0.14], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 },
                  tail:{ from:0.30, amp:0.04, waves:1.2 } },
@@ -141,6 +146,7 @@ uniform vec4 uTail;                     // 尾波：起點 z、振幅、波數�
 uniform vec2 uZr;                       // 模型 z 範圍（min, max）
 uniform vec4 uTent;                     // 觸手蠕動：起點 y、幅度（×半翼展）、波數、相位
 uniform float uYmin;
+uniform vec4 uSlit;                     // 蛇行（12-14 樹寄生龍：A.L.「像蛇一樣扭動」）：幅度（×身長）、波數、相位、左右佔比（其餘上下）
 uniform vec3 uWave;                     // 全身上下波（像飛鰩）：幅度（×半翼展）、波數、相位
 uniform vec4 uLeg;                      // 腳的範圍（DEF.legs）：開關 w＝1 昆蟲類（y 上限、|x| 上限、z 下限）／w＝2 蜘蛛（x＝身體半寬，|x| 以外全是腳）
 uniform vec3 uLegM;                     // 腳自己的動作：幅度（×半翼展）、波數、相位（腳的時鐘，跟翅分開）
@@ -176,6 +182,13 @@ void main(){
   if(uWave.x>0.0){
     float u=clamp((uZr.y-p.z)/max(uZr.y-uZr.x,1e-3),0.0,1.0);
     P.y+=sin(uWave.z-u*uWave.y*6.2832)*uWave.x*uHs*(0.3+0.7*u)*(1.0-rm);
+  }
+  /* 蛇行：頭→尾的行進波，越往尾端越大（頭留兩成五，不然整條在原地甩）；幅度以身長算，細長的身體才擺得開。
+     ⚠ 主要是**上下**擺：飛行鏡頭跟牠差不多同高，左右擺從側面看只是前後晃、看不出扭（12-14 實測）；2D 遭遇動畫的側游也是上下的 S。
+     左右那一份相位錯開四分之一，從斜前方看才有立體的螺旋感。 */
+  if(uSlit.x>0.0){
+    float Lz=max(uZr.y-uZr.x,1e-3), u=clamp((uZr.y-p.z)/Lz,0.0,1.0), ph=uSlit.z-u*uSlit.y*6.2832, a=uSlit.x*Lz*(0.25+0.75*u);
+    P.y+=sin(ph)*a*(1.0-uSlit.w); P.x+=cos(ph)*a*uSlit.w;
   }
   /* 觸手蠕動（水母那一類）：起點以下的頂點水平扭，越往末端越大；繞中軸的角度錯開相位，每條各扭各的 */
   if(uTent.y>0.0 && p.y<uTent.x){
@@ -252,7 +265,10 @@ uniform sampler2D uTex; uniform vec3 uMin, uMax; uniform float uUseTex;
 uniform float uSat;   // 彩度倍率（DEF.sat，12-14 A.L.「蜘蛛彩度低一點」）：1＝原色
 out vec4 o;
 /* 四視圖投影：模型外框線性對到圖集的四格（正／背／側／俯），依原始法線混合 */
-vec4 cell(vec2 uv, float i){ uv=clamp(uv,0.004,0.996); return texture(uTex, (uv+vec2(mod(i,2.0), floor(i/2.0)))*0.5); }
+uniform float uLong;   // 長條圖集（DEF.atlas:'long'，12-14 樹寄生龍）：上四分之一＝側面長條、次四分之一＝俯視長條（頭朝左）、下半＝正｜背
+vec4 cell(vec2 uv, float i){ uv=clamp(uv,0.004,0.996);
+  if(uLong>0.5){ vec2 t= i<0.5 ? uv*0.5+vec2(0.0,0.5) : i<1.5 ? uv*0.5+vec2(0.5,0.5) : i<2.5 ? vec2(uv.x,uv.y*0.25) : vec2(uv.y,0.25+(1.0-uv.x)*0.25); return texture(uTex,t); }
+  return texture(uTex, (uv+vec2(mod(i,2.0), floor(i/2.0)))*0.5); }
 void main(){
   if(uLine>0.5){ if(vA<0.75) discard; o=vec4(uLineC,1.0); return; }   // 發光區也不描邊（光不該有黑框）   // 帆不描邊：薄帆破洞會透出一點一點的深色（Ray 11-22「帆單色不要有紋」）
   if(vA<0.25){ o=vec4(vC*0.92*uLit,1.0); return; }                     // 帆：單色、不分明暗、不吃貼圖
@@ -287,7 +303,7 @@ function init(){
     if(!g) throw new Error('沒有 WebGL2');
     prog=g.createProgram(); g.attachShader(prog,sh(g.VERTEX_SHADER,VS)); g.attachShader(prog,sh(g.FRAGMENT_SHADER,FS)); g.linkProgram(prog);
     if(!g.getProgramParameter(prog,g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(prog));
-    for(const k of ['uS','uOut','uYaw','uO','uF','uHalf','uR','uCut','uHy','uAng','uHs','uTail','uZr','uRoll','uWave','uTent','uLeg','uLegM','uKnee','uB','uSkin','uSat','uBend','uBendM','uYmin','uLit','uLine','uLineC','uTex','uMin','uMax','uUseTex']) U[k]=g.getUniformLocation(prog,k);
+    for(const k of ['uS','uOut','uYaw','uO','uF','uHalf','uR','uCut','uHy','uAng','uHs','uTail','uZr','uRoll','uWave','uSlit','uTent','uLeg','uLegM','uKnee','uB','uSkin','uSat','uBend','uBendM','uYmin','uLit','uLine','uLineC','uTex','uMin','uMax','uUseTex','uLong']) U[k]=g.getUniformLocation(prog,k);
   }catch(e){ initErr=String(e); g=null; console.warn('[mon3d] GL 建不起來',e); }
   return !!g;
 }
@@ -429,7 +445,7 @@ function draw(o){
   if(R.state!==2){ v=''; key=kind; R=M[key]; }   // 這一款還在載：先畫本款（ready 已保證它好了）
   if(!R || R.state!==2) return false;
   const t0=performance.now();
-  const D=defV(kind,v), K=ENEMY_KINDS[kind], SP=K.sprite||{};
+  const D=defV(kind,v), K=ENEMY_KINDS[kind]||{}, SP=K.sprite||{};   // 沒有 2D 卡的怪（樹寄生龍：劇本遭遇自己畫）照 980 算
   const spanW=(SP.frontSpanW||SP.spanW||980)*D.spanK*tuneOf('size',o.kind);   // TUNE：遭遇測試的大小滑桿（只在測試時有值）
   const span=R.span, sWorld=spanW/2/(D.fit==='rad' ? R.rad : span);   // 模型單位 → 世界單位（翼展對齊 2D 那張圖；管狀的怪 fit:'rad' 改用外接球）
   const fx=o.W/2, fy=0.62*o.VIEWH;
@@ -486,6 +502,8 @@ function draw(o){
   if(T) g.uniform4f(U.uTail, zr[0]+(zr[1]-zr[0])*(T.from+1)/2, T.amp, T.waves, tb*6.2832);
   else g.uniform4f(U.uTail,0,0,0,0);
   g.uniform3f(U.uWave, tuneOf('wave',kind), tuneOf('waveN',kind), tb*6.2832);
+  { const S=D.slither, a=tuneOf('slit',kind);   // 蛇行：幅度／波數／左右佔比走面板（TUNE，預設在 TUNE_KDEF）；速度在 DEF（再乘動作速度）
+    if(S && a>0) g.uniform4f(U.uSlit, a, tuneOf('slitN',kind), (((o.now*tuneOf('anim',kind)*S.hz)/(2*Math.PI))%1)*6.2832, tuneOf('slitSide',kind)); else g.uniform4f(U.uSlit,0,0,0,0); }
   { const L=D.legs; if(L){ const tl=((o.now*tuneOf('anim',kind)*L.hz)/(2*Math.PI))%1;
       if(L.spider) g.uniform4f(U.uLeg,L.x,0,0,2); else g.uniform4f(U.uLeg,L.y,L.x,L.z,1); g.uniform3f(U.uLegM,L.amp,L.waves,tl*6.2832);
       const K=L.knee; g.uniform3f(U.uKnee, K?K[0]:0, K?K[1]:0, K?K[2]:0); }
@@ -500,7 +518,7 @@ function draw(o){
     g.uniform4f(U.uTent, y0+(y1-y0)*tuneOf('tentY',kind), tuneOf('tent',kind), tuneOf('tentN',kind), tb*6.2832); }
   g.uniform3fv(U.uLit,o.lit);
   g.uniform3f(U.uMin,R.bbMin[0],R.bbMin[1],R.bbMin[2]); g.uniform3f(U.uMax,R.bbMax[0],R.bbMax[1],R.bbMax[2]);
-  g.uniform1f(U.uSat,D.sat!=null?D.sat:1);
+  g.uniform1f(U.uSat,D.sat!=null?D.sat:1); g.uniform1f(U.uLong,D.atlas==='long'?1:0);
   g.uniform1f(U.uUseTex,(R.texOK&&!DBG.noTex)?1:0); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D,R.tex); g.uniform1i(U.uTex,0);
   /* ① 描邊：背面外擴、深色 */
   /* 描邊粗細照畫面上的大小收（Ray：「縮了以後只剩線的顏色」）：怪在畫面上的半徑小於 lineMin（裝置像素）
@@ -551,12 +569,12 @@ function bench(n, halfPx, kind){
 /* 遭遇測試的調整值（大小×、開戰距離）：存在這個瀏覽器，重整不會丟；定案後由 Ray 報數字寫進 DEF／ENEMY_CFG */
 /* 調整值的唯一真相：`flight/enemy/sky3d_tune.json`（遭遇測試面板的「儲存」寫它；開機讀它）。
    滑桿改的是記憶體裡這一份，按「儲存」才寫回檔案（devserver `/__save/` 白名單）。 */
-const TUNE={ size:{}, engage:{}, count:{}, anim:{}, speed:{}, approach:{}, chase:{}, gone:{}, bank:{}, bankT:{}, wave:{}, waveN:{}, tent:{}, tentY:{}, tentN:{}, line:{}, lineMin:{} };
+const TUNE={ size:{}, engage:{}, count:{}, anim:{}, speed:{}, approach:{}, chase:{}, gone:{}, bank:{}, bankT:{}, wave:{}, waveN:{}, slit:{}, slitN:{}, slitSide:{}, tent:{}, tentY:{}, tentN:{}, line:{}, lineMin:{} };
 let tuneDirty=false;
 (()=>{ try{ const x=new XMLHttpRequest(); x.open('GET','enemy/sky3d_tune.json?v='+Date.now(),false); x.send();   // 同步：第一幀就要用到
   if(x.status===200){ const t=JSON.parse(x.responseText); for(const k in TUNE) if(t[k] && typeof t[k]==='object') TUNE[k]=t[k]; } }catch(e){} })();
-const TUNE_DEF={ engage:null, size:1, count:1, anim:1, speed:1, approach:'', chase:null, gone:3400, bank:45, bankT:350, wave:0.06, waveN:1.0, tent:0, tentY:0.55, tentN:1.2, line:1, lineMin:40 };   // null＝沿用 ENEMY_CFG.engage
-const TUNE_KDEF={ sky_gasjelly:{ tent:0.12 }, pirate:{ wave:0, bank:12 }, uglake_spider:{ wave:0, bank:15 } };   // 空賊船：不扭、轉彎只微傾   // 這一種怪的預設（沒存過才用）
+const TUNE_DEF={ engage:null, size:1, count:1, anim:1, speed:1, approach:'', chase:null, gone:3400, bank:45, bankT:350, wave:0.06, waveN:1.0, slit:0, slitN:1.4, slitSide:0.35, tent:0, tentY:0.55, tentN:1.2, line:1, lineMin:40 };   // null＝沿用 ENEMY_CFG.engage
+const TUNE_KDEF={ sky_gasjelly:{ tent:0.12 }, pirate:{ wave:0, bank:12 }, uglake_spider:{ wave:0, bank:15 }, tree_dragon:{ wave:0, bank:20, slit:0.06 } };   // 空賊船：不扭、轉彎只微傾   // 這一種怪的預設（沒存過才用）
 const tuneOf=(f,k)=>{ if(f==='count' && varAll(k)) return varList(k).length;   // 十艘並排檢查：不動 Ray 存的數量
   const v=TUNE[f][k]; if(v!=null) return v; if(TUNE_KDEF[k] && TUNE_KDEF[k][f]!=null) return TUNE_KDEF[k][f];
   try{ if(f==='engage') return ENEMY_CFG.engage; if(f==='chase') return Math.round(ENEMY_CFG.spawnDist*ENEMY_CFG.chaseAt); }catch(e){ return f==='engage'?300:1680; }
@@ -577,6 +595,9 @@ const HOLDLIST=HOLDARG==='all' ? Object.keys(DEF) : HOLDARG==='uglake' ? Object.
 let holdIx=0;
 /* 原地動作（12-11 Ray：「多一個原地動作的 chkbox 可以勾」）：遭遇測試面板勾了＝走觀察模式那一條（停在前方原地振翅、不追不開戰），記在這個瀏覽器 */
 const INPLACE=FIGHT && (()=>{ try{ return localStorage.getItem('drg3dInPlace')==='1'; }catch(e){ return false; } })();
+/* 遭遇測試／觀察模式：DEF 有、ENEMY_KINDS 沒有的怪（樹寄生龍：劇本遭遇自己畫，沒有 2D 卡）借羽蛇的卡生出來，面板才調得到。
+   只在 ?drg3dhold／?drg3dfight 補；正式遊戲不碰 ENEMY_KINDS。 */
+if(HOLD||FIGHT) window.addEventListener('load',()=>{ try{ for(const k in DEF) if(!ENEMY_KINDS[k] && ENEMY_KINDS.serpent) ENEMY_KINDS[k]=Object.assign({}, ENEMY_KINDS.serpent, { name:k==='tree_dragon'?'樹寄生龍':k }); }catch(e){} });
 window.DRG3D={ canBend:true, mode:MODE, hold:HOLD||INPLACE, fight:FIGHT, noFight:(()=>{ try{ return localStorage.getItem('drg3dNoFight')!=='0'; }catch(e){ return true; } })(), fightTimer:1500, engaged, fightTick, get holdKind(){ return HOLDLIST[holdIx]; }, cad:CAD, bench, off, dbg:DBG, def:DEF, models:M, stat, draw,
   has:k=>!!DEF[k],
   lookOf:(k,ent)=>varOf(k,undefined,ent),   // 這一隻畫的是哪一款（''＝本船）：交棒進戰鬥時帶過去換立繪（ver -2950，空戰副理；index.html 的 battleLook）
@@ -690,11 +711,12 @@ const SLIDERS=[ ['engage','開戰距離',100,1500,10,0], ['size','大小 ×',0.3
   ['anim','動作速度 ×',0.2,3,0.05,2], ['speed','接近速度 ×',0.2,4,0.05,2], ['chase','巡航轉追',300,3000,50,0], ['gone','巡航消失',1000,6000,100,0],
   ['bank','轉彎傾斜°',0,80,1,0], ['bankT','傾斜快慢ms',80,1200,10,0],
   ['wave','上下扭動',0,0.3,0.005,3], ['waveN','扭動波數',0.2,3,0.05,2],
+  ['slit','蛇行幅度',0,0.2,0.005,3], ['slitN','蛇行波數',0.3,4,0.05,2], ['slitSide','左右佔比',0,1,0.05,2],
   ['tent','觸手蠕動',0,0.4,0.005,3], ['tentY','觸手起點',0,1,0.01,2], ['tentN','觸手波數',0.2,4,0.05,2],
   ['line','描邊粗細 ×',0,2,0.05,2], ['lineMin','描邊消失px',0,200,5,0] ];
 /* 面板分組（Ray：「表太長了，加個收合」）：點標題收合／展開，狀態記在這個瀏覽器；預設只開「基本」 */
 const GROUPS=[ ['base','基本',['engage','size','count','anim','speed']], ['app','出場',['chase','gone']], ['bank','轉彎',['bank','bankT']],
-  ['wave','上下扭動',['wave','waveN']], ['tent','觸手',['tent','tentY','tentN']], ['line','描邊',['line','lineMin']], ['sum','已調清單',[]] ];
+  ['wave','上下扭動',['wave','waveN']], ['slit','蛇行',['slit','slitN','slitSide']], ['tent','觸手',['tent','tentY','tentN']], ['line','描邊',['line','lineMin']], ['sum','已調清單',[]] ];
 const FOLD=(()=>{ try{ return JSON.parse(localStorage.getItem('drg3dFold')||'null')||{ base:true }; }catch(e){ return { base:true }; } })();
 const APPROACH=[['','側面出、立刻追（原本）'],['direct','出怪後直接飛來'],['cruise','側面巡航，靠近才追']];
 function fightUi(){

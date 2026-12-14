@@ -30,9 +30,16 @@
  "gone": {},
  "bank": {},
  "bankT": {},
- "wave": {},
+ "wave": {
+  "tree_dragon": 0.07
+ },
  "waveN": {},
- "tent": {},
+ "slit": {},
+ "slitN": {},
+ "slitSide": {},
+ "tent": {
+  "tree_dragon": 0.08
+ },
  "tentY": {},
  "tentN": {},
  "line": {},
