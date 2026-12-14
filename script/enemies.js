@@ -2281,7 +2281,7 @@ export const ENEMIES = {
       openAssault:[1,2], ult:{ on:0, hp:40, count:4, atk:20, gap:0.4, cd:4 },
       kind:'aerial', riseFx:0, hitSe:null, tier:'B', atype:'S', stageScale:1, stack:0,
       image:'enemy_uglake_hornbeetle_side',
-      bg:'undercity_skybattle/uc_room_16',
+      bg:null,   // 12-14 A.L.「翅甲移出地下都市」：不再用地下古城的戰鬥背景（車輪名單、飛行遭遇也一併拿掉）
       fit:{ mode:'contain', pos:'center center' },
       hp:270, attack:17, atkInterval:3, assaultEvery:[2,4], assault:{ count:1, gap:0 }, noStack:true,
       special:[], boardGrids:[9,9,9,16,16],
@@ -2296,7 +2296,7 @@ export const ENEMIES = {
       openAssault:[1,2], ult:{ on:0, hp:40, count:4, atk:20, gap:0.4, cd:4 },
       kind:'aerial', riseFx:0, hitSe:null, tier:'B', atype:'S', stageScale:1, stack:0,
       image:'enemy_uglake_tailhawk_side',
-      bg:'undercity_skybattle/uc_room_16',
+      bg:null,   // 12-14 A.L.「這個也移出」（同根角鞘翅甲）：移出地下古城——不用地下古城戰鬥背景、車輪名單與飛行遭遇一併拿掉
       fit:{ mode:'contain', pos:'center center' },
       hp:270, attack:17, atkInterval:3, assaultEvery:[2,4], assault:{ count:1, gap:0 }, noStack:true,
       special:[], boardGrids:[9,9,9,16,16],
@@ -2311,7 +2311,7 @@ export const ENEMIES = {
       openAssault:[1,2], ult:{ on:0, hp:40, count:4, atk:20, gap:0.4, cd:4 },
       kind:'aerial', riseFx:0, hitSe:null, tier:'B', atype:'S', stageScale:1, stack:0,
       image:'enemy_uglake_budlantern_side',
-      bg:'undercity_skybattle/uc_room_16',
+      bg:null,   // 12-14 A.L.「這隻也移出」（同根角鞘翅甲、長軀蜓）：移出地下古城——不用地下古城戰鬥背景、車輪名單與飛行遭遇一併拿掉
       fit:{ mode:'contain', pos:'center center' },
       hp:270, attack:17, atkInterval:3, assaultEvery:[2,4], assault:{ count:1, gap:0 }, noStack:true,
       special:[], boardGrids:[9,9,9,16,16],

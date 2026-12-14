@@ -122,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.14-3665';
+export const VERSION = 'ver 2026.12.14-3670';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2913,7 +2913,7 @@ export const GAME_CONFIG = {
     flight_uglake_sicklearm: { enemy:'uglake_sicklearm', ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },
     flight_uglake_swarmling: { enemy:'uglake_swarmling', ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },
     flight_uglake_spider: { enemy:'uglake_spider' },
-    uglake_test_wheel: { wheelSeq:1, hpLock:1, enemy:['uglake_spider','uglake_fireflyqueen','uglake_sewnwing','uglake_saccrown','uglake_sicklearm','uglake_swarmling','uglake_rootgnat','uglake_barkwasp','uglake_hornbeetle','uglake_tailhawk','uglake_budlantern'] },   // 地下湖車輪戰（12-14 Ray「開車輪測」）：洞裡會出的 11 隻（蜘蛛、蟲后＋隨機池 9 隻），鎖血
+    uglake_test_wheel: { wheelSeq:1, hpLock:1, enemy:['uglake_spider','uglake_fireflyqueen','uglake_sewnwing','uglake_saccrown','uglake_sicklearm','uglake_swarmling','uglake_rootgnat','uglake_barkwasp'] },   // 地下湖車輪戰（12-14 Ray「開車輪測」）：洞裡會出的 11 隻（蜘蛛、蟲后＋隨機池 9 隻），鎖血   // 12-14 A.L.「翅甲移出地下都市」：根角鞘翅甲、長軀蜓、燈籠蠟蟬拿掉
     gk_test_wheel: { wheelSeq:1, hpLock:1, enemy:['gk_seal','gk_many','gk_crypt'], partner:'anya', partners:['anya','sorana'] },   // 守墓者三態車輪戰（12-07 Ray：「開三態車輪給我測」）
     tomb_test_pallid_stag: { enemy:'pallid_stag' },
     tomb_test_bellfounder: { enemy:'bellfounder' },
