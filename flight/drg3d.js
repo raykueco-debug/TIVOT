@@ -116,7 +116,7 @@ Object.assign(DEF, {
   uglake_tailhawk:   UG('tailhawk',   { cut:[0.30,0.55,0.80], amp:[0.20,0.18,0.16], rest:[0.03,0.04,0.04], lag:0.04, down:0.50 }, { from:-0.20, amp:0.08, waves:1.0 }, UGBUG({ y:-0.10, x:0.30, z:0.10 })),   // 長軀蜓（12-14）：四片窄翅、長尾
   uglake_budlantern: UG('budlantern', { cut:[0.30,0.55,0.80], amp:[0.14,0.14,0.14], rest:[0.02,0.03,0.03], lag:0.06, down:0.50 }, { from:-0.30, amp:0.04, waves:0.6 }, UGBUG({ y:-0.10, x:0.35, z:-0.40 })),   // 燈籠蠟蟬（12-14）：寬圓前翅，蛾式慢拍
   uglake_fireflyqueen:UG('fireflyqueen',{ cut:[0.55,0.70,0.85], amp:[0.18,0.16,0.14], rest:[0.03,0.04,0.04], lag:0.05, down:0.50 }, { from:-0.30, amp:0.03, waves:0.6 }, UGBUG({ y:-0.20, x:0.55, z:-0.70 })),   // 螢光蟲后（12-14）：Gemini 四方向圖 v3（12-13）組四視圖；直立懸停姿，翅在背上 |x|>0.55、y>0.3
-  uglake_spider:     UG('spider',     UGNOFLAP, null, { file:'mon3d_top', bodyHz:0.004, ik:{ hz:0.010, duty:0.62, stride:0.20, lift:0.14, wave:0.06 } }),   // 12-14 A.L.「動作太軟了…去找骨架參考」→「可以，換上正式」：俯視圖重生的平攤蜘蛛（tools/sky3d/reorient.py＋bake --cropn 削頂板），每隻腳兩根剛體骨（tools/sky3d/rig_spider_ik.py → mon3d_top_ik.json），ikBones 跑交替四足＋兩骨 IK；舊的頂點彎腳（legs）與尾波不用   // 舊：file mon3d_rig150＋legs:{spider…}（12-11 Ray 那一套，檔案留在資料夾）
+  uglake_spider:     UG('spider',     UGNOFLAP, null, { file:'mon3d_top', sat:0.55, ik:{ hz:0.010, duty:0.62, stride:0.20, lift:0.14, wave:0.06 } }),   // 12-14 A.L.「蜘蛛不要上下飄 小一點 彩度低一點」：sat 0.55、拿掉 bodyHz、身體波 wave 0（TUNE_KDEF）   // 12-14 A.L.「動作太軟了…去找骨架參考」→「可以，換上正式」：俯視圖重生的平攤蜘蛛（tools/sky3d/reorient.py＋bake --cropn 削頂板），每隻腳兩根剛體骨（tools/sky3d/rig_spider_ik.py → mon3d_top_ik.json），ikBones 跑交替四足＋兩骨 IK；舊的頂點彎腳（legs）與尾波不用   // 舊：file mon3d_rig150＋legs:{spider…}（12-11 Ray 那一套，檔案留在資料夾）
 });
 const MAXPX=1024;                       // 畫布上限（裝置像素）：一次配好，每禎只換 viewport
 let cv=null, g=null, prog=null, U={}, initErr='';
@@ -240,6 +240,7 @@ precision mediump float;
 in vec3 vC; in vec3 vN; in vec3 vP; in vec3 vN0; in float vA;
 uniform vec3 uLit; uniform float uLine; uniform vec3 uLineC;
 uniform sampler2D uTex; uniform vec3 uMin, uMax; uniform float uUseTex;
+uniform float uSat;   // 彩度倍率（DEF.sat，12-14 A.L.「蜘蛛彩度低一點」）：1＝原色
 out vec4 o;
 /* 四視圖投影：模型外框線性對到圖集的四格（正／背／側／俯），依原始法線混合 */
 vec4 cell(vec2 uv, float i){ uv=clamp(uv,0.004,0.996); return texture(uTex, (uv+vec2(mod(i,2.0), floor(i/2.0)))*0.5); }
@@ -262,6 +263,7 @@ void main(){
   vec3 N=normalize(vN);
   float d=dot(N,normalize(vec3(-0.45,0.75,0.55)));
   float t=uUseTex>0.5 ? (d>-0.2 ? 1.0 : 0.80) : (d>0.18 ? 1.0 : (d>-0.35 ? 0.72 : 0.56));   // 貼圖本身已有明暗：只再壓一階
+  col=mix(vec3(dot(col,vec3(0.299,0.587,0.114))),col,uSat);
   o=vec4(col*t*uLit,1.0);
 }`;
 
@@ -276,7 +278,7 @@ function init(){
     if(!g) throw new Error('沒有 WebGL2');
     prog=g.createProgram(); g.attachShader(prog,sh(g.VERTEX_SHADER,VS)); g.attachShader(prog,sh(g.FRAGMENT_SHADER,FS)); g.linkProgram(prog);
     if(!g.getProgramParameter(prog,g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(prog));
-    for(const k of ['uS','uOut','uYaw','uO','uF','uHalf','uR','uCut','uHy','uAng','uHs','uTail','uZr','uRoll','uWave','uTent','uLeg','uLegM','uKnee','uB','uSkin','uYmin','uLit','uLine','uLineC','uTex','uMin','uMax','uUseTex']) U[k]=g.getUniformLocation(prog,k);
+    for(const k of ['uS','uOut','uYaw','uO','uF','uHalf','uR','uCut','uHy','uAng','uHs','uTail','uZr','uRoll','uWave','uTent','uLeg','uLegM','uKnee','uB','uSkin','uSat','uYmin','uLit','uLine','uLineC','uTex','uMin','uMax','uUseTex']) U[k]=g.getUniformLocation(prog,k);
   }catch(e){ initErr=String(e); g=null; console.warn('[mon3d] GL 建不起來',e); }
   return !!g;
 }
@@ -486,6 +488,7 @@ function draw(o){
     g.uniform4f(U.uTent, y0+(y1-y0)*tuneOf('tentY',kind), tuneOf('tent',kind), tuneOf('tentN',kind), tb*6.2832); }
   g.uniform3fv(U.uLit,o.lit);
   g.uniform3f(U.uMin,R.bbMin[0],R.bbMin[1],R.bbMin[2]); g.uniform3f(U.uMax,R.bbMax[0],R.bbMax[1],R.bbMax[2]);
+  g.uniform1f(U.uSat,D.sat!=null?D.sat:1);
   g.uniform1f(U.uUseTex,(R.texOK&&!DBG.noTex)?1:0); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D,R.tex); g.uniform1i(U.uTex,0);
   /* ① 描邊：背面外擴、深色 */
   /* 描邊粗細照畫面上的大小收（Ray：「縮了以後只剩線的顏色」）：怪在畫面上的半徑小於 lineMin（裝置像素）
@@ -541,7 +544,7 @@ let tuneDirty=false;
 (()=>{ try{ const x=new XMLHttpRequest(); x.open('GET','enemy/sky3d_tune.json?v='+Date.now(),false); x.send();   // 同步：第一幀就要用到
   if(x.status===200){ const t=JSON.parse(x.responseText); for(const k in TUNE) if(t[k] && typeof t[k]==='object') TUNE[k]=t[k]; } }catch(e){} })();
 const TUNE_DEF={ engage:null, size:1, count:1, anim:1, speed:1, approach:'', chase:null, gone:3400, bank:45, bankT:350, wave:0.06, waveN:1.0, tent:0, tentY:0.55, tentN:1.2, line:1, lineMin:40 };   // null＝沿用 ENEMY_CFG.engage
-const TUNE_KDEF={ sky_gasjelly:{ tent:0.12 }, pirate:{ wave:0, bank:12 }, uglake_spider:{ wave:0.02, bank:15 } };   // 空賊船：不扭、轉彎只微傾   // 這一種怪的預設（沒存過才用）
+const TUNE_KDEF={ sky_gasjelly:{ tent:0.12 }, pirate:{ wave:0, bank:12 }, uglake_spider:{ wave:0, bank:15 } };   // 空賊船：不扭、轉彎只微傾   // 這一種怪的預設（沒存過才用）
 const tuneOf=(f,k)=>{ if(f==='count' && varAll(k)) return varList(k).length;   // 十艘並排檢查：不動 Ray 存的數量
   const v=TUNE[f][k]; if(v!=null) return v; if(TUNE_KDEF[k] && TUNE_KDEF[k][f]!=null) return TUNE_KDEF[k][f];
   try{ if(f==='engage') return ENEMY_CFG.engage; if(f==='chase') return Math.round(ENEMY_CFG.spawnDist*ENEMY_CFG.chaseAt); }catch(e){ return f==='engage'?300:1680; }
