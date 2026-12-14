@@ -65,6 +65,7 @@ export const HITFX = {
   colossus_smash:{ base:'dust', se:['se_rockimpact','se_crush_deepmetal'] },   // 崩岩巨像拳砸地（ver -2689，Ray：「擊點是拳頭落地那一瞬 地面揚塵 播 se_rockimpact 跟 se_crush_deepmetal」）：`se` 寫成陣列＝同一拍一起放   // 鐵衣苦修者錘砸（ver -2680／-2681，Ray：「擊中 heavymetal」「受擊效果是地面揚塵」）
   rib_fire:     { base:'none', se:'se_enemy_breathfire' },
   sickle_cross: { base:'claw', gap:1, screen:1, sets:[ { at:[0.42,0.40], w:0.8, angle:-35, one:1 }, { at:[0.53,0.52], w:0.8, angle:-35, one:1 }, { at:[0.47,0.40], w:0.8, angle:35, flip:true, one:1 }, { at:[0.58,0.52], w:0.8, angle:35, flip:true, one:1 } ] },   // 鐮臂掠飛者雙鐮劈下（12-14 A.L.「被攻擊時特效是兩道雙爪痕」「舊的受擊音效跟特效拿掉」）：左右各一組雙爪痕（兩道單爪平行）交叉，受擊音換 se_slash（刀刃）
+  sting_bite:   { base:'bite' },   // 縫翅刃蟲尾針螫（12-14 A.L.「特效可以用齒痕」）：齒痕、不放受擊音（刺擊音掛在片子打到那一格）
   swarm_dash:   { base:'none' },   // 群飛蟲劃過撞到（12-14 A.L.「不要有齒痕受擊特效」「原本的受擊音效拿掉」）：不出痕、不放受擊音（劃過那一下的昆蟲衝刺音照放）
   gas_hit:      { base:'none' },   // 骨蕨懸刺者 A 毒氣打到（12-14）：不出爪痕（畫面已被毒霧罩住）；噴氣音暫用肋籠獸噴火，缺真正的毒氣嘶聲   // 肋籠獸噴火（ver -2686，Ray：「se_enemy_breathfire 音效用這個 不要其他受擊效果」）：不放受擊圖，畫面只有程式噴火
   /* 放光（ver -1351，王座徘徊者）。⚠ **刻意沒有 `se`**：那一支 6.7 秒、有頭有尾，
@@ -121,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.14-3655';
+export const VERSION = 'ver 2026.12.14-3657';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6208,7 +6209,7 @@ export const SHIP_TRAIL = {
 /* 空戰撞擊組（12-03 Ray）：船被撞的那一下從這四支隨機挑一支放（clipFx 的 `shipCrash`、exitDive 的 `crash`） */
 export const SHIP_CRASH_SE = ['se_ship_crash_1','se_ship_crash_2','se_ship_crash_3','se_ship_crash_4'];
 export const ENEMY_ATK = {
-  mon_uglake_sewnwing_side: { dir:'resources/enemy/anim/mon_uglake_sewnwing_side_atk_v1/', hit:21, inPlace:true, cover:{ from:0 }, flyBack:{ ms:1000, waitMs:300 } },   // 縫翅刃蟲 A＝邊轉身邊撲近→尾針螫→往下滑出畫面（12-11 Ray 剪 Kling 35 格，第 21 格尾針刺到最近＝打到；第 29 格起美術已烘進往下平移、末格空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「縫翅刃蟲也接上 注意不要裁邊」：cover 蓋滿敵窗，片框邊不露；D／M 還沒做，三支先共用 A
+  mon_uglake_sewnwing_side: { dir:'resources/enemy/anim/mon_uglake_sewnwing_side_atk_v1/', hit:21, inPlace:true, cover:{ from:0 }, windupSe:'se_barkwasp_wing', windupMs:0, fx:[{ frame:21, se:'se_rootgnat_stab' }],   /* 起手昆蟲振翅、第 21 格尾針刺到＝刺擊音（12-14 A.L.，同掠飛者掛在片子上，ADM 一律響） */ flyBack:{ ms:1000, waitMs:300 } },   // 縫翅刃蟲 A＝邊轉身邊撲近→尾針螫→往下滑出畫面（12-11 Ray 剪 Kling 35 格，第 21 格尾針刺到最近＝打到；第 29 格起美術已烘進往下平移、末格空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「縫翅刃蟲也接上 注意不要裁邊」：cover 蓋滿敵窗，片框邊不露；D／M 還沒做，三支先共用 A
   mon_uglake_sicklearm_side: { dir:'resources/enemy/anim/mon_uglake_sicklearm_side_atk_v1/', hit:16, inPlace:true, cover:{ from:0 }, windupSe:'se_dragon_flapgust', windupMs:0, fx:[{ frame:16, se:'se_slash' }],   /* 12-14 A.L.「不要振翅音 那是給蟲類用的」：起手改大翼拍風（se_dragon_flapgust）；振翅（起手）＋劈砍（打到那一格）都掛在片子上，ADM 一律同一套（12-14 A.L.） */ flyBack:{ ms:1000, waitMs:300 } },   // 鐮臂掠飛者 A＝飛近雙鐮劈下→快速飛遠（12-11 Ray 剪 Kling 32 格，第 16 格雙鐮交叉劈到最大＝打到；片尾已飛遠成空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「掠飛者的 ADM 沒接上嗎」：D／M 還沒做，三支先共用 A
   mon_uglake_fireflyqueen_side: { dir:'resources/enemy/anim/mon_uglake_fireflyqueen_side_idle_v1/', hit:10, inPlace:true },   // 螢光蟲后：A/D/M 還沒做，先播 I（第 10 格算打到）
   mon_uglake_barkwasp_side: { dir:'resources/enemy/anim/mon_uglake_barkwasp_side_atk_v1/', hit:12, inPlace:true, flyBack:{ ms:900, waitMs:250 } }   /* 12-13 Ray：A＝往下飛出畫面（Wan，Ray 剪 13 格）→ 最後一格＝衝刺劃過打到 → 從畫面外飛回 */,   // 樹皮巢蜂：A/D/M 還沒做，先播 I（第 10 格算打到）
@@ -6350,7 +6351,7 @@ export const ENEMY_DODGE = {
 /* ══ 點錯（M）的動作（ver -2524，Ray 的 IADMR：A 攻擊／D 延時／M 點錯）══ 沒寫的怪點錯照舊播 ENEMY_DELAY 那一支。
    鑰匙同 ENEMY_ATK（立繪檔名）。 */
 export const ENEMY_MISS = {
-  mon_uglake_sewnwing_side: { dir:'resources/enemy/anim/mon_uglake_sewnwing_side_atk_v1/', hit:21, inPlace:true, cover:{ from:0 }, flyBack:{ ms:1000, waitMs:300 } },   // 縫翅刃蟲 A＝邊轉身邊撲近→尾針螫→往下滑出畫面（12-11 Ray 剪 Kling 35 格，第 21 格尾針刺到最近＝打到；第 29 格起美術已烘進往下平移、末格空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「縫翅刃蟲也接上 注意不要裁邊」：cover 蓋滿敵窗，片框邊不露；D／M 還沒做，三支先共用 A
+  mon_uglake_sewnwing_side: { dir:'resources/enemy/anim/mon_uglake_sewnwing_side_atk_v1/', hit:21, inPlace:true, cover:{ from:0 }, windupSe:'se_barkwasp_wing', windupMs:0, fx:[{ frame:21, se:'se_rootgnat_stab' }],   /* 起手昆蟲振翅、第 21 格尾針刺到＝刺擊音（12-14 A.L.，同掠飛者掛在片子上，ADM 一律響） */ flyBack:{ ms:1000, waitMs:300 } },   // 縫翅刃蟲 A＝邊轉身邊撲近→尾針螫→往下滑出畫面（12-11 Ray 剪 Kling 35 格，第 21 格尾針刺到最近＝打到；第 29 格起美術已烘進往下平移、末格空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「縫翅刃蟲也接上 注意不要裁邊」：cover 蓋滿敵窗，片框邊不露；D／M 還沒做，三支先共用 A
   mon_uglake_sicklearm_side: { dir:'resources/enemy/anim/mon_uglake_sicklearm_side_atk_v1/', hit:16, inPlace:true, cover:{ from:0 }, windupSe:'se_dragon_flapgust', windupMs:0, fx:[{ frame:16, se:'se_slash' }],   /* 12-14 A.L.「不要振翅音 那是給蟲類用的」：起手改大翼拍風（se_dragon_flapgust）；振翅（起手）＋劈砍（打到那一格）都掛在片子上，ADM 一律同一套（12-14 A.L.） */ flyBack:{ ms:1000, waitMs:300 } },   // 鐮臂掠飛者 A＝飛近雙鐮劈下→快速飛遠（12-11 Ray 剪 Kling 32 格，第 16 格雙鐮交叉劈到最大＝打到；片尾已飛遠成空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「掠飛者的 ADM 沒接上嗎」：D／M 還沒做，三支先共用 A
   mon_uglake_fireflyqueen_side: { dir:'resources/enemy/anim/mon_uglake_fireflyqueen_side_idle_v1/', hit:10, inPlace:true },   // 螢光蟲后：A/D/M 還沒做，先播 I（第 10 格算打到）
   mon_uglake_barkwasp_side: { dir:'resources/enemy/anim/mon_uglake_barkwasp_side_idle_v1/', hit:27, inPlace:true }   /* 12-13：D／M 放小蜂纏窗，打到＝小蜂趴上演出窗 */,   // 樹皮巢蜂：A/D/M 還沒做，先播 I（第 10 格算打到）
@@ -6399,7 +6400,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_flap_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:48, type:'rubble', se:'se_rockimpact' }] },   // M＝大力振翅（81 格），下拍到底噴瓦礫（ver -2525）
 };
 export const ENEMY_DELAY = {
-  mon_uglake_sewnwing_side: { dir:'resources/enemy/anim/mon_uglake_sewnwing_side_atk_v1/', hit:21, inPlace:true, cover:{ from:0 }, flyBack:{ ms:1000, waitMs:300 } },   // 縫翅刃蟲 A＝邊轉身邊撲近→尾針螫→往下滑出畫面（12-11 Ray 剪 Kling 35 格，第 21 格尾針刺到最近＝打到；第 29 格起美術已烘進往下平移、末格空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「縫翅刃蟲也接上 注意不要裁邊」：cover 蓋滿敵窗，片框邊不露；D／M 還沒做，三支先共用 A
+  mon_uglake_sewnwing_side: { dir:'resources/enemy/anim/mon_uglake_sewnwing_side_atk_v1/', hit:21, inPlace:true, cover:{ from:0 }, windupSe:'se_barkwasp_wing', windupMs:0, fx:[{ frame:21, se:'se_rootgnat_stab' }],   /* 起手昆蟲振翅、第 21 格尾針刺到＝刺擊音（12-14 A.L.，同掠飛者掛在片子上，ADM 一律響） */ flyBack:{ ms:1000, waitMs:300 } },   // 縫翅刃蟲 A＝邊轉身邊撲近→尾針螫→往下滑出畫面（12-11 Ray 剪 Kling 35 格，第 21 格尾針刺到最近＝打到；第 29 格起美術已烘進往下平移、末格空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「縫翅刃蟲也接上 注意不要裁邊」：cover 蓋滿敵窗，片框邊不露；D／M 還沒做，三支先共用 A
   mon_uglake_sicklearm_side: { dir:'resources/enemy/anim/mon_uglake_sicklearm_side_atk_v1/', hit:16, inPlace:true, cover:{ from:0 }, windupSe:'se_dragon_flapgust', windupMs:0, fx:[{ frame:16, se:'se_slash' }],   /* 12-14 A.L.「不要振翅音 那是給蟲類用的」：起手改大翼拍風（se_dragon_flapgust）；振翅（起手）＋劈砍（打到那一格）都掛在片子上，ADM 一律同一套（12-14 A.L.） */ flyBack:{ ms:1000, waitMs:300 } },   // 鐮臂掠飛者 A＝飛近雙鐮劈下→快速飛遠（12-11 Ray 剪 Kling 32 格，第 16 格雙鐮交叉劈到最大＝打到；片尾已飛遠成空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「掠飛者的 ADM 沒接上嗎」：D／M 還沒做，三支先共用 A
   mon_uglake_fireflyqueen_side: { dir:'resources/enemy/anim/mon_uglake_fireflyqueen_side_summon_v1/', hit:20, inPlace:true },   // 12-13 Ray「女王發動光點攻擊要展翅震動張開手腳鳴叫再歸位」「uglake_fireflyqueen_wan_summon_v1_f_cut 接上」：D＝展翅鳴叫片（Ray 剪 24 格），第 10 格起放光點、第 20 格打到
   mon_uglake_barkwasp_side: { dir:'resources/enemy/anim/mon_uglake_barkwasp_side_idle_v1/', hit:27, inPlace:true }   /* 12-13：D／M 放小蜂纏窗，打到＝小蜂趴上演出窗 */,   // 樹皮巢蜂：A/D/M 還沒做，先播 I（第 10 格算打到）

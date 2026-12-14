@@ -2259,6 +2259,7 @@ export const ENEMIES = {
     /* ══ 地下湖遭遇怪的暫用戰鬥卡（12-14 Ray：「其他隨機 3d飛行怪也放入」「沒跑idle的都不進這個場景」；鱗刃風蜥等 4 隻 12-11 已移出地下湖）══
        飛行頁地下古城隨機遭遇交棒進來用。只有 I（Ray 剪的側面飛行待機），A/D/M 先播 I，數值整組照吸根蚊暫填；動畫做好再補。 */
     uglake_sewnwing: {
+      admSame:1,   // ADM 同一個動作（12-14 A.L.）：D／M 打到也放空戰撞擊組
       name:'縫翅刃蟲',
       story:0, counterStagger:1, boss:0, Ganymede:-0.2,
       weaponMod:{ '重機槍':[1,0.3], '霰彈槍':[1.5,-0.5], '萊福槍':[1,0] },
@@ -2270,7 +2271,7 @@ export const ENEMIES = {
       hp:270, attack:17, atkInterval:3, assaultEvery:[2,4], assault:{ count:1, gap:0 }, noStack:true,
       special:[], boardGrids:[9,9,9,16,16],
       delayPenalty:{ seconds:5, damage:10 }, wrongPenalty:{ damage:5 },
-      hitFx:{ delay:'claw1', wrong:'blunt', assault:'bite' },
+      hitFx:{ delay:'sting_bite', wrong:'sting_bite', assault:'sting_bite' }, assaultSe:'se_barkwasp_dash',   // 12-14 A.L.「照掠飛者那樣改」：ADM 同一支片、受擊一律齒痕（舊的齒痕／爪痕／鈍擊與受擊音拿掉）
       skyDir:-1, drift:{ amp:0.5 }, loot:[],
     },
     uglake_hornbeetle: {
