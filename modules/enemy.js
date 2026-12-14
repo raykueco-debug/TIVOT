@@ -3400,6 +3400,25 @@ function setSkyPan(nm, url){
   });
 }
 let sky=null;
+/* ══ 空戰背景的瘴氣（12-14，6 瘴氣間；照 _undercity_skybattle/base/spider_test.html 的 drawMiasma 原樣搬過來，Ray 在那一頁調的值）══
+   飛行地圖 GL_UCFOG_FS 同一套 value noise（三個八度、smoothstep 0.30~0.75）三層（z＝相對牆的捲動倍率），在 1/6 解析的小畫布上算再放大＝自然柔邊；
+   從畫面底往上 h（畫面高的比例）漸濃，k＝濃度。o＝sky（快取小畫布掛在它身上，換場跟著丟）。 */
+const MIA_COL=[128,143,82], MIA_LAYERS=[{z:0.55,a:0.22,sc:1.0},{z:0.8,a:0.22,sc:0.75},{z:1.1,a:0.24,sc:0.55}];
+const miaH=(x,y)=>{ const v=Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); };
+function miaN(x,y){ const ix=Math.floor(x), iy=Math.floor(y); let fx=x-ix, fy=y-iy; fx=fx*fx*(3-2*fx); fy=fy*fy*(3-2*fy);
+  const a=miaH(ix,iy), b=miaH(ix+1,iy), c=miaH(ix,iy+1), d=miaH(ix+1,iy+1); return (a+(b-a)*fx)+((c+(d-c)*fx)-(a+(b-a)*fx))*fy; }
+const miaS=(a,b,x)=>{ const t=Math.min(1,Math.max(0,(x-a)/(b-a))); return t*t*(3-2*t); };
+function skyMiasma(o, ctx, W, H, t, offPx, M){
+  const R=6, lw=Math.ceil(W/R), lh=Math.ceil(H/R), k=M.k, y0=lh*(1-M.h);
+  if(!o.mimg || o.mimg.width!==lw || o.mimg.height!==lh){ o.mc=document.createElement('canvas'); o.mc.width=lw; o.mc.height=lh; o.mcx=o.mc.getContext('2d'); o.mimg=o.mcx.createImageData(lw,lh); }
+  const D=o.mimg.data;
+  for(let y=0;y<lh;y++){ const vy=y<y0 ? 0 : miaS(0,1,(y-y0)/(lh-y0)), row=y*lw*4;
+    for(let x=0;x<lw;x++){ let A=0;
+      if(vy>0) for(const L of MIA_LAYERS){ const px=(x*R+offPx*L.z)/(110*L.sc*H/470), py=(y*R)/(70*L.sc*H/470);
+        const qx=px+t*0.018, qy=py+t*0.011+L.z*3.7, n=0.55*miaN(qx,qy)+0.30*miaN(qx*2.3+4.1,qy*2.3+4.1)+0.15*miaN(qx*5.1-1.7,qy*5.1-1.7);
+        A=A+L.a*miaS(0.30,0.75,n)*vy*(1-A); }
+      A=Math.min(1, A*k + 0.10*k*vy*vy); const i=row+x*4; D[i]=MIA_COL[0]; D[i+1]=MIA_COL[1]; D[i+2]=MIA_COL[2]; D[i+3]=A*255; } }
+  o.mcx.putImageData(o.mimg,0,0); ctx.imageSmoothingEnabled=true; ctx.drawImage(o.mc,0,0,W,H); }
 export function stopSkyBattle(force){
   if(!sky) return;
   /* 龍正在斜墜（deathFx:'skyfall'）時，打贏的 stopAll 不要當場拆背景（ver -2459，Ray：「背景不要黑掉」）——
@@ -3444,12 +3463,15 @@ function setSkyBattle(key){
     /* 前後景件（12-14 Ray：「其他腔室要視3D狀況放石柱之類的前後景」）：那一間寫了 `props` ⇒ 中景改捲那一間的三件（畫在 sky-props 畫布上），
        近景剪影改用同三件（照件的長寬比、壓成剪影），近景的節奏與龍的攻擊演出照舊。件與數值在 config 的 `skyBattle.undercity.props` */
     if(R.props && C.props){ const P=C.props, urls=['a','b','c'].map(k=>`${P.dir}uc_prop_${state.ucRoom}_${k}.webp`);
-      C={ ...C, prop:{ ...P, full:R.props==='full', urls }, near:urls, nearScale:P.nearScale, nearEvery:P.nearEvery, nearSweep:P.nearSweep }; } }
+      C={ ...C, prop:{ ...P, full:R.props==='full', urls }, near:urls, nearScale:P.nearScale, nearEvery:P.nearEvery, nearSweep:P.nearSweep }; }
+    if(R.dim) C={ ...C, dim:R.dim };            // 底圖壓暗（6 瘴氣間 0.6）
+    if(R.miasma) C={ ...C, miasma:R.miasma }; }   // 底部瘴氣（6 瘴氣間；skyMiasma）
   const top=$('top'), eImg=$('enemyImg'), vig=$('topVignette'); if(!top || !eImg) return;
   const mk=(cls,before)=>{ const d=document.createElement('div'); d.className='sky-l '+cls; top.insertBefore(d,before); return d; };
   const base=mk('sky-base', top.firstChild), mid=mk('sky-mid', $('enemyShadow')||eImg);
   if(C.black){ base.style.background='#000'; mid.style.display='none'; }
   else { base.style.backgroundImage=`url("${C.base}")`; mid.style.backgroundImage=`url("${C.mid}")`; }
+  if(C.dim) base.style.filter=`brightness(${C.dim})`;
   if(C.wall) mid.style.display='none';   // 腔室底圖那幾間：只捲底圖，不放中景樹蔓
   /* 前後景件的中景：一張畫布（同中景的層次：在怪的影子之下），三件原色壓暗，隨機間距往同一方向捲 */
   let pcv=null, pimg=null, pdark=null, pmid=[];
@@ -3512,6 +3534,7 @@ function setSkyBattle(key){
     /* 落葉／光點：往左下飄（世界往左捲）、慢慢翻 */
     if(lv.width!==W || lv.height!==H){ lv.width=W; lv.height=H; }
     const cx=lv.getContext('2d'); cx.clearRect(0,0,W,H);
+    if(C.miasma) skyMiasma(sky, cx, W, H, t, DIR*((t/C.baseSec)%1)*bw, C.miasma);   // 瘴氣（跟著牆捲、近層捲快）
     if(bugs){ const bs=Math.min(W,H)/360;
       for(const b of bugs){ b.x-=DIR*dt*0.000018*(0.3+b.z*1.7); if(b.x<-0.03 || b.x>1.03){ b.x=DIR>0 ? 1.03 : -0.03; b.y=Math.pow(Math.random(),1.5)*0.95; }
         const px=b.x*W, py=b.y*H+Math.sin(now*0.0004*b.f+b.ph)*4*b.z, a=0.35+0.65*Math.pow(0.5+0.5*Math.sin(now*0.0011*b.f+b.ph),2);
