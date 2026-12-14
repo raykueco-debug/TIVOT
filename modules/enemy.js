@@ -224,7 +224,7 @@ function spawnFlame(srcEl, spec, fps, alive){
 }
 function strikeFx(key){ spawnFxNamed(key, Object.assign({}, HITFX[key]||{})); for(const se of [].concat((HITFX[key]||{}).se||[])) SFX.play(asset(se), sfxGain(se)); }   // se 可為陣列（ver -2689）
 export function showHitFx(kind){
-  if(state.shipBattle && (kind==='assault' || kind==='ult')) playShipCrash();   // 空戰：主動攻擊撞上船＝空戰撞擊組隨機一支（12-03 Ray：「全部空戰敵都套」）；同一下已放過就不重放（playShipCrash 自己去重）
+  if(state.shipBattle && (kind==='assault' || kind==='ult' || ((curCard()||{}).admSame && (kind==='delay' || kind==='wrong')))) playShipCrash();   // admSame：ADM 同一個動作的怪（12-14 A.L.「飛走的暴風聲怎麼一下有一下沒有」），D／M 打到也放撞擊組   // 空戰：主動攻擊撞上船＝空戰撞擊組隨機一支（12-03 Ray：「全部空戰敵都套」）；同一下已放過就不重放（playShipCrash 自己去重）
   if(isAirBio(curCard())) return;   // dragon rule 的空戰生物不演受擊特效（ver -2502，Ray；音效另外找，照舊在 combat）
   { const a=actFxLive(kind); if(a){ actFx=null; if(a.key==='sonic' || (HITFX[a.key]||{}).base==='sonic') sonicHit(a.im); else spawnFxNamed(a.key, Object.assign({}, HITFX[a.key]||{})); rotVoice('assaultVoice'); return; } }
   const hf = state.curEnemyHitFx;
@@ -538,10 +538,10 @@ export function spawnSlash(fx){
 function clawSets(fx){
   const top=$('top'); if(!top) return;
   const tr=top.getBoundingClientRect(), el0=idleEl || clipEl || $('enemyImg');
-  let R={L:0,T:0,W:tr.width,H:tr.height}; if(el0){ const r=drawnRect(el0, tr); if(r.W>4) R=r; }
+  let R={L:0,T:0,W:tr.width,H:tr.height}; if(el0 && !fx.screen){ const r=drawnRect(el0, tr); if(r.W>4) R=r; }   // screen：照整個敵窗擺，不跟怪的框（12-14 掠飛者：打到時牠正飛出畫面，跟框會擺到畫面外 ⇒ 一下有一下沒有）
   fx.sets.forEach((st,k)=>setTimeout(()=>{
     const w=R.W*(st.w||0.4), x=R.L+R.W*st.at[0], y=R.T+R.H*st.at[1];
-    const e=document.createElement('div'); e.className='claw-set';
+    const e=document.createElement('div'); e.className='claw-set'+(st.one?' one':'');   // one：只畫一道（ef_claw1）
     e.style.cssText=`left:${x-w/2}px;top:${y-w/2}px;width:${w}px;height:${w}px;transform:rotate(${st.angle||0}deg)${st.flip?' scaleX(-1)':''};`;
     top.appendChild(e); setTimeout(()=>e.remove(), 600);
   }, k*(fx.gap||40)));
@@ -2033,6 +2033,7 @@ function clipHitMs(c, L){ const fps=L.j.fps||24, N=L.fr.length, hitF=Math.min(N-
 let leapTurnG=null; const xformAnims=[];   // 蓄力下跳的轉向動畫（見 playActionClip 的 leap）
 export function playActionClip(kind, onDone, opts){   // opts.hold：播完停在最後一格、不回待機（交給 onDone 收，ver -2546 蜈蚣的 A 準備動作）
   if((kind==='delay'||kind==='miss') && !(opts && opts.clip) && bwCling && (curCard()||{}).bwNest) kind='atk';   // 樹皮巢蜂：被小蜂纏住的期間 D／M 一律播 A（12-13 Ray）
+  if(flock && (kind==='delay' || kind==='miss') && !(opts && opts.clip) && !clipFor(kind)){ const w=airAssault(curCard()); if(w>0 && opts && opts.onHit) setTimeout(opts.onHit, w); return w; }   // 空戰編隊（群飛蟲，12-14 A.L.「adm 全部用同一個攻擊動作」）：D／M 也是隨機一隻快速飛出再劃過
   if(groupCard && groupCard.group && (kind==='delay' || kind==='miss')){ const w=groupAction(kind); if(w>0 && opts && opts.onHit) setTimeout(opts.onHit, w); return w; }   // 群戰：逐人的 D／M（ver -2623）
   const c=(opts && opts.clip) || clipFor(kind), L=c && clipCache[c.dir]; if(!L || !L.fr) return 0;   // opts.clip：指定播哪一支（ver -3167，倒地片的 pre／依方向的 exits）
   if(dodgePlaying==='parry') return 0;   // 格擋播完之前不切別的動畫（傷害照常、不演）
@@ -3682,7 +3683,7 @@ function stopFlock(){
   const top=$('top'); if(top) top.classList.remove('flock-on');
 }
 function startFlock(en){
-  stopFlock(); lastReleased=false; if(!en || !en.flock || !isAirBio(en)) return;
+  stopFlock(); lastReleased=false; if(!en || !en.flock || !(isAirBio(en) || (en.kind==='aerial' && ucRoomOf(en)))) return;   // 12-14 A.L.「群飛蟲一次出三隻」：地下古城的空戰捲動背景也排編隊
   const top=$('top'), eImg=$('enemyImg'); if(!top || !eImg) return;
   const lo=en.flock.min||2, hi=Math.max(lo, en.flock.max||lo), n=Math.min(FLOCK_SLOTS.length, lo+Math.floor(Math.random()*(hi-lo+1)));
   const el=document.createElement('div'); el.id='airFlock';
@@ -4311,7 +4312,7 @@ function airAssault(en, opts){
   const f=fwdOf(en), dive=Math.random()<0.5, K=3.4;
   const cx=er.left-tr.left+er.width/2, cy=er.top-tr.top+er.height/2, bw=er.width*K, bh=er.height*K;
   const noOut=!!(opts && opts.noOut);   // 準備動作已經把牠帶出畫面了：直接從劃過開始
-  const T={ out:noOut?0:380, gap:noOut?0:140, sweep:AIR_SWEEP_MS, gap2:260, ret:1700 };
+  const T={ out:noOut?0:(en.airOutMs||380), gap:noOut?0:140, sweep:en.airSweepMs||AIR_SWEEP_MS, gap2:260, ret:1700 };   // 卡上 airOutMs／airSweepMs：逐怪調快（12-14 A.L. 群飛蟲「掃過畫面不夠快」）
   const tot=T.out+T.gap+T.sweep+T.gap2+T.ret, o=ms=>ms/tot;
   const exit = dive ? `translate(${f*W*0.35}px, ${(tr.bottom-er.top)+10}px) scale(.9) rotate(${f*20}deg)`
                     : `translate(${-f*W*0.3}px, ${-(er.bottom-tr.top)-10}px) scale(.85) rotate(${-f*20}deg)`;
@@ -4352,6 +4353,7 @@ function onAssaultLand0(){
     if(groupCard && groupCard.group) return groupAttack();   // 群戰：隨機一人開槍（-2581）／照原立繪生成的逐人動作（-2623）
     if(en && en.assaultFx && en.assaultFx.type==='broadside') playBroadside(en.assaultFx); _landUsed=!!_landHit; return playActionClip('atk', null, _landHit ? { onHit:_landHit, onStart:_landStart } : undefined); }   // 一般怪：有攻擊動畫就演（ver -2472），回傳打到玩家的那一刻
   { const ca=clipFor('atk', curCard()); if(ca && ca.inPlace){ _landUsed=!!_landHit; return playActionClip('atk', null, _landHit ? { onHit:_landHit, onStart:_landStart } : undefined); } }   // inPlace：地下古城捲動背景裡也原地播攻擊片、不演竄過（12-12 吸根蚊，Ray：「飛行戰要套用的是空戰捲動背景」）
+  if(flock || (sky.C.wall && !sky.C.prop)) return airAssault(curCard());   // ⚠⚠ 樹蔓只准在 10 地下都市：換了腔室底圖、又沒有自己前後景件的那幾間（wall 無 prop），C.near 還是樹蔓那兩張 —— 下面的近樹掃過會把樹蔓刷出來（12-14 A.L.「樹蔓是哪來的」）⇒ 一律改走快速移出再劃過   // 地下古城的編隊（12-14 A.L.：群飛蟲「攻擊是羽蛇那種快速移出 然後迅速畫過畫面」）：不走近樹掃過，照空戰群體隨機一隻快速移出再劃過
   if(sky.lunge) return 0;
   const el=idleEl || $('enemyImg'); if(!el) return 0;
   const top=$('top'), W=top.clientWidth, H=top.clientHeight, C=sky.C;

@@ -5698,6 +5698,7 @@ body.drink-blur #grid .cell{filter:blur(1.6px);}
 
 /* 多組爪痕（enemy.clawSets，ver -2772）：同 #claw.on 那張三爪圖，各自定位、轉角度；動態生成，開機不抓圖 */
 #top .claw-set{position:absolute;pointer-events:none;z-index:8;opacity:0;background:url('resources/effects/ef_claws.webp') center/contain no-repeat;animation:clawFlash .42s ease-out;}
+#top .claw-set.one{background-image:url('resources/effects/ef_claw1.webp');}   /* 單道（sets 的 one:1，12-14 鐮臂掠飛者的雙爪痕＝兩道單爪拼成一組） */
 
 /* 咆哮音波（ver -2784，enemy.spawnSoundwave）：從嘴擴散的一圈圈音波環，疊加混合，0.9 秒擴出畫面 */
 #top .soundwave{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;pointer-events:none;z-index:6;

@@ -12,7 +12,9 @@
   "sky_mawbat": 460,
   "uglake_spider": 420
  },
- "count": {},
+ "count": {
+  "uglake_swarmling": 3
+ },
  "anim": {},
  "speed": {},
  "approach": {

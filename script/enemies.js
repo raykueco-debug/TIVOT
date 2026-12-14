@@ -2319,6 +2319,7 @@ export const ENEMIES = {
       skyDir:-1, drift:{ amp:0.5 }, loot:[],
     },
     uglake_sicklearm: {
+      admSame:1,   // ADM 同一個動作（12-14 A.L.）：D／M 打到也放空戰撞擊組（enemy.showHitFx）
       name:'鐮臂掠飛者',
       story:0, counterStagger:1, boss:0, Ganymede:-0.2,
       weaponMod:{ '重機槍':[1,0.3], '霰彈槍':[1.5,-0.5], '萊福槍':[1,0] },
@@ -2330,22 +2331,25 @@ export const ENEMIES = {
       hp:270, attack:17, atkInterval:3, assaultEvery:[2,4], assault:{ count:1, gap:0 }, noStack:true,
       special:[], boardGrids:[9,9,9,16,16],
       delayPenalty:{ seconds:5, damage:10 }, wrongPenalty:{ damage:5 },
-      hitFx:{ delay:'claw1', wrong:'blunt', assault:'bite' },
+      hitFx:{ delay:'sickle_cross', wrong:'sickle_cross', assault:'sickle_cross' }, assaultSe:'se_barkwasp_dash',   // 12-14 A.L.：ADM 同一支片、受擊一律兩道雙爪痕（舊的齒痕／爪痕／鈍擊與受擊音拿掉）；音效換昆蟲衝刺（沒寫會退回龍吼）
       skyDir:-1, drift:{ amp:0.5 }, loot:[],
     },
     uglake_swarmling: {
+      admSame:1,   // ADM 同一個動作（12-14 A.L.）：D／M 打到也放空戰撞擊組（enemy.showHitFx）
       name:'群飛蟲',
       story:0, counterStagger:1, boss:0, Ganymede:-0.2,
       weaponMod:{ '重機槍':[1,0.3], '霰彈槍':[1.5,-0.5], '萊福槍':[1,0] },
       openAssault:[1,2], ult:{ on:0, hp:40, count:4, atk:20, gap:0.4, cd:4 },
       kind:'aerial', riseFx:0, hitSe:null, tier:'B', atype:'S', stageScale:1, stack:0,
-      image:'enemy_uglake_swarmling_side',
+      image:'enemy_uglake_swarmling_side', flock:{ min:3, max:3 }, airOutMs:240, airSweepMs:300, assaultSe:'se_barkwasp_dash',   // 劃過音＝昆蟲衝刺（12-14 A.L.「昆蟲為什麼放龍的音效」：沒寫會退回龍吼 se_enemy_dragonroar）
+        // 劃過 620→300ms、移出 380→240ms（12-14 A.L.「掃過畫面不夠快」）
+        // 12-14 A.L.「群飛蟲一次出三隻」「三隻要朝同一個方向 攻擊是羽蛇那種快速移出 然後迅速畫過畫面」：空戰編隊（enemy.startFlock，同骨脊長帶）—— 同一張圖排三隻、同向；總血 270 平均分、打掉一份墜一隻；攻擊＝airAssault 隨機一隻快速移出畫面再劃過
       bg:'undercity_skybattle/uc_room_16',
       fit:{ mode:'contain', pos:'center center' },
       hp:270, attack:17, atkInterval:3, assaultEvery:[2,4], assault:{ count:1, gap:0 }, noStack:true,
       special:[], boardGrids:[9,9,9,16,16],
       delayPenalty:{ seconds:5, damage:10 }, wrongPenalty:{ damage:5 },
-      hitFx:{ delay:'claw1', wrong:'blunt', assault:'bite' },
+      hitFx:{ delay:'swarm_dash', wrong:'swarm_dash', assault:'swarm_dash' },   // ADM 同一個攻擊（12-14 A.L.）：受擊一律同一套   // assault 原 bite（齒痕），12-14 A.L.「不要有齒痕受擊特效」
       skyDir:-1, drift:{ amp:0.5 }, loot:[],
     },
     sky_boneray: {
