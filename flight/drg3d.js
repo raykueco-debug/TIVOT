@@ -128,6 +128,8 @@ in vec3 p; in vec3 n; in vec4 c;
 in vec3 bw;                             // 綁骨（DEF.ik，tools/sky3d/rig_spider_ik.py）：骨A、骨B、B 的權重×255；沒綁＝(0,0,0) ⇒ 0 號骨＝單位矩陣
 uniform mat4 uB[17];                    // 0＝身體（單位）、1+2i＝第 i 隻腳的大腿、2+2i＝小腿 —— 每根都是剛體（JS 那邊 IK 算好）
 uniform float uSkin;
+uniform float uBend[49];                // 爬牆怪貼面（12-14 A.L.「以怪的足底為錨貼在面上，絕不穿到面下；如果有起伏，就優先 bend 蜘蛛模型」）：敵人副理量的牆面 7×7（d[a*7+b]，a＝沿頭 −R..R、b＝世界向上 −R..R，世界單位；＞0＝牆比錨點深 ⇒ 往腹面推）
+uniform vec2 uBendM;                    // (R, 世界向上對應模型 ±x 的號誌)；R＝0 ⇒ 不彎
 uniform float uS, uOut;                 // 世界尺度、描邊外擴（模型單位）
 uniform vec2 uYaw;                      // 航向在鏡頭座標：(橫向, 進深)
 uniform vec3 uO;                        // 中心：橫向、(鏡頭高−牠高)、進深
@@ -152,6 +154,13 @@ void main(){
     int ia=int(bw.x+0.5), ib=int(bw.y+0.5); float wb=bw.z/255.0;
     mat4 MA=uB[ia], MB=uB[ib];
     P=mix((MA*vec4(P,1.0)).xyz,(MB*vec4(P,1.0)).xyz,wb); N=normalize(mix(mat3(MA)*N,mat3(MB)*N,wb));
+  }
+  if(uBendM.x>0.0){   /* 貼面：照頂點（骨架動完之後）落在哪一格對牆面雙線性取樣，沿腹面（模型 −y）位移。錨在中心 ⇒ 身體中心不動、腳順著起伏彎 */
+    vec2 g=clamp((vec2(P.z, uBendM.y*P.x)*uS+uBendM.x)/(2.0*uBendM.x)*6.0, 0.0, 6.0);
+    ivec2 i=ivec2(min(floor(g),vec2(5.0))); vec2 fr=g-vec2(i);
+    float d0=mix(uBend[i.x*7+i.y],   uBend[i.x*7+i.y+1],   fr.y);
+    float d1=mix(uBend[(i.x+1)*7+i.y],uBend[(i.x+1)*7+i.y+1],fr.y);
+    P.y-=mix(d0,d1,fr.x)/uS;
   }
   /* 蜘蛛的警戒腳（12-11 Ray 圈圖：「這兩條腳一直左右扭 不要動 舉高 保持爪度」→「綁骨架進3D修吧」）：
      姿勢在模型裡（tools/sky3d/rig_legs.py：後面那一對綁骨、繞髖往後上翻，存成 mon3d_rig），
@@ -278,7 +287,7 @@ function init(){
     if(!g) throw new Error('沒有 WebGL2');
     prog=g.createProgram(); g.attachShader(prog,sh(g.VERTEX_SHADER,VS)); g.attachShader(prog,sh(g.FRAGMENT_SHADER,FS)); g.linkProgram(prog);
     if(!g.getProgramParameter(prog,g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(prog));
-    for(const k of ['uS','uOut','uYaw','uO','uF','uHalf','uR','uCut','uHy','uAng','uHs','uTail','uZr','uRoll','uWave','uTent','uLeg','uLegM','uKnee','uB','uSkin','uSat','uYmin','uLit','uLine','uLineC','uTex','uMin','uMax','uUseTex']) U[k]=g.getUniformLocation(prog,k);
+    for(const k of ['uS','uOut','uYaw','uO','uF','uHalf','uR','uCut','uHy','uAng','uHs','uTail','uZr','uRoll','uWave','uTent','uLeg','uLegM','uKnee','uB','uSkin','uSat','uBend','uBendM','uYmin','uLit','uLine','uLineC','uTex','uMin','uMax','uUseTex']) U[k]=g.getUniformLocation(prog,k);
   }catch(e){ initErr=String(e); g=null; console.warn('[mon3d] GL 建不起來',e); }
   return !!g;
 }
@@ -484,6 +493,9 @@ function draw(o){
   { const IK=D.ik;   /* 綁骨的腳（ikBones）：骨架每一幀重算，0 號骨＝身體不動 */
     if(IK && R.ik){ g.uniformMatrix4fv(U.uB,false,ikBones(R.ik,(o.now*tuneOf('anim',kind)*IK.hz)/(2*Math.PI),IK)); g.uniform1f(U.uSkin,1); }
     else g.uniform1f(U.uSkin,0); }
+  { const WB=o.ent&&o.ent.wallBend, rl=o.roll||0;   /* 爬牆怪的牆面起伏（敵人副理 enemy.wallBend）：側傾 ±90° 時模型 ±x＝世界向上 */
+    if(WB && WB.d && WB.d.length>=49 && rl){ g.uniform1fv(U.uBend,WB.d); g.uniform2f(U.uBendM,WB.R,Math.sign(rl)); }
+    else g.uniform2f(U.uBendM,0,0); }
   { const y0=R.bbMin[1], y1=R.bbMax[1]; g.uniform1f(U.uYmin,y0);
     g.uniform4f(U.uTent, y0+(y1-y0)*tuneOf('tentY',kind), tuneOf('tent',kind), tuneOf('tentN',kind), tb*6.2832); }
   g.uniform3fv(U.uLit,o.lit);
@@ -565,7 +577,7 @@ const HOLDLIST=HOLDARG==='all' ? Object.keys(DEF) : HOLDARG==='uglake' ? Object.
 let holdIx=0;
 /* 原地動作（12-11 Ray：「多一個原地動作的 chkbox 可以勾」）：遭遇測試面板勾了＝走觀察模式那一條（停在前方原地振翅、不追不開戰），記在這個瀏覽器 */
 const INPLACE=FIGHT && (()=>{ try{ return localStorage.getItem('drg3dInPlace')==='1'; }catch(e){ return false; } })();
-window.DRG3D={ mode:MODE, hold:HOLD||INPLACE, fight:FIGHT, noFight:(()=>{ try{ return localStorage.getItem('drg3dNoFight')!=='0'; }catch(e){ return true; } })(), fightTimer:1500, engaged, fightTick, get holdKind(){ return HOLDLIST[holdIx]; }, cad:CAD, bench, off, dbg:DBG, def:DEF, models:M, stat, draw,
+window.DRG3D={ canBend:true, mode:MODE, hold:HOLD||INPLACE, fight:FIGHT, noFight:(()=>{ try{ return localStorage.getItem('drg3dNoFight')!=='0'; }catch(e){ return true; } })(), fightTimer:1500, engaged, fightTick, get holdKind(){ return HOLDLIST[holdIx]; }, cad:CAD, bench, off, dbg:DBG, def:DEF, models:M, stat, draw,
   has:k=>!!DEF[k],
   lookOf:(k,ent)=>varOf(k,undefined,ent),   // 這一隻畫的是哪一款（''＝本船）：交棒進戰鬥時帶過去換立繪（ver -2950，空戰副理；index.html 的 battleLook）
   ready:k=>{ k=k||'bldragon'; if(!off.on || !DEF[k]) return false; if(varAll(k)){ load(k); return varList(k).every((_,i)=>M[mkey(k,i)] && M[mkey(k,i)].state===2); }
