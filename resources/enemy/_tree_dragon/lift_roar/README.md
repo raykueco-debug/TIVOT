@@ -22,3 +22,5 @@
 - **D 突襲片上線**（-3722）：A.L. 剪 strike_all_cut → `tools/anim/treelift_strike.py` → `tree_dragon_lift_slim_strike_v1`；咬死格＝水平衝擊（modules/biteshock.js）＋重震。
 - **M 仰天吼片上線**（-3729）：sky_all_cut → `treelift_strike.py skyroar` → `tree_dragon_lift_slim_skyroar_v2`，第 17 格射種子。
 - **擊敗兩張定案 v2**（12-15 A.L.「把舌頭拿掉就好」）：`treeliftA_down1_scene_v2`（趴下）→ `down2_scene_v2`（爪抓地滑落）。
+
+- 12-15 擊敗第三段關鍵格 `treeliftA_down3`（頭已掉下去、只剩兩爪扒著平台邊緣，A.L.「可以，跑」）。Wan 直接鬆手會把爪子翻成掌心朝上，改成 down3→down4（下移 34px、裁在地平線）9 格才對。三段接好在 animechk `treeliftC_down_all`（92 格：①0–48 ②49–80 ③81–89 空 90–91），等剪。
