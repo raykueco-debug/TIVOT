@@ -3,7 +3,7 @@
 body{margin:0;background:#15131a;color:#e8e2d4;font:15px/1.5 "Microsoft JhengHei",sans-serif;padding:14px 18px}
 h2{margin:4px 0 8px;font-size:19px}h3{margin:22px 0 8px;font-size:16px;color:#d9a441}
 .row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.c{background:#211e29;border-radius:6px;padding:8px}
-.c img{width:100%;display:block;cursor:zoom-in;border-radius:4px}#cut img,#cut2 img,#bad img{background:#24505c}.c b{display:block;margin:0 0 6px}
+.c img{width:100%;display:block;cursor:zoom-in;border-radius:4px}#slim img,#cut img,#cut2 img,#bad img{background:#24505c}.c b{display:block;margin:0 0 6px}
 textarea{width:100%;box-sizing:border-box;height:62px;margin-top:6px;background:#100e14;color:#eee;border:1px solid #544c60;border-radius:4px;font:inherit}
 button,select{background:#342e40;color:#eee;border:1px solid #655b75;border-radius:4px;padding:5px 12px;font:inherit;cursor:pointer}
 #submit{background:#7a5a1e;border-color:#d9a441;font-size:16px;margin-top:12px}
@@ -13,9 +13,10 @@ button,select{background:#342e40;color:#eee;border:1px solid #655b75;border-radi
 </style>
 <h2>樹寄生龍平台戰：照 A 重做的關鍵格</h2>
 <div>順序就是出場順序。點圖放大，下面可以寫意見。</div>
-<h3>新的四張</h3><div class="row" id="new"></div>
+<h3>★ 現行：細手版（正在跑 Wan）</h3><div class="row" id="slim"></div>
+<h3>場景原圖</h3><div class="row" id="new"></div>
 <h3>去背 ①：從場景原圖直接摳（筆觸＝原圖，鎖鏈小人還在）</h3><div class="row" id="cut"></div>
-<h3>去背 ②：GPT 用 ① 補完龍身、拿掉鎖鏈小人—— 這組等你點頭（可以寫意見）</h3><div class="row" id="cut2"></div>
+<h3>去背 ②：GPT 用 ① 補完龍身、拿掉鎖鏈小人</h3><div class="row" id="cut2"></div>
 <h3>你退掉的：樹枝像珊湖那一版</h3><div class="row" id="bad"></div>
 <h3>疊圖比對</h3>
 <div class="bar"><select id="a"></select><input id="m" type="range" min="0" max="100" value="50"><select id="b"></select><button id="play">▶ 四張連播</button></div>
@@ -29,11 +30,12 @@ const N=[['climb1','① 第一隻爪攀上',D+'treeliftA_climb1_scene.png'],['cl
 const O=[['oidle','舊待機','/resources/enemy/mon_tree_dragon_lift.webp'],['oroar','舊吼叫（出場片第 46 格）','/resources/enemy/anim/tree_dragon_lift_entry_v3/frame_46.webp']];
 const V='?t='+Date.now(),L={climb1:'① 第一隻爪攀上',climb2:'② 兩爪攀定',idle:'③ 待機',roar:'④ 吼叫'},KK=Object.keys(L);
 const C=KK.map(k=>[k+'_r',L[k],D+'treeliftA_'+k+'_rough.png'+V]),C2=KK.map(k=>[k+'_v5',L[k]+(CUT[k]||''),D+'treeliftA_'+k+'_alpha_v'+(VER[k]||5)+'.png'+V]),B=KK.map(k=>[k+'_b',L[k],D+(k=='roar'?'treelift_sceneA_alpha_v1.png':'treeliftA_'+k+'_alpha_v3.png')]);
+const SL=KK.map(k=>[k+'_v9',L[k],D+'treeliftA_'+k+'_alpha_v9.png'+V]);
 const K='treelift_kf_v1',notes=JSON.parse(localStorage.getItem(K)||'{}');
 const card=(x,t)=>{const c=document.createElement('div');c.className='c';c.innerHTML=`<b>${x[1]}</b><img src="${x[2]}">`+(t?'<textarea placeholder="這張要怎麼改…"></textarea><button>存檔</button> <span></span>':'');
  c.querySelector('img').onclick=()=>{$('big').style.display='grid';$('big').firstChild.src=x[2]};
  if(t){const a=c.querySelector('textarea');a.value=notes[x[0]]||'';const s=()=>{notes[x[0]]=a.value;localStorage.setItem(K,JSON.stringify(notes));c.querySelector('span').textContent='✔ 已存'};a.oninput=s;c.querySelector('button').onclick=s}return c};
-N.forEach(x=>$('new').append(card(x,1)));C.forEach(x=>$('cut').append(card(x)));C2.forEach(x=>$('cut2').append(card(x,1)));B.forEach(x=>$('bad').append(card(x)));O.forEach(x=>$('old').append(card(x)));$('big').onclick=()=>$('big').style.display='none';
+N.forEach(x=>$('new').append(card(x,1)));SL.forEach(x=>$('slim').append(card(x,1)));C.forEach(x=>$('cut').append(card(x)));C2.forEach(x=>$('cut2').append(card(x,1)));B.forEach(x=>$('bad').append(card(x)));O.forEach(x=>$('old').append(card(x)));$('big').onclick=()=>$('big').style.display='none';
 for(const s of['a','b'])N.forEach((x,i)=>$(s).add(new Option(x[1],i)));$('a').value=2;$('b').value=3;
 let t=0;const upd=()=>{$('ia').src=N[$('a').value][2];$('ib').src=N[$('b').value][2];$('ib').style.opacity=$('m').value/100};
 const stop=()=>{clearInterval(t);t=0;$('play').textContent='▶ 四張連播'};

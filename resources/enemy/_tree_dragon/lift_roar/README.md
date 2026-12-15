@@ -10,3 +10,5 @@
 - ⚠ `*_alpha_v3` 被 A.L. 退（12-15「去背重繪的畫質跟風格明顯跑掉了 樹枝變得很粗像珊湖」）：重繪疊了兩次。**現行＝climb1_alpha_v6、climb2_alpha_v7、idle_alpha_v8、roar_alpha_v8**（待 A.L. 點頭）。
   作法：`tools/anim/treelift_roughcut.py` 從場景原圖粗摳（`*_rough.png`）→ 白底新串給 GPT 一次「100% 保留這張原圖的龍，只把背景變成真正透明 Alpha PNG，拿掉鎖鏈小人煙塵、補完龍身」。給假透明就從粗摳圖重送，不要拿它的產物再重繪。
   roar_v8 左爪由 idle_v7 補（GPT 少畫一根）；idle_v8 右肩由 roar_v7 補（原圖有背景殘石）。
+- **現行關鍵格＝`treeliftA_{climb1,climb2,idle,roar}_alpha_v9`（細手版）**：A.L. 12-15「手能不能不那麼粗」「改爪吧」。GPT 只改一次手（`treeliftA_slim_v1`，以 idle_v8 為底），`tools/anim/treelift_slimarm.py` 貼回四張。
+- 進遊戲：`tools/anim/treelift_film.py C` 組出場片／待機／前景 → 測試戰 `test_treelift_a`（卡 `tree_dragon_lift_a`，數值同正式那隻；正式 `uc_lift_dragon` 還沒換）。
