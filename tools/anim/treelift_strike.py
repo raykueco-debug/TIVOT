@@ -1,14 +1,16 @@
 """樹寄生龍平台戰 D＝突襲咬下：A.L. 剪的 treeliftC_strike_all_cut → 遊戲片 tree_dragon_lift_slim_strike_v1（768×832 敵窗，對位同 treelift_film.py C）。
 第 77 格（咬死）眼珠抹白（A.L. 12-15），第 65 格同一顆眼的黑線一併抹掉。地平線以下的身體照前景地板裁掉、嘴尖留著（遊戲 fx `fgOff` 在那一格收掉前景）。"""
 from PIL import Image, ImageDraw
-import numpy as np, cv2, json, os
-ROOT='../ComfyUI-master/tivot_wan/out/'; SRC=ROOT+'enemy_atk/treeliftC_strike_all/frame_%03d.webp'; OUT='resources/enemy/anim/tree_dragon_lift_slim_strike_v1/'
+import numpy as np, cv2, json, os, sys
+N={"strike":"strike_all","skyroar":"sky_all"}; NAME=sys.argv[1] if len(sys.argv)>1 else "strike"; FROM=N[NAME]   # 用法：py tools/anim/treelift_strike.py <strike|skyroar>（D 咬／M 仰天吼）
+ROOT='../ComfyUI-master/tivot_wan/out/'; SRC=ROOT+f'enemy_atk/treeliftC_{FROM}/'+'frame_%03d.webp'; OUT=f'resources/enemy/anim/tree_dragon_lift_slim_{NAME}_v1/'
 W,H,HY,S=768,832,586,0.55; K=round(1560*S); PX,PY=round((W-1254*S)/2-153*S),round(HY-945*S-220*S)
-E=json.load(open(ROOT+'export/treeliftC_strike_all_cut/export.json',encoding='utf8'))
+E=json.load(open(ROOT+f'export/treeliftC_{FROM}_cut/export.json',encoding='utf8'))
 EYES={77:[(455,385,492,442),(620,515,665,540)],65:[(485,335,525,388),(640,460,692,492)]}   # 960 座標的眼框
 BEAK={77:[(398,700),(465,700),(425,800),(409,832),(403,832)]}                                       # 伸到地平線下的嘴尖
 fg=Image.open('resources/enemy/mon_tree_dragon_lift_slim_fg.webp').convert('RGBA'); b=fg.resize((round(fg.width*H/fg.height),H),Image.LANCZOS); x0=(b.width-W)//2
 FG=np.asarray(b.crop((x0,0,x0+W,H)))[...,3].astype(float)/255
+if NAME!='strike': EYES,BEAK={},{}
 def eye(im,k):
     a=np.asarray(im).copy()
     for x0,y0,x1,y1 in EYES.get(k,[]):
@@ -32,4 +34,4 @@ for i,k in enumerate(ks):
         m=np.asarray(place(Image.merge('RGBA',[q]*3+[Image.new('L',(960,960),255)])))[...,0]/255.; keep=np.maximum(keep,m)
     a[...,3]=(a[...,3]*keep).round(); z=np.zeros((H,W,4),'uint8'); z[...,3]=(sh*255).round(); o=Image.fromarray(z); o.alpha_composite(Image.fromarray(a)); o.save(OUT+'frame_%02d.webp'%i,quality=84,alpha_quality=90,method=4)
 json.dump(dict(frames=len(ks),fps=E['fps'],canvas=[W,H],box=[0,0,W,H],px=[W,H],loop=False),open(OUT+'anim.json','w'))
-print(len(ks),'格 咬死＝第',ks.index(77),'格', sum(os.path.getsize(OUT+x) for x in os.listdir(OUT))//1024,'KB')
+print(len(ks),'格', ('咬死＝第 %d 格'%ks.index(77)) if NAME=='strike' else ('頭朝天張滿＝第 %d 格'%ks.index(34)), sum(os.path.getsize(OUT+x) for x in os.listdir(OUT))//1024,'KB')

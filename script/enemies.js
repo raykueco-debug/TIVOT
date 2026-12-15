@@ -6274,8 +6274,8 @@ ENEMIES.tree_dragon_seed = Object.assign({}, ENEMIES.tree_dragon_lift, {
     { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:13, type:'seedShot', at:[0.70,0.30], ms:580, fly:26 }, { frame:13, type:'shake', level:'heavy' }, { frame:29, type:'seedHit', se:'se_brickcrush' } ] },
   delayClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_strike_v1/', hit:8, inPlace:true, fx:[   // D＝突襲咬下（12-15 A.L. 剪；tools/anim/treelift_strike.py）：第 8 格咬死＝水平衝擊＋重震
     { frame:0, type:'se', se:'se_enemy_dragonroar' }, { frame:8, type:'fgOff', ms:110 }, { frame:8, type:'biteShock', at:[0.45,0.645], rot:28, ms:620 }, { frame:8, type:'shake', level:'heavy' }, { frame:8, type:'se', se:'se_enemy_bite' }, { frame:8, type:'se', se:'se_rockimpact' } ] },
-  missClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:20, inPlace:true, fx:[   // M＝仰天吼（播咬的是 D）：張滿那一格種子從身後放射射出 → 種子雨。仰天吼 treeliftC_sky_all 等 A.L. 剪，先用吼叫片代演
-    { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:14, type:'shake', level:'heavy' }, { frame:20, type:'seedRain' } ] },
+  missClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_skyroar_v1/', hit:17, inPlace:true, fx:[   // M＝仰天吼（12-15 A.L. 剪；播咬的是 D）：頭朝天張滿那一格種子從身後放射射出 → 種子雨
+    { frame:11, type:'se', se:'se_enemy_dragonroar' }, { frame:16, type:'shake', level:'heavy' }, { frame:17, type:'seedRain' } ] },
 });
 for(const base of ['pirate_ship'])   // 瓦爾士的黑船洛爾夫固定黑色船身＝本船（ver -3017，飛行遭遇寫 look:''），不給衍生卡
   for(const n of [1,2,3,4,5,6,8,9,10]) ENEMIES[base+'@n'+n] = Object.assign({}, ENEMIES[base], { image:'enemy_pirate_n'+n+'_side' });

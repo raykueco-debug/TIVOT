@@ -20,3 +20,4 @@
   重出 `treeliftA_bite_scene_v2{D,E,F}.png`：附「突襲 C2 ＋ 待機閉嘴頭部特寫」兩張，走場景情境。待挑。
 - **咬下定案 E**（12-15 A.L.「用 E」）：動畫用＝`treeliftA_biteE_{green,wan}`（突襲 C2 為底只換頭）。動畫三張＝idle_v9 → ambushC2 → biteE。
 - **D 突襲片上線**（-3722）：A.L. 剪 strike_all_cut → `tools/anim/treelift_strike.py` → `tree_dragon_lift_slim_strike_v1`；咬死格＝水平衝擊（modules/biteshock.js）＋重震。
+- **M 仰天吼片上線**（-3729）：sky_all_cut → `treelift_strike.py skyroar` → `tree_dragon_lift_slim_skyroar_v1`，第 17 格射種子。
