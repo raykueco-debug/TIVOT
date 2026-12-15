@@ -28,6 +28,7 @@ import { GROUP_LAYOUT } from '../script/group_layout.js';
 import { GROUP_COMPS } from '../script/group_comps.js';   // 群戰編組：立繪＋位置（ver -2635，tools/group_editor.html 存檔寫回）   // 群戰成員的位置與大小（ver -2632，編輯器存檔寫回）   // 群戰分層 → 原立繪的對位（自動產生，ver -2623）
 import { lowSpec } from './device.js';   // 低階機判準（ver -3127，唯一一支）
 import * as groundShadow from './groundShadow.js';   // 接地陰影（ver -1702，葉節點）
+import * as seed from './seedbloom.js';   // 寄生種子（樹寄生龍平台戰 A，12-15）：種子／花藤全在那一支畫，這裡只接流程
 import { sakuraBurst } from './sakura.js';   // 鹿主的櫻花狂亂（ver -899）——同一支花瓣引擎，見 spawnSakura
 
 const $ = id => document.getElementById(id);
@@ -1698,6 +1699,7 @@ function clipFor(kind, en){ en=en||curCard(); if(!en || en.group) return null; c
   if(kind==='enter') return (state.enterClipOverride && { dir:state.enterClipOverride }) || ENEMY_ENTER[s] || null;   // 戰鬥卡 enterClip（12-08）：這一場的出場片蓋過卡上的
   if(kind==='hurt') return ENEMY_HURT[s] || null;   // 受擊（ver -2895）
   if(kind==='down') return ENEMY_DOWN[s] || null;   // 倒地（ver -2858）   // 點錯：有 M 用 M，沒有就借延時那一支（ver -2524）
+  if(kind==='atk' && en.atkClip) return en.atkClip;   // 卡上直接寫 A 片（12-15：同一張立繪的另一張卡要不同的 A）
   if(en.adSwap && state.adSwap && (kind==='atk' || kind==='delay')) kind = kind==='atk' ? 'delay' : 'atk';   // A／D 互換模式（12-06）：片子對調
   /* `coffinVeil.upMiss`（12-06，Ray 數不清：「上棺存在的時候攻擊動畫必播光束」→「不論上下棺落下都是A擊地發動 無上棺狀態的M歸M」）：
      上棺**已經落地蓋著**的時候，不落棺的那一下（換過片之後的 D 槽＝會落上棺的那一支，上棺已在就不再落）改播 M 那一支（光束，在棺後面）；
@@ -2485,6 +2487,15 @@ function silkStripBg(){
   return `${shine}, linear-gradient(0deg, ${st.join(', ')})`;
 }
 const BIND_N=9;
+/* ══ 寄生種子的流程（12-15 A.L.；畫面在 modules/seedbloom.js）══ 命中 → 每點掉一格長一些 → 清盤全開（擋攻擊圈）→ 下一盤被藤綁住（蛛絲規則，10 下）→ 打散就枯掉 */
+let seedBound=false;
+function seedHit(){ const w=document.querySelector('#grid .shroud-bind'); if(seed.blooming()){ if(w) w.dataset.left='10'; return; }   // 花還開著又中：綁盤重算 10 下
+  if(state.over || state.saintMode || state.niMode || state.enemyHp<=0) return;
+  const top=$('top'); if(top) bindFeatherGuard(top); seedBound=false; seed.infect((state.cells||[]).filter(c=>!c.classList.contains('done')).length); }
+export function seedTap(){ seed.tap(); }
+export function seedCleared(){ if(state.enemyHp<=0) seed.wither(); else seed.cleared(); }
+export function seedBoardBuilt(){ if(!seed.active()) return; if(state.saintMode || state.niMode || seedBound || !seed.blooming()){ if(seedBound || !seed.blooming()) seed.wither(); return; }
+  seedBound=true; requestAnimationFrame(()=>bindBoardShroud({ vine:true, taps:10, se:['se_crypt_shroudbind_1','se_crypt_shroudbind_2'], onDone:()=>{ try{ SFX.play(asset('se_woodbreak'), sfxGain('se_woodbreak')); }catch(_){} seed.wither(); } })); }
 /* ══ 綑盤（12-07 守墓者墓穴突襲型 D，Ray：「擊中特效跟裹屍寡婦一樣 但是是好幾條把數字盤全覆蓋 要點10下才散開
    子彈打在布上要有相應特效」）══ D 片 fx `shroudBind`：先由袖口那套射布（shroudShot），打到那一格好幾條繃緊布交叉綁滿整個數字盤 ——
    布在格子之上、**吃掉點擊**（點不到數字），每點一下＝一槍打在布上（槍聲、彈孔、布屑噴出、布被打得一震），打滿 `taps`（預設 10）下布才散開。
@@ -2493,24 +2504,25 @@ let bindSeTurn=0;
 export function bindBoardShroud(fx){
   const grid=$('grid'); if(!grid) return; const gr=grid.getBoundingClientRect(); if(!gr.width) return;
   const need=(fx && fx.taps) || 10;
-  const SILK=!!(fx && fx.silk);   // 12-13 骨蕨懸刺者：同一套綑盤，換成蛛絲（Ray：「數字盤效果…裹屍布」）
+  const VINE=!!(fx && fx.vine), VB=VINE ? seed.stripBgs() : null, SILK=VINE || !!(fx && fx.silk);   // vine＝荊棘藤皮（12-15 A.L.「纏住數字盤 蛛絲規則」）
+  //   // 12-13 骨蕨懸刺者：同一套綑盤，換成蛛絲（Ray：「數字盤效果…裹屍布」）
   let wrap=grid.querySelector('.shroud-bind');
   if(fx && fx.se){ const list=Array.isArray(fx.se) ? fx.se : [fx.se], k=list[(bindSeTurn++)%list.length]; try{ SFX.play(asset(k), sfxGain(k)); }catch(_){} }   // 綁布勒緊音（12-07 Ray「音效也沒有綁的感覺」），名單輪著用
   if(wrap){ wrap.dataset.left=String(need); return; }   // 已經綁著：再中一次＝重新算 10 下
   wrap=document.createElement('div'); wrap.className='shroud-bind'; wrap.dataset.left=String(need);
-  if(SILK) wrap.dataset.skin='silk';
+  if(SILK) wrap.dataset.skin=VINE ? 'vine' : 'silk';
   wrap.style.cssText='position:absolute;inset:0;overflow:hidden;z-index:7;pointer-events:auto;touch-action:none;';
   grid.appendChild(wrap);
   const W=gr.width, H=gr.height, a0=(Math.random()<0.5?-1:1)*(18+Math.random()*14), strips=[], binds=[];
-  (SILK ? [a0, -a0*0.85, (Math.random()-0.5)*8] : [a0, -a0*0.85]).forEach((ang,set)=>{   // 絲：三組（兩組交叉＋一組橫向）密綑整盤（12-14 Ray：「絲鎖數盤密一點 整個遮住」）   // 兩組交叉，每組 5 條平行布，間距算到蓋滿整盤
-    const r=Math.abs(ang)*Math.PI/180, D=W*Math.sin(r)+H*Math.cos(r), n=SILK?12:4, gap=D/n, T=gap*(SILK?2.6:1.8), L=Math.hypot(W,H)*1.3;   // 絲皮：一束束分開的絲（束間留縫、兩組交叉成網），不是蓋滿的布
+  (VINE ? [(Math.random()-0.5)*8, a0*1.5, -a0*1.4] : SILK ? [a0, -a0*0.85, (Math.random()-0.5)*8] : [a0, -a0*0.85]).forEach((ang,set)=>{   // 絲：三組（兩組交叉＋一組橫向）密綑整盤（12-14 Ray：「絲鎖數盤密一點 整個遮住」）   // 兩組交叉，每組 5 條平行布，間距算到蓋滿整盤
+    const r=Math.abs(ang)*Math.PI/180, D=W*Math.sin(r)+H*Math.cos(r), n=VINE?8:SILK?12:4, gap=D/n, T=gap*(SILK?2.6:1.8), L=Math.hypot(W,H)*1.3;   // 絲皮：一束束分開的絲（束間留縫、兩組交叉成網），不是蓋滿的布
     for(let i=0;i<n;i++){
       const off=(i+0.5-n/2)*gap, nx=-Math.sin(ang*Math.PI/180), ny=Math.cos(ang*Math.PI/180);
       const cx=W/2+nx*off+(Math.random()-0.5)*gap*0.15, cy=H/2+ny*off+(Math.random()-0.5)*gap*0.15, a=ang+(Math.random()-0.5)*6;
       const key='vfx_bind_'+String(Math.floor(Math.random()*BIND_N)).padStart(2,'0'), src=asset(key) || asset('vfx_shroud_strip');
       const b=document.createElement('div'); b.className='shroud-strip';
       const sk=SILK && asset('vfx_silk_'+String(Math.floor(Math.random()*9)).padStart(2,'0'));
-      const BG=SILK ? (sk ? `url("${sk}") no-repeat 0 0/100% 100%` : silkStripBg()) : `url("${src}") no-repeat 0 0/100% 100%`;   // 絲皮：Gemini 出的蛛絲束元件（Ray：「gem出元件組上去」）   // 絲皮（12-13 骨蕨懸刺者）：程式畫的蛛絲束，不用布圖
+      const BG=VINE ? `url("${VB[(Math.random()*VB.length)|0]}") no-repeat 0 0/100% 100%` : SILK ? (sk ? `url("${sk}") no-repeat 0 0/100% 100%` : silkStripBg()) : `url("${src}") no-repeat 0 0/100% 100%`;   // 絲皮：Gemini 出的蛛絲束元件（Ray：「gem出元件組上去」）   // 絲皮（12-13 骨蕨懸刺者）：程式畫的蛛絲束，不用布圖
       b.style.cssText=`position:absolute;left:${cx-L/2}px;top:${cy-T/2}px;width:${L}px;height:${T}px;background:${BG};transform:rotate(${a}deg);`;   /* 12-08 Ray「布的負載有點高」：拿掉 drop-shadow —— 斜放的長條每一格動畫都要重算整條的濾鏡 */
       wrap.appendChild(b); strips.push(b);
       /* 12-07 Ray「布只有飄的感覺 沒有綁起來的感覺」：① 從上方（敵人那一側）甩下來壓到盤上 ② 壓上去那一刻被勒緊——
@@ -2535,7 +2547,7 @@ export function bindBoardShroud(fx){
     const wr=wrap.getBoundingClientRect(), x=e.clientX-wr.left, y=e.clientY-wr.top;
     try{ SFX.gunshot(); }catch(_){}
     shotOnCloth(wrap, x, y, strips);
-    if(left<=0){ wrap.style.pointerEvents='none'; tearBind(wrap, strips); }
+    if(left<=0){ wrap.style.pointerEvents='none'; tearBind(wrap, strips); if(fx && fx.onDone) fx.onDone(); }
   };
   wrap.addEventListener('pointerdown', shoot);
   for(const t of ['click','touchstart','mousedown']) wrap.addEventListener(t, e=>{ e.stopPropagation(); if(e.cancelable) e.preventDefault(); }, { passive:false });
@@ -2551,7 +2563,7 @@ function shotOnCloth(wrap, x, y, strips){
   wrap.appendChild(fl); try{ fl.animate([{opacity:1,transform:'scale(.4)'},{opacity:0,transform:'scale(1.3)'}],{duration:110,fill:'forwards'}).onfinish=()=>fl.remove(); }catch(_){ fl.remove(); }
   for(let k=0;k<5;k++){   // 布屑：細長的亞麻色碎片（12-08 減負載 9→5），邊轉邊往外噴、往下掉
     const p=document.createElement('div'), w=2+Math.random()*3, h=6+Math.random()*12, a=Math.random()*Math.PI*2, d=26+Math.random()*46;
-    p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${wrap.dataset.skin==='silk' ? (Math.random()<0.7?'#f6f4ec':'#cfccc0') : (Math.random()<0.7?'#d8cbb0':'#9c8768')};pointer-events:none;z-index:3;border-radius:1px;`;
+    p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${wrap.dataset.skin==='vine' ? seed.CHIPS[(Math.random()*4)|0] : wrap.dataset.skin==='silk' ? (Math.random()<0.7?'#f6f4ec':'#cfccc0') : (Math.random()<0.7?'#d8cbb0':'#9c8768')};pointer-events:none;z-index:3;border-radius:1px;`;
     wrap.appendChild(p);
     try{ p.animate([{transform:`translate(-50%,-50%) rotate(0deg)`,opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+30}px) rotate(${(Math.random()-0.5)*540}deg)`,opacity:0}],{duration:360+Math.random()*220,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'}).onfinish=()=>p.remove(); }catch(_){ p.remove(); }
   }
@@ -2585,7 +2597,7 @@ function tearBind(wrap, strips){
 }
 function shredBurst(wrap, x, y){
   for(let k=0;k<5;k++){ const p=document.createElement('div'), w=2+Math.random()*3, h=8+Math.random()*14, a=Math.random()*Math.PI*2, d=30+Math.random()*60;
-    p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${wrap.dataset.skin==='silk' ? (Math.random()<0.7?'#f6f4ec':'#cfccc0') : (Math.random()<0.7?'#d8cbb0':'#9c8768')};pointer-events:none;z-index:3;border-radius:1px;`;
+    p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${wrap.dataset.skin==='vine' ? seed.CHIPS[(Math.random()*4)|0] : wrap.dataset.skin==='silk' ? (Math.random()<0.7?'#f6f4ec':'#cfccc0') : (Math.random()<0.7?'#d8cbb0':'#9c8768')};pointer-events:none;z-index:3;border-radius:1px;`;
     wrap.appendChild(p);
     try{ p.animate([{transform:'translate(-50%,-50%) rotate(0deg)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+50}px) rotate(${(Math.random()-0.5)*540}deg)`,opacity:0}],{duration:420+Math.random()*200,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'}).onfinish=()=>p.remove(); }catch(_){ p.remove(); } }
 }
@@ -3274,6 +3286,9 @@ function clipFx(f, el){
     if(f.at && el){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect();
       if(hr && r.width) o={ x:r.left-hr.left+f.at[0]*r.width, y:r.top-hr.top+f.at[1]*r.height }; }
     return silkShot(o, f); }
+  if(f.type==='seedShot'){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el && el.getBoundingClientRect(); if(!hr) return;   // 寄生種子（12-15）：從嘴裡朝鏡頭掃射
+    return seed.shoot(r && r.width ? [(r.left+f.at[0]*r.width-hr.left)/hr.width, (r.top+f.at[1]*r.height-hr.top)/hr.height] : f.at, f.ms); }
+  if(f.type==='seedHit') return seedHit();
   if(f.type==='shroudBind') return bindBoardShroud(f);   // 綑盤：好幾條布綁滿數字盤、點 10 下才散（12-07 守墓者墓穴突襲型 D）
   if(f.type==='shroudShot'){   // 袖口射布（ver -2919）：`at`＝[[u,v],…] 每個袖口一條
     const top=$('top'), hr=top && top.getBoundingClientRect(), r=el && el.getBoundingClientRect();
@@ -4600,6 +4615,7 @@ function stickFeathers(n){
 /* 座標（client）上有沒有羽毛擋著 —— 照羽毛圖的 alpha 判（方框的透明角落不擋）。
    兩條點擊路都問它：#top 上的 capture 監聽（攻擊圈自己的 DOM 點擊）＋聖徒化手勢層（main.hitThreatAt 之前）。 */
 export function featherAt(x,y){
+  { const t0=$('top'); if(t0){ const r0=t0.getBoundingClientRect(); if(seed.blocks(x-r0.left,y-r0.top)) return true; } }   // 盛開的花藤（12-15）
   if(!featherEls.length) return false;
   const top=$('top'); if(!top) return false; const tr=top.getBoundingClientRect(), px=x-tr.left, py=y-tr.top;
   for(const o of featherEls){
@@ -4614,7 +4630,8 @@ export function featherAt(x,y){
 let featherGuard=false;
 function bindFeatherGuard(top){
   if(featherGuard) return; featherGuard=true;
-  const eat=e=>{ if(!featherEls.length) return; const t=(e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+  const eat=e=>{ if(!featherEls.length && !seed.active()) return; if(e.target && e.target.closest && e.target.closest('button')) return;   // 暫停等鈕永遠點得到
+    const t=(e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
     if(featherAt(t.clientX, t.clientY)){ e.stopPropagation(); if(e.cancelable) e.preventDefault(); } };   // 點到羽毛＝什麼都沒點到（不穿透給攻擊圈）
   for(const t of ['pointerdown','pointerup','click','touchstart','touchend','mousedown','mouseup']) top.addEventListener(t, eat, { capture:true, passive:false });
 }
@@ -4654,7 +4671,7 @@ export function handsOn(){ return featherEls.some(o=>o.hand); }   // 畫面上�
 export function missNoDmg(){ const c=ENEMY_MISS[imgStem(curCard()||{})]; return !!(c && c.noDmg); }
 /* 吹走（清盤／被主動攻擊打到）；instant＝換怪／收場直接拆 */
 export function clearFeathers(instant){
-  if(instant){ featherTok++; if(featherCv){ featherCv.remove(); featherCv=null; } }
+  if(instant){ seed.clear(); seedBound=false; featherTok++; if(featherCv){ featherCv.remove(); featherCv=null; } }
   const list=featherEls.splice(0); let hk=0;
   for(const o of list){ const im=o.el;
     if(instant){ im.remove(); continue; }

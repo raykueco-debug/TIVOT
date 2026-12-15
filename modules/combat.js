@@ -494,6 +494,7 @@ function buildGrid(){
   });
   state.expect=1; markNext();
   fitGridSquare();
+  enemy.seedBoardBuilt();   // 花開著進下一盤＝數字盤被藤綁住（12-15）
 }
 export function fitGridSquare(){
   const wrap=$('gridWrap'); if(!wrap) return;
@@ -869,7 +870,7 @@ function tap(num,cell,e){
 
   if(num===state.expect){
     SFX.gunshot(false);            // 普通開槍：重「碰」
-    cell.classList.add('done'); cell.classList.remove('next'); enemy.shatterCell(cell); glassShards(cell);   // 一般點掉也噴玻璃碎片（ver -808，Ray）
+    cell.classList.add('done'); cell.classList.remove('next'); enemy.shatterCell(cell); glassShards(cell); enemy.seedTap();   // 一般點掉也噴玻璃碎片（ver -808，Ray）；寄生中每點一格花藤長一些（12-15）
     state.combo++; if(state.combo>state.maxCombo) state.maxCombo=state.combo;
     state.correctTaps++;                 // 命中率分子（依序正確點擊）
     partner.armMissGuard();              // 「點擊正確就重置」（引路星，ver -1014）
@@ -1070,6 +1071,7 @@ function clearBoard(opts){
   SFX.clear();                      // 清盤：神聖鈴響
   enemy.clearFeathers();            // 羽蛇封窗的羽毛：清盤吹走（ver -2792）
   enemy.suckRelease();              // 吸根蚊吸血中：清盤＝擊退（放 R，12-12）
+  enemy.seedCleared();              // 寄生種子（12-15）：清盤＝花全開
   enemy.gasClear();                 // 毒氣（骨蕨懸刺者 A，12-14）：清盤＝毒霧左右散＋張嘴吼叫
   enemy.bwBoardClear();           // 樹皮巢蜂：清盤＝窗上的小蜂飛走（12-13 Ray）
   enemy.larvaeBoardClear();        // 囊冠飛魘：清盤＝幼體逃走、擦掉數字盤血跡（12-13 Ray「血跡要清盤才會清掉」）
