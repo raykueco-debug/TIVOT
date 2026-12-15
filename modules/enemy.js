@@ -2506,27 +2506,31 @@ export function seedTap(){ if(!seed.tap()) return 0; seedSe(1,4); return seedWho
 /* 寄生中又被 A／D／M 打中：跳兩格，回傳要加在這一擊上的傷害 */
 export function seedSurge(){ if(!seed.surge(state.N||9)) return 0; seedSe(5,5); return seedWhole(2*seedStep()); }
 export function seedCleared(){ if(state.enemyHp<=0) seedWither(); else if(seed.cleared()) seedSe(5,5); }
-function seedWither(){ if(!seed.active()) return; try{ SFX.play(asset('se_vinewither'), sfxGain('se_vinewither')); }catch(_){} seed.wither(); seedSettle(); }
+function seedWither(){ if(!seed.active()) return; try{ SFX.play(asset('se_vinewither'), sfxGain('se_vinewither')); }catch(_){} seed.wither(); seedWaitGone(); }
 /* ══ D／M（12-15 A.L.）══
    蔓生期間（花還沒枯）：「蔓生期間如果D值滿了 在花枯掉瞬間龍就會突襲」「若發生ＤＭ會在龍襲總結傷害一次給予 無失誤則單純花枯回i」
-     ⇒ 不當場演、不扣血，藤照樣跳兩格，傷害（含跳格的額外傷害）記在 seedOwe；花枯掉那一瞬間龍突襲，打到一次扣完。
+     ⇒ 不當場演、不扣血，藤照樣跳兩格，傷害（含跳格的額外傷害）記在 seedOwe；花枯掉、整個撤出畫面之後龍突襲，打到一次扣完。
    平時：D＝突襲；M＝仰天吼 → 天外射下種子 → 地上長一株帶圈的花（modules/seedflower.js），沒點掉就噴花粉。
    回傳 true＝這一下由這裡接手（combat.enemyAttack 不再往下走）。 */
 let seedOwe=0;
 export function seedIntercept(kind, dmg, land){
   const en=curCard()||{}; if(!en.seedDM || state.saintMode || state.niMode || state.coopMode || state.over) return false;
-  if(seed.holding()){ const v=dmg+seedSurge(); seedOwe+=v; seedLand=land; if(api.floatDmg) api.floatDmg('+'+v,'14%','80%',false,'vinedmg'); return true; }
+  if(seed.holding() || (seedOwe>0 && seed.active())){ const v=dmg+seedSurge();   // 枯藤還沒撤完、結算還在等：一併記帳
+    seedOwe+=v; seedLand=land; if(api.floatDmg) api.floatDmg('+'+v,'14%','80%',false,'vinedmg'); return true; }
   if(kind==='delay'){ if(api.clearThreat) api.clearThreat(); return playActionClip('delay', null, { onHit:()=>land(dmg) })>0; }
   if(missPending()) return true;   // 正在對天吼：同一次只下一場雨
   seedRainHit=()=>land(dmg,'wrong'); return playActionClip('miss')>0; }
 let seedLand=null, seedRainHit=null;
+/* 12-15 A.L.：「蔓生散去以後的結算突襲要等花撤掉才出」⇒ 枯藤整個縮回畫面外才撲；途中又被寄生就留到下一次枯掉再算 */
+let seedGoneT=0;
+function seedWaitGone(){ clearTimeout(seedGoneT); if(seed.holding()) return; if(seed.active()){ seedGoneT=setTimeout(seedWaitGone,40); return; } seedSettle(); }
 function seedSettle(){ const d=seedOwe, f=seedLand; seedOwe=0; seedLand=null; if(!(d>0) || !f || state.over || state.enemyHp<=0 || state.saintMode || state.niMode) return;
   if(api.clearThreat) api.clearThreat(); if(!(playActionClip('delay', null, { onHit:()=>f(d) })>0)) f(d); }
 /* 無數子彈掠過的聲音（12-15 A.L.「龍吼＋無數子彈掠音」「花射下也要子彈音效」）：n 聲撒在 from～from+ms 之間 */
 function flyBy(n, from, ms){ const WH=(curCard()||{}).rainSe||[]; for(let i=0;i<n && WH.length;i++){ const k=WH[(Math.random()*WH.length)|0]; setTimeout(()=>{ if(state.over) return; try{ SFX.playRate(asset(k), sfxGain(k)*0.6, 0.75+Math.random()*0.65); }catch(_){} }, from+i/n*ms+Math.random()*30); } }
 /* M：背上往天上噴一大片種子 → 像下雨一樣落下 → 其中一顆長成花；地上已經兩株就只有雨的傷害（12-15 A.L.） */
-function seedRain(f){ const key=state.currentEnemyKey, T=flower.rain({ back:f.back }); if(!T) return; const ok=()=>!state.over && state.enemyHp>0 && state.currentEnemyKey===key, hit=seedRainHit; seedRainHit=null;
-  flyBy(16,0,T.up); flyBy(34,T.rain,T.end-T.rain);
+function seedRain(f){ const key=state.currentEnemyKey, T=flower.rain({}); if(!T) return; const ok=()=>!state.over && state.enemyHp>0 && state.currentEnemyKey===key, hit=seedRainHit; seedRainHit=null;
+  flyBy(18,0,T.up+120); flyBy(44,T.rain,T.end-T.rain);
   setTimeout(()=>{ if(ok() && !flower.full() && !state.saintMode && !state.niMode) flowerPlant(); }, T.plant);
   setTimeout(()=>{ if(ok() && hit) hit(); }, T.hit); }
 function flowerPlant(){ const en=curCard()||{}, SE=en.flowerSe||{}, key=state.currentEnemyKey; if(state.over || state.enemyHp<=0) return;
