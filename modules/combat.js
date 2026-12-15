@@ -870,7 +870,7 @@ function tap(num,cell,e){
 
   if(num===state.expect){
     SFX.gunshot(false);            // 普通開槍：重「碰」
-    cell.classList.add('done'); cell.classList.remove('next'); enemy.shatterCell(cell); glassShards(cell); enemy.seedTap();   // 一般點掉也噴玻璃碎片（ver -808，Ray）；寄生中每點一格花藤長一些（12-15）
+    cell.classList.add('done'); cell.classList.remove('next'); enemy.shatterCell(cell); glassShards(cell); { const _v=enemy.seedTap(); if(_v>0){ drainPlayer(_v); floatDmg('-'+_v,'14%','80%',false,'vinedmg'); } }   // 一般點掉也噴玻璃碎片（ver -808，Ray）；寄生中每點一格花藤長一些（12-15）
     state.combo++; if(state.combo>state.maxCombo) state.maxCombo=state.combo;
     state.correctTaps++;                 // 命中率分子（依序正確點擊）
     partner.armMissGuard();              // 「點擊正確就重置」（引路星，ver -1014）
@@ -950,6 +950,7 @@ function tap(num,cell,e){
       SFX.wrong();
       state.intervalDeadline -= Math.round(((GAME_CONFIG.tuning||{}).missDelaySec ?? 0.5)*1000);
       floatDmg('-'+((GAME_CONFIG.tuning||{}).missDelaySec ?? 0.5)+'s', '50%', '46%', true);
+      { const _v=enemy.seedSurge(); if(_v>0){ drainPlayer(_v); screenShake(); floatDmg('-'+_v,'14%','80%',false,'vinedmg'); } }   // 沒有 M 動作的怪：寄生中點錯一樣跳兩格＋扣血（12-15 A.L.「adm都會」）
       updateStatus(); tutorial.onMistake('wrong');
       return;
     }
@@ -1958,6 +1959,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   // 鎖血（管理人測試，ver -463）：只擋掉血這一行——上面的特效/計數照走，手感不失真
   /* 酒「苦行者」（ver -3194）：受到的傷害 ×0.8。只在真的扣血這一行乘（聖徒化／惡夢化的槽不受影響）。 */
   if(dmg>0){ const _dm=prog.drinkMul('dmgTaken'); if(_dm!==1) dmg=Math.max(1, Math.round(dmg*_dm)); }
+  if(dmg>0 && !_scriptedAtk){ const _v=enemy.seedSurge(); if(_v>0){ dmg+=_v; floatDmg('-'+_v,'14%','80%',false,'vinedmg'); } }   // 寄生中又被打中：藤跳兩格＋額外傷害（12-15）
   if(!state.hpLock && !immune) state.playerHp=Math.max(0,state.playerHp-dmg);
   /* 敵人卡的 hitVoice（ver -1920，尼莫）。⚠ 點錯（`wrong`）不出聲（ver -1926，Ray：「會跟我方的點錯音混在一起」）。 */
   if(dmg>0 && !immune && !state.hpLock && kind!=='wrong' && !_crashMute) enemy.playHitVoice();

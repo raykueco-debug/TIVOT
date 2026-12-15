@@ -239,7 +239,8 @@ function playEntryFilm(en){
           const J=topEl.clientWidth*0.045, kf=[{ translate:'0 0' }];
           for(let k=0;k<10;k++){ const d=1-k/10; kf.push({ translate:`${((k%2?1:-1)*J*0.5*d*Math.random()).toFixed(1)}px ${((k%2?-1:1)*J*d).toFixed(1)}px` }); } kf.push({ translate:'0 0' });
           topEl.animate(kf,{ duration:380, easing:'linear' }); }
-        if(EF.hold && seq[q]===EF.hold.frame && !shook){ shook=true; const ms=EF.hold.ms||(EF.hold.n||1)*1000/fps, A=topEl.clientWidth*(EF.shake||0.05), kf=[];   // 劇烈：整段等幅，不衰減
+        if(EF.hold && seq[q]===EF.hold.frame && !shook){ shook=true; if(EF.hold.se) SFX.play(asset(EF.hold.se), sfxGain(EF.hold.se));   // 大吼（12-15）
+          const ms=EF.hold.ms||(EF.hold.n||1)*1000/fps, A=topEl.clientWidth*(EF.shake||0.05), kf=[];   // 劇烈：整段等幅，不衰減
           for(let k=0;k<Math.round(ms/35);k++) kf.push({ translate:`${((Math.random()*2-1)*A).toFixed(1)}px ${((Math.random()*2-1)*A).toFixed(1)}px` }); kf.push({ translate:'0 0' });
           topEl.animate(kf,{ duration:ms, easing:'linear' }); }
         requestAnimationFrame(step); };
@@ -2491,11 +2492,21 @@ const BIND_N=9;
 let seedBound=false;
 function seedHit(){ const w=document.querySelector('#grid .shroud-bind'); if(seed.blooming()){ if(w) w.dataset.left='10'; return; }   // 花還開著又中：綁盤重算 10 下
   if(state.over || state.saintMode || state.niMode || state.enemyHp<=0) return;
-  const top=$('top'); if(top) bindFeatherGuard(top); seedBound=false; seed.infect((state.cells||[]).filter(c=>!c.classList.contains('done')).length); }
-export function seedTap(){ seed.tap(); }
-export function seedCleared(){ if(state.enemyHp<=0) seed.wither(); else seed.cleared(); }
-export function seedBoardBuilt(){ if(!seed.active()) return; if(state.saintMode || state.niMode || seedBound || !seed.blooming()){ if(seedBound || !seed.blooming()) seed.wither(); return; }
-  seedBound=true; requestAnimationFrame(()=>bindBoardShroud({ vine:true, taps:10, se:['se_crypt_shroudbind_1','se_crypt_shroudbind_2'], onDone:()=>{ try{ SFX.play(asset('se_woodbreak'), sfxGain('se_woodbreak')); }catch(_){} seed.wither(); } })); }
+  const top=$('top'); if(top) bindFeatherGuard(top); seedBound=false; seedAcc=0; seedSe(5,5); seed.infect((state.cells||[]).filter(c=>!c.classList.contains('done')).length); }
+/* 蔓生傷害（12-15 A.L.「蔓生基本一格給玩家2hp傷害 9格跟16格按比例給傷」「A命中的狀況下adm都會一次跳兩格蔓生且帶額外傷害」）：
+   九宮格一格 2 HP，其他大小照 9÷格數 折 ⇒ 長滿一盤都是 18。小數累積，湊滿 1 才扣。 */
+let seedAcc=0;
+const seedStep=()=>2*9/Math.max(1,state.N||9);
+function seedWhole(v){ seedAcc+=v; const n=Math.floor(seedAcc+1e-6); seedAcc-=n; return n; }
+function seedSe(a,b){ const k='se_vinegrow_'+(a+((Math.random()*(b-a+1))|0)); try{ SFX.play(asset(k), sfxGain(k)); }catch(_){} }
+/* 回傳這一格要扣玩家多少（combat 去扣，留 1 HP：點對數字不該把自己點死） */
+export function seedTap(){ if(!seed.tap()) return 0; seedSe(1,4); return seedWhole(seedStep()); }
+/* 寄生中又被 A／D／M 打中：跳兩格，回傳要加在這一擊上的傷害 */
+export function seedSurge(){ if(!seed.surge(state.N||9)) return 0; seedSe(5,5); return seedWhole(2*seedStep()); }
+export function seedCleared(){ if(state.enemyHp<=0) seedWither(); else if(seed.cleared()) seedSe(5,5); }
+function seedWither(){ if(!seed.active()) return; try{ SFX.play(asset('se_vinewither'), sfxGain('se_vinewither')); }catch(_){} seed.wither(); }
+export function seedBoardBuilt(){ if(!seed.active()) return; if(state.saintMode || state.niMode || seedBound || !seed.blooming()){ if(seedBound || !seed.blooming()) seedWither(); return; }
+  seedBound=true; requestAnimationFrame(()=>bindBoardShroud({ vine:true, taps:10, se:['se_vinebind_1','se_vinebind_2'], onDone:()=>{ try{ SFX.play(asset('se_woodbreak'), sfxGain('se_woodbreak')); }catch(_){} seedWither(); } })); }
 /* ══ 綑盤（12-07 守墓者墓穴突襲型 D，Ray：「擊中特效跟裹屍寡婦一樣 但是是好幾條把數字盤全覆蓋 要點10下才散開
    子彈打在布上要有相應特效」）══ D 片 fx `shroudBind`：先由袖口那套射布（shroudShot），打到那一格好幾條繃緊布交叉綁滿整個數字盤 ——
    布在格子之上、**吃掉點擊**（點不到數字），每點一下＝一槍打在布上（槍聲、彈孔、布屑噴出、布被打得一震），打滿 `taps`（預設 10）下布才散開。

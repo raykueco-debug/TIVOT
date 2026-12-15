@@ -2489,7 +2489,7 @@ export const ENEMIES = {
       resetRingsOnAssault:true,
       fit:{},   // 立繪／待機／出場片都是整個敵窗 768×832（對位烘在圖裡，tools/anim/treelift_film.py）
       noShadow:1,   // 身體在平台後面，爪影固定烘在圖裡（每格重算的投影會抖，12-15 A.L.「影子不要抖」）
-      entryFilm:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_entry_v2/', hold:{ frame:88, ms:875 }, shake:0.05, jolts:[8,46],
+      entryFilm:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_entry_v2/', hold:{ frame:88, ms:875, se:'se_enemy_dragonroar' }, shake:0.05, jolts:[8,46],
         landFx:{ at:[[0.17,0.79],[0.80,0.84]], se:'se_rockimpact', dust:{ n:24, spread:0.34, size:0.5, rise:1.3, ms:1200, col:[128,118,104] } } },   // 左爪／右爪落點（敵窗比例）：煙塵＋重擊聲
       riseVines:{ horizon:721/1024, layers:[   // 12-14 A.L.：平台上升、後方樹蔓往下捲（遠層慢、近層快）
         { src:'resources/enemy/lift_vines/vine_far.webp', ar:804/1536, x:0.12, w:0.76, sec:9, bright:1, op:0.9 },
@@ -6268,7 +6268,7 @@ ENEMIES.valse_pirate = Object.assign({}, ENEMIES.pirate_ship, { name:'黑船洛�
 /* 樹寄生龍平台戰「寄生種子」概念版（12-15 A.L.「先用程式跑看概念對不對」）：A＝吼叫射種子；只掛在測試戰 test_treeseed，點頭才搬進母卡 */
 ENEMIES.tree_dragon_seed = Object.assign({}, ENEMIES.tree_dragon_lift, {
   atkClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:29, inPlace:true, fx:[
-    { frame:13, type:'seedShot', at:[0.70,0.30], ms:580, se:'se_mg_squall' }, { frame:13, type:'shake', level:'heavy' }, { frame:29, type:'seedHit', se:'se_brickcrush' } ] },
+    { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:13, type:'seedShot', at:[0.70,0.30], ms:580, se:'se_mg_squall' }, { frame:13, type:'shake', level:'heavy' }, { frame:29, type:'seedHit', se:'se_brickcrush' } ] },
 });
 for(const base of ['pirate_ship'])   // 瓦爾士的黑船洛爾夫固定黑色船身＝本船（ver -3017，飛行遭遇寫 look:''），不給衍生卡
   for(const n of [1,2,3,4,5,6,8,9,10]) ENEMIES[base+'@n'+n] = Object.assign({}, ENEMIES[base], { image:'enemy_pirate_n'+n+'_side' });
