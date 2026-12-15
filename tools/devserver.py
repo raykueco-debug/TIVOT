@@ -746,6 +746,157 @@ def beat_span_patch(req):
     return '%s:%d' % (rel, _line_of(text, s) + 1)
 
 
+# ══ 飛行／戰鬥對白的整拍編輯（12-15，A.L.：「飛行及戰鬥畫面的對話立繪調整走劇情編輯器一樣的格式」）══
+# `POST /__wline`，body＝`{"fmt":"who"|"img", "op":"set"|"insert"|"delete", "who":, "img":, "text":, "blank":?,
+#                         "before":[鑰匙…], "after":[鑰匙…], "key":, "value":, "where":, "beat":}`
+#   fmt=who：飛行（`{ who:'renna/ask', text:i18nT('…') }`）；fmt=img：戰鬥內對白（`{ who:'anya', img:'tut_anya_nod', text:… }`）。
+#   一拍＝一個「裡面沒有巢狀物件、而且有 who: 或 blank:true」的 `{…}`；定位＝台詞＋角色，不只一拍就比前後序列，仍不唯一 ⇒ 409，不猜。
+# ⚠ 鑰匙的格式與 modules 那兩邊的 `wkey()` 一樣（本尊 id ＋ '\u0002' ＋ 台詞；空白框 '\u0001B'），改一邊要改另一邊。
+WLINE_FILES = {'who': ['flight/index.html', 'flight/talks.js'], 'img': ['config.js', 'i18n/zh.js']}
+_WSTR = r"'(?:[^'\\\n]|\\.)*'"
+WOPEN = re.compile(r"\{\s*(?=[A-Za-z_]\w*\s*:)")
+
+
+def _wspans(text):
+    """所有「裡面沒有巢狀物件」的 `{…}`：[(起點, 結尾那個 `}` 的位置)]。字串與註解裡的括號不算。"""
+    out, n = [], len(text)
+    for m in WOPEN.finditer(text):
+        i = m.end()
+        while i < n:
+            c = text[i]
+            if c in '\'"`':
+                i += 1
+                while i < n and text[i] != c and text[i] != '\n':
+                    i += 2 if text[i] == '\\' else 1
+            elif c == '/' and text[i + 1:i + 2] == '/':
+                i = text.find('\n', i)
+                if i < 0:
+                    break
+            elif c == '/' and text[i + 1:i + 2] == '*':
+                i = text.find('*/', i + 2) + 1
+                if i <= 0:
+                    break
+            elif c == '{':
+                break
+            elif c == '}':
+                out.append((m.start(), i))
+                break
+            i += 1
+    return out
+WID = re.compile(r'^[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+)?$')
+
+
+def _wfield(seg, name):
+    m = re.search(r"\b" + name + r"\s*:\s*(?:i18nT\(\s*)?(" + _WSTR + ")", seg)
+    return _js_unstr(m.group(1)[1:-1]) if m else None
+
+
+def _wkey(seg):
+    if re.search(r"\bblank\s*:\s*true", seg):
+        return BLANK_TAG
+    who = _wfield(seg, 'who')
+    if who is None:
+        return None
+    return who.split('/')[0] + KEY_SEP + (_wfield(seg, 'text') or '')
+
+
+def _wset(seg, key, value):
+    if key in ('bubbleFx', 'eyes', 'shake'):
+        return {'bubbleFx': _set_fx_seg, 'eyes': _set_eyes_seg, 'shake': _set_shake_seg}[key](seg, value)
+    if key == 'text':
+        lit = _js_str(value)
+        out, n = re.subn(r"(\btext\s*:\s*(?:i18nT\(\s*)?)" + _WSTR, lambda m: m.group(1) + lit, seg, count=1)
+    elif key in ('who', 'img'):
+        if not WID.match(str(value or '')):
+            raise ValueError('%s 不合法：%s' % (key, value))
+        out, n = re.subn(r"(\b" + key + r"\s*:\s*)" + _WSTR, lambda m: m.group(1) + _js_str(value), seg, count=1)
+        if not n and key == 'img':        # 用角色預設圖的那一拍沒寫 img ⇒ 補在 who 後面
+            out, n = re.subn(r"(\bwho\s*:\s*" + _WSTR + ")", lambda m: m.group(1) + ", img:" + _js_str(value), seg, count=1)
+    else:
+        raise ValueError('set 不准改 ' + str(key))
+    if not n:
+        raise ValueError('那一拍裡找不到 ' + key)
+    return out
+
+
+def _wliteral(fmt, b, i18n):
+    sp, ex, txt = str(b.get('speaker') or ''), b.get('expr'), b.get('text') or ''
+    if not WID.match(sp) or (ex and not WID.match(str(ex))):
+        raise ValueError('角色或差分不合法：%s／%s' % (sp, ex))
+    tl = ("i18nT(" + _js_str(txt) + ")") if (txt and i18n) else _js_str(txt)
+    if fmt == 'who':
+        out = "{ who:" + _js_str(sp + ('/' + ex if ex else '')) + ", text:" + tl
+    elif sp == 'player':
+        out = "{ blank:true"
+    else:
+        out = "{ who:" + _js_str(sp) + (", img:" + _js_str(ex) if ex else '') + ", text:" + tl
+    fx = _fx_literal(b.get('bubbleFx'))
+    return out + (", bubbleFx:" + fx if fx else '') + " }"
+
+
+def wline_patch(req):
+    fmt, op = req.get('fmt'), req.get('op')
+    if fmt not in WLINE_FILES or op not in ('set', 'insert', 'delete'):
+        raise ValueError('fmt／op 不對')
+    want = BLANK_TAG if req.get('blank') else str(req.get('who') or '').split('/')[0] + KEY_SEP + (req.get('text') or '')
+    hits = []
+    for rel in WLINE_FILES[fmt]:
+        with open(os.path.join(ROOT, rel), 'r', encoding='utf-8', newline='') as f:
+            text = f.read()
+        beats = []
+        for s, e in _wspans(text):
+            k = _wkey(text[s:e + 1])
+            if k is not None:
+                beats.append((s, e, k))
+        hits += [(rel, text, s, e, beats, i) for i, (s, e, k) in enumerate(beats) if k == want]
+    if len(hits) > 1 and (req.get('before') or req.get('after')):
+        hits = _pick_by_seq(hits, req.get('before') or [], req.get('after') or [])
+    if len(hits) > 1:                                    # 還分不出來：差分／圖也要一樣
+        mk = req.get('img') if fmt == 'img' else req.get('who')
+        hits = [h for h in hits if mk and _js_str(mk) in h[1][h[2]:h[3] + 1]] or hits
+    if len(hits) != 1:
+        raise ValueError('找到 %d 拍（要剛好一拍）：%s' % (len(hits), want.replace(KEY_SEP, '：') if want != BLANK_TAG else '（空白框）'))
+    rel, text, s, e, _, _ = hits[0]
+    seg, ln = text[s:e + 1], _line_of(text, s) + 1
+    nl = '\r\n' if '\r\n' in text else '\n'
+    if op == 'set':
+        new = _wset(seg, req.get('key'), req.get('value'))
+        if new == seg:
+            return '%s:%d 沒有變動' % (rel, ln)
+        _write_text(rel, text[:s] + new + text[e + 1:])
+        return '%s:%d' % (rel, ln)
+    ls = text.rfind('\n', 0, s) + 1
+    le = text.find('\n', e)
+    le = len(text) if le < 0 else le
+    if text[le - 1:le] == '\r':
+        le -= 1
+    m = re.match(r'[ \t]*,', text[e + 1:le])
+    after = e + 1 + (m.end() if m else 0)
+    tail = text[after:le].strip()
+    own = not text[ls:s].strip() and (not tail or tail.startswith('//') or (tail.startswith('/*') and tail.endswith('*/')))
+    if op == 'delete':
+        gone = re.sub(r'\s+', ' ', seg)[:60]
+        if own:
+            nxt = text.find('\n', le)
+            new = text[:ls] + text[(nxt + 1 if nxt >= 0 else le):]
+        else:
+            new = text[:s] + text[after:].lstrip(' \t')
+        _write_text(rel, new)
+        return '%s:%d 刪除 %s' % (rel, ln, gone)
+    lit = _wliteral(fmt, req.get('beat') or {}, 'i18nT(' in seg or (not req.get('text') and rel != 'i18n/zh.js'))
+    ind = text[ls:s]
+    if req.get('where') == 'before':
+        new = (text[:s] + lit + ',' + nl + ind + text[s:]) if own else (text[:s] + lit + ', ' + text[s:])
+        _write_text(rel, new)
+        return '%s:%d 插入' % (rel, ln)
+    if own:
+        new = text[:e + 1] + ',' + text[after:le] + nl + ind + lit + ',' + text[le:]
+    else:
+        new = text[:e + 1] + ', ' + lit + text[e + 1:]
+    _write_text(rel, new)
+    return '%s:%d 插入' % (rel, ln + (1 if own else 0))
+
+
 # ══ 敵人立繪的取景（ver -1883，Ray：「戰鬥中鎖血鈕取消，改成編輯敵立繪」）══
 # `POST /__efit`，body＝`{"key":敵人卡鑰匙, "fit":{mode?,pos?,scale?,shiftY?,flip?}}`（flip：水平翻轉，ver -2131）
 # 在 `script/enemies.js` 那一張卡裡把 `fit:{…}` 那一行換掉；沒有那一行就插在 `image:` 之後。
@@ -1020,6 +1171,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 req = json.loads(self.rfile.read(n).decode('utf-8'))
                 sys.stderr.write('[devserver] gcomp %s\n' % req.get('key'))
                 where = gcomp_patch(req)
+            except ValueError as e:
+                return self._fail(409, str(e))
+            except Exception as e:                        # noqa: BLE001
+                return self._fail(500, '寫檔失敗：%s' % e)
+            return self._fail(200, 'ok ' + where)
+        if self.path.split('?')[0] == '/__wline':
+            try:
+                n = int(self.headers.get('Content-Length') or 0)
+                req = json.loads(self.rfile.read(n).decode('utf-8'))
+                sys.stderr.write('[devserver] wline %s\n' % json.dumps(req, ensure_ascii=False))
+                where = wline_patch(req)
             except ValueError as e:
                 return self._fail(409, str(e))
             except Exception as e:                        # noqa: BLE001

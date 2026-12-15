@@ -3656,7 +3656,7 @@
      ⚠ 振幅比全畫面小：框本來就小，同樣的位移在它身上會讀成「框要飛走了」。 */
   /* ⚠ ver -1870：改用獨立的 `translate` 屬性 —— 原本寫 `transform`，會把框置中用的
      `translateX(-50%)` 整個蓋掉，抖的那半秒框往右偏半個框寬。下面 `bf-*` 同一個理由。 */
-  #storyBubble.shake{ animation:storyBubbleShake .46s cubic-bezier(.36,.07,.19,.97) both; }
+  #storyBubble.shake,#tutBubble.shake{ animation:storyBubbleShake .46s cubic-bezier(.36,.07,.19,.97) both; }
   @keyframes storyBubbleShake{
     10%,90%{translate:-2px 0}
     20%,80%{translate:3px 0}
@@ -3667,11 +3667,11 @@
      也加入一些其他可能用得到的特效」）══ 腳本那一拍寫 `bubbleFx:'<名字>'`，
      class 是 `bf-<名字>`；掛與拔只有 `story.applyBubbleFx` 一支（框真的出現那一刻掛、下一拍拔）。
      ⚠ 一律動 `translate`／`scale`／`rotate` 這幾個**獨立屬性**，不碰 `transform`（置中靠它）。 */
-  #storyBubble.bf-fear{ animation:bfFear .26s linear infinite; }
+  :is(#storyBubble,#tutBubble).bf-fear{ animation:bfFear .26s linear infinite; }
   @keyframes bfFear{
     0%{translate:0 0} 20%{translate:-1.5px .5px} 40%{translate:1px -1px}
     60%{translate:-1px 1px} 80%{translate:1.5px 0} 100%{translate:0 0}}
-  #storyBubble.bf-hit{ animation:bfHit .42s cubic-bezier(.2,.8,.3,1) both; }
+  :is(#storyBubble,#tutBubble).bf-hit{ animation:bfHit .42s cubic-bezier(.2,.8,.3,1) both; }
   @keyframes bfHit{
     0%{translate:0 0;scale:1;border-color:#e57373;box-shadow:0 0 0 2px rgba(229,115,115,.7),0 4px 18px rgba(0,0,0,.55)}
     12%{translate:-9px 5px;scale:1.04}
@@ -3680,48 +3680,48 @@
     56%{translate:3px -1px}
     72%{translate:-1px 0}
     100%{translate:0 0;scale:1}}
-  #storyBubble.bf-shout{ animation:bfShout .38s cubic-bezier(.3,1.6,.5,1) both; }
+  :is(#storyBubble,#tutBubble).bf-shout{ animation:bfShout .38s cubic-bezier(.3,1.6,.5,1) both; }
   @keyframes bfShout{ 0%{scale:.86} 45%{scale:1.1} 100%{scale:1} }
-  #storyBubble.bf-shout .story-text{ font-weight:700; letter-spacing:1px; }
-  #storyBubble.bf-whisper{ opacity:.72; border-style:dashed; }
-  #storyBubble.bf-whisper .story-text{ font-size:.86em; opacity:.85; }
-  #storyBubble.bf-weak{ opacity:.8; animation:bfWeak 2.4s ease-in-out infinite; }
+  :is(#storyBubble,#tutBubble).bf-shout :is(.story-text,.tut-line){ font-weight:700; letter-spacing:1px; }
+  :is(#storyBubble,#tutBubble).bf-whisper{ opacity:.72; border-style:dashed; }
+  :is(#storyBubble,#tutBubble).bf-whisper :is(.story-text,.tut-line){ font-size:.86em; opacity:.85; }
+  :is(#storyBubble,#tutBubble).bf-weak{ opacity:.8; animation:bfWeak 2.4s ease-in-out infinite; }
   @keyframes bfWeak{ 0%,100%{translate:0 0;rotate:0deg} 50%{translate:0 3px;rotate:-.6deg} }
-  #storyBubble.bf-rage{ border-color:#c0392b; animation:bfRage .9s ease-in-out infinite; }
+  :is(#storyBubble,#tutBubble).bf-rage{ border-color:#c0392b; animation:bfRage .9s ease-in-out infinite; }
   /* 泛紅（ver -2208）：框帶一層紅暈 —— 不動位置，所以空白小氣泡也直接吃得到。 */
-  #storyBubble.bf-blush{ border-color:#e57a8f; box-shadow:inset 0 0 22px rgba(232,90,120,.6),0 0 10px rgba(232,90,120,.45),0 4px 18px rgba(0,0,0,.55); }
+  :is(#storyBubble,#tutBubble).bf-blush{ border-color:#e57a8f; box-shadow:inset 0 0 22px rgba(232,90,120,.6),0 0 10px rgba(232,90,120,.45),0 4px 18px rgba(0,0,0,.55); }
   @keyframes bfRage{
     0%,100%{box-shadow:0 0 0 1px rgba(192,57,43,.5),0 4px 18px rgba(0,0,0,.55)}
     50%{box-shadow:0 0 12px 3px rgba(229,80,57,.75),0 4px 18px rgba(0,0,0,.55)}}
   /* 漫畫符號（ver -1870，Ray：「三條線、冷汗之類的，可以複選」「要在框內，在框右上角」）——
      框內右上角一排（名字那一行的高度，不壓台詞），SVG 由 `story.applyBubbleFx` 生；每一種自己的小動作。 */
-  #storyBubble .bf-marks{position:absolute;right:10px;top:6px;display:flex;gap:2px;pointer-events:none;z-index:2;}   /* 框內右上角（ver -1870，Ray 指定） */
-  #storyBubble .bf-mark{width:18px;height:18px;display:block;animation:bfPop .28s cubic-bezier(.3,1.7,.5,1) both;}
-  #storyBubble .bf-mark svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6));}
+  :is(#storyBubble,#tutBubble) .bf-marks{position:absolute;right:10px;top:6px;display:flex;gap:2px;pointer-events:none;z-index:2;}   /* 框內右上角（ver -1870，Ray 指定） */
+  :is(#storyBubble,#tutBubble) .bf-mark{width:18px;height:18px;display:block;animation:bfPop .28s cubic-bezier(.3,1.7,.5,1) both;}
+  :is(#storyBubble,#tutBubble) .bf-mark svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6));}
   @keyframes bfPop{ 0%{scale:0;opacity:0} 100%{scale:1;opacity:1} }
-  #storyBubble .bf-m-sweat svg{ animation:bfDrip 1.6s ease-in .3s infinite; }
+  :is(#storyBubble,#tutBubble) .bf-m-sweat svg{ animation:bfDrip 1.6s ease-in .3s infinite; }
   @keyframes bfDrip{ 0%{translate:0 0;opacity:1} 70%{translate:0 6px;opacity:1} 100%{translate:0 9px;opacity:0} }
-  #storyBubble .bf-m-vein svg{ animation:bfBeat .7s ease-in-out infinite; }
-  #storyBubble .bf-m-heart svg{ animation:bfBeat 1s ease-in-out infinite; }
+  :is(#storyBubble,#tutBubble) .bf-m-vein svg{ animation:bfBeat .7s ease-in-out infinite; }
+  :is(#storyBubble,#tutBubble) .bf-m-heart svg{ animation:bfBeat 1s ease-in-out infinite; }
   @keyframes bfBeat{ 0%,100%{scale:1} 30%{scale:1.2} }
-  #storyBubble .bf-m-note svg{ animation:bfFloat 1.4s ease-in-out infinite; }
+  :is(#storyBubble,#tutBubble) .bf-m-note svg{ animation:bfFloat 1.4s ease-in-out infinite; }
   /* 緊張灑汗（ver -1883；-1898 小水花版被退；**-1905 Ray：「就是驚慌三珠汗小動畫而已」＋參考圖**）：
      三顆淺藍水滴（黑描邊、白高光）錯落排開，逐滴往自己圓的那一端彈一下再回來，0.8 秒循環。
      ⚠ 水滴的位置與朝向在外層 <g transform>，動畫只動內層 `.sp`（transform-box:fill-box ⇒ 沿自己的軸彈）。 */
-  #storyBubble .bf-m-nervous{width:24px;height:24px;}
-  #storyBubble .bf-m-nervous svg{overflow:visible;}
-  #storyBubble .bf-m-nervous .sp{transform-box:fill-box;transform-origin:center;animation:bfPanic .8s ease-in-out infinite;}
-  #storyBubble .bf-m-nervous g:nth-child(2) .sp{animation-delay:.13s;}
-  #storyBubble .bf-m-nervous g:nth-child(3) .sp{animation-delay:.26s;}
+  :is(#storyBubble,#tutBubble) .bf-m-nervous{width:24px;height:24px;}
+  :is(#storyBubble,#tutBubble) .bf-m-nervous svg{overflow:visible;}
+  :is(#storyBubble,#tutBubble) .bf-m-nervous .sp{transform-box:fill-box;transform-origin:center;animation:bfPanic .8s ease-in-out infinite;}
+  :is(#storyBubble,#tutBubble) .bf-m-nervous g:nth-child(2) .sp{animation-delay:.13s;}
+  :is(#storyBubble,#tutBubble) .bf-m-nervous g:nth-child(3) .sp{animation-delay:.26s;}
   @keyframes bfPanic{
     0%,100%{translate:0 0;scale:.9}
     35%    {translate:0 1.6px;scale:1.08}
     60%    {translate:0 .4px;scale:.96}}
-  #storyBubble .bf-m-question svg{ animation:bfTilt 1.6s ease-in-out infinite; }
+  :is(#storyBubble,#tutBubble) .bf-m-question svg{ animation:bfTilt 1.6s ease-in-out infinite; }
   @keyframes bfFloat{ 0%,100%{translate:0 0} 50%{translate:0 -3px} }
   @keyframes bfTilt{ 0%,100%{rotate:-8deg} 50%{rotate:8deg} }
   @media (prefers-reduced-motion: reduce){
-    #storyBubble[class*="bf-"], #storyBubble .bf-mark, #storyBubble .bf-mark svg{ animation:none; }
+    :is(#storyBubble,#tutBubble)[class*="bf-"], :is(#storyBubble,#tutBubble) .bf-mark, :is(#storyBubble,#tutBubble) .bf-mark svg{ animation:none; }
   }
   #storyBubble.self,#tutBubble.self{ background:rgba(6,10,18,.9); border-color:var(--self-dim); }
   #storyBubble.self .story-name,#tutBubble.self .tut-name{ color:var(--self); }
@@ -3764,11 +3764,11 @@
      在這裡會被 `blankPop` 蓋掉（同權重、它排在後面），就算沒被蓋掉，抖動動的也正是 `translate`，
      一抖就把置中洗掉。⇒ 這裡另寫一組**把 -50% 算進去**的，並與 `blankPop` **並列**
      （一個動縮放、一個動位移，互不干擾）。 */
-  #storyBubble.blank.bf-fear{ animation:blankPop .22s cubic-bezier(.2,1.35,.45,1) both, bfFearB .26s linear infinite; }
-  #storyBubble.blank.bf-hit{ animation:blankPop .22s cubic-bezier(.2,1.35,.45,1) both, bfHitB .42s cubic-bezier(.2,.8,.3,1) both; }
-  #storyBubble.blank.bf-weak{ animation:blankPop .22s cubic-bezier(.2,1.35,.45,1) both, bfWeakB 2.4s ease-in-out infinite; }
-  #storyBubble.blank.bf-shout{ animation:bfShout .38s cubic-bezier(.3,1.6,.5,1) both; }
-  #storyBubble.blank.bf-rage{ animation:blankPop .22s cubic-bezier(.2,1.35,.45,1) both, bfRage .9s ease-in-out infinite; }
+  :is(#storyBubble,#tutBubble).blank.bf-fear{ animation:blankPop .22s cubic-bezier(.2,1.35,.45,1) both, bfFearB .26s linear infinite; }
+  :is(#storyBubble,#tutBubble).blank.bf-hit{ animation:blankPop .22s cubic-bezier(.2,1.35,.45,1) both, bfHitB .42s cubic-bezier(.2,.8,.3,1) both; }
+  :is(#storyBubble,#tutBubble).blank.bf-weak{ animation:blankPop .22s cubic-bezier(.2,1.35,.45,1) both, bfWeakB 2.4s ease-in-out infinite; }
+  :is(#storyBubble,#tutBubble).blank.bf-shout{ animation:bfShout .38s cubic-bezier(.3,1.6,.5,1) both; }
+  :is(#storyBubble,#tutBubble).blank.bf-rage{ animation:blankPop .22s cubic-bezier(.2,1.35,.45,1) both, bfRage .9s ease-in-out infinite; }
   @keyframes bfFearB{
     0%{translate:-50% 0} 20%{translate:calc(-50% - 1.5px) .5px} 40%{translate:calc(-50% + 1px) -1px}
     60%{translate:calc(-50% - 1px) 1px} 80%{translate:calc(-50% + 1.5px) 0} 100%{translate:-50% 0}}
@@ -5557,53 +5557,7 @@
 #storyLog .log-panel, #saveSheet .save-panel{max-height:100%; overflow-y:auto;}
 
 
-/* ══ 立繪調整工具（ver -1812，管理人限定；邏輯在 story.js 的 `tuneRender`）══
-   鈕在演出區左緣、面板蓋在控制區（下半）—— 不擋到要看的立繪。 */
-#storyTune{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:25;
-  display:none;flex-direction:column;gap:6px;padding:10px;border-radius:10px;
-  background:rgba(12,9,18,.94);border:1px solid var(--gold-dim);color:var(--ink);font-size:13px;}
-#storyTune.on{display:flex;}
-#storyTune .tn-row{display:flex;align-items:center;gap:6px;}
-#storyTune .tn-row span{flex:1;letter-spacing:1px;}
-#storyTune select{flex:1;min-width:0;min-height:30px;font:inherit;color:var(--ink);background:#1a1426;border:1px solid var(--gold-dim);border-radius:6px;}
-#storyTune input[type=number]{width:84px;min-height:32px;font:inherit;color:var(--ink);background:#1a1426;border:1px solid var(--gold-dim);border-radius:6px;padding:0 6px;}
-#storyTune button{min-width:44px;min-height:36px;font:inherit;color:var(--ink);
-  background:rgba(40,32,56,.9);border:1px solid var(--gold-dim);border-radius:7px;}
-#storyTune button.on{color:#120f1a;background:var(--gold);}
-#storyTune button:disabled{opacity:.35;}
-#storyTune .tn-save{flex:1;color:var(--gold);}
-#storyTune .tn-who button{flex:1;}
-#storyTune .tn-path{font-size:11px;color:var(--gold-dim);}
-body:not(.testmode) #storyTune{display:none !important;}
-/* ══ 對話編輯面板（ver -1866，`story.storyEditor`）══ 停在控制區，不蓋演出區（邊改邊看立繪）。 */
-#storyEdit{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:26;
-  max-height:calc(100% - var(--story-top,56%) - 8px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;
-  padding:10px;border-radius:10px;background:rgba(12,9,18,.96);border:1px solid var(--gold-dim);color:var(--ink);font-size:13px;}
-#storyEdit .ed-head{display:flex;gap:4px;}
-#storyEdit .ed-head button{flex:1;}
-#storyEdit .ed-head [data-x]{flex:0 0 40px;}
-#storyEdit button{min-height:34px;font:inherit;color:var(--ink);background:rgba(40,32,56,.9);border:1px solid var(--gold-dim);border-radius:7px;}
-#storyEdit button.on{color:#120f1a;background:var(--gold);}
-#storyEdit .ed-row{display:flex;align-items:center;gap:6px;}
-#storyEdit .ed-row > span{flex:0 0 3.5em;letter-spacing:1px;}
-#storyEdit .ed-row > button{flex:1;}
-#storyEdit select{flex:1;min-width:0;min-height:32px;font:inherit;color:var(--ink);background:#1a1426;border:1px solid var(--gold-dim);border-radius:6px;}
-#storyEdit textarea{font:inherit;color:var(--ink);background:#1a1426;border:1px solid var(--gold-dim);border-radius:6px;padding:6px;resize:vertical;}
-#storyEdit .ed-go{color:var(--gold);}
-#storyEdit .ed-danger{color:#e57373;}
-#storyEdit .ed-note{font-size:11px;color:var(--gold-dim);}
-#storyEdit .ed-chips{display:flex;flex-wrap:wrap;gap:5px;}
-#storyEdit .ed-chips button{min-height:30px;padding:0 9px;font-size:12px;}
-#storyEdit .ed-chips button.mk{border-style:dashed;}   /* 漫畫符號那一類 */
-#storyEdit .ed-msg{font-size:12px;color:#8fd18f;}
-#storyEdit .ed-msg.bad{color:#e57373;}
-#storyEdit .ed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;}
-#storyEdit .ed-grid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px;font-size:10px;}
-#storyEdit .ed-grid img{width:64px;height:80px;object-fit:cover;object-position:50% 0;}
-#storyEdit .ed-grid span{word-break:break-all;}
-/* 搬進來的立繪調整面板：跟著面板排，不再自己浮在底部 */
-#storyEdit #storyTune{position:static;display:flex;padding:0;border:0;background:none;}
-body:not(.testmode) #storyEdit{display:none !important;}
+/* 對話編輯面板／立繪調整面板的樣式在 css/lineedit.css（劇情、戰鬥、飛行三邊共用，由 modules/lineedit.js 掛上；12-15）。 */
 
 /* ══ 立繪調整區的選單（ver -1819，main.js 的 `tuneHub`）══ */
 #tuneSheet{position:fixed;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;

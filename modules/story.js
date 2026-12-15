@@ -26,6 +26,8 @@
 
 import { i18nT } from '../i18n/scriptTr.js';   // 介面字譯文（ver -1909；中文時原樣回傳）
 import { GAME_CONFIG, fileGain, assetVer, asset, VERSION } from '../config.js';   // 舞台幾何常數（castStage）與逐支音量（fileGain）：鐵律 7 的單一真相；asset＝料理演出的鍋子與成品圖（ver -953）
+import { BUBBLE_FX, bubbleFxList, applyBubbleFx as bfxApply } from './bubblefx.js';
+import { createLineEditor, mountLineCss } from './lineedit.js';   // ✎ 對話編輯面板（劇情／戰鬥／飛行共用）
 import { MAIN_SCRIPT, MAIN_ENTRY } from '../script/mainScript.js';
 import { SPEAKERS, ART, CAST_TALL, nameOf, artOf, exprSrc, frameOf } from '../script/speakers.js';
 import * as blink from './blink.js';
@@ -258,48 +260,12 @@ function tuneCur(side){
    `move` ＝框本身的動作（CSS `bf-<名字>`）、`mark` ＝框左上角的漫畫符號（下面的 SVG）。
    ⚠ 掛與拔只有 `applyBubbleFx` 一支（鐵律 8）：renderLine 開頭拔、**框真的出現那一刻**掛
      （受擊那一下在框還藏著時播掉就白震了）。 */
-export const BUBBLE_FX = [
-  ['fear',i18nT('抖動（害怕）'),'move'], ['hit',i18nT('震動（受擊）'),'move'], ['shout',i18nT('吶喊'),'move'],
-  ['whisper',i18nT('低語'),'move'], ['weak',i18nT('虛弱'),'move'], ['rage',i18nT('憤怒'),'move'],
-  ['blush',i18nT('泛紅'),'move'],   // ver -2208（Ray 的薇拉馮德稿：「主角空白，對話框泛紅」）
-  ['gloom',i18nT('三條線'),'mark'], ['sweat',i18nT('冷汗'),'mark'], ['vein',i18nT('怒筋'),'mark'],
-  ['exclaim',i18nT('驚嘆'),'mark'], ['question',i18nT('疑問'),'mark'], ['heart',i18nT('心動'),'mark'], ['note',i18nT('哼歌'),'mark'],
-  ['nervous',i18nT('緊張灑汗'),'mark'],   // ver -1883（Ray：「框加上緊張灑汗的特效」）；-1905 改：驚慌三珠汗（Ray 參考圖）
-];
-const BF_SVG = {
-  gloom:'<path d="M6 3v13M12 3v17M18 3v11" stroke="#9fb3d8" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
-  sweat:'<path d="M12 3C12 3 6 11 6 15a6 6 0 0 0 12 0c0-4-6-12-6-12z" fill="#9fd4ff" stroke="#3d7fb8" stroke-width="1.5"/><ellipse cx="9.6" cy="15" rx="1.3" ry="2.2" fill="#fff" opacity=".85"/>',
-  vein:'<g fill="none" stroke="#e0443c" stroke-width="2.6" stroke-linecap="round"><path d="M4 9q5 0 5-5"/><path d="M15 4q0 5 5 5"/><path d="M20 15q-5 0-5 5"/><path d="M9 20q0-5-5-5"/></g>',
-  exclaim:'<path d="M12 3v11" stroke="#f5d06b" stroke-width="3.2" stroke-linecap="round"/><circle cx="12" cy="19.5" r="2" fill="#f5d06b"/>',
-  question:'<path d="M8 8a4 4 0 1 1 5.5 3.7c-1 .5-1.5 1.2-1.5 2.3v1" fill="none" stroke="#f5d06b" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.8" fill="#f5d06b"/>',
-  heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" fill="#ff7aa2" stroke="#c2185b" stroke-width="1.2"/>',
-  /* 緊張灑汗（ver -1905，Ray 給的參考圖）：驚慌三珠汗 —— 淺藍水滴＋黑描邊＋白色高光，三滴各自朝外彈動（CSS `bfPanic`）。 */
-  nervous:'<g transform="translate(7.5 8) rotate(40) scale(0.78)"><g class="sp"><path d="M0-6C2.6-3 4-.6 4 1.6a4 4 0 0 1-8 0C-4-.6-2.6-3 0-6z" fill="#a9d6f7" stroke="#111" stroke-width="1.05" stroke-linejoin="round"/><path d="M2.3.9a2.5 2.5 0 0 1-1.1 2.6" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></g></g><g transform="translate(18.5 10.5) rotate(-68) scale(0.66)"><g class="sp"><path d="M0-6C2.6-3 4-.6 4 1.6a4 4 0 0 1-8 0C-4-.6-2.6-3 0-6z" fill="#a9d6f7" stroke="#111" stroke-width="1.05" stroke-linejoin="round"/><path d="M2.3.9a2.5 2.5 0 0 1-1.1 2.6" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></g></g><g transform="translate(12.5 17.5) rotate(-78) scale(0.95)"><g class="sp"><path d="M0-6C2.6-3 4-.6 4 1.6a4 4 0 0 1-8 0C-4-.6-2.6-3 0-6z" fill="#a9d6f7" stroke="#111" stroke-width="1.05" stroke-linejoin="round"/><path d="M2.3.9a2.5 2.5 0 0 1-1.1 2.6" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></g></g>',
-  note:'<path d="M9 17V5l10-2v12" fill="none" stroke="#d4a94a" stroke-width="2"/><circle cx="7" cy="17" r="2.5" fill="#d4a94a"/><circle cx="17" cy="15" r="2.5" fill="#d4a94a"/>',
-};
-const BF_KIND = Object.fromEntries(BUBBLE_FX.map(([k,,t])=>[k,t]));
-export function bubbleFxList(line){
-  return [].concat((line && line.bubbleFx) || []).filter(k=>BF_KIND[k]);
+/* 名單、圖示與掛法住在 modules/bubblefx.js（三種對白共用）；這裡只多一件：受擊那一下手上也震。 */
+export { BUBBLE_FX, bubbleFxList };
+export function applyBubbleFx(bub, line){
+  bfxApply(bub, line);
+  if(bub && bubbleFxList(line).indexOf('hit')>=0){ try{ hap.shake(); }catch(_){} }
 }
-function applyBubbleFx(bub, line){
-  if(!bub) return;
-  for(const [k] of BUBBLE_FX) bub.classList.remove('bf-'+k);
-  const old=bub.querySelector('.bf-marks'); if(old) old.remove();
-  const fx=bubbleFxList(line); if(!fx.length) return;
-  void bub.offsetWidth;   // 同一幀拔了又掛會被合併，一次性的動畫（hit／shout）就不播
-  const marks=[];
-  for(const k of fx){
-    if(BF_KIND[k]==='move') bub.classList.add('bf-'+k);
-    else marks.push('<i class="bf-mark bf-m-'+k+'"><svg viewBox="0 0 24 24">'+BF_SVG[k]+'</svg></i>');
-  }
-  if(fx.indexOf('hit')>=0){ try{ hap.shake(); }catch(_){} }
-  if(marks.length){ const m=document.createElement('div'); m.className='bf-marks'; m.innerHTML=marks.join(''); bub.appendChild(m); }
-}
-let edTab = null;                  // 面板開著時＝目前那一頁；null＝關著
-let edArm = null;                  // 刪除要按兩下
-let edMsg = '';
-const edIns = { where:'after', speaker:null, expr:'', text:'', fx:[] };
-let edFx = null;                  // 效果頁正在選的（null＝從這一拍讀）
 function edLine(){ return cur && cur.lines && cur.lines[lineIdx]; }
 function edLocate(){
   const lines=cur.lines, i=lineIdx, line=lines[i];
@@ -339,177 +305,87 @@ function edSpeakers(){
   }
   return out;
 }
-const esc = s=>String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-export function storyEditor(tab){
-  if(!document.body.classList.contains('testmode') || studioOn) return;
-  const st=$('storyStage'); if(!st) return;
-  let p=$('storyEdit');
-  if(!p){
-    p=document.createElement('div'); p.id='storyEdit';
-    ['pointerdown','pointerup','click','touchstart','keydown','keyup','wheel','contextmenu'].forEach(ev=>p.addEventListener(ev, e=>e.stopPropagation()));
-    st.appendChild(p);
-  }
-  edTab = tab || edTab || 'text'; edArm=null; edMsg='';
-  edRender();
-}
-function edClose(){
-  edTab=null; tuneOn=false;
-  const t=$('storyTune'), st=$('storyStage');
-  if(t && st && t.parentNode!==st) st.appendChild(t);   // 還給舞台（工作室模式還要用它）
-  const p=$('storyEdit'); if(p) p.remove();
-  tuneRender();
-}
-function edRender(){
-  const p=$('storyEdit'); if(!p || !edTab) return;
-  const line=edLine();
-  const tabs=[['text',i18nT('台詞')],['face',i18nT('立繪')],['fx',i18nT('效果')],['ins',i18nT('插入')],['del',i18nT('刪除')],['tune',i18nT('調整')]];
-  const chips=(sel, attr)=>'<div class="ed-chips">'+BUBBLE_FX.map(([k,n,t])=>'<button data-'+attr+'="'+k+'" class="'+(sel.indexOf(k)>=0?'on':'')+(t==='mark'?' mk':'')+'">'+n+'</button>').join('')+'</div>';
-  let body='';
-  const who = line ? ((line.portrait && line.portrait.char) || line.speaker) : null;
-  if(!line) body=i18nT('<div class="ed-note">現在沒有在播的對白</div>');
-  else if(edTab==='text'){
-    body = (line.textByTier || typeof line.text!=='string')
-      ? i18nT('<div class="ed-note">⚠ 這一句依好感分段（textByTier），請直接改腳本檔</div>')
-      : i18nT('<div class="ed-note">原始台詞（{N}／{P} 代換照原樣）</div><textarea data-t rows="3">')+esc(line.text)+'</textarea>'
-       +i18nT('<div class="ed-row"><button data-go="text" class="ed-go">存檔</button></div>');
-  }else if(edTab==='face'){
-    const art=who && artOf(who);
-    const hasP=line.portrait && line.portrait.expr!==undefined;
-    body = !art ? i18nT('<div class="ed-note">這一拍的說話者沒有立繪</div>')
-      : !hasP ? i18nT('<div class="ed-note">⚠ 這一拍沒有寫立繪（沿用前面的）—— 要換的話對台上的人按右鍵，改的是設定那張的那一拍</div>')
-      : '<div class="ed-note">'+esc(nameOf(who)||who)+i18nT('　目前：')+esc(line.portrait.expr||i18nT('（基本）'))+i18nT('　點一張就寫進這一拍</div>')
-       +'<div class="ed-grid">'+Object.keys(art.expr||{}).map(k=>{ const s=exprSrc(art,k)||art.base; return s ?
-          '<button data-face="'+esc(k)+'" class="'+(k===line.portrait.expr?'on':'')+'"><img loading="lazy" src="'+esc(s)+'"><span>'+esc(k)+'</span></button>' : ''; }).join('')+'</div>';
-  }else if(edTab==='fx'){
-    if(edFx===null) edFx=bubbleFxList(line);
-    /* 震動（ver -1881，Ray：「沒有我明示的對話框特效…讓我可以在編輯中拿掉」）：
-       這一拍的 `shake`（只抖框 'bubble'／全畫面 true）也在這一頁看得到、改得掉。 */
-    const sk = line.shake==='bubble' ? 'bubble' : (line.shake ? 'screen' : 'none');
-    body=i18nT('<div class="ed-note">對話框效果（可複選；點了先預覽，按「套用」才寫進這一拍）</div>')+chips(edFx,'fxk')
-       +i18nT('<div class="ed-row"><button data-fxclear>全部取消</button><button data-go="fx" class="ed-go">套用</button></div>')
-       +i18nT('<div class="ed-note">震動（目前：')+({none:i18nT('無'),bubble:i18nT('只抖對話框'),screen:i18nT('全畫面')})[sk]+i18nT('）點一下就寫進這一拍</div>')
-       +'<div class="ed-row">'+[['none',i18nT('無')],['bubble',i18nT('只抖對話框')],['screen',i18nT('全畫面')]].map(([k,n])=>
-          '<button data-shake="'+k+'" class="'+(k===sk?'on':'')+'">'+n+'</button>').join('')+'</div>';
-  }else if(edTab==='ins'){
-    const sps=edSpeakers();
-    if(!edIns.speaker) edIns.speaker = who && sps.some(x=>x.id===who) ? who : 'NARRATION';
-    const art=artOf(edIns.speaker), ks=art ? abcSort(Object.keys(art.expr||{})) : [];
-    body='<div class="ed-row"><button data-w="before" class="'+(edIns.where==='before'?'on':'')+i18nT('">插在這一拍前</button>')
-       +'<button data-w="after" class="'+(edIns.where==='after'?'on':'')+i18nT('">插在這一拍後</button></div>')
-       +i18nT('<div class="ed-row"><span>說話者</span><select data-sp>')+sps.map(x=>'<option value="'+x.id+'"'+(x.id===edIns.speaker?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></div>'
-       +(art ? i18nT('<div class="ed-row"><span>差分</span><select data-ex><option value="">（基本）</option>')+ks.map(k=>'<option'+(k===edIns.expr?' selected':'')+'>'+esc(k)+'</option>').join('')+'</select></div>' : '')
-       +i18nT('<textarea data-it rows="2" placeholder="台詞（空白＝無台詞拍）">')+esc(edIns.text)+'</textarea>'
-       +i18nT('<div class="ed-note">對話框效果（可複選）</div>')+chips(edIns.fx,'ifx')
-       +i18nT('<div class="ed-row"><button data-go="ins" class="ed-go">插入</button></div>');
-  }else if(edTab==='del'){
-    body=i18nT('<div class="ed-note">刪掉這一拍：「')+esc(nameOf(line.speaker)||line.speaker||'')+i18nT('：')+esc(typeof line.text==='string'?line.text:i18nT('（分段台詞）'))+i18nT('」</div>')
-       +'<div class="ed-row"><button data-go="del" class="ed-go ed-danger">'+(edArm==='del'?i18nT('確認刪除？'):i18nT('刪除這一拍'))+'</button></div>';
-  }else if(edTab==='tune'){
-    body='<div data-tunehost></div>';
-  }
-  /* ⚠ 重畫前先把立繪調整面板還給舞台 —— 它若還在上一次的 tunehost 裡，innerHTML 會把它一起銷毀。 */
-  { const t0=$('storyTune'), st=$('storyStage'); if(t0 && st && p.contains(t0)) st.appendChild(t0); }
-  p.innerHTML='<div class="ed-head">'+tabs.map(([k,n])=>'<button data-tab="'+k+'" class="'+(k===edTab?'on':'')+'">'+n+'</button>').join('')
-    +'<button data-x>✕</button></div>'
-    +(line ? i18nT('<div class="ed-note">第 ')+(lineIdx+1)+i18nT(' 拍・')+esc(nameOf(line.speaker)||line.speaker||i18nT('（演出拍）'))+'</div>' : '')
-    +body+(edMsg ? '<div class="ed-msg'+(/失敗|⚠/.test(edMsg)?' bad':'')+'">'+esc(edMsg)+'</div>' : '');
-  /* 調整頁：把原本那張立繪調整面板搬進來（同一份實作，鐵律 8）。 */
-  const t=$('storyTune'), host=p.querySelector('[data-tunehost]');
-  if(host && t){ host.appendChild(t); tuneOn=true; tuneRender(); }
-  else if(t && tuneOn){ tuneOn=false; const st=$('storyStage'); if(st && t.parentNode!==st) st.appendChild(t); tuneRender(); }
-  p.querySelector('[data-x]').onclick=edClose;
-  p.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ edTab=b.dataset.tab; edArm=null; edMsg=''; edFx=null; edRender(); });
-  p.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ edIns.where=b.dataset.w; edRender(); });
-  const sp=p.querySelector('[data-sp]'); if(sp) sp.onchange=()=>{ edIns.speaker=sp.value; edIns.expr=''; edIns.text=(p.querySelector('[data-it]')||{}).value||''; edRender(); };
-  const ex=p.querySelector('[data-ex]'); if(ex) ex.onchange=()=>{ edIns.expr=ex.value; };
-  const it=p.querySelector('[data-it]'); if(it) it.oninput=()=>{ edIns.text=it.value; };
-  p.querySelectorAll('[data-face]').forEach(b=>b.onclick=()=>edFace(b.dataset.face));
-  const tog=(arr,k)=>{ const i=arr.indexOf(k); if(i>=0) arr.splice(i,1); else arr.push(k); };
-  p.querySelectorAll('[data-fxk]').forEach(b=>b.onclick=()=>{ tog(edFx,b.dataset.fxk);
-    applyBubbleFx($('storyBubble'), { bubbleFx:edFx }); edRender(); });
-  p.querySelectorAll('[data-ifx]').forEach(b=>b.onclick=()=>{ tog(edIns.fx,b.dataset.ifx); edIns.text=(p.querySelector('[data-it]')||{}).value||''; edRender(); });
-  const fxc=p.querySelector('[data-fxclear]'); if(fxc) fxc.onclick=()=>{ edFx=[]; applyBubbleFx($('storyBubble'), null); edRender(); };
-  p.querySelectorAll('[data-shake]').forEach(b=>b.onclick=()=>edGo('shake:'+b.dataset.shake));
-  const go=p.querySelector('[data-go]'); if(go) go.onclick=()=>edGo(go.dataset.go);
-}
-function edDone(r, okMsg){ edMsg = r.ok ? okMsg+i18nT('（')+r.text+i18nT('）') : i18nT('寫入失敗：')+r.text; edRender(); return r; }
-function edFace(k){
-  const line=edLine(); if(!line || !line.portrait) return;
-  const who=line.portrait.char || line.speaker, loc=edLocate(), i=lineIdx;
-  edMsg=i18nT('寫入中…'); edRender();
-  /* ⚠ ver -1881（Ray：「安雅說俄文時無法改差分，提示『有二行』」）：連同前後各 80 拍的序列一起送 ——
-     同一句台詞抄在兩個分支時，伺服器的退路（整拍範圍）靠它挑出唯一那一拍（同 `/__line`）。 */
-  edPost('__beat', { text:loc.text, old:line.portrait.expr==null?null:line.portrait.expr, new:k, field:'expr',
-                     prev:loc.prev, next:loc.next, blank:loc.blank, mark:loc.mark, before:loc.before, after:loc.after })
-    .then(r=>{
-      if(r.ok){ line.portrait.expr=k;
-        if(lineIdx===i){ const sd=['L','R'].find(s=>slot[s]===who); if(sd){ ensureOn(who, k); if(shown[who]) shown[who].expr=k; layout(); } } }
-      edDone(r, i18nT('已換差分'));
-    });
-}
-function edGo(what){
-  const line=edLine(); if(!line) return;
-  const loc=edLocate(), i=lineIdx, lines=cur.lines;
-  if(what==='text'){
-    const ta=$('storyEdit').querySelector('[data-t]'); if(!ta || ta.value===line.text) return;
-    const v=ta.value; edMsg=i18nT('寫入中…'); edRender();
-    edPost('__text', { text:line.text, new:v, mark:loc.mark, prev:loc.prev, next:loc.next, before:loc.before, after:loc.after })
-      .then(r=>{ if(r.ok){ line.text=v; const t=$('storyText'); if(t && lineIdx===i) t.textContent=lineText(line); } edDone(r, i18nT('已改台詞')); });
-    return;
-  }
-  if(String(what).indexOf('shake:')===0){
-    const k=what.slice(6), v = k==='bubble' ? 'bubble' : (k==='screen' ? true : null);
-    edMsg=i18nT('寫入中…'); edRender();
-    edPost('__line', Object.assign({ op:'set', key:'shake', value:v }, loc)).then(r=>{
-      if(r.ok){ if(v) line.shake=v; else delete line.shake; }
-      edDone(r, v ? i18nT('已設定震動') : i18nT('已拿掉震動'));
-    });
-    return;
-  }
-  if(what==='fx'){
-    const v=(edFx||[]).slice(); edMsg=i18nT('寫入中…'); edRender();
-    edPost('__line', Object.assign({ op:'set', key:'bubbleFx', value:v.length?v:null }, loc)).then(r=>{
-      if(r.ok){ if(v.length) line.bubbleFx = v.length===1 ? v[0] : v; else delete line.bubbleFx; edFx=null; }
-      edDone(r, v.length ? i18nT('已套用效果') : i18nT('已拿掉效果'));
-    });
-    return;
-  }
-  if(what==='del'){
-    if(edArm!=='del'){ edArm='del'; edRender(); return; }
-    edArm=null; edMsg=i18nT('寫入中…'); edRender();
-    edPost('__line', Object.assign({ op:'delete' }, loc)).then(r=>{
+/* ── 面板本體在 modules/lineedit.js（12-15 抽出，戰鬥與飛行共用同一張）；這裡只回答「這一拍是什麼、怎麼寫檔」。 */
+const storyWho = line => line ? ((line.portrait && line.portrait.char) || line.speaker) : null;
+const lineEd = createLineEditor({
+  id:'storyEdit',
+  host:()=>$('storyStage'),
+  allowed:()=>document.body.classList.contains('testmode') && !studioOn,
+  line:edLine, index:()=>lineIdx,
+  nameOf:line=>nameOf(line.speaker)||line.speaker,
+  text:line=>(line.textByTier || typeof line.text!=='string') ? null : line.text,
+  faces:line=>{
+    const who=storyWho(line), art=who && artOf(who);
+    if(!art) return { err:i18nT('這一拍的說話者沒有立繪') };
+    if(!line.portrait || line.portrait.expr===undefined) return { err:i18nT('⚠ 這一拍沒有寫立繪（沿用前面的）—— 要換的話對台上的人按右鍵，改的是設定那張的那一拍') };
+    return { name:nameOf(who)||who, cur:line.portrait.expr,
+             items:Object.keys(art.expr||{}).map(k=>({ key:k, src:exprSrc(art,k)||art.base })) };
+  },
+  speakers:edSpeakers, defaultSpeaker:line=>storyWho(line), fallbackSpeaker:'NARRATION',
+  exprs:id=>{ const a=artOf(id); return a ? abcSort(Object.keys(a.expr||{})) : null; },
+  previewFx:fx=>applyBubbleFx($('storyBubble'), fx && fx.length ? { bubbleFx:fx } : null),
+  tune:{
+    mount:host=>{ const t=$('storyTune'); if(t){ host.appendChild(t); tuneOn=true; tuneRender(); } },
+    unmount:()=>{ const t=$('storyTune'), st=$('storyStage');   // 還給舞台（工作室模式還要用它）
+                  if(t && st && t.parentNode!==st) st.appendChild(t); if(tuneOn && !studioOn){ tuneOn=false; tuneRender(); } },
+  },
+  setFace:k=>{
+    const line=edLine(); if(!line || !line.portrait) return null;
+    const who=line.portrait.char || line.speaker, loc=edLocate(), i=lineIdx;
+    /* ⚠ ver -1881（Ray：「安雅說俄文時無法改差分，提示『有二行』」）：連同前後各 80 拍的序列一起送 ——
+       同一句台詞抄在兩個分支時，伺服器的退路（整拍範圍）靠它挑出唯一那一拍（同 `/__line`）。 */
+    return edPost('__beat', { text:loc.text, old:line.portrait.expr==null?null:line.portrait.expr, new:k, field:'expr',
+                       prev:loc.prev, next:loc.next, blank:loc.blank, mark:loc.mark, before:loc.before, after:loc.after })
+      .then(r=>{
+        if(r.ok){ line.portrait.expr=k;
+          if(lineIdx===i){ const sd=['L','R'].find(s=>slot[s]===who); if(sd){ ensureOn(who, k); if(shown[who]) shown[who].expr=k; layout(); } } }
+        return r;
+      });
+  },
+  setText:v=>{
+    const line=edLine(), loc=edLocate(), i=lineIdx;
+    return edPost('__text', { text:line.text, new:v, mark:loc.mark, prev:loc.prev, next:loc.next, before:loc.before, after:loc.after })
+      .then(r=>{ if(r.ok){ line.text=v; const t=$('storyText'); if(t && lineIdx===i) t.textContent=lineText(line); } return r; });
+  },
+  setKey:(key, v)=>{
+    const line=edLine();
+    return edPost('__line', Object.assign({ op:'set', key, value:v }, edLocate()))
+      .then(r=>{ if(r.ok){ if(v==null) delete line[key]; else line[key]=v; } return r; });
+  },
+  remove:()=>{
+    const lines=cur.lines, i=lineIdx;
+    return edPost('__line', Object.assign({ op:'delete' }, edLocate())).then(r=>{
       if(r.ok){ lines.splice(i, 1); histShift(i, -1);
-        if(lineIdx===i){ if(i<lines.length){ replaying=true; try{ renderLine(); } finally{ replaying=false; } } else edClose(); } }
-      if(edTab) edDone(r, i18nT('已刪除'));
+        if(lineIdx===i){ if(i<lines.length){ replaying=true; try{ renderLine(); } finally{ replaying=false; } } else lineEd.close(); } }
+      return r;
     });
-    return;
-  }
-  if(what==='ins'){
-    const beat={ speaker:edIns.speaker||'NARRATION', expr:edIns.expr||null, text:edIns.text||'', bubbleFx:edIns.fx.slice() };
-    edMsg=i18nT('寫入中…'); edRender();
-    edPost('__line', Object.assign({ op:'insert', where:edIns.where, beat }, loc)).then(r=>{
+  },
+  insert:(where, beat)=>{
+    const lines=cur.lines, i=lineIdx;
+    return edPost('__line', Object.assign({ op:'insert', where, beat }, edLocate())).then(r=>{
       if(r.ok){
         const sp=beat.speaker, obj = (sp==='PLAYER' && !beat.text) ? { speaker:'PLAYER', blank:true }
           : Object.assign({ speaker:sp, text:beat.text }, (sp!=='NARRATION' && sp!=='PLAYER') ? { portrait:{ char:sp, expr:beat.expr, show:true } } : {});
-        if(obj.speaker && beat.bubbleFx.length) obj.bubbleFx = beat.bubbleFx.length===1 ? beat.bubbleFx[0] : beat.bubbleFx;
-        const at = edIns.where==='before' ? i : i+1;
+        if(beat.bubbleFx.length) obj.bubbleFx = beat.bubbleFx.length===1 ? beat.bubbleFx[0] : beat.bubbleFx;
+        const at = where==='before' ? i : i+1;
         lines.splice(at, 0, obj); histShift(at, +1);
-        if(edIns.where==='before' && lineIdx===i) lineIdx++;   // 還停在原本那一拍
-        edIns.text=''; edIns.fx=[];
+        if(where==='before' && lineIdx===i) lineIdx++;   // 還停在原本那一拍
       }
-      edDone(r, edIns.where==='before' ? i18nT('已插在前面') : i18nT('已插在後面（推進就演到它）'));
+      return r;
     });
-  }
-}
+  },
+});
+export function storyEditor(tab){ lineEd.open(tab); }
 function tuneEnsure(){
   if(!document.body.classList.contains('testmode')) return;
   beatPick.ensureEditBtn($('storyBubble'), ()=>storyEditor('text'));
-  if(edTab && !studioOn) edRender();   // 面板開著：跟著換到這一拍
+  if(lineEd.isOpen() && !studioOn) lineEd.render();   // 面板開著：跟著換到這一拍
   /* ver -1869（Ray：「可以把立繪鈕拿掉了」）：舞台左上那顆「立繪」鈕已拿掉 —— 入口只剩 ✎ 的「調整」頁；
      面板本體照舊建（對話編輯的調整頁與首頁的立繪調整工作室都用它）。 */
+  mountLineCss();
   const st=$('storyStage'); if(!st || $('storyTune')) return;
   const stop=e=>e.stopPropagation();
-  const p=document.createElement('div'); p.id='storyTune';
+  const p=document.createElement('div'); p.id='storyTune'; p.className='line-tune';
   ['pointerdown','pointerup','click','touchstart'].forEach(ev=>p.addEventListener(ev, stop));
   st.appendChild(p);
 }
@@ -6451,7 +6327,7 @@ let townOpener = null;
 export function setTownOpener(fn){ townOpener = fn || null; }
 
 export function close(opts){
-  if(edTab) edClose();   // 管理人的對話編輯面板（ver -1866）
+  lineEd.close();   // 管理人的對話編輯面板（ver -1866）
   stopShake(); stopQuake(); stopTint(); stopSenseBurst();   // 離場一定停（跨句演出的出口，-638／-664／-1185）
   clearInterval(typing); typing=null;
   pendingReveal=null; cgTap=null;    // ⚠ 離場：還沒演的那一拍**丟掉**（同 playScene，ver -430）

@@ -518,7 +518,7 @@ export const ART = {
                        （worry 284px vs front 240px ⇒ 這張畫大 1.18 倍 ⇒ 165÷1.18≈139）。
                      · `standCm:165` ＝她**站姿的身高**，只管頭頂擺多高（不然頭會掉下去）。
                      ⚠ 只調 `cm` 一定失敗（那條規矩寫在 §6.5）：兩個旋鈕各管一件事。 */
-                  worry:        { src:'resources/si/nouvelle_si_worry.webp', top:4, bot:1535, fx:0.683,
+                  worry:        { yShift:-15, src:'resources/si/nouvelle_si_worry.webp', top:4, bot:1535, fx:0.683,
                                   cm:102, standCm:165 },
                   thinking:     { src:'resources/si/nouvelle_si_thinking.webp', top:3, bot:1535, fx:0.532 },
                   decode:     { src:'resources/si/nouvelle_si_decode.webp', top:4, bot:1528, fx:0.579 },

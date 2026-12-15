@@ -122,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.15-3736';
+export const VERSION = 'ver 2026.12.15-3737';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -5850,6 +5850,15 @@ export const ASSETS = {
     for(const e of need[who]){
       const v = A.expr && A.expr[e];
       if(v && v.src) ASSETS['tut_'+who+'_'+e] = v.src;
+    }
+    /* 其餘差分也掛上（12-15）：✎ 對話編輯面板要能選這個角色的每一張。⚠ 登記本身不載任何東西（鐵律 13）；
+       取景值同樣抄 `ART`，`portraitFrames` 已經有的那幾筆不動。 */
+    const F = GAME_CONFIG.tutorial.portraitFrames;
+    for(const e of Object.keys(A.expr||{})){
+      const v = A.expr[e], k = 'tut_'+who+'_'+e;
+      if(!v || typeof v!=='object' || !v.src) continue;
+      if(!ASSETS[k]) ASSETS[k] = v.src;
+      if(!F[k] && v.bot!=null) F[k] = Object.assign({ cm:A.cm, standCm:A.standCm, fxShift:A.fxShift, yShift:A.yShift }, v);
     }
   }
 })();

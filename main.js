@@ -41,7 +41,6 @@ import * as prog from './script/progress.js';
 import * as inv from './script/inventory.js';
 import * as clock from './script/clock.js';   // 章節的起始時刻（firstHourAt）   // 進度／旗標／「一輪遊戲」的邊界（newRun）
 import * as enemyMod from './modules/enemy.js';
-import { ART } from './script/speakers.js';   // 戰鬥對白立繪調整：找那一張在 speakers.js 的位置（ver -1889）   // 敵立繪編輯面板的即時預覽（applyEnemyFit，ver -1883）
 
 /* ══⚠⚠ **破圖框一律不畫**（ver -1881，Ray：「怪出現前都會先出現疑似讀不到圖的 404 框」
    「閉棺時也常出現 404 圖框」）══ 手機 Safari 會替**沒有 src／載入失敗**的 `<img>` 畫一個
@@ -1437,22 +1436,6 @@ function eeParsePos(str){
   const v = t => (t in EE_POS_KW) ? EE_POS_KW[t] : (parseFloat(t)||0);
   return { x: p[0]!=null ? v(p[0]) : 50, y: p[1]!=null ? v(p[1]) : 50 };
 }
-/* ══ 戰鬥中的立繪調整（ver -1889，Ray：「戰鬥中立繪調整也整合到上方的按鈕，不只怪可調，對話也可調」）══
-   同一個面板分頁：「敵人」＝敵人卡的 `fit`（`/__efit`）；「對話・左／右」＝戰鬥內對白台上那一張
-   （大小 cm／上下 yShift／左右 fxShift，`/__tune` 寫回 speakers.js 的 ART —— 與劇情頁的「調整」同一個端點、
-   同一組欄位，鐵律 7）。對話頁只在對白開著、台上有人時出現。 */
-function eeArtTarget(src){
-  const clean = s => String(s||'').split('?')[0];
-  const want = clean(src);
-  for(const k of Object.keys(ART)){
-    const A = ART[k]; if(!A) continue;
-    if(clean(A.base)===want) return { kind:'base', key:A.base, obj:A, name:k };
-    for(const e of Object.keys(A.expr||{})){
-      const v=A.expr[e]; if(v && typeof v==='object' && clean(v.src)===want) return { kind:'src', key:v.src, obj:v, name:k+i18nT('・')+e };
-    }
-  }
-  return null;
-}
 /* 群戰編輯器「換組」那一排：卡耶爾的禍魘大軍（mix10 只剩一隻、不在遇怪池，不列） */
 const GROUP_EDIT_BATTLES=['canyon_w_mix2','canyon_w_mix3','canyon_w_mix4','canyon_w_mix5','canyon_w_mix6','canyon_w_mix7','canyon_w_mix8','canyon_w_mix9','canyon_w_mix11','canyon_w_mix12'];
 function openEnemyEdit(opt){
@@ -1466,24 +1449,6 @@ function openEnemyEdit(opt){
   const pos = eeParsePos(f0.pos || (cs && cs.objectPosition));
   const cur = { mode: f0.mode || ((cs && cs.objectFit==='contain') ? 'contain' : 'cover'),
                 x: pos.x, y: pos.y, scale: +f0.scale || 1, shiftY: +f0.shiftY || 0, flip: !!f0.flip };   // flip：水平翻轉（ver -2131）
-  /* 對話立繪：台上那幾張的原值（關閉沒存就還原）與正在調的值。 */
-  let talk = {};
-  const prevTalk = {};   // key → 那一張的 orig／v（換邊重建時保留）
-  /* 站位（ver -1892，Ray：「立繪調整要可以決定人物站左或右」）：who → 開面板時站哪邊（關閉沒存就搬回去）。 */
-  const side0 = {};
-  const buildTalk = ()=>{
-    for(const sd in talk) prevTalk[talk[sd].key]=talk[sd];
-    talk = {};
-    for(const t of (tutorial.tuneTargets ? tutorial.tuneTargets() : [])){
-      const old = prevTalk[t.key];
-      const o = { cm:t.frame.cm, yShift:t.frame.yShift||0, fxShift:t.frame.fxShift||0,
-                  blink:(tutorial.blinkModeAt ? tutorial.blinkModeAt(t.side) : 'one') };   // 眨眼節奏（ver -1938）
-      if(!(t.who in side0)) side0[t.who] = t.side;
-      talk[t.side] = old ? Object.assign(old, { who:t.who })
-                         : { key:t.key, who:t.who, art:eeArtTarget(t.src), orig:Object.assign({}, o), v:Object.assign({}, o) };
-    }
-  };
-  buildTalk();
   let tab='enemy';
   /* ══ 群戰分頁（ver -2632，Ray：「讓各怪可以被滑鼠點選拖移縮放」）══
      在敵人區直接點選一隻、拖移、滾輪縮放（面板上也有微調鈕）；存檔走 devserver 的 `/__glayout` 寫回
@@ -1580,9 +1545,8 @@ function openEnemyEdit(opt){
     if(grp) list.push(['group',i18nT('群戰')]);
     if(sv) list.push(['spawn',i18nT('分離怪')]);
     if(fkey) list.push(['floor',i18nT('地面')]);
-    if(talk.left)  list.push(['left',i18nT('對話・左')]);
-    if(talk.right) list.push(['right',i18nT('對話・右')]);
-    return list.length<2 ? '' : '<div class="ee-row">'+list.map(([k,n])=>'<button data-tab="'+k+'" class="'+(tab===k?'on':'')+'">'+n+'</button>').join('')+'</div>';
+    const tk=state.tutorialDialog ? i18nT('<button data-talk="1">對話</button>') : '';   // 對白開著：對話立繪改走 ✎ 那一張面板（12-15）
+    return (list.length<2 && !tk) ? '' : '<div class="ee-row">'+list.map(([k,n])=>'<button data-tab="'+k+'" class="'+(tab===k?'on':'')+'">'+n+'</button>').join('')+tk+'</div>';
   };
   const render = ()=>{
     let body;
@@ -1608,7 +1572,7 @@ function openEnemyEdit(opt){
         + row(i18nT('左右'), Math.round(v.x*100)+'%', 'sx', 0.01, 'data-sk')
         + row(i18nT('上下'), Math.round(v.y*100)+'%', 'sy', 0.01, 'data-sk')
         + row(i18nT('大小'), Math.round(v.size*100)+'%', 'ss', 0.02, 'data-sk');
-    }else if(tab==='enemy'){
+    }else{
       body = i18nT('<div class="ee-hd">敵立繪　')+(en.name||key)+i18nT('（')+key+i18nT('）</div>')
         + i18nT('<div class="ee-row"><span>模式</span>')
         +   '<button data-mode="cover" class="'+(cur.mode!=='contain'?'on':'')+i18nT('">填滿</button>')
@@ -1619,20 +1583,6 @@ function openEnemyEdit(opt){
         + row(i18nT('上下'), Math.round(cur.shiftY*100)+'%', 'shiftY', 0.01)
         + row(i18nT('焦點左右'), Math.round(cur.x)+'%', 'x', 5)
         + row(i18nT('焦點上下'), Math.round(cur.y)+'%', 'y', 5);
-    }else{
-      const T=talk[tab];
-      body = i18nT('<div class="ee-hd">對話立繪　')+(T.art ? T.art.name : T.key)+'</div>'
-        + (T.art ? '' : i18nT('<div class="ee-msg">⚠ 找不到這張圖在 speakers.js 的位置，只能預覽、不能存檔</div>'))
-        + row(i18nT('大小（cm）'), (+T.v.cm).toFixed(0), 'cm', 1, 'data-tk')
-        + row(i18nT('上下（cm）'), (+T.v.yShift).toFixed(0), 'yShift', 1, 'data-tk')
-        + row(i18nT('左右'), (+T.v.fxShift).toFixed(3), 'fxShift', 0.005, 'data-tk')
-        + i18nT('<div class="ee-row"><span>站位</span>')
-        +   '<button data-side="left" class="'+(tab==='left'?'on':'')+i18nT('">站左</button>')
-        +   '<button data-side="right" class="'+(tab==='right'?'on':'')+i18nT('">站右</button></div>')
-        /* 眨眼節奏（ver -1938，Ray：「立繪編輯都加入這個選項」）：同劇情頁的立繪工作室，寫這一張的 `blink`。 */
-        + '<div class="ee-row"><span>'+i18nT('眨眼')+'</span>'
-        +   [['one',i18nT('一般')],['oneTwo',i18nT('一二拍')],['twoOne',i18nT('二一拍')],['off',i18nT('不眨')]]
-              .map(([v,n])=>'<button data-blink="'+v+'" class="'+((T.v.blink||'one')===v?'on':'')+'">'+n+'</button>').join('')+'</div>';
     }
     box.innerHTML = tabs() + body
       + i18nT('<div class="ee-row"><button data-act="save">存　檔</button><button data-act="reset">還原</button>')
@@ -1640,15 +1590,11 @@ function openEnemyEdit(opt){
       + '<div class="ee-msg">'+msg+'</div>';
   };
   const preview = ()=>{ try{ enemyMod.applyEnemyFit(fitOf()); }catch(_){} };
-  const revertTalk = ()=>{
-    for(const sd in talk){ const T=talk[sd]; try{ tutorial.tuneApply(T.key, T.orig); if(T.v.blink!==T.orig.blink) tutorial.tuneBlink(sd, T.orig.blink); }catch(_){} }
-    for(const who in side0){ const T=Object.keys(talk).find(sd=>talk[sd].who===who);
-      if(T && T!==side0[who]) try{ tutorial.tuneSetSide(who, side0[who]); }catch(_){} }
-  };
   box.addEventListener('click', e=>{
     e.stopPropagation();
     const t=e.target.closest('button'); if(!t) return;
     try{ SFX.menuClick(); }catch(_){}
+    if(t.dataset.talk){ const bt=box.querySelector('[data-act="close"]'); if(bt) bt.click(); tutorial.openLineEditor('tune'); return; }
     if(t.dataset.tab){ tab=t.dataset.tab; msg=''; gCapture(tab==='group'); sCapture(tab==='spawn'); fCapture(tab==='floor'); render(); return; }
     if(t.dataset.fk){ fv=+Math.max(0,Math.min(1,(fv==null?0.6:fv)+(+t.dataset.d))).toFixed(4); fApply(); render(); return; }
     if(t.dataset.fclr){ fv=null; fApply(); render(); return; }
@@ -1692,18 +1638,6 @@ function openEnemyEdit(opt){
         .catch(err=>{ msg=i18nT('存檔失敗：')+err; render(); });
       return;
     }
-    if(t.dataset.blink){ const T=talk[tab]; if(!T) return; T.v.blink=t.dataset.blink; tutorial.tuneBlink(tab, T.v.blink); render(); return; }
-    if(t.dataset.side){
-      const T=talk[tab], to=t.dataset.side; if(!T || to===tab) return;
-      tutorial.tuneSetSide(T.who, to);
-      buildTalk(); tab=to; msg=i18nT('已換到')+(to==='left'?i18nT('左'):i18nT('右'))+i18nT('（存檔才寫進 config.js）'); render(); return;
-    }
-    if(t.dataset.tk){
-      const T=talk[tab], k=t.dataset.tk, d=+t.dataset.d;
-      T.v[k] = +((+T.v[k]||0) + d).toFixed(3);
-      if(k==='cm') T.v.cm=Math.max(40, T.v.cm);
-      tutorial.tuneApply(T.key, T.v); render(); return;
-    }
     if(t.dataset.mode){ cur.mode=t.dataset.mode; }
     else if(t.dataset.flip){ cur.flip=!cur.flip; }
     else if(t.dataset.k){
@@ -1713,33 +1647,17 @@ function openEnemyEdit(opt){
       if(k==='scale') cur.scale=Math.max(0.3, Math.min(2.5, cur.scale));
     }
     else if(t.dataset.act==='reset'){
-      if(tab!=='enemy'){ const T=talk[tab]; T.v=Object.assign({}, T.orig); tutorial.tuneApply(T.key, T.v); tutorial.tuneBlink(tab, T.v.blink); msg=i18nT('已還原'); render(); return; }
       const p=eeParsePos(f0.pos || '');
       Object.assign(cur, { mode:f0.mode||'cover', x:f0.pos?p.x:50, y:f0.pos?p.y:0, scale:+f0.scale||1, shiftY:+f0.shiftY||0, flip:!!f0.flip });
       enemyMod.applyEnemyFit(f0); msg=i18nT('已還原成卡上的值'); render(); return;
     }
     else if(t.dataset.act==='close'){
       enemyMod.applyEnemyFit(en.fit);       // 沒存就回到卡上的樣子
-      revertTalk();
       if(grp){ for(const n in gv) enemyMod.setMemberPlace(n, null); gCapture(false); }   // 群戰：沒存的拖移放回去
       sCapture(false);   // 分離怪的拖移層（ver -2990：以前沒收，關了面板還拖得動）
       if(fcap){ fCapture(false); }   // 地面線（ver -3004）：沒存的預覽照樣留在記憶體裡，重整頁面就回到檔案上的值
       box.remove();
       if(pausedHere && !state.over && !state.tutorialDialog) combat.resumeFromDialog();
-      return;
-    }
-    else if(t.dataset.act==='save' && tab!=='enemy'){
-      const T=talk[tab];
-      const set={ cm:+T.v.cm, yShift:+T.v.yShift, fxShift:+T.v.fxShift, blink:T.v.blink||'one' };
-      const post=(ep, body)=>fetch(new URL(ep, location.href).pathname, { method:'POST', body:JSON.stringify(body) })
-        .then(r=>r.text().then(x=>({ok:r.ok, x})));
-      const jobs=[];
-      if(side0[T.who]!==tab) jobs.push(post('__castside', { who:T.who, side:tab }).then(r=>{ if(r.ok) side0[T.who]=tab; return i18nT('站位 ')+(r.ok?'✔ ':'✘ ')+r.x; }));
-      if(T.art) jobs.push(post('__tune', { kind:T.art.kind, key:T.art.key, set }).then(r=>{
-        if(r.ok){ Object.assign(T.art.obj, set); T.orig=Object.assign({}, set); } return i18nT('取景 ')+(r.ok?'✔ ':'✘ ')+r.x; }));
-      else jobs.push(Promise.resolve(i18nT('取景 ✘ 找不到這張圖在 speakers.js 的位置')));
-      msg=i18nT('寫入中…'); render();
-      Promise.all(jobs).then(rs=>{ msg=rs.join(i18nT('／')); render(); }).catch(err=>{ msg=i18nT('存檔失敗：')+err; render(); });
       return;
     }
     else if(t.dataset.act==='save'){

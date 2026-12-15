@@ -1,0 +1,62 @@
+/* ══════════════════════════════════════════════════════════════════════
+   lineedit.css — ✎ 對話編輯面板與立繪調整面板（管理人；12-15 由 style.css 抽出）
+   ⚠ 劇情、戰鬥、飛行三邊共用：由 `modules/lineedit.js` 自己掛上。飛行頁沒有主遊戲的 :root 變數，
+     所以這裡用到的變數要全部列在自己身上（值與 style.css 的 :root 一致，改一邊要改另一邊）。
+   ══════════════════════════════════════════════════════════════════════ */
+.line-edit,.line-tune{--ink:#ece6d8; --gold:#d4a94a; --gold-dim:#8a6d2e;
+  font-family:"Iowan Old Style","Palatino Linotype",Georgia,"Songti TC",serif;-webkit-tap-highlight-color:transparent;}
+/* ══ 立繪調整工具（ver -1812，管理人限定；邏輯在 story.js 的 `tuneRender`）══
+   鈕在演出區左緣、面板蓋在控制區（下半）—— 不擋到要看的立繪。 */
+.line-tune{box-sizing:border-box;position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:25;
+  display:none;flex-direction:column;gap:6px;padding:10px;border-radius:10px;
+  background:rgba(12,9,18,.94);border:1px solid var(--gold-dim);color:var(--ink);font-size:13px;}
+.line-tune.on{display:flex;}
+.line-tune .tn-row{display:flex;align-items:center;gap:6px;}
+.line-tune .tn-row span{flex:1;letter-spacing:1px;}
+.line-tune select{flex:1;min-width:0;min-height:30px;font:inherit;color:var(--ink);background:#1a1426;border:1px solid var(--gold-dim);border-radius:6px;}
+.line-tune input[type=number]{width:84px;min-height:32px;font:inherit;color:var(--ink);background:#1a1426;border:1px solid var(--gold-dim);border-radius:6px;padding:0 6px;}
+.line-tune button{min-width:44px;min-height:36px;font:inherit;color:var(--ink);
+  background:rgba(40,32,56,.9);border:1px solid var(--gold-dim);border-radius:7px;}
+.line-tune button.on{color:#120f1a;background:var(--gold);}
+.line-tune button:disabled{opacity:.35;}
+.line-tune .tn-save{flex:1;color:var(--gold);}
+.line-tune .tn-who button{flex:1;}
+.line-tune .tn-path{font-size:11px;color:var(--gold-dim);}
+body:not(.testmode):not(.admin) .line-tune{display:none !important;}
+/* ══ 對話編輯面板（ver -1866，`story.storyEditor`）══ 停在控制區，不蓋演出區（邊改邊看立繪）。 */
+.line-edit{position:fixed;z-index:9000;
+  left:calc((100vw - var(--frame-w,100vw)) / 2 + 8px);right:calc((100vw - var(--frame-w,100vw)) / 2 + 8px);   /* 寬螢幕黑邊讓出來 */
+  bottom:calc(env(safe-area-inset-bottom,0px) + 8px);box-sizing:border-box;
+  max-height:calc(44vh - 8px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;
+  padding:10px;border-radius:10px;background:rgba(12,9,18,.96);border:1px solid var(--gold-dim);color:var(--ink);font-size:13px;}
+#storyEdit{position:absolute;left:8px;right:8px;z-index:26;max-height:calc(100% - var(--story-top,56%) - 8px);}   /* 劇情舞台自己有框 */
+.line-edit .ed-head{display:flex;gap:4px;}
+.line-edit .ed-head button{flex:1;}
+.line-edit .ed-head [data-x]{flex:0 0 40px;}
+.line-edit button{min-height:34px;font:inherit;color:var(--ink);background:rgba(40,32,56,.9);border:1px solid var(--gold-dim);border-radius:7px;}
+.line-edit button.on{color:#120f1a;background:var(--gold);}
+.line-edit .ed-row{display:flex;align-items:center;gap:6px;}
+.line-edit .ed-row > span{flex:0 0 3.5em;letter-spacing:1px;}
+.line-edit .ed-row > button{flex:1;}
+.line-edit select{flex:1;min-width:0;min-height:32px;font:inherit;color:var(--ink);background:#1a1426;border:1px solid var(--gold-dim);border-radius:6px;}
+.line-edit textarea{font:inherit;color:var(--ink);background:#1a1426;border:1px solid var(--gold-dim);border-radius:6px;padding:6px;resize:vertical;}
+.line-edit .ed-go{color:var(--gold);}
+.line-edit .ed-danger{color:#e57373;}
+.line-edit .ed-note{font-size:11px;color:var(--gold-dim);}
+.line-edit .ed-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.line-edit .ed-chips button{min-height:30px;padding:0 9px;font-size:12px;}
+.line-edit .ed-chips button.mk{border-style:dashed;}   /* 漫畫符號那一類 */
+.line-edit .ed-msg{font-size:12px;color:#8fd18f;}
+.line-edit .ed-msg.bad{color:#e57373;}
+.line-edit .ed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;}
+.line-edit .ed-grid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px;font-size:10px;}
+.line-edit .ed-grid img{width:64px;height:80px;object-fit:cover;object-position:50% 0;}
+.line-edit .ed-grid span{word-break:break-all;}
+/* 搬進來的立繪調整面板：跟著面板排，不再自己浮在底部 */
+.line-edit .line-tune{position:static;display:flex;padding:0;border:0;background:none;}
+body:not(.testmode):not(.admin) .line-edit{display:none !important;}
+.line-edit button,.line-tune button,.line-edit select,.line-tune select{cursor:pointer;}
+.line-tune .tn-empty{padding:6px 0;color:var(--gold-dim);}
+#flEdit{max-height:calc(38vh - 8px);}   /* 飛行的對話框比劇情低，面板矮一點才不蓋到它 */
+/* 飛行頁的 ✎：對話框畫在 canvas 上，鈕由 flight/index.html 逐幀貼到框的右上角（長相同 style.css 的 .beat-edit）。 */
+.line-edit-btn{position:fixed;z-index:8999;width:28px;height:28px;padding:0;border-radius:50%;cursor:pointer;font:14px/1 serif;color:#d4a94a;background:rgba(12,9,18,.92);border:1px solid #8a6d2e;}

@@ -29,8 +29,9 @@ import * as progress from '../script/progress.js';   // 旗標（戰鬥內短教
 import { ART } from '../script/speakers.js';   // 「這張畫能不能水平翻」的唯一真相（ver -625）
 /* ⚠ 只借**兩支演出原語**：音效名→檔案的表（`SE_FILES`）只有 story.js 一份（鐵律 7），
    抄過來必然走鐘。story.js 不 import 本檔，所以沒有循環相依。 */
-import { playSe, playSePair, blankHold } from './story.js';   // blankHold＝主角空白格停多久（ver -1503），與劇情層同一個數字
+import { playSe, playSePair, blankHold, applyBubbleFx } from './story.js';   // blankHold＝主角空白格停多久（ver -1503），與劇情層同一個數字
 import * as beatPick from './beatpick.js';   // 管理人：右鍵改這一拍的立繪（ver -1826，葉模組）
+import { createLineEditor, createTunePanel } from './lineedit.js';   // ✎ 對話編輯面板（與劇情頁共用）
 import * as hap from './haptics.js';        // 畫面震動＝手上也震（§6.5.6）
 import * as blink from './blink.js';        // 立繪眨眼（與劇情頁共用同一支）
 import * as sway from './sway.js';          // 髮梢擺動（同上）
@@ -642,20 +643,152 @@ function afterCutin(fn){
  *  對話段：開啟（真暫停+立繪移入）→ 逐句 → 閘門或關閉（立繪退場+續戰）
  * ========================================================================== */
 function castOf(who){ return (CFG().cast||{})[who] || {}; }
-/* 改這一句台詞（ver -1828，管理人：戰鬥對白框的 ✎）。同劇情那一支：原台詞＋`img`＋前後一拍定位（`/__text`）。 */
-function tutEditLine(){
-  const line = cur && cur.lines && cur.lines[lineIdx]; if(!line || typeof line.text!=='string') return;
-  const lines=cur.lines, i=lineIdx;
-  beatPick.openTextEditor({
-    title:i18nT('改台詞：')+(castOf(line.who).name||line.who||''),
-    text: line.text,
-    onSave:(v)=>beatPick.postText({ text:line.text, new:v, mark: line.img || undefined,
-        prev: lines[i-1] ? (lines[i-1].text||'') : undefined, next: lines[i+1] ? (lines[i+1].text||'') : undefined })
-      .then(r=>{ if(r.ok){ line.text=v; const t=$('tutLine'); if(t && lineIdx===i) t.textContent=v; } return r; }) });
+/* ══ ✎ 對話編輯（管理人；12-15，A.L.：「飛行及戰鬥畫面的對話立繪調整走劇情編輯器一樣的格式」）══
+   面板與劇情頁是同一張（modules/lineedit.js）；這裡只回答戰鬥對白的資料格式，寫檔走 `/__wline`（fmt:'img'）。
+   ⚠ `wkey` 的格式與 tools/devserver.py 的 `_wkey` 一樣，改一邊要改另一邊。 */
+const wkey = l => !l ? null : l.blank ? '\u0001B' : (l.who ? l.who+'\u0002'+(l.text||'') : null);
+function edLine(){ return cur && cur.lines && cur.lines[lineIdx]; }
+function wPost(op, extra, line){
+  const L=(cur&&cur.lines)||[], i=lineIdx;
+  const seq=a=>a.map(wkey).filter(k=>k!==null).slice(0,80);
+  const body=Object.assign({ fmt:'img', op, who:line.who, img:line.img, text:line.text||'', blank:line.blank?true:undefined,
+                             before:seq(L.slice(0,i).reverse()), after:seq(L.slice(i+1)) }, extra);
+  return edSend('__wline', body);
 }
+function edSend(path, body){
+  return fetch(new URL(path, new URL('../', import.meta.url)).pathname, { method:'POST', body:JSON.stringify(body) })
+    .then(r=>r.text().then(x=>({ ok:r.ok, text:x }))).catch(e=>({ ok:false, text:String(e) }));
+}
+/* 這個角色能用的戰鬥對白立繪：`tut_<角色>` 那一族（config 的 tutPortraits 把 ART 的每一張差分都掛上了）。 */
+function tutKeys(who){
+  const img0=castOf(who).image||'', base=ART[who] ? 'tut_'+who : img0.replace(/^(tut_[^_]+).*$/,'$1');
+  const ks=Object.keys(CFG().portraitFrames||{}).filter(k=>(k===base || k.indexOf(base+'_')===0) && asset(k));
+  if(img0 && ks.indexOf(img0)<0) ks.unshift(img0);
+  return ks.sort((a,b)=>a.localeCompare(b,'en',{ sensitivity:'base', numeric:true }));
+}
+const castEl = side => $(side==='R' ? 'tutCastR' : 'tutCastL');
+function putImg(el, who, k){
+  el.dataset.imgKey=k; setPortraitSrc(el, asset(k));
+  const sd=sideOf(who); applyMirror(el, who); placePortraitX(el, sd);
+  pimg(el).onload=()=>{ pimg(el).onload=null; placePortraitX(el, sd); };
+}
+/* 換差分：當場換上並改寫設定它的那一拍（面板的「立繪」「調整」兩頁與右鍵都走這一支）。 */
+function faceChange(el, who, k, line, idx){
+  if(el) putImg(el, who, k);
+  if(!line) return Promise.resolve({ ok:false, text:i18nT('只換了畫面（沒有可寫的那一拍）') });
+  const keep=lineIdx; lineIdx=idx;                 // wPost 以 lineIdx 取前後序列：改的是「設定它的那一拍」
+  const pr=wPost('set', { key:'img', value:k }, line); lineIdx=keep;
+  return pr.then(r=>{ if(r.ok) line.img=k; return r; });
+}
+/* 取景值的真相是 speakers.js 的 ART（`/__tune`）；`portraitFrames` 只是預覽用的那一份。 */
+function artTarget(src){
+  const clean=s=>String(s||'').split('?')[0], want=clean(src);
+  for(const k of Object.keys(ART)){
+    const A=ART[k]; if(!A) continue;
+    for(const e of Object.keys(A.expr||{})){ const v=A.expr[e]; if(v && typeof v==='object' && clean(v.src)===want) return { kind:'src', key:v.src, obj:v, art:A }; }
+    if(clean(A.base)===want) return { kind:'base', key:A.base, obj:A, art:A };
+  }
+  return null;
+}
+const tuneOrig={};       // 取景鑰匙 → 開始調之前的值（還原用）；站位另記在 sideOrig
+const sideOrig={};
+function tuneInfo(side){ return tuneTargets().find(x=>(x.side==='right'?'R':'L')===side) || null; }
+const tunePanel=createTunePanel({
+  people:()=>tuneTargets().map(x=>{ const s=x.side==='right'?'R':'L'; return { key:s, label:(s==='L'?i18nT('左 '):i18nT('右 '))+(castOf(x.who).name||x.who) }; }),
+  info:s=>{
+    const T=tuneInfo(s); if(!T) return null;
+    const b=castEl(s)._beat, im=pimg(castEl(s)), a=artTarget(T.src), src=im && im.getAttribute('src');
+    const ey=eyefx.eyesOf(castEl(s)._eyes), ks=tutKeys(T.who);
+    return { path:T.key.replace('tut_','')+(a ? '' : i18nT('（⚠ 找不到這張圖在 speakers.js 的位置，只能預覽）')),
+      live:!!tuneOrig[T.key] || (sideOrig[T.who]!=null && sideOrig[T.who]!==s),
+      v:T.frame, expr:T.key, exprs:ks,
+      beatNote:b ? i18nT('改寫這一拍：「')+(b.line.text||i18nT('（無台詞）'))+i18nT('」') : i18nT('⚠ 找不到設定這張的那一拍，換了不會寫檔'),
+      side:s, blink:{ mode:blinkModeAt(T.side), has:blink.has(src) },
+      eyes:{ list:ey.list||[], can:{ half:blink.has(src), tremble:eyefx.has(src,'tremble'), trembleslow:eyefx.has(src,'trembleslow'), tear:eyefx.has(src,'tear') } },
+      stdCount:a ? 1+Object.keys(a.art.expr||{}).filter(k=>a.art.expr[k] && a.art.expr[k].src).length : 0 };
+  },
+  set:(s, patch)=>{
+    const T=tuneInfo(s); if(!T) return;
+    if(!tuneOrig[T.key]) tuneOrig[T.key]=Object.assign({}, T.frame, { blink:blinkModeAt(T.side) });
+    if(patch.cm!=null){ patch=Object.assign({}, patch, { cm:Math.max(40, patch.cm) }); }
+    if(patch.blink){ tuneBlink(T.side, patch.blink); return; }
+    tuneApply(T.key, patch);
+  },
+  undo:s=>{
+    const T=tuneInfo(s); if(!T) return;
+    const o=tuneOrig[T.key]; if(o){ const { blink:bm, ...fr }=o; tuneApply(T.key, Object.assign({ cm:undefined, yShift:undefined, fxShift:undefined }, fr)); tuneBlink(T.side, bm); delete tuneOrig[T.key]; }
+    if(sideOrig[T.who]!=null){ tuneSetSide(T.who, sideOrig[T.who]==='L'?'left':'right'); delete sideOrig[T.who]; }
+  },
+  diff:s=>{
+    const T=tuneInfo(s), o=tuneOrig[T.key]||{}, f=T.frame, out=[];
+    if(tuneOrig[T.key]){ for(const k of ['cm','yShift','fxShift']) if((f[k]||0)!==(o[k]||0)) out.push(k+'：'+(o[k]||0)+' → '+(f[k]||0));
+      const b=blinkModeAt(T.side); if(b!==o.blink) out.push(i18nT('眨眼')+'：'+b); }
+    if(sideOrig[T.who]!=null && sideOrig[T.who]!==s) out.push(i18nT('站位')+'：'+(s==='L'?i18nT('左'):i18nT('右')));
+    return out.join(i18nT('，'));
+  },
+  save:async s=>{
+    const T=tuneInfo(s), a=artTarget(T.src), f=T.frame, res=[]; let ok=true;
+    if(sideOrig[T.who]!=null && sideOrig[T.who]!==s){ const r=await edSend('__castside', { who:T.who, side:T.side }); ok=ok&&r.ok; res.push(r.text); if(r.ok) delete sideOrig[T.who]; }
+    if(tuneOrig[T.key]){
+      if(!a) return { ok:false, text:i18nT('找不到這張圖在 speakers.js 的位置') };
+      const set={ cm:+f.cm, yShift:+(f.yShift||0), fxShift:+(f.fxShift||0), blink:blinkModeAt(T.side) };
+      const r=await edSend('__tune', { kind:a.kind, key:a.key, set }); ok=ok&&r.ok; res.push(r.text);
+      if(r.ok){ Object.assign(a.obj, set); delete tuneOrig[T.key]; }
+    }
+    return { ok, text:res.join(i18nT('／')) };
+  },
+  std:async s=>{
+    const T=tuneInfo(s), a=artTarget(T.src); if(!a) return { ok:false, text:i18nT('找不到這張圖在 speakers.js 的位置') };
+    const f=T.frame, set={ cm:+f.cm, yShift:+(f.yShift||0), fxShift:+(f.fxShift||0) };
+    const items=[{ kind:'base', key:a.art.base }].concat(Object.values(a.art.expr||{}).filter(v=>v && v.src).map(v=>({ kind:'src', key:v.src })));
+    const r=await edSend('__tune', { items, set });
+    if(r.ok){ Object.assign(a.art, set); for(const v of Object.values(a.art.expr||{})) if(v && v.src) Object.assign(v, set);
+      for(const k of tutKeys(T.who)){ tuneApply(k, set); delete tuneOrig[k]; } }
+    return r;
+  },
+  setExpr:(s, k)=>{ const T=tuneInfo(s), el=castEl(s), b=el._beat; k=k||castOf(T.who).image; return faceChange(el, T.who, k, b&&b.line, b&&b.idx); },
+  setEyes:(s, val)=>{
+    const el=castEl(s), T=tuneInfo(s), line=edLine();
+    if(!line || line.who!==T.who) return Promise.resolve({ ok:false, text:i18nT('這一拍不是這個人在講話，眼睛要標在他自己的那一拍') });
+    return wPost('set', { key:'eyes', value:val }, line).then(r=>{ if(r.ok){ if(val) line.eyes=val; else delete line.eyes; el._eyes=val; eyesBind(el); } return r; });
+  },
+  setSide:(s, to)=>{ const T=tuneInfo(s); if(!T) return; if(sideOrig[T.who]==null) sideOrig[T.who]=s; tuneSetSide(T.who, to==='L'?'left':'right'); tunePanel.pick(to); },
+});
+const tutEd=createLineEditor({
+  id:'tutEdit',
+  host:()=>document.body,
+  allowed:()=>document.body.classList.contains('testmode') && !!state.tutorialDialog,
+  line:edLine, index:()=>lineIdx,
+  nameOf:l=>l.blank ? progress.getPlayerNick() : (castOf(l.who).name||l.who),
+  text:l=>l.blank ? null : (l.text||''),
+  faces:l=>l.who ? { name:castOf(l.who).name||l.who, cur:l.img||castOf(l.who).image,
+                     items:tutKeys(l.who).map(k=>({ key:k, label:k.replace(/^tut_/,''), src:asset(k) })) }
+                 : { err:i18nT('這一拍的說話者沒有立繪') },
+  speakers:()=>[{ id:'player', name:i18nT('主角（空白框）') }].concat(Object.keys(CFG().cast||{}).map(k=>({ id:k, name:(castOf(k).name||k)+'　'+k }))),
+  defaultSpeaker:l=>l.who, fallbackSpeaker:'player',
+  exprs:id=>id==='player' ? null : tutKeys(id),
+  previewFx:fx=>applyBubbleFx($('tutBubble'), fx && fx.length ? { bubbleFx:fx } : null),
+  tune:{ mount:h=>tunePanel.mount(h), unmount:()=>tunePanel.unmount() },
+  setFace:k=>{ const l=edLine(), el=portraitEl(castOf(l.who), l.who); return faceChange(el, l.who, k, l, lineIdx); },
+  setText:v=>{ const l=edLine(), i=lineIdx;
+    return wPost('set', { key:'text', value:v }, l).then(r=>{ if(r.ok){ l.text=v; if(lineIdx===i){ clearInterval(typeTimer); typeTimer=null; const t=$('tutLine'); if(t) t.innerHTML=decorateLine(v); } } return r; }); },
+  setKey:(key,v)=>{ const l=edLine(); return wPost('set', { key, value:v }, l).then(r=>{ if(r.ok){ if(v==null) delete l[key]; else l[key]=v; } return r; }); },
+  remove:()=>{ const l=edLine(), L=cur.lines, i=lineIdx;
+    if(L.length<2) return Promise.resolve({ ok:false, text:i18nT('這一段只剩這一拍，請直接改 config.js') });
+    return wPost('delete', {}, l).then(r=>{ if(r.ok){ L.splice(i,1); if(lineIdx===i){ if(i>=L.length) lineIdx=L.length-1; showLine(); } } return r; }); },
+  insert:(where, b)=>{ const l=edLine(), L=cur.lines, i=lineIdx;
+    return wPost('insert', { where, beat:b }, l).then(r=>{
+      if(r.ok){
+        const o = b.speaker==='player' ? { blank:true } : Object.assign({ who:b.speaker, text:b.text }, b.expr ? { img:b.expr } : {});
+        if(b.bubbleFx.length) o.bubbleFx = b.bubbleFx.length===1 ? b.bubbleFx[0] : b.bubbleFx;
+        L.splice(where==='before'?i:i+1, 0, o); if(where==='before' && lineIdx===i) lineIdx++;
+      }
+      return r; }); },
+});
+/* 「敵圖」面板的「對話」鈕也開這一張（main.js）。 */
+export function openLineEditor(tab){ tutEd.open(tab); return tutEd.isOpen(); }
 /* ══ 改這一拍的立繪（ver -1826，管理人：右鍵點戰鬥對白的立繪）══
-   可選的只有**登記過的**戰鬥對白立繪（`config.tutorial.portraitFrames` 裡 `tut_<角色>` 開頭的鍵）——
-   這一套的取景表只認它們；要用新的差分得先在 config 登記（同 `tutPortraits` 的規矩）。 */
+   可選的是這個角色的每一張差分（`tutKeys`）；改寫走 `faceChange`（同面板）。 */
 export function beatEditAt(x, y){
   if(!document.body.classList.contains('testmode')) return false;
   let el=null, z=-1;
@@ -666,23 +799,14 @@ export function beatEditAt(x, y){
   }
   if(!el) return false;
   const who=el.dataset.castKey, b=el._beat;
-  const keys=Object.keys(CFG().portraitFrames||{}).filter(k=>k.indexOf('tut_'+who)===0);
-  const img0=castOf(who).image; if(img0 && keys.indexOf(img0)<0) keys.unshift(img0);
+  const keys=tutKeys(who);
   beatPick.openPicker({
     title:(castOf(who).name||who)+i18nT('　目前：')+(el.dataset.imgKey||''),
-    note: b ? i18nT('改寫的是這一拍：「')+(b.line.text||i18nT('（無台詞）'))+i18nT('」（只列已登記的戰鬥對白立繪）')
-            : i18nT('⚠ 這一拍沒有明寫 img（用的是角色預設圖）—— 只換畫面，不寫檔'),
+    note: b ? i18nT('改寫的是這一拍：「')+(b.line.text||i18nT('（無台詞）'))+i18nT('」')
+            : i18nT('⚠ 找不到設定這張的那一拍 —— 只換畫面，不寫檔'),
     items: keys.map(k=>({ key:k, label:k.replace('tut_',''), src:asset(k) })).filter(it=>it.src),
     cur: el.dataset.imgKey,
-    onPick:(k)=>{
-      el.dataset.imgKey=k; setPortraitSrc(el, asset(k));
-      const sd=sideOf(who); placePortraitX(el, sd); pimg(el).onload=()=>{ pimg(el).onload=null; placePortraitX(el, sd); };
-      if(!b) return { ok:false, text:i18nT('只換了畫面（這一拍沒有 img 可改）') };
-      const body={ text:b.line.text||'', old:b.line.img, new:k, field:'img',
-                   prev: b.lines[b.idx-1] ? (b.lines[b.idx-1].text||'') : undefined,
-                   next: b.lines[b.idx+1] ? (b.lines[b.idx+1].text||'') : undefined };
-      return beatPick.postBeat(body).then(r=>{ if(r.ok) b.line.img=k; return r; });
-    } });
+    onPick:(k)=>faceChange(el, who, k, b&&b.line, b&&b.idx) });
   return true;
 }
 /* ── 劇情版教學的台詞（ver -323（-893 前用詞））──────────────────────────────────────
@@ -1229,7 +1353,11 @@ function showLine(){
   /* `seFollow`（ver -508）：與 `se` 同拍疊播、但長度**夾在 se 的長度**（se 停了
      它就停）—— 實作在 story.playSePair（音效表只有那一份，鐵律 7）。 */
   if(line.se){ if(line.seFollow) playSePair(line.se, line.seFollow); else playSe(line.se); }
-  if(line.shake) shakeScreen();
+  if(line.shake==='bubble'){ hap.shake(); const bb=$('tutBubble');   // 只抖對話框（同 story.js 的 shake:'bubble'，CSS 共用）
+    if(bb){ bb.classList.remove('shake'); void bb.offsetWidth; bb.classList.add('shake'); clearTimeout(bb.__shakeT); bb.__shakeT=setTimeout(()=>bb.classList.remove('shake'), 460); } }
+  else if(line.shake) shakeScreen();
+  applyBubbleFx($('tutBubble'), line);           // 對話框效果（bubbleFx，同劇情頁；沒寫＝拔掉上一拍的）
+  if(tutEd.isOpen()) setTimeout(()=>{ if(tutEd.isOpen()) tutEd.render(); }, 0);   // 面板開著：跟著換到這一拍（等這一拍的立繪擺好）
   /* ⚠⚠ **演出拍**（ver -478，Ray：「先進戰鬥畫面，咆哮震動再彈蕾娜」）：
      只有 se/shake、沒有 who 也沒有 text —— 框藏起來、台上不動人，
      停 `hold`（預設 900ms）自動接下一拍；提前點擊也可以跳過（advance 照常吃）。
@@ -1298,9 +1426,9 @@ function showLine(){
     if(keep!==other._eyes){ other._eyes = keep; eyesBind(other); } }
   // 逐句表情差分（line.img＝ASSETS 鍵）：沒寫就回該角色的預設立繪。
   // ⚠ 直接換 src，不做淡入淡出——同一角色同一槽的表情切換，淡出會讓她整個人消失一拍。
-  if(document.body.classList.contains('testmode')) beatPick.ensureEditBtn($('tutBubble'), tutEditLine);   // ✎（ver -1828）
-  /* 改拍工具（ver -1826）：這一拍明寫了 `img` ⇒ 記在那個槽上（右鍵點到時知道要改哪一拍）。 */
-  if(el && line.img) el._beat = { line, lines:cur.lines, idx:lineIdx };
+  if(document.body.classList.contains('testmode')) beatPick.ensureEditBtn($('tutBubble'), ()=>tutEd.open('text'));   // ✎（ver -1828）
+  /* 改拍工具（ver -1826）：記在那個槽上（右鍵點到時知道要改哪一拍）。 */
+  if(el) el._beat = { line, lines:cur.lines, idx:lineIdx };
   if(el){
     const key = line.img || c.image;
     /* ══⚠⚠ 同槽**換人**＝抽牌輪轉（ver -839，Ray：「村民換人講話時也要比照
@@ -1429,6 +1557,7 @@ function castExit(keepDialog){
   }
 }
 function closeDialog(resume, silent){
+  tutEd.close();                                 // 對白收了，編輯面板一起收
   const id = cur && (cur.key || cur.trigger);
   strikeAfter = (cur && (cur.strike || cur.strikeTo!=null)) ? cur : null;
   niAfter     = !!(cur && cur.nightmare);
