@@ -81,7 +81,7 @@ export const STRINGS = {
     nmbSub:            'ADDITIONAL JUDGMENT',
     executeSub:        '{name} · ERADICATION',
     lifeReturnSub:     'LIFE RETURN · HP RETAINED',
-    obeSub:            'O.B.E. · HP 1',
+    obeSub:            'O.B.E.',
     newHustle:         'NEW HUSTLE INCOMING',
   },
   /* ═══ 6. 副武器 ═══ */

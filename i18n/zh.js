@@ -101,7 +101,7 @@ export const STRINGS = {
     nmbSub:            '追加聖裁',
     executeSub:        '{name} · 消滅',        // EXSECUTIŌ 副標（{name}=敵名）
     lifeReturnSub:     '生命歸還 · 血量保留',    // 副標的**退路**（ver -985：改讀卡上的 active.name）
-    obeSub:            'O.B.E. · HP 1',        // [EN-STYLE] OVERWRITE BREAKER 副標
+    obeSub:            'O.B.E.',        // [EN-STYLE] OVERWRITE BREAKER 副標
     newHustle:         'NEW HUSTLE INCOMING',  // [EN-STYLE] Boss 亂入
   },
 

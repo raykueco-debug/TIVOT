@@ -3037,7 +3037,7 @@
   #storyStage.kerb-open{background:transparent;}
   /* `kerb-top`＝推棺撞頂那一刻（門已蓋滿畫面），場景就先清掉；`kerb-open`＝開門。同一份清單（12-15 A.L.）。
      ⚠ `.bg-anim`／`.cg-anim` ＝會動的背景／插圖的畫布：以前漏了，門開了舊的對話背景還擋在戰鬥前面。 */
-  #storyStage:is(.kerb-top,.kerb-open) .bg-anim,#storyStage:is(.kerb-top,.kerb-open) .cg-anim,
+  #storyStage:is(.kerb-top,.kerb-open) .bg-anim,#storyStage:is(.kerb-top,.kerb-open) .cg-anim,#storyStage:is(.kerb-top,.kerb-open) #storyRise,
   #storyStage:is(.kerb-top,.kerb-open) #storyCg2,#storyStage:is(.kerb-top,.kerb-open) #storyDust,
   #storyStage:is(.kerb-top,.kerb-open) #storyBg,#storyStage:is(.kerb-top,.kerb-open) #storyCast,
   /* ⚠⚠ 中景層（ver -870 的 `#storyCgBack`）**也要讓開**（ver -879，Ray：「鹿主戰
@@ -3440,6 +3440,7 @@
      ⚠ 新增場景層時**要記得加進這個選擇器清單** —— 漏了那一層就不會跟著抖，
        畫面會分成「抖的」與「不抖的」兩半，比不抖還糟。 */
   #storyStage.shake #storyBg,
+  #storyStage.shake #storyRise,
   #storyStage.shake #storyCast,
   #storyStage.shake #storyCg,
   #storyStage.shake #storyCi,
@@ -3451,6 +3452,7 @@
      單發的 .shake 是 0.42 秒跑完就停，掃射要兩秒 —— 差距太大，槍還在打畫面已經定住了。
      `.shake.hold` 把同一個 keyframes 改成無限循環，由 JS 依演出長度決定何時拿掉。 */
   #storyStage.shake.hold #storyBg,
+  #storyStage.shake.hold #storyRise,
   #storyStage.shake.hold #storyCast,
   #storyStage.shake.hold #storyCg,
   #storyStage.shake.hold #storyCi,
@@ -3540,6 +3542,11 @@
     50%{translate:-3px 2px;}  60%{translate:4px -2px;}
     70%{translate:-2px 1px;}  80%{translate:2px -1px;}
     100%{translate:0 0;} }
+  /* 跨句的微震（`tremor`，12-15）：場景與立繪一起、很小。一次性的 .shake 掛上時由它接手。 */
+  #storyStage.tremor:not(.shake) :is(#storyBg,#storyRise,.bg-anim,#storyCast){animation:storyTremor .5s linear infinite;}
+  @keyframes storyTremor{
+    0%{translate:0 0;} 12%{translate:.9px -1.2px;} 25%{translate:-1.1px .8px;} 37%{translate:.6px 1.3px;}
+    50%{translate:-.8px -1px;} 62%{translate:1.2px .5px;} 75%{translate:-.5px -1.3px;} 87%{translate:.8px 1px;} 100%{translate:0 0;} }
   /* 全畫面推進層：點任何一處推一句（退出鈕除外，它自己 stopPropagation）。 */
   #storyTouch{position:absolute;inset:0;z-index:3;background:transparent;touch-action:none;}
   /* ── 齒輪＝「選單」鈕（ver -413，Ray：「把選單鈕改成 Kerberos_Gear，置於槍棺右上角，

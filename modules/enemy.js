@@ -3602,14 +3602,14 @@ function skyMiasma(o, ctx, W, H, t, offPx, M){
         A=A+L.a*miaS(0.30,0.75,n)*vy*(1-A); }
       A=Math.min(1, A*k + 0.10*k*vy*vy); const i=row+x*4; D[i]=MIA_COL[0]; D[i+1]=MIA_COL[1]; D[i+2]=MIA_COL[2]; D[i+3]=A*255; } }
   o.mcx.putImageData(o.mimg,0,0); ctx.imageSmoothingEnabled=true; ctx.drawImage(o.mc,0,0,W,H); }
-/* 打死墜落（deathFx:'drop'）：背景停住不捲（時間軸凍結），而且陪到閉棺蓋上才收（同 skyfall 的 dying） */
-export function skyFreeze(){ if(!sky) return; sky.frozen=true; sky.dying=true; }
+/* 擊敗之後捲動背景照捲、調色照舊、不換回卡上的圖（12-15 A.L.：「飛行敵被擊敗也不要停止地圖捲動 更不要拿掉調色 也不要換成其他圖」）：
+   倒下那一刻只記一筆 dying，打贏的 stopAll 就不拆它；真的收掉在 combat.killBattleFrame（交還畫面／閉棺後）與下一場換背景。 */
+export function skyHold(){ if(sky) sky.dying=true; }
 export function stopSkyBattle(force){
   if(!sky) return;
   /* 龍正在斜墜（deathFx:'skyfall'）時，打贏的 stopAll 不要當場拆背景（ver -2459，Ray：「背景不要黑掉」）——
      視差背景陪牠一起演到閉棺蓋上才收；換怪／重開（setSkyBattle）一律 force 立刻收。 */
-  if(!force && sky.dying){ if(!sky.dieT) sky.dieT=setTimeout(()=>stopSkyBattle(true), 2600); return; }
-  clearTimeout(sky.dieT);
+  if(!force && sky.dying) return;
   cancelAnimationFrame(sky.raf);
   for(const el of sky.els) el.remove();
   clearTimeout(sky.showT);
@@ -3693,7 +3693,6 @@ function setSkyBattle(key){
   const tick=now=>{
     if(!sky) return;
     let dt=Math.min(now-sky.last,60); sky.last=now;
-    if(sky.frozen){ sky.t0+=dt; if(sky.nearT>=0) sky.nearT+=dt; if(isFinite(sky.nearAt)) sky.nearAt+=dt; dt=0; }   // 背景凍住（skyFreeze）：時間不往前走
     const H=top.clientHeight, W=top.clientWidth, tw=H*(C.aspect||1.5), t=(now-sky.t0)/1000;
     const bw=H*(C.baseAspect||C.aspect||1.5);   // 底圖一圈的寬（長條＝好幾張接起來）
     base.style.backgroundSize=`${bw}px ${H}px`; mid.style.backgroundSize=`${tw}px ${H}px`;
@@ -5035,7 +5034,7 @@ let groupCard=null, groupMasks={}, lastImpact=null, groupWaitT=0;
    放掉的是**持有解碼後圖像的參照**：攻擊／延時／點錯／出場動畫格（clipCache）、群戰逐人 I／A／E（memberClips）、
    待機格、單人倒地格、群戰分層與疊在上面的動畫層。參照一斷，瀏覽器就能回收；下一場 setEnemy 會照需要重新載。
    ⚠ 只在門關上之後叫：門還開著時底下的戰鬥畫面還看得到。 */
-export function releaseBattleMemory(){ gasKill();
+export function releaseBattleMemory(){ stopSkyBattle(true); gasKill();
   for(const k of Object.keys(clipCache)) delete clipCache[k];
   memberClips.clear(); memberHeld.clear();
   for(const u of frameBlobs) URL.revokeObjectURL(u); frameBlobs=[];   // 縮過的動畫格（frameScale）
@@ -5466,6 +5465,37 @@ export function groupRingSources(){
   const lr=layer.getBoundingClientRect(), cl=(v,a,b)=>Math.max(a, Math.min(b, v));
   return ms.map(m=>{ const b=m.box; if(!b || !b.w || !lr.width || !lr.height) return { key:m.key, lp:null, tp:null };
     return { key:m.key, lp:cl((b.x+b.w*0.5-lr.left)/lr.width*100, 14, 86), tp:cl((b.y+b.h*0.38-lr.top)/lr.height*100, 18, 78) }; });
+}
+/* 單隻敵人的出圈點（12-15 A.L.：「反擊圈都要從敵人所在位置出」）：看得見的那一層（動作片／待機／底圖）上
+   隨機挑一格不透明的地方（偏身體中段），換成 #redDots 的百分比。牠正好不在畫面上（飛出去了）⇒ 夾回畫面邊；問不出來回 null。 */
+const ringCells=new Map();
+function ringCellsOf(el){
+  const w0=el.naturalWidth||el.width, h0=el.naturalHeight||el.height; if(!w0||!h0) return null;
+  const key=el.tagName==='IMG' ? (el.currentSrc||el.src) : null;
+  if(key && ringCells.has(key)) return ringCells.get(key);
+  let out=null;
+  try{ const N=32, c=document.createElement('canvas'); c.width=c.height=N; const g=c.getContext('2d',{ willReadFrequently:true }); g.drawImage(el,0,0,N,N);
+    const d=g.getImageData(0,0,N,N).data, L=[]; let sx=0, sy=0, clear=0;
+    for(let y=0;y<N;y++) for(let x=0;x<N;x++){ if(d[(y*N+x)*4+3]>=170){ L.push([(x+0.5)/N,(y+0.5)/N]); sx+=(x+0.5)/N; sy+=(y+0.5)/N; } else clear++; }
+    if(L.length>6 && clear>N*N*0.04){ const mx=sx/L.length, my=sy/L.length;   // 離身體重心近的那六成（不挑到尾巴尖、翅膀尖）
+      L.sort((a,b)=>Math.hypot(a[0]-mx,a[1]-my)-Math.hypot(b[0]-mx,b[1]-my)); out={ cells:L.slice(0, Math.max(4, Math.ceil(L.length*0.6))), w:w0, h:h0 }; } }catch(_){}
+  if(key){ if(ringCells.size>80) ringCells.clear(); ringCells.set(key,out); }
+  return out;
+}
+export function enemyRingPoint(){
+  const layer=$('redDots'); if(!layer) return null;
+  const vis=e=>{ if(!e || !e.isConnected) return false; const s=getComputedStyle(e); return s.visibility!=='hidden' && s.display!=='none' && +s.opacity>0.05; };
+  const el=[clipEl, idleEl, $('enemyImg')].find(e=>vis(e) && (e.naturalWidth||e.width)); if(!el) return null;
+  const lr=layer.getBoundingClientRect(), r=el.getBoundingClientRect(); if(!lr.width || !lr.height || !r.width || !r.height) return null;
+  const K=ringCellsOf(el); if(!K) return null;                       // 沒去背的整張畫：照舊隨機帶
+  const c=K.cells[(Math.random()*K.cells.length)|0], cs=getComputedStyle(el);
+  /* object-fit 換算（同 randomBodyPoint 那把尺）；外框用實際畫出來的 rect ⇒ 縮放、漂移都算進去 */
+  const fit=cs.objectFit, s=fit==='contain' ? Math.min(r.width/K.w, r.height/K.h) : fit==='cover' ? Math.max(r.width/K.w, r.height/K.h) : 0;
+  const dw=s ? K.w*s : r.width, dh=s ? K.h*s : r.height, pos=(cs.objectPosition||'50% 50%').split(/\s+/), pc=(v,d)=>{ const m=/^(-?[\d.]+)%$/.exec(v||''); return m ? +m[1]/100 : d; };
+  let flip=1; try{ const sc=(cs.scale||'').split(' ')[0]; if(parseFloat(sc)<0) flip=-1; const m=new DOMMatrix(cs.transform); if(m.a<0) flip=-flip; }catch(_){}
+  const u=flip<0 ? 1-c[0] : c[0], px=pc(pos[0],0.5), x=r.left+(r.width-dw)*(flip<0 ? 1-px : px)+u*dw, y=r.top+(r.height-dh)*pc(pos[1],0.5)+c[1]*dh;
+  const cl=(v,a,b)=>Math.max(a, Math.min(b, v));
+  return { lp:cl((x-lr.left)/lr.width*100, 12, 88), tp:cl((y-lr.top)/lr.height*100, 14, 80) };
 }
 /* 這一圈的主人還站著嗎（倒下的成員：牠的圈當場收掉，不打人）。 */
 export function ringOwnerAlive(key){
@@ -6104,10 +6134,10 @@ function flyOutUp(el, fo){ if(!el) return; const top=$('top'), tr=top && top.get
 export function playCritStagger(){ const b=clipFor('down'), c=b && (b.crit || b.pre); if(!(b && b.critStagger && c && clipCache[c.dir])) return 0; return playActionClip('down', null, { clip:c }); }   // `crit`（12-06 守墓者）：爆擊踉蹌另給一支、不當擊敗前的 pre；沒寫就沿用 pre（王座徘徊者）
 let diveFor=null;   // deathFx:'dive' 演過的那一隻（冪等；換怪自然對不上）
 let deathSeFor=null, dropFor=null;
-export function purgeEnemy(){ larvaeClear(); bwClingClear(); bwSndStop(); fqUnblind(); document.querySelectorAll('.fq-flash').forEach(e=>e.remove());   // 囊冠飛魘的幼體跟著撤（12-13）
+export function purgeEnemy(){ skyHold(); larvaeClear(); bwClingClear(); bwSndStop(); fqUnblind(); document.querySelectorAll('.fq-flash').forEach(e=>e.remove());   // 囊冠飛魘的幼體跟著撤（12-13）
   const en = GAME_CONFIG.enemies[state.currentEnemyKey];
   /* `deathFx:'drop'`（12-14 A.L. 骨蕨懸刺者：「打死直接墜落 背景不要動」）：停在當下那一格、那個位置（爬牆的縮放位移照留），
-     直接往下加速掉出敵窗；捲動背景同時凍住（skyFreeze），陪到閉棺才收。回傳毫秒數 ⇒ combat 等牠掉完才 win()。冪等。 */
+     直接往下加速掉出敵窗；捲動背景照捲（skyHold，12-15），陪到閉棺才收。回傳毫秒數 ⇒ combat 等牠掉完才 win()。冪等。 */
   if(en && en.deathFx==='drop'){ if(dropFor===state.currentEnemyKey) return 0; dropFor=state.currentEnemyKey;
     if(en.deathSe){ deathSeFor=state.currentEnemyKey; const k=en.deathSe; SFX.play(asset(k), sfxGain(k)); }
     const vis=e=>e && e.isConnected && e.style.visibility!=='hidden' && e.getBoundingClientRect().width>0;
@@ -6117,7 +6147,6 @@ export function purgeEnemy(){ larvaeClear(); bwClingClear(); bwSndStop(); fqUnbl
     suckStop(); gasKill(); clearTimeout(clipT); clipT=0; clearInterval(idleT); idleT=0; stopAirDrift(false);
     el.style.scale=keep.scale; el.style.translate=keep.translate; el.style.transformOrigin=keep.origin; el.style.filter=keep.filter;   // stopAirDrift 會把爬牆的縮放位移歸零 —— 掉落要從牠當下的樣子開始
     for(const o of [idleEl, clipEl, $('enemyImg')]) if(o && o!==el) o.style.visibility='hidden';
-    skyFreeze();
     /* 剪好的死亡片（ENEMY_DOWN，12-14 A.L. 剪 14 格：片子自己往下掉出畫面）：原地播、停最後一格（空），不用程式掉落 */
     if(!inD){ const dc=clipFor('down', en), L=dc && clipCache[dc.dir]; if(L && L.fr){ if(idleEl){ idleEl.style.visibility=''; if(clipEl && clipEl!==idleEl) clipEl.style.visibility='hidden'; }   /* 片子播在待機層上（inPlace）：死在 D 滿版途中也要把待機層叫回來 */
         playActionClip('down', null, { hold:true, clip:dc }); downFor=state.currentEnemyKey;
@@ -6156,7 +6185,6 @@ export function purgeEnemy(){ larvaeClear(); bwClingClear(); bwSndStop(); fqUnbl
     el.style.animation='none'; el.style.transition='none'; el.style.transformOrigin='50% 50%';
     /* -2458 Ray：「跟閉棺要同時發生，誰讓你轉暗了」：只斜下平移（不轉、不暗），與閉棺同時開始。
        -2459 Ray：「龍緩緩落下，不要像掉下去」：慢慢往右下沉（緩起緩停、不加速），閉棺蓋上時牠還在往下飄 */
-    if(sky) sky.dying=true;
     el._fallAnim = el.animate([{ transform:'none' }, { transform:`translate(${W*0.4}px, ${H*0.95}px)` }],
       { duration:2400, easing:'cubic-bezier(.45,.05,.55,.95)', fill:'forwards' });   // 900＝story.js 的 KERB_T.open（兩扇合上；story.js 有別人未提交的改動，先不去動它加 export）
     return;

@@ -142,7 +142,7 @@ export function setup(){
                  slamEnemy: enemy.slamEnemy,
                  onAssaultLand: enemy.onAssaultLand, breakCombo,
                  larvaCounter: enemy.larvaeCounter, orbWave: enemy.orbWave, orbThreat: enemy.orbThreat, orbBeam: enemy.orbBeam, orbGone: enemy.orbGone,   // 光點攻擊（12-03 王座徘徊者空戰覺醒態 A）   // breakCombo：圈沒擋下來落下那一刻就斷連擊（12-03）
-                 groupRingSources: enemy.groupRingSources, ringOwnerAlive: enemy.ringOwnerAlive, setRingActor: enemy.setRingActor,   // 群戰一人一圈（ver -3015）
+                 groupRingSources: enemy.groupRingSources, enemyRingPoint: enemy.enemyRingPoint, ringOwnerAlive: enemy.ringOwnerAlive, setRingActor: enemy.setRingActor,   // 群戰一人一圈（ver -3015）
                  hasActionClips: enemy.hasActionClips,   // 有攻擊／延時動畫的怪（ver -2496）：攻擊落下就把延時倒數歸零   // 空戰怪主動攻擊的演出（ver -2445：收圈那一刻）：演出歸 enemy，「圈收了」歸 defense
                  /* 拉栓冷卻（ver -1009）：這一發開不開得出來由 weapon 回答
                     （鑰匙是那一把槍卡上的 `mag`／`reloadSec`，ver -1781）—— defense 不 import weapon。 */
@@ -2666,7 +2666,7 @@ export function partnerSwapUnlocked(){
   const cfg=(GAME_CONFIG.tuning||{}).partnerSwap||{};
   const keys=cfg.keys||[];
   if(keys.length<2) return false;
-  if(document.body.classList.contains('testmode')) return true;
+  if(cfg.open || document.body.classList.contains('testmode')) return true;   // 12-15 A.L.：對所有玩家開放（代價＝每換一次延時條 +50%）
   const need=cfg.needAffection;
   if(need==null) return false;
   const aff=prog.getAffection()||{};
@@ -2681,7 +2681,16 @@ export function cyclePartner(step){
   if(!partnerSwapUnlocked()) return false;
   if(state.over || state.transitioning || state.cutinPlaying) return false;
   if(state.saintMode || state.niMode || state.coopMode || state.huntMode || state.dualWield) return false;
-  const keys=((GAME_CONFIG.tuning||{}).partnerSwap||{}).keys||[];
+  /* 開放之後的守門（12-15）：沒有夥伴的場次、劇本指定一個人的場次、教學、約會同行 ⇒ 不給換；
+     輪轉只含這一場准帶的、已經入隊而且沒出局的人（名單的真相在 partner.storyPartnerPool／benchLabel）。 */
+  const card=(GAME_CONFIG.battles||{})[state.scriptBattleId]||{};
+  if(state.pickedPartner===null || state.tutorialRun || state.tutorialActive) return false;
+  if(card.partner && !card.partners) return false;
+  if(!(card.partners) && dateParty && dateParty()) return false;
+  const SW=(GAME_CONFIG.tuning||{}).partnerSwap||{}, test=document.body.classList.contains('testmode');
+  const pool=test ? null : partner.storyPartnerPool();
+  const keys=(SW.keys||[]).filter(k=>k===state.pickedPartner ||
+    ((!card.partners || card.partners.indexOf(k)>=0) && !partner.benchLabel(k) && (!pool || pool.indexOf(k)>=0)));
   const i=keys.indexOf(state.pickedPartner);
   const taken=state.cryptTaken||{};          // 被墓穴吞掉的不在輪轉裡（12-07）
   let nx=null;
@@ -2695,6 +2704,8 @@ export function cyclePartner(step){
   state.activeUsedBy[state.pickedPartner] = !!state.partnerActiveUsed;
   state.partnerActiveUsed = !!state.activeUsedBy[nx];
   setPickedPartner(nx);
+  /* 代價：延時條往前推滿額的 delayPush 成（12-15 A.L.：「每切一次伙伴就會＋50%的D值」）；推到底由計時那一支照常觸發延時 */
+  if(SW.delayPush>0){ if(!state.intervalDeadline) resetIntervalDeadline(); pushIntervalDeadline(effIntervalLimit()*SW.delayPush); }
   updateEnergyClasp();                       // 頭像立刻換（那就是「換了誰」的回饋）
   /* 順便播她自己的選人確認音（卡上的 `selectVoice`）—— 沒寫就安靜換。 */
   const pc=(GAME_CONFIG.partners||{})[nx]||{};
@@ -4485,6 +4496,7 @@ export function killBattleFrame(){
           ei.removeAttribute('src'); ei.style.objectPosition=''; ei.style.objectFit=''; }
   const top=$('top'); if(top) top.style.backgroundImage='';
   enemy.stopBattleBgVideo();          // 凍住的動態背景在這裡才真的收（12-06，見 enemy.freezeBattleBgVideo）
+  enemy.stopSkyBattle(true);          // 空戰捲動背景打贏後照捲到這裡才收（12-15）
   for(const id of ['hitFxLayer','fxTop','redDots','slashFx']){ const el=$(id); if(el) el.innerHTML=''; }
   const nm=$('enemyName'); if(nm) nm.textContent='';
   const rf=$('redFlash'); if(rf) rf.style.opacity=0;
@@ -4493,7 +4505,7 @@ export function killBattleFrame(){
 
 export function goHome(onCovered, opts){
   fadeTransition(()=>{                        // 回主選單：淡出淡入約 3 秒
-    state.over=true; stopAll(); enemy.stopBattleBgVideo();   // 回首頁：凍住的動態背景一起收（12-06）
+    state.over=true; stopAll(); enemy.stopSkyBattle(true); enemy.stopBattleBgVideo();   // 回首頁：凍住的動態背景一起收（12-06）
     /* ⚠⚠ **返回首頁＝殺光所有頁面**（ver -494，Ray 指定）：黑幕全蓋的這一刻把
        飛行 iframe／城鎮／劇情層／整備頁／選單全部收掉再回去 —— 藏起來不算，
        背景還活著的頁面（音、計時器、模擬）都要死。

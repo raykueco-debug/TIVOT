@@ -44,10 +44,10 @@ return [
   ren('ask','那麼，安雅小姐？'),
   any('steady','是。'),
   beat({ fx:'sense', auto:4400, noSkip:true }),                           // 混沌感知動畫
-  beat({ bg:'uc_altar_platform_glow', bgNoTime:true, se:'se_earthquake', shake:true, auto:900 }),   // 震動（圖騰亮起）
+  beat({ bg:'uc_altar_platform_glow', bgNoTime:true, se:'se_earthquake', shake:true, tremor:true, auto:900 }),   // 震動（圖騰亮起）；之後畫面一直微震（12-15 A.L.）
   any('surprise','！！'),
   nou('shock','怎麼了！'),
-  sor('panic','不會垮掉吧？快上船！'),
+  sor('panic','不會垮掉吧？快上船！', { se:'se_chain_heavy', bgRise:true }),   // 鐵鍊音＋後面的樹蔓開始往下移＝平台上升（12-15 A.L.）
   beat({ se:'se_kerberos_gear', auto:1100 }),                             // 機械音
   nou('surprise','我們，在往上升？'),
   ren('think','這只是個升降梯嗎……船有綁好嗎？'),
@@ -58,12 +58,12 @@ return [
   nou('shock2','！！'),
   /* 平台戰：龍趴在平台上跟著升降梯，背景不斷下移 —— ⚠ 戰鬥卡 `uc_lift_dragon` 暫借樹寄生龍與牠的背景（佔位）。 */
   { battle:'uc_lift_dragon' },
-  beat({ se:'se_earthquake', shake:true, auto:1000 }),                    // 轟鳴
+  beat({ bg:'uc_altar_platform_glow', bgNoTime:true, se:'se_earthquake', shake:true, tremor:true, bgRise:'run', auto:1000 }),   // 轟鳴（平台還在升）。⚠ 背景要重寫：戰鬥回來時舞台是從這一幕的第一張背景（沒發光）接起來的
   nou('surprise','摔下去了！'),
   sor('angry','好好睡著啦！別再來了！'),
   any('point','出口！看得到了！'),
   /* ── 抵達，深淵樹海 ── 背景佔位：`forest_glade`（樹海的圖還沒有） */
-  beat({ bg:'forest_glade_day', bgNoTime:true, auto:1200, hide:['RENNA','NOUVELLE','SORANA','ANYA'] }),
+  beat({ bg:'forest_glade_day', bgNoTime:true, tremor:false, auto:1200, hide:['RENNA','NOUVELLE','SORANA','ANYA'] }),
   nou('think','現在應該是……下午三點啊？'),
   any('lookup','好多樹、天空都被、遮起來了。'),
   sor('watch','不知道綠月的樹海是不是也長這樣？'),

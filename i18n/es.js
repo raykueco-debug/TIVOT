@@ -91,7 +91,7 @@ export const STRINGS = {
     nmbSub:            'Juicio Adicional',
     executeSub:        '{name} · Aniquilado',
     lifeReturnSub:     'Retorno Vital · HP conservado',
-    obeSub:            'O.B.E. · HP 1',
+    obeSub:            'O.B.E.',
     newHustle:         'NEW HUSTLE INCOMING',
   },
 

@@ -51,6 +51,7 @@ import * as inv from '../script/inventory.js';  // 選項的挑戰費（ver -655
 import { bgFolder } from '../script/bg_index.js';  // 背景的區域資料夾（自動產生，ver -1376）：純查表，無相依
 import { BG_ANIM } from '../script/bg_anim.js';     // 背景動畫對照表（自動產生，ver -2620）：純查表，無相依
 import { bgFxOf } from '../script/bg_fx.js';         // 背景的程式層（水面／落水／光束／煙／水柱／雲，ver -2621）：純資料
+import { startRise, stopRise, riseAssets } from './bgrise.js';   // 平台往上升（12-15）
 import { prepFx, drawFx } from './bgfx.js';         // 程式層的畫法（只畫一格，播放與收掉照舊在這支）
 
 const $ = id => document.getElementById(id);
@@ -1743,6 +1744,9 @@ function stopShake(){
      「進戰鬥就停」本來就是 Ray 要的那個時刻。
    ⚠ 間隔是**亂的**（0.3~0.7 秒）不是固定的：等間隔讀起來是機器，不是有東西在撞。
    ⚠ 一組 ＝ 撞擊音 ＋ 0.2 秒後的落磚音 ＋ **上方**落塵（`dust:'top'`，見 `dustPlume`）。 */
+/* 跨句的微震（`tremor:true` 開始、`tremor:false` 收；12-15 A.L.：「安雅點亮裝置後畫面一直微震」）：很小的連續抖動，不響、不震手機。
+   與 `shakeHold` 同族：推對話不會停，進戰鬥／換場／離場才停（同一批呼叫點）。一次性的 `shake` 疊上來時由它先演。 */
+function stopTremor(){ const st=$('storyStage'); if(st) st.classList.remove('tremor'); }
 let quakeT = null;
 function stopQuake(){
   if(quakeT){ clearTimeout(quakeT); quakeT=null; }
@@ -2630,7 +2634,7 @@ function applyPersist(line){
   persistFaded=false;
   let bgChanged=false;
   if(line.bg!==undefined && line.bg!==stageBg){
-    bgChanged=true;
+    bgChanged=true; stopRise();
     lineBgAt=performance.now();   // 腳本這一拍親自換了背景（見 setSceneBg 的 reqAt）
     stageBg=line.bg;
     setBgFlip(false);   // 主線場景不吃翻轉（那是城鎮節點的資料，ver -877）
@@ -2678,6 +2682,7 @@ function applyPersist(line){
        ⚠⚠⚠ **判斷與清場都要「同步」做**：真正換圖是在 `im.onload` 裡（非同步），
          把清場放進去的話會跑在**這一拍的立繪上台之後** —— 等於把現在講話的人
          也一起掃掉。所以在這裡先比一次 `stageBg`，同步決定。 */
+    if(stageBg!==line.bgBand) stopRise();
     if(stageBg!==line.bgBand) cutCastForScene(line);   // ② 時段候選鏈換背景也是
     const cands=bandNames(line.bgBand, line.bgNoTime);
     const want=line.bgBand;
@@ -3048,7 +3053,7 @@ const SE_FILES=[
   'se_enemy_saintroar.m4a', 'sturm.m4a', 'se_fall.m4a', 'se_kerberos_gear.m4a',
   'se_kerberos_open.m4a', 'se_kerberos_pop.m4a', 'se_kerberos_steam.m4a',
   'se_kerberos_drop.m4a',                                    // 槍棺落地（旅店那一幕，ver -392）
-  'se_lightup.m4a',                                          // 羅賽爾廢城：第四座小祭壇點亮、遠方亮起來（ver -1859，Ray 交件）
+  'se_chain_heavy.m4a', 'se_lightup.m4a',                                          // 羅賽爾廢城：第四座小祭壇點亮、遠方亮起來（ver -1859，Ray 交件）
   'se_enemy_dagger.m4a?v=608c768c', 'se_dart_fail.m4a',                 // 固定立靶點錯（ver -397）
   /* 船艦戰（ver -423／-425）：蜈蚣的攻擊音、艦砲、船戰用的機槍。 */
   'se_enemy_centipi.m4a', 'se_weapon_sniper.m4a', 'se_weapon_heavygun.m4a?v=35919155',
@@ -3720,6 +3725,9 @@ function fireOneShot(line){
   /* 跨句的持續崩塌（ver -1671）：`quakeHold:true` 開始、`quakeHold:false` 收掉。
      ⚠ 只有**寫了**才動（`!==undefined`）—— 同 `tintHold`：沒寫的拍不該把它關掉，
        不然玩家每推一句就停一次，讀起來是「撞一下停一下」。 */
+  if(line.tremor!==undefined){ const st=$('storyStage'); if(st) st.classList.toggle('tremor', !!line.tremor); }
+  /* `bgRise:true`＝平台開始往上升（後面的景往下捲，從靜止加速）；`'run'`＝一出來就全速。換背景就收。 */
+  if(line.bgRise) startRise($('storyBg'), bgStemOf(String(stageBg||'')), bgStageLive, line.bgRise==='run');
   if(line.quakeHold!==undefined){ if(line.quakeHold) startQuake(); else stopQuake(); }
   /* `map:true` ＝這一拍把小地圖攤開（ver -1397，安雅指路那一段）。
      ⚠ 它是**持續狀態**：攤開之後一直在，收在 `clearCast`（那一段講完了）——
@@ -4925,7 +4933,7 @@ function renderLine(){
   }
 
   if(line.settle){
-    stopShake(); stopQuake(); stopTint(); stopSenseBurst();
+    stopShake(); stopQuake(); stopTremor(); stopTint(); stopSenseBurst();
     /* 免戰（ver -1723，Ray：「免戰是移除一切戰鬥行為，棺都不推，直接跳過」）：結算是戰鬥的收尾，
        沒打過架就沒有帳好結 —— 連關棺都不演，直接下一拍。 */
     if(peaceOn()){ console.info('[免戰] 跳過結算'); return advance(); }
@@ -4950,7 +4958,7 @@ function renderLine(){
      開著時這一拍當成**打贏**：跨句演出照進戰鬥的出口收掉、`bgmAfter` 照接（那是「打完之後是什麼氣氛」）、
      直接推進下一拍。⚠ 不經過 combat：`talkOnce`／戰績的帳／檢查點都不會落 —— 它是測試梯子，不是玩法。 */
   if(line.battle && peaceOn()){
-    stopShake(); stopQuake(); stopTint(); stopSenseBurst();
+    stopShake(); stopQuake(); stopTremor(); stopTint(); stopSenseBurst();
     const _bc = GAME_CONFIG.battles && GAME_CONFIG.battles[line.battle];
     let _after = (_bc && _bc.bgmAfter) || null;
     if(_after==='@town') _after = (townBgmFn ? townBgmFn() : null) || null;
@@ -4959,7 +4967,7 @@ function renderLine(){
     return advance();
   }
   if(line.battle){
-    stopShake(); stopQuake(); stopTint(); stopSenseBurst();   // 進戰鬥就停（-638／-664／-1185）
+    stopShake(); stopQuake(); stopTremor(); stopTint(); stopSenseBurst();   // 進戰鬥就停（-638／-664／-1185）
     /* ⚠⚠ **戰鬥要停自動播放**（ver -940，Ray 指定的另一個例外）：畫面要交給玩家打，
        打完回來還開著的話，他剛從戰鬥抬起頭就有台詞自己跑掉了。 */
     stopModes();
@@ -5640,7 +5648,7 @@ function endScene(){
 }
 
 function playScene(id){
-  stopShake(); stopQuake(); stopTint(); stopSenseBurst();   // 換場一定停（跨句演出的出口，-638／-664／-1185）
+  stopShake(); stopQuake(); stopTremor(); stopRise(); stopTint(); stopSenseBurst();   // 換場一定停（跨句演出的出口，-638／-664／-1185）
   const sc = MAIN_SCRIPT[id];
   if(!sc){ console.warn('[story] 找不到 scene：', id); close(); return; }
   cur = sc; lineIdx = 0; rewindHist = [];
@@ -5722,7 +5730,7 @@ function collectLines(lines, imgs, bgms, ses, cgs){
     for(const ln of (lines||[])){
       if(!ln || typeof ln!=='object') continue;
       if(endB && ln.battle===endB) break;
-      if(ln.bg) imgs.add(imgSrc(ln.bg));
+      if(ln.bg){ imgs.add(imgSrc(ln.bg)); for(const u of riseAssets(bgStemOf(ln.bg))) imgs.add(u); }   // 會往上升的那一張：拆層的圖一起預載（12-15）
       /* `bgBand`：時段候選鏈 → 整串當一筆（預載端依序試、中一張就停）。 */
       if(ln.bgBand) imgs.add(bandNames(ln.bgBand, ln.bgNoTime).map(n=>imgSrc(n)));
       /* 插圖有時段差分（ver -427）。⚠⚠ ver -433 起**不再把候選整批丟進圖片清單** ——
@@ -6328,7 +6336,7 @@ export function setTownOpener(fn){ townOpener = fn || null; }
 
 export function close(opts){
   lineEd.close();   // 管理人的對話編輯面板（ver -1866）
-  stopShake(); stopQuake(); stopTint(); stopSenseBurst();   // 離場一定停（跨句演出的出口，-638／-664／-1185）
+  stopShake(); stopQuake(); stopTremor(); stopRise(); stopTint(); stopSenseBurst();   // 離場一定停（跨句演出的出口，-638／-664／-1185）
   clearInterval(typing); typing=null;
   pendingReveal=null; cgTap=null;    // ⚠ 離場：還沒演的那一拍**丟掉**（同 playScene，ver -430）
   clearTimeout(waitT); waitT=null;

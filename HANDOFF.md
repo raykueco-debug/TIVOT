@@ -41,6 +41,15 @@
 
 ### 劇情程式（tivot-story）
 
+- **12-15（A.L. 十三項）**：
+  · 飛行：對白中 ←／→（A／D）切上一句／下一句；船撞岩壁＝`shipImpact`（搖晃＋撞擊音＋碎片＋半秒阻滯）；拍上新欄位 `dust`、`shake:'big'`、`se` 可陣列帶 `delay`。
+  · 地下都市的怪**先在鄰接腔室待命**（`ucStand*`），玩家進到那一間才變成 `enemy` 開始追；不再進去才生。
+  · 樹寄生龍改 3D（`drawUcDragon` 借 `drawEnemy3D`），2D 三組回收；戰前對白搬進戰鬥（`battles.uc_treedragon.talk`）。
+  · `sky3d_tune.json` 的 `size`：蜘蛛、樹寄生龍以外**全部 ×1/3**（含大地圖天空怪、蜈蚣、空賊船）—— 動到空戰 3D 副理的檔。
+  · 畫質：開機後 6 秒不評、戰前那一檔帶回來；洞裡低檔不再縮視距（打完變暗變窄的其中一個來源）。
+  · 戰鬥：擊敗後空戰背景照捲到關門（`skyHold`，以前 2.6 秒後拆成靜態圖）；反擊圈從敵人身上出（`enemyRingPoint`）；換伙伴全開放、每切一次延時 +50%（`partnerSwap.open/delayPush`）。
+  · 劇情拍新欄位：`tremor`（跨句微震）、`bgRise`（`modules/bgrise.js`，平台往上升，只有 `uc_altar_platform_glow` 有拆層圖）。
+  · ⚠ 主線從戰鬥接回來時，背景是從那一幕**第 0 句**接起 —— 中途換過背景的，戰後第一拍要自己重寫 `bg`。
 - **12-15：飛行對白一律等降落／升空完才開口**（`flight/index.html` 的 `arrivalDone`，由 `bootUI.done` 插）；以前讀取頁收掉到過場起跑之間有 260ms 空檔，對白搶進去就把降落卡在半空。
 - **12-15：對話編輯面板三邊共用**：`modules/lineedit.js`（六頁 UI＋調整頁）＋`css/lineedit.css`＋`modules/bubblefx.js`。劇情 `story.js` 的 `lineEd`、戰鬥 `tutorial.js` 的 `tutEd`、飛行 `flEd` 各給一個 adapter。改 UI 只改 lineedit.js。
   存檔：飛行／戰鬥整拍走 devserver 的 **`/__wline`**（舊的 devserver 沒有這個端點，要重開）。戰鬥、飛行對白因此也吃 `bubbleFx`；飛行沒有眨眼／這一拍眼睛／站位三項。

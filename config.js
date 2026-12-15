@@ -122,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.15-3737';
+export const VERSION = 'ver 2026.12.15-3738';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2418,10 +2418,11 @@ export const GAME_CONFIG = {
       talk:[ { trigger:'battleStart', lines:[
         { who:'renna',    img:'tut_renna_intense2', text:i18nT('果然有呢，禍魘。') },
         { who:'anya',     img:'tut_anya_scare',     text:i18nT('噫！'), se:'se_enemy_bug01' },
-        { who:'renna',    img:'tut_renna_smile',    text:i18nT('啊，原來安雅小姐怕蟲啊。') },
-        { who:'anya',     img:'tut_anya_nod',       text:'' },
+        { who:'renna',    img:'tut_renna_covermouth',    text:i18nT('啊，原來安雅小姐怕蟲啊。') },
+        { who:'anya',     img:'tut_anya_nervous',       text:'蕾娜、不怕嗎？' },
+        { who:'renna', img:'tut_renna_laugh', text:'怕啊，可是比幽靈可愛一萬倍！' },
         { who:'sorana',   img:'tut_sorana_think',   text:i18nT('我懂……看起來就很難吃的樣子。') },
-        { who:'renna',    img:'tut_renna_upset',    text:i18nT('妳才不懂啊！評判的標準很奇怪吧！') },
+        { who:'renna',    img:'tut_renna_arguecute',    text:i18nT('妳才不懂啊！評判的標準很奇怪吧！') },
         { who:'nouvelle', img:'tut_nouvelle_stare', text:i18nT('……') },
         { who:'sorana',   img:'tut_sorana_talk',    text:i18nT('哪有，妳看諾薇兒就很冷靜啊。') },
         { who:'nouvelle', img:'tut_nouvelle_faint', text:'' },
@@ -3215,7 +3216,18 @@ export const GAME_CONFIG = {
          { enemy:k, ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 }])),   // 空中怪 16 隻（ver -2268）
     /* 地下古城的樹寄生石龍（ver -2444，Ray：「在地下古城那個腔室中央大樹處遭遇，先側飛，玩家一看到他就轉正面朝玩家飛來進戰鬥」）：
        飛行頁地下古城的遭遇交棒進這一場；背景是四層視差（敵卡的 `sky:'undercity'` → `tuning.skyBattle.undercity`）。 */
-    uc_treedragon: { enemy:'tree_dragon', ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },
+    uc_treedragon: { enemy:'tree_dragon', ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180,
+      /* 戰前對白**進戰鬥才講**（12-15 A.L.），台詞照 12-14 的稿；站位同飛行段。打贏過就不再講。 */
+      talkOnce:'uc_drg_talk', talkSides:{ renna:'left', nouvelle:'left', sorana:'right', anya:'right' },
+      talk:[ { trigger:'battleStart', lines:[
+        { who:'sorana',   img:'tut_sorana_surprise',  text:i18nT('哇！那是什麼東西！'), se:'se_enemy_dragonroar' },
+        { who:'anya',     img:'tut_anya_scare',       text:i18nT('沒有翅膀、也會飛！') },
+        { who:'nouvelle', img:'tut_nouvelle_worry',   text:i18nT('總感覺跟一般的禍魘不一樣……') },
+        { who:'renna',    img:'tut_renna_intense2',   text:i18nT('那大概……不是禍魘。') },
+        { who:'nouvelle', img:'tut_nouvelle_shock2',  text:i18nT('！！') },
+        { who:'renna',    img:'tut_renna_shock',      text:i18nT('深淵之主……想不到竟然在這種地方！') },
+        { who:'sorana',   img:'tut_sorana_battlecry', text:i18nT('管牠什麼東西，不打下來的話倒楣的就是我們了！') },
+      ]} ] },
     /* ══ 孤舟島・四個空之主（ver -2307，Ray 的稿）══ 飛行頁 `SCRIPTED_ENCOUNTERS` 的 `battle:'li_lord<N>'`。
        ⚠ 四隻是我挑的：前三隻＝已交飛行正面圖＋游動 loop 的浮空骨鯨／骨刺飛鰩／氣囊水母獸（ver -2308），第四隻懸環長鏈的飛行圖還欠，數值照空中怪的卡（暫代＝羽蛇）。
        第一場開場四句是稿上的（「好大！」…「要來了！」）。 */
@@ -3590,7 +3602,7 @@ export const GAME_CONFIG = {
          判定只有 `combat.partnerSwapUnlocked()` 一支（鐵律 8）。
        ⚠ 門檻寫成數字不寫「滿」：好感上限（`progress.AFF_MAX`）是程式那邊的常數，
          兩邊各寫一個「滿」的定義必然走鐘。要改門檻只動這裡。 */
-    partnerSwap: { keys:['nouvelle','anya','sorana'], needAffection:100 },
+    partnerSwap: { keys:['nouvelle','anya','sorana'], open:true, delayPush:0.5 },
     hintNextCell: true,
     /* ⚠ ver -1781：`weaponPerks`（第 5 階特殊能力）搬到**每一張武器卡的 `perk`**（script/weapons.js）。 */
     dmgPerCombo:         0.2,   // 每層連擊加成

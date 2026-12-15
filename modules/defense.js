@@ -367,6 +367,10 @@ export function spawnThreat(){
   let lp=rollL(), tp=rollT();
   const own=ringAt;   // 群戰的一人一圈：落在那個人身上（落點撞到別顆核心就在身邊小範圍挪）
   if(own && own.lp!=null){ lp=own.lp; tp=own.tp; }
+  /* 單隻：圈從敵人現在的位置出（12-15 A.L.：「反擊圈都要從敵人所在位置出」）。光點攻擊的圈是光點飛去的地方，不算。
+     撞到別顆的核心就在牠身上另挑一點（下面的迴圈再問一次）。 */
+  const fromBody=()=>(!own && !ts && !((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).orbAssault && api.enemyRingPoint && api.enemyRingPoint()) || null;
+  const body0=fromBody(); if(body0){ lp=body0.lp; tp=body0.tp; }
   // 反擊教學第一顆：固定畫面正中偏上（凍結講解時不壓左右立繪）
   if(ts && ts.first && api.firstThreatPending && api.firstThreatPending()){
     lp=ts.first.left; tp=ts.first.top;
@@ -389,9 +393,10 @@ export function spawnThreat(){
     if(ok){ best=null; break; }
     if(!best || md>best.md) best={ lp, tp, md };
     if(own && own.lp!=null){ lp=Math.max(12,Math.min(88, own.lp+(Math.random()-0.5)*(10+tries*2))); tp=Math.max(15,Math.min(80, own.tp+(Math.random()-0.5)*(8+tries*2))); }
+    else if(body0){ const b=fromBody()||body0, g=tries*0.6; lp=Math.max(10,Math.min(90, b.lp+(Math.random()-0.5)*g)); tp=Math.max(12,Math.min(82, b.tp+(Math.random()-0.5)*g)); }
     else { lp=rollL2(); tp=rollT2(); }
   }
-  if(best && orbMode){ lp=best.lp; tp=best.tp; }
+  if(best && (orbMode || body0)){ lp=best.lp; tp=best.tp; }
   dot.style.left=lp+'%';
   dot.style.top=tp+'%';
   const th={el:dot, vis, t0:Date.now(), lp, tp, ult:waveIsUlt, owner:own ? own.key : null};   // 圈的落點（ver -766）＋是不是門檻波（-932）

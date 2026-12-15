@@ -93,7 +93,7 @@ export const STRINGS = {
     nmbSub:            '追加聖裁',
     executeSub:        '{name} · 消滅',
     lifeReturnSub:     'ライフリターン · HP維持',
-    obeSub:            'O.B.E. · HP 1',
+    obeSub:            'O.B.E.',
     newHustle:         'NEW HUSTLE INCOMING',
   },
 
