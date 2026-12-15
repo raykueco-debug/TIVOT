@@ -6272,8 +6272,8 @@ ENEMIES.tree_dragon_seed = Object.assign({}, ENEMIES.tree_dragon_lift, {
   flowerSe:{ land:'se_brickcrush', grow:'se_vinegrow_5', spray:'se_spider_gas', die:'se_vinewither' }, flowerRing:[3600,4600],   // 地上妖花：音效、攻擊圈縮完的毫秒
   atkClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:29, inPlace:true, fx:[   // A＝噴種：龍吼＋無數子彈掠音
     { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:13, type:'seedShot', at:[0.70,0.30], ms:580, fly:26 }, { frame:13, type:'shake', level:'heavy' }, { frame:29, type:'seedHit', se:'se_brickcrush' } ] },
-  delayClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:14, inPlace:true, fx:[   // D＝突襲：Wan 片還沒跑，先用關鍵格代演
-    { frame:5, type:'ambushStill', img:'resources/enemy/lift_vines/tmp_ambush_kf.webp?v=0d9bb619', ms:1000 }, { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:14, type:'shake', level:'heavy' } ] },
+  delayClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_strike_v1/', hit:8, inPlace:true, fx:[   // D＝突襲咬下（12-15 A.L. 剪；tools/anim/treelift_strike.py）：第 8 格咬死＝水平衝擊＋重震
+    { frame:0, type:'se', se:'se_enemy_dragonroar' }, { frame:8, type:'fgOff', ms:110 }, { frame:8, type:'biteShock', at:[0.417,0.80], ms:620 }, { frame:8, type:'shake', level:'heavy' }, { frame:8, type:'se', se:'se_enemy_bite' }, { frame:8, type:'se', se:'se_rockimpact' } ] },
   missClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:20, inPlace:true, fx:[   // M＝仰天吼：Wan 片還沒跑，先用吼叫片代演
     { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:20, type:'seedRain' } ] },
 });

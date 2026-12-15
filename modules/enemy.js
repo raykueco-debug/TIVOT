@@ -28,6 +28,7 @@ import { GROUP_LAYOUT } from '../script/group_layout.js';
 import { GROUP_COMPS } from '../script/group_comps.js';   // 群戰編組：立繪＋位置（ver -2635，tools/group_editor.html 存檔寫回）   // 群戰成員的位置與大小（ver -2632，編輯器存檔寫回）   // 群戰分層 → 原立繪的對位（自動產生，ver -2623）
 import { lowSpec } from './device.js';   // 低階機判準（ver -3127，唯一一支）
 import * as groundShadow from './groundShadow.js';   // 接地陰影（ver -1702，葉節點）
+import * as biteShock from './biteshock.js';
 import * as flower from './seedflower.js';   // 地上妖花（同上，M；12-15）
 import * as seed from './seedbloom.js';   // 寄生種子（樹寄生龍平台戰 A，12-15）：種子／花藤全在那一支畫，這裡只接流程
 import { sakuraBurst } from './sakura.js';   // 鹿主的櫻花狂亂（ver -899）——同一支花瓣引擎，見 spawnSakura
@@ -2535,10 +2536,6 @@ function flowerPlant(){ const en=curCard()||{}, SE=en.flowerSe||{}, key=state.cu
     onTap:(el,k)=>{ const r=api.extRing && api.extRing(el,k,true); return r && r.fired ? { block:1/3, perfect:1/2, counter:1 }[r.grade]||0 : 0; }, band:k=>api.extBand ? api.extBand(k) : 0,
     onHit:()=>{ if(api.larvaHit && !state.over && state.enemyHp>0) api.larvaHit(en.attack||10); },
     se:k=>{ const n=SE[k]; if(n) try{ SFX.play(asset(n), sfxGain(n)); }catch(_){} } }); }
-/* 突襲的代演（Wan 片還沒跑）：關鍵格那張圖整張衝到鏡頭前，片子到位就拿掉 */
-function ambushStill(f, el){ const top=$('top'); if(!top) return; const im=new Image(); im.alt=''; im.src=f.img; im.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;z-index:13;pointer-events:none;transform-origin:55% 60%;'; top.appendChild(im);
-  const ms=f.ms||900; im.animate([{ transform:'scale(.42) translateY(6%)', opacity:0, filter:'brightness(.7)' },{ transform:'scale(.6) translateY(3%)', opacity:1, offset:.1, easing:'cubic-bezier(.6,0,.9,.4)' },{ transform:'scale(1.06)', opacity:1, offset:.3, filter:'brightness(1)', easing:'ease-out' },{ transform:'scale(1.16)', opacity:1, offset:.62, easing:'ease-in' },{ transform:'scale(.5) translateY(5%)', opacity:0, filter:'brightness(.7)' }],{ duration:ms, fill:'both' }).onfinish=()=>im.remove();
-  if(el) el.animate([{ opacity:1 },{ opacity:0, offset:.08 },{ opacity:0, offset:.9 },{ opacity:1 }],{ duration:ms }); }
 export function seedBoardBuilt(){ if(!seed.active()) return; if(state.saintMode || state.niMode || seedBound || !seed.blooming()){ if(seedBound || !seed.blooming()) seedWither(); return; }
   seedBound=true; requestAnimationFrame(()=>bindBoardShroud({ vine:true, taps:10, se:['se_vinebind_1','se_vinebind_2'], onDone:()=>{ try{ SFX.play(asset('se_woodbreak'), sfxGain('se_woodbreak')); }catch(_){} seedWither(); } })); }
 /* ══ 綑盤（12-07 守墓者墓穴突襲型 D，Ray：「擊中特效跟裹屍寡婦一樣 但是是好幾條把數字盤全覆蓋 要點10下才散開
@@ -3337,7 +3334,8 @@ function clipFx(f, el){
     return seed.shoot(r && r.width ? [(r.left+f.at[0]*r.width-hr.left)/hr.width, (r.top+f.at[1]*r.height-hr.top)/hr.height] : f.at, f.ms); }
   if(f.type==='seedHit') return seedHit();
   if(f.type==='seedRain') return seedRain(f);
-  if(f.type==='ambushStill') return ambushStill(f, el);
+  if(f.type==='biteShock') return biteShock.play(f);   // 咬合的水平衝擊（12-15 A.L.，樹寄生龍突襲）
+  if(f.type==='fgOff'){ const fg=$('enFgCut'); if(fg){ fg.style.visibility='hidden'; setTimeout(()=>{ fg.style.visibility=''; }, f.ms||120); } return; }   // 這一格有東西伸到前景地板前面（嘴尖插地）：前景先收，片子自己裁過
   if(f.type==='shroudBind') return bindBoardShroud(f);   // 綑盤：好幾條布綁滿數字盤、點 10 下才散（12-07 守墓者墓穴突襲型 D）
   if(f.type==='shroudShot'){   // 袖口射布（ver -2919）：`at`＝[[u,v],…] 每個袖口一條
     const top=$('top'), hr=top && top.getBoundingClientRect(), r=el && el.getBoundingClientRect();
@@ -4720,7 +4718,7 @@ export function handsOn(){ return featherEls.some(o=>o.hand); }   // 畫面上�
 export function missNoDmg(){ const c=ENEMY_MISS[imgStem(curCard()||{})]; return !!(c && c.noDmg); }
 /* 吹走（清盤／被主動攻擊打到）；instant＝換怪／收場直接拆 */
 export function clearFeathers(instant){
-  if(instant){ seed.clear(); flower.clear(); seedOwe=0; seedLand=null; seedBound=false; featherTok++; if(featherCv){ featherCv.remove(); featherCv=null; } }
+  if(instant){ seed.clear(); flower.clear(); biteShock.clear(); seedOwe=0; seedLand=null; seedBound=false; featherTok++; if(featherCv){ featherCv.remove(); featherCv=null; } }
   const list=featherEls.splice(0); let hk=0;
   for(const o of list){ const im=o.el;
     if(instant){ im.remove(); continue; }
@@ -6313,7 +6311,7 @@ export function setEnemy(key, opts){ gasKill();
   if(!en.group) dropCardClips(curCard(), en);   // 換卡放掉上一張卡的動檔（12-04 效能副理）
   if(en.formPurge) purgeOtherForms(en);          // 守墓者三態：一態上場，前面所有態的動檔全放（12-08）
   clearFeathers(true);                          // 羽蛇的封窗羽毛不帶到下一隻（ver -2792）
-  { const E=GAME_CONFIG.enemies[key]; if(E && E.atkClip && (E.atkClip.fx||[]).some(f=>f.type==='seedHit')) seed.warm(); if(E && E.seedDM){ flower.warm(); for(const f of (E.delayClip && E.delayClip.fx)||[]) if(f.img) (new Image()).src=f.img; } }   // 寄生種子的圖先載
+  { const E=GAME_CONFIG.enemies[key]; if(E && E.atkClip && (E.atkClip.fx||[]).some(f=>f.type==='seedHit')) seed.warm(); if(E && E.seedDM) flower.warm(); }   // 寄生種子的圖先載
   suckArm(en); if(en.suck && en.suck.r) loadClip(en.suck.r);   // 吸血（12-12 吸根蚊）：上一隻的吸血全收、這一隻有就開 I 的嗡嗡聲、R 先載
   diveFor=null;                                 // 擊敗演出 deathFx:'dive' 的冪等鎖：每開一場／換一隻就放（ver -3066；同一隻怪重打要再演）
   if(en && en.featherBlock) loadFeathers(en);

@@ -19,3 +19,4 @@
 - ⚠ **咬下 A／B／C（含 `treeliftA_bite[ABC]_*`）退件**（12-15 A.L.「咬合kf完全不對」）：臉變成圓鈍大餅臉、嘴縫橫在側面。閉嘴的臉＝待機那種窄楔形尖喙，上下顎尖在鏡頭前合成一點。
   重出 `treeliftA_bite_scene_v2{D,E,F}.png`：附「突襲 C2 ＋ 待機閉嘴頭部特寫」兩張，走場景情境。待挑。
 - **咬下定案 E**（12-15 A.L.「用 E」）：動畫用＝`treeliftA_biteE_{green,wan}`（突襲 C2 為底只換頭）。動畫三張＝idle_v9 → ambushC2 → biteE。
+- **D 突襲片上線**（-3722）：A.L. 剪 strike_all_cut → `tools/anim/treelift_strike.py` → `tree_dragon_lift_slim_strike_v1`；咬死格＝水平衝擊（modules/biteshock.js）＋重震。

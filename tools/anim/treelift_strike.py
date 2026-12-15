@@ -1,0 +1,35 @@
+"""樹寄生龍平台戰 D＝突襲咬下：A.L. 剪的 treeliftC_strike_all_cut → 遊戲片 tree_dragon_lift_slim_strike_v1（768×832 敵窗，對位同 treelift_film.py C）。
+第 77 格（咬死）眼珠抹白（A.L. 12-15），第 65 格同一顆眼的黑線一併抹掉。地平線以下的身體照前景地板裁掉、嘴尖留著（遊戲 fx `fgOff` 在那一格收掉前景）。"""
+from PIL import Image, ImageDraw
+import numpy as np, cv2, json, os
+ROOT='../ComfyUI-master/tivot_wan/out/'; SRC=ROOT+'enemy_atk/treeliftC_strike_all/frame_%03d.webp'; OUT='resources/enemy/anim/tree_dragon_lift_slim_strike_v1/'
+W,H,HY,S=768,832,586,0.55; K=round(1560*S); PX,PY=round((W-1254*S)/2-153*S),round(HY-945*S-220*S)
+E=json.load(open(ROOT+'export/treeliftC_strike_all_cut/export.json',encoding='utf8'))
+EYES={77:[(455,385,492,442),(620,515,665,540)],65:[(485,335,525,388),(640,460,692,492)]}   # 960 座標的眼框
+BEAK={77:[(398,700),(465,700),(425,800),(409,832),(403,832)]}                                       # 伸到地平線下的嘴尖
+fg=Image.open('resources/enemy/mon_tree_dragon_lift_slim_fg.webp').convert('RGBA'); b=fg.resize((round(fg.width*H/fg.height),H),Image.LANCZOS); x0=(b.width-W)//2
+FG=np.asarray(b.crop((x0,0,x0+W,H)))[...,3].astype(float)/255
+def eye(im,k):
+    a=np.asarray(im).copy()
+    for x0,y0,x1,y1 in EYES.get(k,[]):
+        r=a[y0:y1,x0:x1]; m=(r[...,:3].min(-1)>185).astype('uint8'); n,l,st,_=cv2.connectedComponentsWithStats(m); m=np.isin(l,[i for i in range(1,n) if st[i,4]>=6]).astype('uint8')
+        p=cv2.findNonZero(m)
+        if p is None: print('沒找到眼白',k); continue
+        z=np.zeros_like(m); cv2.fillConvexPoly(z,cv2.convexHull(p),1); q=cv2.GaussianBlur(z.astype('float32'),(0,0),.6)[...,None]
+        c=np.median(r[...,:3][m>0],0); r[...,:3]=(r[...,:3]*(1-q)+c*q).round()
+    return Image.fromarray(a)
+def place(im):
+    o=Image.new('RGBA',(W,H)); o.alpha_composite(im.resize((K,K),Image.LANCZOS).crop((max(0,-PX),max(0,-PY),K,K)),(max(0,PX),max(0,PY))); return o
+idle=np.asarray(Image.open('resources/enemy/mon_tree_dragon_lift_slim.webp').convert('RGBA'))
+claw=np.zeros((H,W),bool)
+for l,r in [(-160,328),(863,1420)]: claw[HY:,max(0,round(39.15+l*S)):min(W,round(39.15+r*S))]=1
+u=idle[...,3]*(idle[...,:3].max(-1)>40)*claw; sh=cv2.GaussianBlur(np.roll(u,(9,7),(0,1)).astype('float32'),(0,0),7)/255*0.62; sh[:HY]=0
+os.makedirs(OUT,exist_ok=True); ks=[k for k,n in zip(E['kept_index'],E['holds']) for _ in range(n)]
+for i,k in enumerate(ks):
+    f=eye(Image.open(SRC%k).convert('RGBA'),k); a=np.asarray(place(f)).copy(); keep=1-FG
+    if k in BEAK:
+        q=Image.new('L',(960*2,960*2)); ImageDraw.Draw(q).polygon([(x*2,y*2) for x,y in BEAK[k]],fill=255); q=q.resize((960,960),Image.LANCZOS)
+        m=np.asarray(place(Image.merge('RGBA',[q]*3+[Image.new('L',(960,960),255)])))[...,0]/255.; keep=np.maximum(keep,m)
+    a[...,3]=(a[...,3]*keep).round(); z=np.zeros((H,W,4),'uint8'); z[...,3]=(sh*255).round(); o=Image.fromarray(z); o.alpha_composite(Image.fromarray(a)); o.save(OUT+'frame_%02d.webp'%i,quality=84,alpha_quality=90,method=4)
+json.dump(dict(frames=len(ks),fps=E['fps'],canvas=[W,H],box=[0,0,W,H],px=[W,H],loop=False),open(OUT+'anim.json','w'))
+print(len(ks),'格 咬死＝第',ks.index(77),'格', sum(os.path.getsize(OUT+x) for x in os.listdir(OUT))//1024,'KB')
