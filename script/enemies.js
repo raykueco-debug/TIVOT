@@ -6265,8 +6265,8 @@ ENEMIES.valse_pirate = Object.assign({}, ENEMIES.pirate_ship, { name:'黑船洛�
    戰鬥端 `combat.startGame`（sbKey 那一行）看到 `<卡>@<款>` 這張衍生卡存在就換用它（數值、名字、勾索全同母卡，只換立繪）。
    ⚠ 款名的唯一真相是 drg3d.js 的 `DEF.pirate.vars`；這裡只列「有側面立繪的那幾款」——多一款 3D 卻沒立繪＝照母卡（本船），不會壞。
    ⚠ 砲口／冒煙點（assaultFx／damageSmoke）沿用母卡（本船）座標，同 test_pirate_nN 的作法。 */
-/* 樹寄生龍平台戰「寄生種子」概念版（12-15 A.L.「先用程式跑看概念對不對」）：A＝吼叫射種子；只掛在測試戰 test_treeseed，點頭才搬進母卡 */
-ENEMIES.tree_dragon_seed = Object.assign({}, ENEMIES.tree_dragon_lift, {
+/* 樹寄生龍平台戰的寄生整套（12-15 A.L.「寄生整套搬進正式戰」）：A 吼叫噴種／D 突襲咬下／M 仰天吼種子雨／擊敗掉下平台 —— 直接寫進母卡，正式戰 uc_lift_dragon 與兩場測試戰同一張 */
+Object.assign(ENEMIES.tree_dragon_lift, {
   seedDM:true,   // D／M 走寄生種子那一套（enemy.seedIntercept）
   rainSe:['se_bulletsfly1','se_bulletsfly2','se_bulletsfly3','se_bulletsfly4'],
   flowerSe:{ land:'se_brickcrush', grow:'se_vinegrow_5', spray:'se_spider_gas', die:'se_vinewither' }, flowerRing:[3600,4600],   // 地上妖花：音效、攻擊圈縮完的毫秒

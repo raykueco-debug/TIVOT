@@ -122,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.15-3735';
+export const VERSION = 'ver 2026.12.15-3736';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2918,7 +2918,7 @@ export const GAME_CONFIG = {
     test_saccrown: { enemy:'uglake_saccrown', ship:true, hpLock:1, ucRoom:16, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 囊冠飛魘噴幼蟲測試戰（12-13 Ray：「把囊冠飛魘的噴幼蟲接進戰鬥」）
     test_fireflyqueen: { enemy:'uglake_fireflyqueen', ship:true, hpLock:1, ucRoom:16, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 螢光蟲后測試戰（12-13 Ray：「蟲后轉20度那份接進戰鬥」）
     test_barkwasp: { enemy:'uglake_barkwasp', ship:true, hpLock:1, ucRoom:16, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 樹皮巢蜂測試戰（12-13 Ray：「現在開始做樹皮巢蜂」）
-    test_treeseed: { enemy:'tree_dragon_seed', story:1, hpLock:1 },   // 樹寄生龍平台戰「寄生種子」概念測試（12-15）
+    test_treeseed: { enemy:'tree_dragon_lift', story:1, hpLock:1 },   // 樹寄生龍平台戰測試（12-15；寄生整套已併進母卡，與正式戰同一隻，只多鎖血）
     test_treelift: { enemy:'tree_dragon_lift', story:1, hpLock:1 },   // 樹寄生龍平台戰測試（12-15）：跟正式的 uc_lift_dragon 同一隻，只多鎖血
     test_spider: { enemy:'uglake_spider', hpLock:1, ucRoom:6 },   // 骨蕨懸刺者噴絲測試戰（12-13 Ray：「先做噴絲程式」「背景是瘴氣森林的捲動地圖」＝6 瘴氣間長捲軸）；不進任何怪池
     /* ══ 地下古城遭遇（12-14 Ray：「怪的部署除了蜘蛛固定在瘴氣間 蟲后在星孔間 其他隨機 3d飛行怪也放入」）══
@@ -7663,7 +7663,6 @@ export const ASSET_VER = {
   'mon_stag_rot': '5671f64b',
   'mon_stone_adder': 'e3e8744c',
   'mon_tomb_bear': '532d0a28',
-  'mon_tree_dragon_lift_gouge': '738ee990',
   'mon_tree_dragon_lift_slim': '609e235f',
   'mon_twin_skull_hound': '91ccfda0',
   'mon_uglake_scalewing_side': '940ef26d',
