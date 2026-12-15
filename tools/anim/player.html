@@ -33,7 +33,7 @@ small{color:#888}
  倍速 <input id=sp type=range min=0.1 max=3 step=0.05 value=1 style="width:160px"> <b id=spv></b>
  基準 <select id=base><option>24</option><option>16</option><option>12</option><option>8</option></select> fps
  停格 <button class=ha data-h=1>全×1</button><button class=ha data-h=2>全×2</button><button class=ha data-h=3>全×3</button> <button id=qc title="Ray 的剪法（cecilienemo_s7_mouthlock2_cut）：原片隔一抽一，每 4 張裡第 3 張停 ×2（1,1,2,1 循環），基準 24fps" style="background:#2a6;color:#fff;font-weight:bold">⚡ 一鍵快剪</button>
- <button id=clr>全部取消勾選</button> <span id=dur style="font:bold 15px monospace;color:#9f9;margin-left:8px"></span> <button id=exp style="background:#c90;color:#000;font-weight:bold">⬇ 輸出</button>
+ <button id=selclr title="把打勾（藍框）的格全部取消勾選；同 Esc">打勾全清</button> <button id=clr title="把打 ✕ 的格全部恢復播放">全部取消打✕</button> <span id=dur style="font:bold 15px monospace;color:#9f9;margin-left:8px"></span> <button id=exp style="background:#c90;color:#000;font-weight:bold">⬇ 輸出</button>
  <small>Enter＝播放/暫停・← →＝逐格・空白（或 X）＝勾/取消目前格・<b style="color:#4af">左鍵縮圖＝打勾・右鍵＝打 ✕（不播），兩個都可按住拖過去整排標・打勾的格：Ctrl+C／X＝複製／剪下、Ctrl+V＝貼在目前格後、Delete＝刪掉・Ctrl+A 全勾・Esc 全部取消勾</b>・<b style="color:#9f9">停格：數字 1～9＝凍結幾格（1＝不停）</b>・<b style="color:#fc6">有打勾＝整組一起變：停格、打 ✕、刪除都同步；沒打勾＝只改目前格</b></small>
 </div>
 <div id=main><div id=list></div>
@@ -126,7 +126,7 @@ $('exp').onclick=async()=>{const k=kept();if(!k.length){alert('沒有保留的�
   a.href=URL.createObjectURL(b);a.download=name+'.json';a.click();alert('目前是直接開檔，只能下載清單 json。\n要直接輸出成資料夾，請用 http://localhost:8130/player.html 開');return}
  try{const r=await (await fetch('/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
   alert(r.ok?`已輸出 ${r.count} 格：\n${r.path}`:'輸出失敗：'+r.error)}catch(e){alert('輸出失敗：'+e)}};
-$('clr').onclick=()=>{off.clear();save();mark()};
+$('clr').onclick=()=>{off.clear();save();mark()};$('selclr').onclick=()=>{sel=new Set();anc=null;mark()};   /* 12-15 Ray：打勾全清 */
 document.addEventListener('keydown',e=>{if(A&&(e.ctrlKey||e.metaKey)&&e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA'&&'cxva'.includes(e.key.toLowerCase())){e.preventDefault();clipOp(e.key.toLowerCase());return}
  if(A&&(e.key==='Delete'||e.key==='Escape')&&e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();clipOp(e.key==='Delete'?'del':'esc');return}
  if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z'||e.key==='y'||e.key==='Y')){e.preventDefault();
