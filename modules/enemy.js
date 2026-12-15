@@ -208,9 +208,10 @@ function setRiseVines(en){
    · 一隻怪只播一次（enemySeq）。 */
 let entryFilmSeq=-1;
 function playEntryFilm(en){
-  const old=$('enEntryFilm'); if(old) old.remove();
+  const old=$('enEntryFilm'); if(old) old.remove(); if($('top')) $('top').classList.remove('entry-wait');
   const EF=en && en.entryFilm, topEl=$('top'); if(!EF || !topEl || entryFilmSeq===enemySeq) return;
   entryFilmSeq=enemySeq;
+  topEl.classList.add('entry-wait');   // 一進場就藏（不等 anim.json 回來，免得龍先閃一下）
   fetch(EF.dir+'anim.json').then(r=>r.json()).then(j=>{
     const N=j.frames|0, fps=j.fps||24, holds=(j.holds||[]).slice(); if(!N) return;
     if(EF.hold && EF.hold.frame<N) holds[EF.hold.frame]=EF.hold.n;
@@ -220,7 +221,7 @@ function playEntryFilm(en){
     el.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;z-index:4;pointer-events:none;';
     const T=seq.length*1000/fps; state.enemyAtkSuppressUntil=Math.max(state.enemyAtkSuppressUntil||0, Date.now()+T+600);
     /* 背景先出（12-14 A.L.）：龍先藏起來，背景（含往下捲的樹蔓）亮著 bgFirst 毫秒，片子才開始 */
-    const hideLive=on=>{ for(const e of [$('enemyImg'), ...topEl.querySelectorAll('.en-idle')]) if(e) e.style.opacity=on?'0':''; };
+    const hideLive=on=>{ topEl.classList.toggle('entry-wait', on); if(!on && idleT && !clipT) runIdle(); };   // 掛 class 不逐個改：待機層是後來才生出來的；放出來那一刻待機從第 0 格起（＝出場片的最後姿勢）
     hideLive(true);
     Promise.all([...fr.map(f=>f.decode ? f.decode().catch(()=>{}) : 0), new Promise(r=>setTimeout(r, EF.bgFirst!=null?EF.bgFirst:900))]).then(()=>{
       if(entryFilmSeq!==enemySeq){ hideLive(false); return; }
@@ -236,7 +237,7 @@ function playEntryFilm(en){
           topEl.animate(kf,{ duration:ms, easing:'linear' }); }
         requestAnimationFrame(step); };
       el.src=fr[seq[0]].src; el.animate([{opacity:0},{opacity:1}],{duration:200}); requestAnimationFrame(step); });
-  }).catch(()=>{});
+  }).catch(()=>topEl.classList.remove('entry-wait'));
 }
 function setBattleBgVideo(nm){
   battleVidName=nm||'';
@@ -3453,7 +3454,7 @@ function startIdleLoop(dir){
   const key=state.currentEnemyKey, tok=++idleTok;
   /* 走 loadClip（ver -3064）：戰前預載過的話這裡直接命中，門一開待機就在動。 */
   loadClip(dir).then(c=>{
-    const j=c && c.j, fr=c && c.fr;
+    const j=c && c.j, fr=c && c.fr && (j.seq ? j.seq.map(i=>c.fr[i]) : c.fr);   // anim.json 的 `seq`＝第幾拍播第幾格（停格用同一張圖，不重複存也不重複解碼；tools/anim/deliver_idle_seq.py，12-15）
     if(!j || !fr || state.currentEnemyKey!==key || tok!==idleTok) return;
     {
       const eImg=$('enemyImg'), r=canvasBoxInTop(eImg, j); if(!r) return;

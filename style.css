@@ -5687,6 +5687,7 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
   filter:drop-shadow(0 0 4px rgba(110,255,160,.95));}
 
 /* 前景切塊（enemy.setEnemy 的 `fgCut`，ver -2756）：與 #top 背景同一張圖切出來、同樣 center/cover ⇒ 對齊；疊在敵人（#enemyImg／.en-idle）之上 */
+#top.entry-wait #enemyImg, #top.entry-wait .en-idle{opacity:0 !important;}   /* 整格出場片播完之前不露出真的立繪（enemy.playEntryFilm，12-15） */
 #enFgCut{position:absolute;inset:0;pointer-events:none;background:center/cover no-repeat;}   /* 不給 z-index：照 DOM 順序疊在敵人之上、#topVignette 之下 */
 
 /* 心魘的光波（ver -2759）：紫黑之爪那一道放光的偏橘版；被抽掉的格子另見下方 */

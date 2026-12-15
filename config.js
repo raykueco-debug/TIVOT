@@ -122,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.15-3689';
+export const VERSION = 'ver 2026.12.15-3691';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6049,6 +6049,7 @@ export function ciShownFrames(key){
    編組成員在編輯器勾了「飛行」（✈，`air`）的也晃（那一格同時管不畫影子）。實作只有 enemy 的 `bobOn`／`.eg-bob`。 */
 export const ENEMY_FLY = ['mon_canyon_bonecrow_dark', 'mon_canyon_saintvulture_dark', 'mon_canyon_pilgrimmass_dark'];
 export const ENEMY_IDLE = {
+  mon_tree_dragon_lift: 'resources/enemy/anim/mon_tree_dragon_lift_idle_v1/',   // 樹寄生龍二番戰 I（12-15 A.L. 剪 tree_dragon_lift_idle4_cut：58 張、101 拍，停格走 seq）
   mon_uglake_rootgnat_side: 'resources/enemy/anim/mon_uglake_rootgnat_idle_a0_v1/',   // 吸根蚊 I（12-12 Ray：「不要縮 要接上 那就用A的第一格生I」→ Wan 以 A 第 0 格起訖循環，Ray 剪 uglake_rootgnat_wan_idle_a0_v1_cut 7 格）：box＝A 第 0 格同一個框（E 也是），A 從這裡直接放大到滿版
   mon_uglake_saccrown_side: 'resources/enemy/anim/mon_uglake_saccrown_side_idle_v1/',   // 囊冠飛魘 I（Ray 剪過 22 格）
   mon_uglake_fireflyqueen_side: 'resources/enemy/anim/mon_uglake_fireflyqueen_side_idle_v1/',   // 螢光蟲后 I（Ray 剪 Wan 21 格，再逆時針轉 20 度）
