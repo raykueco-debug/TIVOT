@@ -2609,6 +2609,7 @@
      （Ray：「立繪不要蓋過血條與破防值計量」）。#tutCast 是 20。 */
   body.dlg-pause #redDots,
   body.dlg-pause #barsBlock,
+  body.seed-on #hud, body.seed-on #barsBlock{z-index:11;}   /* 寄生花藤滿版時（z10），血條與鈕留在最上面（12-15） */
   body.dlg-pause #hud{z-index:21;}
   #tutTouch{position:fixed;inset:0;z-index:36;display:none;background:transparent;touch-action:none;}
   #tutTouch.on{display:block;}

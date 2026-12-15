@@ -6268,7 +6268,7 @@ ENEMIES.valse_pirate = Object.assign({}, ENEMIES.pirate_ship, { name:'黑船洛�
 /* 樹寄生龍平台戰「寄生種子」概念版（12-15 A.L.「先用程式跑看概念對不對」）：A＝吼叫射種子；只掛在測試戰 test_treeseed，點頭才搬進母卡 */
 ENEMIES.tree_dragon_seed = Object.assign({}, ENEMIES.tree_dragon_lift, {
   atkClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:29, inPlace:true, fx:[
-    { frame:13, type:'seedShot', at:[0.70,0.30], ms:480, se:'se_mg_squall' }, { frame:13, type:'shake', level:'heavy' }, { frame:29, type:'seedHit', se:'se_brickcrush' } ] },
+    { frame:13, type:'seedShot', at:[0.70,0.30], ms:580, se:'se_mg_squall' }, { frame:13, type:'shake', level:'heavy' }, { frame:29, type:'seedHit', se:'se_brickcrush' } ] },
 });
 for(const base of ['pirate_ship'])   // 瓦爾士的黑船洛爾夫固定黑色船身＝本船（ver -3017，飛行遭遇寫 look:''），不給衍生卡
   for(const n of [1,2,3,4,5,6,8,9,10]) ENEMIES[base+'@n'+n] = Object.assign({}, ENEMIES[base], { image:'enemy_pirate_n'+n+'_side' });

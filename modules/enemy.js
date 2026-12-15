@@ -2504,7 +2504,7 @@ let bindSeTurn=0;
 export function bindBoardShroud(fx){
   const grid=$('grid'); if(!grid) return; const gr=grid.getBoundingClientRect(); if(!gr.width) return;
   const need=(fx && fx.taps) || 10;
-  const VINE=!!(fx && fx.vine), VB=VINE ? seed.stripBgs() : null, SILK=VINE || !!(fx && fx.silk);   // vine＝荊棘藤皮（12-15 A.L.「纏住數字盤 蛛絲規則」）
+  const VINE=!!(fx && fx.vine), VB=VINE ? seed.vineDeck() : null, SILK=VINE || !!(fx && fx.silk);   // vine＝荊棘藤皮（12-15 A.L.「纏住數字盤 蛛絲規則」）
   //   // 12-13 骨蕨懸刺者：同一套綑盤，換成蛛絲（Ray：「數字盤效果…裹屍布」）
   let wrap=grid.querySelector('.shroud-bind');
   if(fx && fx.se){ const list=Array.isArray(fx.se) ? fx.se : [fx.se], k=list[(bindSeTurn++)%list.length]; try{ SFX.play(asset(k), sfxGain(k)); }catch(_){} }   // 綁布勒緊音（12-07 Ray「音效也沒有綁的感覺」），名單輪著用
@@ -2522,8 +2522,9 @@ export function bindBoardShroud(fx){
       const key='vfx_bind_'+String(Math.floor(Math.random()*BIND_N)).padStart(2,'0'), src=asset(key) || asset('vfx_shroud_strip');
       const b=document.createElement('div'); b.className='shroud-strip';
       const sk=SILK && asset('vfx_silk_'+String(Math.floor(Math.random()*9)).padStart(2,'0'));
-      const BG=VINE ? `url("${VB[(Math.random()*VB.length)|0]}") no-repeat 0 0/100% 100%` : SILK ? (sk ? `url("${sk}") no-repeat 0 0/100% 100%` : silkStripBg()) : `url("${src}") no-repeat 0 0/100% 100%`;   // 絲皮：Gemini 出的蛛絲束元件（Ray：「gem出元件組上去」）   // 絲皮（12-13 骨蕨懸刺者）：程式畫的蛛絲束，不用布圖
+      const BG=VINE ? 'none' : SILK ? (sk ? `url("${sk}") no-repeat 0 0/100% 100%` : silkStripBg()) : `url("${src}") no-repeat 0 0/100% 100%`;   // 絲皮：Gemini 出的蛛絲束元件（Ray：「gem出元件組上去」）   // 絲皮（12-13 骨蕨懸刺者）：程式畫的蛛絲束，不用布圖
       b.style.cssText=`position:absolute;left:${cx-L/2}px;top:${cy-T/2}px;width:${L}px;height:${T}px;background:${BG};transform:rotate(${a}deg);`;   /* 12-08 Ray「布的負載有點高」：拿掉 drop-shadow —— 斜放的長條每一格動畫都要重算整條的濾鏡 */
+      if(VINE){ const v=VB.pop(), q=document.createElement('div'); q.style.cssText=`position:absolute;inset:0;background:url("${v.src}") no-repeat 0 0/100% 100%;transform:scale(${v.sx},${v.sy});`; b.appendChild(q); }   // 束藤圖，左右上下翻
       wrap.appendChild(b); strips.push(b);
       /* 12-07 Ray「布只有飄的感覺 沒有綁起來的感覺」：① 從上方（敵人那一側）甩下來壓到盤上 ② 壓上去那一刻被勒緊——
          布變細、拉直（scaleY 收、scaleX 撐），再回到原寬；大小終點＝原本那一條（不再有尺寸對不上的跳）。 */
@@ -6264,6 +6265,7 @@ export function setEnemy(key, opts){ gasKill();
   if(!en.group) dropCardClips(curCard(), en);   // 換卡放掉上一張卡的動檔（12-04 效能副理）
   if(en.formPurge) purgeOtherForms(en);          // 守墓者三態：一態上場，前面所有態的動檔全放（12-08）
   clearFeathers(true);                          // 羽蛇的封窗羽毛不帶到下一隻（ver -2792）
+  { const E=GAME_CONFIG.enemies[key]; if(E && E.atkClip && (E.atkClip.fx||[]).some(f=>f.type==='seedHit')) seed.warm(); }   // 寄生種子的圖先載
   suckArm(en); if(en.suck && en.suck.r) loadClip(en.suck.r);   // 吸血（12-12 吸根蚊）：上一隻的吸血全收、這一隻有就開 I 的嗡嗡聲、R 先載
   diveFor=null;                                 // 擊敗演出 deathFx:'dive' 的冪等鎖：每開一場／換一隻就放（ver -3066；同一隻怪重打要再演）
   if(en && en.featherBlock) loadFeathers(en);
