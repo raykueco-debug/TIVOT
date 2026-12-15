@@ -75,17 +75,11 @@
 **✔ 已交件且接上**
 - 王座徘徊者追擊型：A／M 吼（含 R）／D 甩尾／擊敗踉蹌／往上左右撤離／critStagger（-3175，⚠ commit 標「尚未實測通過」）。
 - 王座徘徊者陸戰覺醒態：I／E 振翅飛出／M 振翅暴風碎半盤／D 下砸格子全清／A 光束橫掃清破防值。
-- 守墓者 聖印失效（寬版）：I／A+R／D 振翅衝出／破牆／crit／down／石棺系統（下棺上棺、彈孔裂痕、3D 碎片）／A·D 模式互換。
-- 守墓者 數不清：I／A＝D 舉爪擊地（下棺兩具）／M 光束／光束破上棺／倒地。
-- 守墓者 墓穴突襲：v2 影片、格號與音效時間軸已對位（-3295）。
+- **守墓者：結案（2026-12-15 A.L.）** —— 聖印失效（寬版）、數不清、墓穴突襲、變身出場片、石棺系統、效能全部照現在遊戲裡的樣子定版；石棺點數與落棺時機照現值。**不要再列待辦、不要重盤。** 沒引用的舊件留在原處，沒有回收。
 - 敵影讀地面遮罩（-3236）；古墓 19 隻擊倒走淨化（-3237）；擊倒後背景不黑。
 
 **⚠ 欠／等 Ray**
-- 小問題：`script/enemies.js` 約 3122 行墓穴突襲**區塊註解還是 v1 格號**（304／83／293），實際欄位已是 v2（57／9／290），只差註解。
-- 交件了沒接：`mon_gravekeeper_seal_to_many_v1`（聖印→數不清變身片，沒人引用；現在換形態是直接換卡）；`mon_gravekeeper_many_m_v1` 與 TO_CODE 寫的 M 不一致（實際用 beam_v1）；`mon_spiral_veil_atk_v1`（等螺旋紗特規）；`mon_beast_altar_delay_v1/_v2`（接或回收）。
-- 直式聖印 `seal_idle_v3／seal_crit_v1／seal_down_v1` 被寬版取代，刻意不接 → 要不要回收。守墓者 D 舊 KF `_cand/gk_seal_D_kf_up_v2.png` 已被取代 → 要不要回收。
-- `gk_veil` 九宮格是本機摳的暫切，定案要 GPT 真 alpha 重出。
-- 數不清 `coffinVeil.taps 18`、落棺 `on:['delay']` 是副理暫訂，等 Ray 定。
+- 交件了沒接：`mon_spiral_veil_atk_v1`（等螺旋紗特規）；`mon_beast_altar_delay_v1/_v2`（接或回收）。
 - **待剪片**：`resources/enemy/_tocut/` 6 支（穹頂蝙蝠 A_AB、納骨輪 A_AB／B_BA、山豬／水蛇／腐鹿骸中立待機）—— 這台 `tivot_wan/out/enemy_atk/` 沒有，要先從 `_tocut` 複製過去才能開 animechk。
 - 4070S 那台的 Wan（裂肉獸／鹿骸／熊骸夢魘／聖骨獸 A+D、枷獸 blur、覆骨者／撕心者 A+M、鹿主 deernightmare2）沒看到推回來的跡象。
 - 待審 KF：狼骸群、鴉群、監查者 A（重畫 B）、木雅克 6 隻、森林遺蹟聖物 10 隻。
@@ -97,7 +91,6 @@
   - ⚠ 等 Ray：根角雙首蛇翼 3D 換不換種子（`_proposals/_3d/twinhead_3d_s2/s3.png`）；囊冠飛魘／骨蕨懸刺者 3D 紅色變飽和要不要壓。
   - 地下古城腔室×怪×場景提案已定（`resources/map/_undercity_flight_rooms_spec.md`）；地形三件地圖副理 -3408 已做，場景提案（根網、花色、發光囊、根接斷柱）等 Ray 排優先。
   - 中間檔全在 `resources/enemy/_proposals/`（`_3d`／`_recolor`（48 格未剪改色全格）／`_side_anim`／`_side_drafts`）；審閱頁 `tools/enemy_review/uglake.html`（serve.py 8150）。
-- 守墓者效能已做（效能副理 -3340／-3357／-3359／-3361）：14 支動畫格瘦身（49→38 MB，三態實測 475→183 MB）、換態全清（卡上 formPurge）、龍破上棺／聖印龍破棺降載。
 
 ### 背景（tivot-bg）
 **✔ 不欠**
@@ -169,7 +162,7 @@
 **⚠ 欠／等 Ray**：地下湖 9 隻的戰鬥卡 `flight_uglake_*`、數值、stage、稀有度、出現在哪幾格都沒有 —— 定了才把 rarity 換掉、建卡；大小／開戰距離等 `sky3d_tune.json` 還沒調（骨蕨懸刺者看起來偏大）。
 
 ### 動畫（tivot-anim）
-**12-08 做完、⚠ 等 Ray 在守墓者三態車輪戰（`gk_test_wheel`）實測**：上棺清盤當下就碎＋踉蹌、不扣血（-3346）；上棺換寫實石板五張 `gk_veil_r1~5`（-3347，去背前 PNG 在 `resources/fx/gk_veil/_cand/`）；上棺落地／點棺／打碎不揚塵；聖印失效龍破棺拿掉兩團 smokeBurst（R 落地揚塵照留）；管理人「爆擊」鈕收掉；coffinseal 發光裂紋例外（-3341，效能副理實測 0 例外）。
+**✔ 守墓者（12-08 做完；2026-12-15 A.L. 結案，不必再測）**：上棺清盤當下就碎＋踉蹌、不扣血（-3346）；上棺換寫實石板五張 `gk_veil_r1~5`（-3347，去背前 PNG 在 `resources/fx/gk_veil/_cand/`）；上棺落地／點棺／打碎不揚塵；聖印失效龍破棺拿掉兩團 smokeBurst（R 落地揚塵照留）；管理人「爆擊」鈕收掉；coffinseal 發光裂紋例外（-3341，效能副理實測 0 例外）。
 **✔ 不欠**：處決動畫回來（-3146，-3133 誤刪的 `{display:block}`）；withText 插圖同步（-3147）；cut-in 預載好不設底圖（-3128）；MB 不放讚聲（-3107）；處決 CI 影片與戰鬥底圖都是 v2；`offline_list.json` 列的影片逐一查過都在。
 **⚠ 欠／等 Ray**
 - 尼莫彈幕支援 v2（`ci_nemo_barrage_v2.webm`＋`_hevc.mov`）**沒接**，`config.js` 尼莫主動技仍 `cutin:null`；HEVC 沒在 iPhone 測。
