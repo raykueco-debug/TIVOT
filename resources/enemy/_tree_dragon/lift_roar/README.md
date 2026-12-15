@@ -12,3 +12,5 @@
   roar_v8 左爪由 idle_v7 補（GPT 少畫一根）；idle_v8 右肩由 roar_v7 補（原圖有背景殘石）。
 - **現行關鍵格＝`treeliftA_{climb1,climb2,idle,roar}_alpha_v9`（細手版）**：A.L. 12-15「手能不能不那麼粗」「改爪吧」。GPT 只改一次手（`treeliftA_slim_v1`，以 idle_v8 為底），`tools/anim/treelift_slimarm.py` 貼回四張。
 - 進遊戲：`tools/anim/treelift_film.py C` 組出場片／待機／前景 → 測試戰 `test_treelift_a`（卡 `tree_dragon_lift_a`，數值同正式那隻；正式 `uc_lift_dragon` 還沒換）。
+- **突襲定案 C**（12-15 A.L.「用 C」；v1 正臉瞪眼吐舌被退「沒有古神氣勢」）：`treeliftA_ambush_scene_v2C.png`（A／B 備用）。
+  作法：以 `treelift_scene_A.png` 當「上一刻」給場景情境，畫下一刻 → 再把「待機綠底＋場景 C」兩張一起給 GPT，以待機為底只換頭與脖子 → `treeliftA_ambushC_green.png` → `tools/anim/treelift_greenkey_idle.py ambushC` 對回待機母版。
