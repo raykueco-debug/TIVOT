@@ -203,7 +203,7 @@ function setRiseVines(en){
 
 /* ══ 整格的出場片（12-14 A.L. 樹寄生龍二番戰：從平台下方攀上 → 對鏡頭吼 → 歸位）══
    卡上 `entryFilm:{ dir, hold:{frame,n}, shake }`：片子是**整個敵窗**的畫面（龍＋平台地板；平台後方透明，底下的樹蔓照樣看得到，12-15），蓋在敵窗最上層播，播完淡掉露出真的背景與立繪。
-   · hold＝第 frame 格停 n 格（A.L.：「188 loop 20 次」＝輸出的第 33 格），那一段敵窗劇烈震動（shake＝振幅，敵窗寬的比例）
+   · hold＝第 frame 格停 n 格（A.L.：「188 loop 20 次」＝輸出的第 33 格）；寫 ms 不寫 n＝停格照片子自己的 holds、只從那一格起震 ms 毫秒，那一段敵窗劇烈震動（shake＝振幅，敵窗寬的比例）
    · 播放期間押住敵人的主動攻擊（enemyAtkSuppressUntil，defense 排程會讓）
    · 一隻怪只播一次（enemySeq）。 */
 let entryFilmSeq=-1;
@@ -214,7 +214,7 @@ function playEntryFilm(en){
   topEl.classList.add('entry-wait');   // 一進場就藏（不等 anim.json 回來，免得龍先閃一下）
   fetch(EF.dir+'anim.json').then(r=>r.json()).then(j=>{
     const N=j.frames|0, fps=j.fps||24, holds=(j.holds||[]).slice(); if(!N) return;
-    if(EF.hold && EF.hold.frame<N) holds[EF.hold.frame]=EF.hold.n;
+    if(EF.hold && EF.hold.n && EF.hold.frame<N) holds[EF.hold.frame]=EF.hold.n;
     const seq=[]; for(let i=0;i<N;i++) for(let k=0;k<Math.max(1,holds[i]||1);k++) seq.push(i);
     const fr=Array.from({length:N},(_,i)=>{ const f=new Image(); f.src=EF.dir+'frame_'+String(i).padStart(2,'0')+'.webp'; return f; });
     const el=document.createElement('img'); el.id='enEntryFilm'; el.alt='';
@@ -238,7 +238,7 @@ function playEntryFilm(en){
           const J=topEl.clientWidth*0.045, kf=[{ translate:'0 0' }];
           for(let k=0;k<10;k++){ const d=1-k/10; kf.push({ translate:`${((k%2?1:-1)*J*0.5*d*Math.random()).toFixed(1)}px ${((k%2?-1:1)*J*d).toFixed(1)}px` }); } kf.push({ translate:'0 0' });
           topEl.animate(kf,{ duration:380, easing:'linear' }); }
-        if(EF.hold && seq[q]===EF.hold.frame && !shook){ shook=true; const ms=(EF.hold.n||1)*1000/fps, A=topEl.clientWidth*(EF.shake||0.05), kf=[];   // 劇烈：整段等幅，不衰減
+        if(EF.hold && seq[q]===EF.hold.frame && !shook){ shook=true; const ms=EF.hold.ms||(EF.hold.n||1)*1000/fps, A=topEl.clientWidth*(EF.shake||0.05), kf=[];   // 劇烈：整段等幅，不衰減
           for(let k=0;k<Math.round(ms/35);k++) kf.push({ translate:`${((Math.random()*2-1)*A).toFixed(1)}px ${((Math.random()*2-1)*A).toFixed(1)}px` }); kf.push({ translate:'0 0' });
           topEl.animate(kf,{ duration:ms, easing:'linear' }); }
         requestAnimationFrame(step); };

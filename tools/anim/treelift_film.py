@@ -31,29 +31,30 @@ def tone(fr, ref):   # 開頭沒有人物、Wan 沒做去閃的那一段：每�
         out.append(Image.fromarray(a))
     return out
 def save(d, ims, **j):
-    os.makedirs(d, exist_ok=True)
+    os.makedirs(d, exist_ok=True); [os.remove(x) for x in glob.glob(d + 'frame_*.webp')]
     for i, im in enumerate(ims): im.save(d + 'frame_%02d.webp' % i, quality=82, alpha_quality=88, method=4)
     json.dump(dict(frames=len(ims), fps=24, **j), open(d + 'anim.json', 'w', encoding='utf8'), ensure_ascii=False)
     print(d, len(ims), '格', sum(os.path.getsize(f) for f in glob.glob(d + '*')) // 1024, 'KB')
-c1 = F('empty_c1'); c1 = tone(c1, c1[-1])
-segs = [c1, F('climb1_c2')[1:], F('climb2_c3')[1:], F('idle_AB_roar')[1:], F('roar_BA_roar')[1:]]
-film = [x for s in segs for x in s]; at = np.cumsum([0] + [len(s) for s in segs])
-idle = [place(x) for x in F('idle_idleloop')]
+EXP = json.load(open(SRC + '../export/' + P + 'all_cut/export.json', encoding='utf8'))   # A.L. 在 animechk 剪的取格＋停格（來源＝treelift_tone.py 校過色的 *_all）
+film = [Image.open(x).convert('RGBA') for x in sorted(glob.glob(SRC + P + 'all/frame_*.webp'))]; KEEP = EXP['kept_index']; holds = EXP['holds'][:]
+pos = lambda n: next(i for i, k in enumerate(KEEP) if k >= n)   # 原片格號 → 剪完後的格號
+idle = [place(x) for x in F('idle_fix')]
 # 爪子的接地影（12-15 A.L.「影子不要抖」）：位置固定的一張，烘在爪子底下（片子從落爪那格才有）；卡上 noShadow 關掉每格重算的投影
 u = np.max([np.asarray(x)[..., 3] for x in idle], 0) * claw
 sh = cv2.GaussianBlur(np.roll(u, (9, 7), (0, 1)).astype('float32'), (0, 0), 7) / 255 * 0.62; sh[:HY] = 0
 half = np.arange(W)[None] < W // 2
 def dark(im, m):
     z = np.zeros((H, W, 4), 'uint8'); z[..., 3] = (m * 255).round(); o = im.copy(); o.alpha_composite(Image.fromarray(z)); return o
-LAND = (8, at[1] + (15 if SET == 'A' else 13)); ims = []
-for i, im in enumerate(film):
+LAND = (8, 62); ims = []      # 原片的落爪格
+for i in KEEP:
+    im = film[i]
     m = sh * np.where(half, i >= LAND[0], i >= LAND[1]); f0 = dark(Image.fromarray(floor), m); g0 = np.asarray(f0).copy(); g0[claw, 3] = 0
     o = f0.copy(); o.alpha_composite(place(im)); o.alpha_composite(Image.fromarray(g0)); ims.append(o)
-holds = [1] * len(ims); holds[9] = 22          # 第一隻爪攀定後停一秒（A.L. 12-15）
-save(OUT + f'tree_dragon_lift_{NAME}_entry_v1/', ims, holds=holds)
+holds[pos(9)] = 22          # 第一隻爪攀定後停一秒（A.L. 12-15）
+save(OUT + f'tree_dragon_lift_{NAME}_entry_v2/', ims, holds=holds)
 def under(im): z = dark(Image.new('RGBA', (W, H)), sh); z.alpha_composite(im); return z
 idle = [under(x) for x in idle]
-save(OUT + f'mon_tree_dragon_lift_{NAME}_idle_v1/', idle, canvas=[W, H], box=[0, 0, W, H], px=[W, H], loop=True)
+save(OUT + f'mon_tree_dragon_lift_{NAME}_idle_v2/', idle, canvas=[W, H], box=[0, 0, W, H], px=[W, H], loop=True)
 idle[0].save(f'resources/enemy/mon_tree_dragon_lift_{NAME}.webp', quality=90)
 # 洞照爪子自己的輪廓開（稍微放大、邊緣柔化）：方形的洞會露出底下敵人影子的邊，看起來是一塊方形色差
 sc = bg.height / H; a = np.asarray(bg.convert('RGBA')).copy()
@@ -61,8 +62,5 @@ h = np.zeros((bg.height, bg.width)); big = np.asarray(Image.fromarray(u.astype('
 h[:, x1:x1 + big.shape[1]] = big; hs = np.zeros_like(h); hs[:, x1:x1 + big.shape[1]] = cv2.resize(sh, (big.shape[1], bg.height)); a[..., :3] = (a[..., :3] * (1 - hs[..., None])).round(); h = np.clip(cv2.GaussianBlur(cv2.dilate(h, np.ones((5, 5))), (0, 0), 1.2), 0, 255)
 a[..., 3] = 255 - h; a[:721, :, 3] = 0
 Image.fromarray(a).save(f'resources/enemy/mon_tree_dragon_lift_{NAME}_fg.webp', quality=90)
-print('落爪', LAND, '大吼停格', at[4] - 1)
-if '--chk' in sys.argv:   # 整支丟進 animechk 給 A.L. 剪
-    import shutil, pathlib
-    d = pathlib.Path(SRC + P + 'entry_full'); d.mkdir(exist_ok=True)
-    for f in glob.glob(OUT + f'tree_dragon_lift_{NAME}_entry_v1/frame_*.webp'): shutil.copy(f, d / ('frame_%03d.webp' % int(f[-8:-5].lstrip('e_'))))
+a, b = pos(157), pos(169)
+print('落爪', [pos(x) for x in LAND], '大吼震動 從第', a, '格、', round(sum(holds[a:b]) * 1000 / 24), 'ms；全長', round(sum(holds) / 24, 2), '秒')
