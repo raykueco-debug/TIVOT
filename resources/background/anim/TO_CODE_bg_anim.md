@@ -490,7 +490,7 @@ Ray 11-07：「戶外樹葉背景都用這個方式」—— 後續陸續交同�
 > 12-15 **地下古城　祭壇平台　圖騰微亮**（A.L.：「可以，交件」）—— 整張影片，只有刻紋、光暈與地板上的綠光在動，其餘＝原圖；室內（地底），不疊雲層、不用天空遮罩。
 > 1536×1024、16fps、48 格（3 秒）一圈，首格＝靜圖，沒有倒放。產生腳本 `tools/anim/bg_layer/glow_comp.py`。
 > 接法：`script/bg_anim.js` 已由背景部登記（`tools/bg_anim_index.py` 重產），**場景的背景換成 `uc_altar_platform_glow` 就會自己播**，不必另寫播放。
-> ⚠ 還沒有場景用到它：`script/uc_story.js` 祭壇平台那一拍現在是 `bg:'dunmor_altar'`（佔位），由**劇情部**換成 `uc_altar_platform`（沒發光）／`uc_altar_platform_glow`（發光），不必寫資料夾，哪一拍開始亮由劇情部照 A.L. 的稿排。
+> ✔ 12-15 已接進遊戲（ver -3693，A.L.：「接進遊戲」）：`script/uc_story.js` 祭壇平台開場＝`uc_altar_platform`（沒發光），安雅混沌感知之後、震動那一拍起＝`uc_altar_platform_glow`（發光＋循環）。影片播不起來時播放器自己退回發光的靜態圖。
 
 | 格 | 影片 | 格數 | 天空遮罩 |
 |---|---|---|---|

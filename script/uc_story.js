@@ -36,15 +36,15 @@ const beat  = extra => Object.assign({ speaker:'NARRATION', text:'' }, extra||{}
 const RELOADS = [{ n:'se_weapon_reload' }, { n:'se_weapon_reload', delay:180 }, { n:'se_weapon_reload', delay:420 }, { n:'se_weapon_reload', delay:530 }];
 /* 深淵樹海上空（UC_CROWN_XY ＝ flight 的 `UC_CROWN_SITE`，地圖格）。⚠ 那一邊被「⌖ 移城」拖了的話這裡要跟著改（兩邊互指）。 */
 return [
-  /* ── 祭壇平台 ── 背景佔位：`dunmor_altar`（地下古城大樹旁的平台圖還沒有） */
-  Object.assign(beat({ bg:'dunmor_altar', bgNoTime:true, bgm:'misty', auto:900 }), { stage:16, checkpoint:true }),
+  /* ── 祭壇平台 ── 背景：沒發光的 `uc_altar_platform`；安雅感知之後圖騰亮起＝`uc_altar_platform_glow`（bg_anim 自動播微亮循環，12-15） */
+  Object.assign(beat({ bg:'uc_altar_platform', bgNoTime:true, bgm:'misty', auto:900 }), { stage:16, checkpoint:true }),
   sor('confuse','怎麼這些裝置隔了幾千里都長得差不多？'),
   ren('lookaway','誰知道呢。考古學家認為他們是同一文明的產物。'),
   nou('scare','好詭異喔。'),
   ren('ask','那麼，安雅小姐？'),
   any('steady','是。'),
   beat({ fx:'sense', auto:4400, noSkip:true }),                           // 混沌感知動畫
-  beat({ se:'se_earthquake', shake:true, auto:900 }),                     // 震動
+  beat({ bg:'uc_altar_platform_glow', bgNoTime:true, se:'se_earthquake', shake:true, auto:900 }),   // 震動（圖騰亮起）
   any('surprise','！！'),
   nou('shock','怎麼了！'),
   sor('panic','不會垮掉吧？快上船！'),
