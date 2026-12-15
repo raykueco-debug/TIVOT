@@ -54,7 +54,8 @@ holds[pos(9)] = 22          # 第一隻爪攀定後停一秒（A.L. 12-15）
 save(OUT + f'tree_dragon_lift_{NAME}_entry_v2/', ims, holds=holds)
 def under(im): z = dark(Image.new('RGBA', (W, H)), sh); z.alpha_composite(im); return z
 idle = [under(x) for x in idle]
-save(OUT + f'mon_tree_dragon_lift_{NAME}_idle_v2/', idle, canvas=[W, H], box=[0, 0, W, H], px=[W, H], loop=True)
+IE = json.load(open(SRC + '../export/' + P + 'idle_fix_cut/export.json', encoding='utf8')); idle = [idle[k] for k in IE['kept_index']]   # A.L. 剪的待機：停格走 seq
+save(OUT + f'mon_tree_dragon_lift_{NAME}_idle_v3/', idle, seq=[i for i, n in enumerate(IE['holds']) for _ in range(n)], canvas=[W, H], box=[0, 0, W, H], px=[W, H], loop=True)
 idle[0].save(f'resources/enemy/mon_tree_dragon_lift_{NAME}.webp', quality=90)
 # 洞照爪子自己的輪廓開（稍微放大、邊緣柔化）：方形的洞會露出底下敵人影子的邊，看起來是一塊方形色差
 sc = bg.height / H; a = np.asarray(bg.convert('RGBA')).copy()

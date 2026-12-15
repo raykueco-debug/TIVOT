@@ -122,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.15-3704';
+export const VERSION = 'ver 2026.12.15-3705';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6053,7 +6053,7 @@ export function ciShownFrames(key){
 export const ENEMY_FLY = ['mon_canyon_bonecrow_dark', 'mon_canyon_saintvulture_dark', 'mon_canyon_pilgrimmass_dark'];
 export const ENEMY_IDLE = {
   mon_tree_dragon_lift: 'resources/enemy/anim/mon_tree_dragon_lift_idle_v1/',   // 樹寄生龍二番戰 I（12-15 A.L. 剪 tree_dragon_lift_idle4_cut：58 張、101 拍，停格走 seq）
-  mon_tree_dragon_lift_slim: 'resources/enemy/anim/mon_tree_dragon_lift_slim_idle_v2/',   // A 造型（12-15，測試中）
+  mon_tree_dragon_lift_slim: 'resources/enemy/anim/mon_tree_dragon_lift_slim_idle_v3/',   // A 造型（12-15，測試中）
   mon_uglake_rootgnat_side: 'resources/enemy/anim/mon_uglake_rootgnat_idle_a0_v1/',   // 吸根蚊 I（12-12 Ray：「不要縮 要接上 那就用A的第一格生I」→ Wan 以 A 第 0 格起訖循環，Ray 剪 uglake_rootgnat_wan_idle_a0_v1_cut 7 格）：box＝A 第 0 格同一個框（E 也是），A 從這裡直接放大到滿版
   mon_uglake_saccrown_side: 'resources/enemy/anim/mon_uglake_saccrown_side_idle_v1/',   // 囊冠飛魘 I（Ray 剪過 22 格）
   mon_uglake_fireflyqueen_side: 'resources/enemy/anim/mon_uglake_fireflyqueen_side_idle_v1/',   // 螢光蟲后 I（Ray 剪 Wan 21 格，再逆時針轉 20 度）
@@ -7330,42 +7330,18 @@ export const ASSET_VER = {
   'forest_valley_day': '0568f4fc',
   'forest_valley_dusk': '5f1c4cf2',
   'forest_valley_night': '56ddc754',
-  'frame_100': 'a3827004',
-  'frame_101': '2d44ef20',
-  'frame_102': 'f29a0fd2',
-  'frame_103': 'ea9769b6',
-  'frame_104': '91a99a71',
-  'frame_105': 'e879b7b1',
-  'frame_106': '428c8cc5',
-  'frame_107': 'c25a3562',
-  'frame_108': 'b8c92dd2',
-  'frame_73': 'd1702879',
-  'frame_74': '021d9724',
-  'frame_75': 'fa55561c',
-  'frame_76': '11650f9c',
-  'frame_77': 'd6b1ba1e',
-  'frame_78': '0a520d2e',
-  'frame_79': '0686d8d4',
-  'frame_80': '15c63940',
-  'frame_81': 'e4c963b2',
-  'frame_82': '53244ee8',
-  'frame_83': 'c826d03d',
-  'frame_84': 'c60e4a9e',
-  'frame_85': '6985b4a1',
-  'frame_86': 'c2d3bc5a',
-  'frame_87': 'e274db75',
-  'frame_88': '6d608946',
-  'frame_89': 'ecc5edbe',
-  'frame_90': '8f8807fe',
-  'frame_91': 'f56d16ab',
-  'frame_92': 'aebf1e98',
-  'frame_93': '67bca73a',
-  'frame_94': 'bd922349',
-  'frame_95': '2c8a7e54',
-  'frame_96': 'd33a9f9e',
-  'frame_97': '8a63d589',
-  'frame_98': 'f8c02a0e',
-  'frame_99': '9bd4f758',
+  'frame_61': 'b948ba0d',
+  'frame_62': 'f0dacf16',
+  'frame_63': '1e816e27',
+  'frame_64': '17abaea2',
+  'frame_65': '0a5bfbeb',
+  'frame_66': 'ed77f3bf',
+  'frame_67': 'd96eae13',
+  'frame_68': '12e91c9e',
+  'frame_69': '720af3a0',
+  'frame_70': '4bb09661',
+  'frame_71': 'a6768c76',
+  'frame_72': 'caf78566',
   'guard_5': '3c00ac54',
   'guildcounterca_si_closed': '80cc27b6',
   'guildcounterca_si_half': 'f341b6bb',
