@@ -3,3 +3,7 @@
 - **定案 A**（A.L.「用A 這不是氣勢就出來了嗎」）：場景圖 `treelift_scene_A.png` → 真 alpha 重繪 `treelift_sceneA_alpha_v1.png`（1254×1254，角落 alpha 0、白邊 0.2%）。B／C 備用。
 - 作法：先給場景情境讓 GPT 發揮（只守造型＋動作），過關再重繪 alpha。
 - 下一步：等 A.L. 決定待機要不要照 A 的造型重做，再跑動畫。
+- **待機與出場也照 A 重做**（12-15 A.L.）：場景版 `treeliftA_{climb1,climb2,idle}_scene.png` → 真 alpha `treeliftA_{climb1,climb2,idle}_alpha_v3.png`（`_alpha_v1/v2` 是假棋盤格的中間檔，未入庫）。
+  爪子不漂的作法：以吼叫透明圖當母版（第 1 張）＋場景圖當姿勢（第 2 張），只換脖子與頭。
+- 比對頁：`py tools/enemy_review/serve_review.py` → http://localhost:8135/tools/enemy_review/treelift_kf.html
+- 本機 Wan：`ComfyUI-master/tivot_wan/treelift_prep.py`（統一畫布與色調）＋`treelift_run.sh`，輸出 `out/enemy_atk/treeliftA_*`。
