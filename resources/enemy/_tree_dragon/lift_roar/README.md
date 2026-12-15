@@ -14,3 +14,5 @@
 - 進遊戲：`tools/anim/treelift_film.py C` 組出場片／待機／前景 → 測試戰 `test_treelift_a`（卡 `tree_dragon_lift_a`，數值同正式那隻；正式 `uc_lift_dragon` 還沒換）。
 - **突襲定案 C**（12-15 A.L.「用 C」；v1 正臉瞪眼吐舌被退「沒有古神氣勢」）：`treeliftA_ambush_scene_v2C.png`（A／B 備用）。
   作法：以 `treelift_scene_A.png` 當「上一刻」給場景情境，畫下一刻 → 再把「待機綠底＋場景 C」兩張一起給 GPT，以待機為底只換頭與脖子 → `treeliftA_ambushC_green.png` → `tools/anim/treelift_greenkey_idle.py ambushC` 對回待機母版。
+- ⚠ **牛角修正**（12-15 A.L.「牛角變型了 上一次拿去跑wan的也變了」）：`treeliftA_ambushC_*` 與 `treeliftA_bite_scene_v1*` 的角畫成捲角、還多一支，**作廢**。現行＝`treeliftA_ambushC2_{green,wan}`、`treeliftA_bite{A,B,C}_{green,wan}`。
+  角的規格：左右各一支、從頭側往外彎再往上翹的打開 S 形長弧、尖端朝上、總共兩支。**每次換角度都附 `roar/idle_alpha_v9` 的角部特寫並把這句寫進提示詞，收件先數角。**
