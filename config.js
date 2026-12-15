@@ -122,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.15-3705';
+export const VERSION = 'ver 2026.12.15-3706';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2919,7 +2919,6 @@ export const GAME_CONFIG = {
     test_fireflyqueen: { enemy:'uglake_fireflyqueen', ship:true, hpLock:1, ucRoom:16, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 螢光蟲后測試戰（12-13 Ray：「蟲后轉20度那份接進戰鬥」）
     test_barkwasp: { enemy:'uglake_barkwasp', ship:true, hpLock:1, ucRoom:16, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 樹皮巢蜂測試戰（12-13 Ray：「現在開始做樹皮巢蜂」）
     test_treelift: { enemy:'tree_dragon_lift', story:1, hpLock:1 },   // 樹寄生龍平台戰測試（12-15）：跟正式的 uc_lift_dragon 同一隻，只多鎖血
-    test_treelift_a: { enemy:'tree_dragon_lift_a', story:1, hpLock:1 },   // 同上，換 A 造型（12-15）
     test_spider: { enemy:'uglake_spider', hpLock:1, ucRoom:6 },   // 骨蕨懸刺者噴絲測試戰（12-13 Ray：「先做噴絲程式」「背景是瘴氣森林的捲動地圖」＝6 瘴氣間長捲軸）；不進任何怪池
     /* ══ 地下古城遭遇（12-14 Ray：「怪的部署除了蜘蛛固定在瘴氣間 蟲后在星孔間 其他隨機 3d飛行怪也放入」）══
        飛行頁 battleIdFor('uglake_<名>') → 'flight_uglake_<名>'；腔室編號由飛行交棒帶（ucRoom）。蜘蛛貼牆＝不走船戰。 */
@@ -4983,8 +4982,7 @@ export const ASSETS = {
   enemy_sky_boneray: "resources/enemy/mon_sky_boneray.webp?v=534952bb",   // 骨刺飛鰩（ver -2268）
   enemy_sky_ribwhale: "resources/enemy/mon_sky_ribwhale.webp?v=a77e60f0",   // 浮空骨鯨（ver -2268）
   enemy_tree_dragon_low: "resources/enemy/mon_tree_dragon_low.webp",
-  enemy_tree_dragon_lift: "resources/enemy/mon_tree_dragon_lift.webp",   // 樹寄生龍二番戰（升降梯平台，攀在邊緣；12-14 A.L. 給的圖、GPT 重畫 alpha）
-  enemy_tree_dragon_lift_a: "resources/enemy/mon_tree_dragon_lift_slim.webp?v=609e235f",   // A 造型（12-15，測試中）
+  enemy_tree_dragon_lift: "resources/enemy/mon_tree_dragon_lift_slim.webp?v=609e235f",   // 樹寄生龍二番戰（升降梯平台，攀在邊緣）：A 造型細手版（12-15 A.L.「換上去」）
   se_enemy_dragonroar: "resources/audio/se/se_enemy_dragonroar.mp3",   // 樹寄生石龍主動攻擊（衝出那一刻，ver -2450）   // 樹寄生石龍（地下古城空戰，ver -2444）：從下方仰看、頭朝右
   enemy_sky_mawbat: "resources/enemy/mon_sky_mawbat.webp?v=ae6570e7",   // 裂口巨蝠（ver -2268）
   enemy_sky_eyemoth: "resources/enemy/mon_sky_eyemoth.webp?v=9c313139",   // 千眼巨蛾（ver -2268）
@@ -6052,8 +6050,7 @@ export function ciShownFrames(key){
    編組成員在編輯器勾了「飛行」（✈，`air`）的也晃（那一格同時管不畫影子）。實作只有 enemy 的 `bobOn`／`.eg-bob`。 */
 export const ENEMY_FLY = ['mon_canyon_bonecrow_dark', 'mon_canyon_saintvulture_dark', 'mon_canyon_pilgrimmass_dark'];
 export const ENEMY_IDLE = {
-  mon_tree_dragon_lift: 'resources/enemy/anim/mon_tree_dragon_lift_idle_v1/',   // 樹寄生龍二番戰 I（12-15 A.L. 剪 tree_dragon_lift_idle4_cut：58 張、101 拍，停格走 seq）
-  mon_tree_dragon_lift_slim: 'resources/enemy/anim/mon_tree_dragon_lift_slim_idle_v3/',   // A 造型（12-15，測試中）
+  mon_tree_dragon_lift_slim: 'resources/enemy/anim/mon_tree_dragon_lift_slim_idle_v3/',   // 樹寄生龍二番戰 I（12-15 A.L. 剪 treeliftC_idle_fix_cut：48 張 64 拍，停格走 seq）
   mon_uglake_rootgnat_side: 'resources/enemy/anim/mon_uglake_rootgnat_idle_a0_v1/',   // 吸根蚊 I（12-12 Ray：「不要縮 要接上 那就用A的第一格生I」→ Wan 以 A 第 0 格起訖循環，Ray 剪 uglake_rootgnat_wan_idle_a0_v1_cut 7 格）：box＝A 第 0 格同一個框（E 也是），A 從這裡直接放大到滿版
   mon_uglake_saccrown_side: 'resources/enemy/anim/mon_uglake_saccrown_side_idle_v1/',   // 囊冠飛魘 I（Ray 剪過 22 格）
   mon_uglake_fireflyqueen_side: 'resources/enemy/anim/mon_uglake_fireflyqueen_side_idle_v1/',   // 螢光蟲后 I（Ray 剪 Wan 21 格，再逆時針轉 20 度）

@@ -2465,7 +2465,7 @@ export const ENEMIES = {
       },
       loot:[],
     },
-    tree_dragon_lift: {   // 12-14 A.L.：樹寄生龍二番戰（升降梯平台戰）——攀在平台邊緣，只露上半身；I（待機）還沒做，先用靜態圖
+    tree_dragon_lift: {   // 12-14 A.L.：樹寄生龍二番戰（升降梯平台戰）——攀在平台邊緣，只露上半身；12-15 換成 A 造型（細手版），出場與待機照 A.L. 剪的
       name:'樹寄生石龍',
       story:1, counterStagger:1, boss:0,
       Ganymede:-0.2,
@@ -2487,14 +2487,16 @@ export const ENEMIES = {
       enrage:{ hp:50, chargeMul:0.5 },
       keepRingsOnMiss:true,
       resetRingsOnAssault:true,
-      fit:{ mode:'contain', pos:'50% 100%', scale:0.9, shiftY:-0.07 },   // 爪背（原圖 71%）對到平台邊緣（框 85%）
-      entryFilm:{ dir:'resources/enemy/anim/tree_dragon_lift_entry_v3/', hold:{ frame:46, n:20 }, shake:0.05, jolts:[6,28] },   // jolts＝左爪／右爪攀上那一格各震一下（12-15 A.L.）；左爪攀定後龍停 1 秒（烘在片子的 holds）   // 12-14 A.L. 剪的 tree_dragon_lift_entry_nowm_cut（輸出已烘進停格，第 36 格＝原片 188 張嘴）；「188 loop 20次 且在188播放期間演出窗劇烈震動」
+      fit:{},   // 立繪／待機／出場片都是整個敵窗 768×832（對位烘在圖裡，tools/anim/treelift_film.py）
+      noShadow:1,   // 身體在平台後面，爪影固定烘在圖裡（每格重算的投影會抖，12-15 A.L.「影子不要抖」）
+      entryFilm:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_entry_v2/', hold:{ frame:88, ms:875 }, shake:0.05, jolts:[8,46],
+        landFx:{ at:[[0.17,0.79],[0.80,0.84]], se:'se_rockimpact', dust:{ n:24, spread:0.34, size:0.5, rise:1.3, ms:1200, col:[128,118,104] } } },   // 左爪／右爪落點（敵窗比例）：煙塵＋重擊聲
       riseVines:{ horizon:721/1024, layers:[   // 12-14 A.L.：平台上升、後方樹蔓往下捲（遠層慢、近層快）
         { src:'resources/enemy/lift_vines/vine_far.webp', ar:804/1536, x:0.12, w:0.76, sec:9, bright:1, op:0.9 },
         { src:'resources/enemy/lift_vines/vine_near_a.webp', ar:804/366, x:0.12, w:0.2, sec:3.6, bright:0.55 },
         { src:'resources/enemy/lift_vines/vine_near_b.webp', ar:804/365, x:0.68, w:0.2, sec:4.2, bright:0.55 },
       ] },
-      fgCut:'resources/enemy/mon_tree_dragon_lift_fg.webp?v=2',   // 12-14 A.L.「身體應該在平台後 爪在平台前」：從平台背景切一段蓋住身體下緣，爪子挖空留在前面（對位照上面那組 fit 算的）
+      fgCut:'resources/enemy/mon_tree_dragon_lift_slim_fg.webp?v=8564a28d',   // 12-14 A.L.「身體應該在平台後 爪在平台前」：從平台背景切一段蓋住身體下緣，爪子挖空留在前面（對位照上面那組 fit 算的）
       hp:600,
       attack:17,
       atkInterval:3,
@@ -6265,13 +6267,3 @@ ENEMIES.valse_pirate = Object.assign({}, ENEMIES.pirate_ship, { name:'黑船洛�
    ⚠ 砲口／冒煙點（assaultFx／damageSmoke）沿用母卡（本船）座標，同 test_pirate_nN 的作法。 */
 for(const base of ['pirate_ship'])   // 瓦爾士的黑船洛爾夫固定黑色船身＝本船（ver -3017，飛行遭遇寫 look:''），不給衍生卡
   for(const n of [1,2,3,4,5,6,8,9,10]) ENEMIES[base+'@n'+n] = Object.assign({}, ENEMIES[base], { image:'enemy_pirate_n'+n+'_side' });
-
-/* 樹寄生龍平台戰 A 造型（12-15 A.L.「待機跟出場都照A重做」「接起來進遊戲跑看看」）：測試用衍生卡，數值全同 tree_dragon_lift，只換立繪／出場片／前景。
-   片子由 tools/anim/treelift_film.py 組；點頭後才換到正式的 uc_lift_dragon。 */
-ENEMIES.tree_dragon_lift_a = Object.assign({}, ENEMIES.tree_dragon_lift, {
-  image:'enemy_tree_dragon_lift_a', fit:{},
-  entryFilm:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_entry_v2/', hold:{ frame:88, ms:875 }, shake:0.05, jolts:[8,46],
-    landFx:{ at:[[0.17,0.79],[0.80,0.84]], se:'se_rockimpact', dust:{ n:24, spread:0.34, size:0.5, rise:1.3, ms:1200, col:[128,118,104] } } },   // 左爪／右爪落點（敵窗比例）：煙塵＋重擊聲
-  noShadow:1,   // 身體在平台後面，爪影固定烘在圖裡（每格重算的投影會抖）
-  fgCut:'resources/enemy/mon_tree_dragon_lift_slim_fg.webp?v=8564a28d',
-});
