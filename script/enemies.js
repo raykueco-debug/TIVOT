@@ -6273,9 +6273,14 @@ ENEMIES.tree_dragon_seed = Object.assign({}, ENEMIES.tree_dragon_lift, {
   atkClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:29, inPlace:true, fx:[   // A＝噴種：龍吼＋無數子彈掠音
     { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:13, type:'seedShot', at:[0.70,0.30], ms:580, fly:26 }, { frame:13, type:'shake', level:'heavy' }, { frame:29, type:'seedHit', se:'se_brickcrush' } ] },
   delayClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_strike_v1/', hit:8, inPlace:true, fx:[   // D＝突襲咬下（12-15 A.L. 剪；tools/anim/treelift_strike.py）：第 8 格咬死＝水平衝擊＋重震
-    { frame:0, type:'se', se:'se_enemy_dragonroar' }, { frame:8, type:'fgOff', ms:110 }, { frame:8, type:'biteShock', at:[0.45,0.645], rot:28, ms:620 }, { frame:8, type:'shake', level:'heavy' }, { frame:8, type:'se', se:'se_enemy_bite' }, { frame:8, type:'se', se:'se_rockimpact' } ] },
+    { frame:1, type:'se', se:'se_enemy_dragonroar' }, { frame:8, type:'fgOff', ms:110 }, { frame:8, type:'biteShock', at:[0.45,0.645], rot:28, ms:620 }, { frame:8, type:'shake', level:'heavy' }, { frame:8, type:'se', se:'se_enemy_bite' }, { frame:8, type:'se', se:'se_rockimpact' } ] },
   missClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_skyroar_v2/', hit:17, inPlace:true, fx:[   // M＝仰天吼（12-15 A.L. 剪；播咬的是 D）：頭朝天張滿那一格種子從身後放射射出 → 種子雨
     { frame:11, type:'se', se:'se_enemy_dragonroar' }, { frame:16, type:'shake', level:'heavy' }, { frame:17, type:'seedRain' } ] },
+  downClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_down_v1/', inPlace:true, hang:1900, fx:[   // 擊敗（12-15 A.L. 剪；tools/anim/treelift_down.py）：砸在平台上揚塵 → 爪子刮地滑落 → 掉出畫面、龍吼越來越遠（第 1 格＝原片第 15 格、第 15 格開始滑、第 22 格只剩爪子）
+    { frame:1, type:'fgOff', ms:2000 },   // 第 0 格的 fx 不會觸發（step 先 i++），最早只能掛第 1 格
+    { frame:1, type:'groundDust', at:[0.52,0.74], n:34, spread:0.55, size:0.62, rise:1.5, ms:1500, col:[128,118,104] }, { frame:1, type:'se', se:'se_rockimpact' }, { frame:2, type:'shake', level:'heavy' },
+    { frame:15, type:'se', se:'se_treedragon_slide' },
+    { frame:20, type:'se', se:'se_treedragon_fallroar' } ] },
 });
 for(const base of ['pirate_ship'])   // 瓦爾士的黑船洛爾夫固定黑色船身＝本船（ver -3017，飛行遭遇寫 look:''），不給衍生卡
   for(const n of [1,2,3,4,5,6,8,9,10]) ENEMIES[base+'@n'+n] = Object.assign({}, ENEMIES[base], { image:'enemy_pirate_n'+n+'_side' });

@@ -122,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.15-3731';
+export const VERSION = 'ver 2026.12.15-3733';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -4222,6 +4222,7 @@ export const GAME_CONFIG = {
          squeal −14.9／squeal2 −14.3 LUFS，峰值都沒觸頂。 */
       se_enemy_chant:8.219, se_enemy_magic:1.396, se_enemy_beastgrowl:0.922,
       se_enemy_beastgrowl2:5.246, se_enemy_squeal:1.134, se_enemy_squeal2:1.059, se_enemy_squeal_echo:2.343, se_enemy_bite:1.698, se_chain_heavy:0.631, se_crush_deepmetal:1.747, se_enemy_breathfire:3.09,
+      se_treedragon_slide:1.2, se_treedragon_fallroar:1.4,   // 樹寄生龍擊敗（-15.5／-16.8 LUFS）
       se_dragon_beam:0.785, se_dragon_flapgust:0.794, se_dragon_flapaway:0.617, se_dragon_tailswipe:0.617, se_dragon_farroar:1,
       se_ship_crash_1:0.676, se_ship_crash_2:0.556, se_ship_crash_3:0.700, se_ship_crash_4:0.603,   // 12-03 空戰撞擊組（ElevenLabs 第二輪四版全收）ebur128：−14.6／−12.9／−14.9／−13.6 LUFS ⇒ 拉到 −18   // 12-03 ebur128：beam −15.9／flapgust −16.0／flapaway −13.8／tailswipe −13.8 LUFS ⇒ 拉到 −18
       /* ── 飛行頁（那一頁用 HTMLAudio，讀同一張表，見 flight/index.html）── */
@@ -5383,6 +5384,8 @@ export const ASSETS = {
   se_dragon_flapgust:  "resources/audio/se/se_dragon_flapgust.mp3",   // 王座徘徊者 振翅攻擊（覺醒態 M 暴風；同上，第 1 版）
   se_dragon_flapaway:  "resources/audio/se/se_dragon_flapaway.mp3",   // 王座徘徊者 振翅飛走（追擊型撤離／覺醒態 E；同上，第 3 版）
   se_dragon_tailswipe: "resources/audio/se/se_dragon_tailswipe.mp3",  // 王座徘徊者追擊型 D 甩尾（同上，第 4 版）
+  se_treedragon_slide:    "resources/audio/se/se_treedragon_slide.m4a?v=be3fce43",      // 樹寄生龍擊敗：爪子刮地滑落（tools/anim/treelift_down_se.py）
+  se_treedragon_fallroar: "resources/audio/se/se_treedragon_fallroar.m4a?v=e3047b92",   // 樹寄生龍擊敗：掉下去、龍吼越來越遠（同上）
   se_dragon_farroar:   "resources/audio/se/se_dragon_farroar.mp3",   // 王座徘徊者遠影加速（音爆）那一刻的遠方龍吟（12-04 Ray：「音效配個遠方龍吟 用本機做一個」）：se_enemy_dragonroar 0.1~3.3 秒，降 12% 音高、低通 1.4k、三段回聲、淡入淡出，4.2 秒
   se_crush_deepmetal: "resources/audio/se/se_crush_deepmetal.m4a",
   se_shipcrush:       "resources/audio/se/se_shipcrush.m4a",   // 12-06 數不清：上棺被光束烘碎的爆裂音（coffinVeil.burstSe）
@@ -8334,6 +8337,8 @@ export const ASSET_VER = {
   'se_rockimpact': 'd2a1f043',
   'se_steps': 'd271dff8',
   'se_stepsbig': 'c1670181',
+  'se_treedragon_fallroar': 'e3047b92',
+  'se_treedragon_slide': 'be3fce43',
   'se_waterfall': '8db65283',
   'se_weapon_cannon': '5faf9cfe',
   'se_weapon_heavygun': '35919155',

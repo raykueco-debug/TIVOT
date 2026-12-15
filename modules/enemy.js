@@ -1698,7 +1698,7 @@ function loadFrames(dir, j, s, own){
   return Promise.all([lane(), lane()]).then(()=> out.every(f=>f && f.naturalWidth) ? out : null);
 }
 function clipFor(kind, en){ en=en||curCard(); if(!en || en.group) return null; const s=imgStem(en);
-  { const o=en[{ atk:'atkClip', delay:'delayClip', miss:'missClip' }[kind]]; if(o && !(en.adSwap && state.adSwap)) return o; }   // 卡上直接寫 A／D／M 片（12-15：同一張立繪的另一張卡要不同的動作）
+  { const o=en[{ atk:'atkClip', delay:'delayClip', miss:'missClip', down:'downClip' }[kind]]; if(o && !(en.adSwap && state.adSwap)) return o; }   // 卡上直接寫 A／D／M 片（12-15：同一張立繪的另一張卡要不同的動作）
   if(kind==='miss'){ if(ENEMY_MISS[s]) return ENEMY_MISS[s]; const d=ENEMY_DELAY[s]; return (d && !d.noMiss) ? d : null; }   // 延時片寫 noMiss＝點錯不借它（只扣秒，ver -2801）
   if(kind==='enter') return (state.enterClipOverride && { dir:state.enterClipOverride }) || ENEMY_ENTER[s] || null;   // 戰鬥卡 enterClip（12-08）：這一場的出場片蓋過卡上的
   if(kind==='hurt') return ENEMY_HURT[s] || null;   // 受擊（ver -2895）
@@ -6137,7 +6137,8 @@ export function purgeEnemy(){ larvaeClear(); bwClingClear(); bwSndStop(); fqUnbl
       /* `flyOut`（撤離，ver -3157）：片子播完接著整張往上飛出畫面上緣 ⇒ 回傳總毫秒，combat 等它演完才閉棺 */
       /* `closeAfter`（ver -3173，Ray：「R播1秒後開始閉棺」）：撤離片開播多久就開始閉棺（不等它播完；閉棺時片子照樣在門縫裡演） */
       const ca=dc.closeAfter!=null ? dc.closeAfter : base.closeAfter, dd=dur(dc);
-      const ms=Math.round((pre ? dur(pre) : 0) + (ca!=null ? Math.min(dd, ca) : dd)); return (pre || dc.flyOut || dc!==base) ? ms : undefined; } }
+      const ms=Math.round((pre ? dur(pre) : 0) + (ca!=null ? Math.min(dd, ca) : dd)); if(base.hang!=null) return ms+base.hang;   // hang＝片子播完再等幾毫秒才閉棺（12-15 樹寄生龍：掉出畫面後龍吼還在往下遠去）
+      return (pre || dc.flyOut || dc!==base) ? ms : undefined; } }
   /* `deathFx:'skyfall'`（ver -2456，樹寄生石龍；Ray：「龍被擊敗是斜下墜出畫面外」）：不淨化，
      整條龍（照舊播待機動檔，沒動檔就用靜態圖）往右下斜墜平移、加速掉出畫面。冪等（掛 _falling）。 */
   if(en && en.deathFx==='skyfall'){
