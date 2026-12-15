@@ -486,3 +486,12 @@ Ray 11-07：「戶外樹葉背景都用這個方式」—— 後續陸續交同�
 > 已由背景副理接好（11-21 Ray：背景相關程式歸背景副理）：`script/bg_fx.js` 的 `⟨ws-live⟩` 那一段（自動產生）＋ `bgfx.js` 新增的 `plumes`／`sky.sun`。素材在 `anim/winsmoor_siege/ws_X_Y_dusk_{sky,skymask,cloud_far,cloud_mid,cloud_near,sun,smoke,water}.*`。
 > 產生：`tools/anim/bg_layer/war_live_batch.py`（格子表 `war_live_cells.json`：煙源＝自動找＋人工修、河面框）→ `--emit` 寫回 `bg_fx.js`。預覽：`tools/war_preview.html?cell=ws_9_0_dusk`（同一支 bgfx，←→ 換格）。
 > ⚠ 不在這批：**ws_2_0**（GPT 天空遮罩對不上原圖，建築與太陽會被吃掉，要重出遮罩）；**ws_0_0／ws_0_1** 仍播 11-12 交的影片（換成即時版要 Ray 點頭）；天空太少的幾格（ws_2_6、4_8、8_4…）不登記。
+
+> 12-15 **地下古城　祭壇平台　圖騰微亮**（A.L.：「可以，交件」）—— 整張影片，只有刻紋、光暈與地板上的綠光在動，其餘＝原圖；室內（地底），不疊雲層、不用天空遮罩。
+> 1536×1024、16fps、48 格（3 秒）一圈，首格＝靜圖，沒有倒放。產生腳本 `tools/anim/bg_layer/glow_comp.py`。
+> 接法：`script/bg_anim.js` 已由背景部登記（`tools/bg_anim_index.py` 重產），**場景的背景換成 `uc_altar_platform_glow` 就會自己播**，不必另寫播放。
+> ⚠ 還沒有場景用到它：`script/uc_story.js` 祭壇平台那一拍現在是 `bg:'dunmor_altar'`（佔位），由**劇情部**換成 `uc_altar_platform`（沒發光）／`uc_altar_platform_glow`（發光），不必寫資料夾，哪一拍開始亮由劇情部照 A.L. 的稿排。
+
+| 格 | 影片 | 格數 | 天空遮罩 |
+|---|---|---|---|
+| 地下古城　祭壇平台（發光） | `anim/undercity/uc_altar_platform_glow_sep_v1.mp4` | 48 | 不用 |

@@ -158,4 +158,5 @@ export const BG_ANIM = {
   "tomb_urnvault": "resources/background/anim/tomb/tomb_urnvault_sep_v1.mp4",
   "tomb_vaultw": "resources/background/anim/tomb/tomb_vaultw_sep_v1.mp4",
   "tomb_waterstair": "resources/background/anim/tomb/tomb_waterstair_sep_v1.mp4",
+  "uc_altar_platform_glow": "resources/background/anim/undercity/uc_altar_platform_glow_sep_v1.mp4",
 };
