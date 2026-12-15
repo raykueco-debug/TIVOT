@@ -6267,8 +6267,15 @@ ENEMIES.valse_pirate = Object.assign({}, ENEMIES.pirate_ship, { name:'黑船洛�
    ⚠ 砲口／冒煙點（assaultFx／damageSmoke）沿用母卡（本船）座標，同 test_pirate_nN 的作法。 */
 /* 樹寄生龍平台戰「寄生種子」概念版（12-15 A.L.「先用程式跑看概念對不對」）：A＝吼叫射種子；只掛在測試戰 test_treeseed，點頭才搬進母卡 */
 ENEMIES.tree_dragon_seed = Object.assign({}, ENEMIES.tree_dragon_lift, {
-  atkClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:29, inPlace:true, fx:[
-    { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:13, type:'seedShot', at:[0.70,0.30], ms:580, se:'se_mg_squall' }, { frame:13, type:'shake', level:'heavy' }, { frame:29, type:'seedHit', se:'se_brickcrush' } ] },
+  seedDM:true,   // D／M 走寄生種子那一套（enemy.seedIntercept）
+  rainSe:['se_bulletsfly1','se_bulletsfly2','se_bulletsfly3','se_bulletsfly4'],
+  flowerSe:{ land:'se_brickcrush', grow:'se_vinegrow_5', spray:'se_spider_gas', die:'se_vinewither' }, flowerRing:[3600,4600],   // 地上妖花：音效、攻擊圈縮完的毫秒
+  atkClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:29, inPlace:true, fx:[   // A＝噴種：龍吼＋無數子彈掠音
+    { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:13, type:'seedShot', at:[0.70,0.30], ms:580, fly:26 }, { frame:13, type:'shake', level:'heavy' }, { frame:29, type:'seedHit', se:'se_brickcrush' } ] },
+  delayClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:14, inPlace:true, fx:[   // D＝突襲：Wan 片還沒跑，先用關鍵格代演
+    { frame:5, type:'ambushStill', img:'resources/enemy/lift_vines/tmp_ambush_kf.webp', ms:1000 }, { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:14, type:'shake', level:'heavy' } ] },
+  missClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:20, inPlace:true, fx:[   // M＝仰天吼：Wan 片還沒跑，先用吼叫片代演
+    { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:20, type:'flowerSeed' } ] },
 });
 for(const base of ['pirate_ship'])   // 瓦爾士的黑船洛爾夫固定黑色船身＝本船（ver -3017，飛行遭遇寫 look:''），不給衍生卡
   for(const n of [1,2,3,4,5,6,8,9,10]) ENEMIES[base+'@n'+n] = Object.assign({}, ENEMIES[base], { image:'enemy_pirate_n'+n+'_side' });

@@ -490,12 +490,15 @@ function staggerOnCounter(grade){
 /* 別人畫的圈（敵人自帶的小攻擊圈：樹皮巢蜂的小蜂，12-13 Ray「攻擊圈應該會觸發反擊武器」）：
    當成一顆真的攻擊圈走同一支判定（三帶分色、反擊開火、裝填中點不掉，鐵律 8）。
    k＝圈縮到哪裡（0 剛出、1 縮完）⇒ 換算成 t0。回傳 true＝這一下真的判掉了（裝填中＝false，圈留著）。 */
-export function resolveExtRing(el, k){
-  const th={ el, t0:Date.now()-Math.max(0,Math.min(1,k||0))*chargeSec()*1000, ext:true };
-  state.threats.push(th); resolveThreat(th);
+export function resolveExtRing(el, k, noTake){   // noTake：黃／橘圈沒擋掉的那一份不扣玩家血（地上妖花還沒出手）
+  const th={ el, t0:Date.now()-Math.max(0,Math.min(1,k||0))*chargeSec()*1000, ext:true, noTake:!!noTake };
+  state.threats.push(th); lastExt=null; resolveThreat(th);
   const i=state.threats.indexOf(th); if(i>=0){ state.threats.splice(i,1); return false; }
-  return true;
+  return lastExt || { grade:'block', fired:true };   // {grade:'block'|'perfect'|'counter', fired}：地上妖花照帶扣耐打（12-15）
 }
+let lastExt=null;
+/* 外來圈縮到 k 時是哪一帶（0 黃／1 橘／2 紅），給畫圈的上色用 —— 門檻只在這裡（鐵律 7） */
+export function extBand(k){ const w=weaponOf(state.equippedWeapon, storyMode()), r=1-Math.max(0,Math.min(1,k||0)); return r<(w ? w.counterWin : DEF_PERFECT_MIN) ? 2 : r<DEF_DEFENSE_MIN ? 1 : 0; }
 export function resolveThreat(th, chained){
   if(!th || state.threats.indexOf(th)<0) return;
   /* ══⚠⚠ **裝填中點不掉攻擊圈**（ver -1806，Ray：「副武器換彈期間點反擊仍可以把攻擊圈點掉，
@@ -613,7 +616,7 @@ function resolveOne(th, ratio, w){
        · 沒有 `hitForce` 時一個字都不變（`take` 照卡上的）。
      ⚠ 只改「挨不挨那一發」，**判定（`grade`）不動**：完美反擊計數、折秒、免傷、
        硬直照舊只看 `ratio`（ver -974 的三分法）。 */
-  const takeOf = (band, fired)=> (fired && hitForce) ? 0 : (band.take||0);
+  const takeOf = (band, fired)=> (th.noTake || (fired && hitForce)) ? 0 : (band.take||0);
   /* ══ 拉栓冷卻（ver -1009）══ 這一發開不開得出來由 weapon 回答（`counterReady`，
      鑰匙是那一把槍自己的 `mag`／`reloadSec`（ver -1781 起彈數＋裝填），鐵律 7）—— defense 只負責問。
      ⚠ 開不出來就是**沒反擊**：那一帶的 `take` 照樣挨（上面 `takeOf` 的 `fired`）、
@@ -633,6 +636,7 @@ function resolveOne(th, ratio, w){
   };
   const boltFloat = ()=> api.floatDmg((L.battle && L.battle.boltCd) || 'RELOAD','50%','34%',false);   // ver -1781：裝填中（含步槍拉栓）
   let firedAny=false;   // 這一次有沒有真的開火（赤爪星的連續計數，ver -1778）
+  lastExt={ grade:'block', fired:false };   // 外來圈問這一下判到哪一帶、有沒有開火（resolveExtRing）
   let grade='block';   // 判定等級：'counter' | 'perfect' | 'block'（傳給教學層分流，見文末通知）
   /* ⚠⚠ **「真的點到紅圈」與「被技能算成紅圈」要分開報**（ver -887，Ray：
      「我偏向真實點到紅圈就發動，而靠技能強制算成紅圈發動的就不算」）。
@@ -794,6 +798,7 @@ function resolveOne(th, ratio, w){
   if(GAME_CONFIG.tuning.hintNextCell && api.hintCurrentCell) api.hintCurrentCell();
   /* 第二個參數＝**真實**判定等級（ver -887，見上面 realCounter 的說明）。
      ⚠ 加成後與加成前一樣時兩者相同 —— 呼叫端不必分辨有沒有開技能。 */
+  if(lastExt) lastExt={ grade, fired:firedAny };
   const realGrade = realCounter ? 'counter' : (grade==='counter' ? 'block' : grade);
   if(api.onThreatResolved) api.onThreatResolved(grade, realGrade, firedAny);   // 教學「首次防禦成功」節點通知（帶判定等級；教學外為 no-op）
 }
