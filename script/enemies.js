@@ -6273,7 +6273,7 @@ ENEMIES.tree_dragon_seed = Object.assign({}, ENEMIES.tree_dragon_lift, {
   atkClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:29, inPlace:true, fx:[   // A＝噴種：龍吼＋無數子彈掠音
     { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:13, type:'seedShot', at:[0.70,0.30], ms:580, fly:26 }, { frame:13, type:'shake', level:'heavy' }, { frame:29, type:'seedHit', se:'se_brickcrush' } ] },
   delayClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_strike_v1/', hit:8, inPlace:true, fx:[   // D＝突襲咬下（12-15 A.L. 剪；tools/anim/treelift_strike.py）：第 8 格咬死＝水平衝擊＋重震
-    { frame:0, type:'se', se:'se_enemy_dragonroar' }, { frame:8, type:'fgOff', ms:110 }, { frame:8, type:'biteShock', at:[0.417,0.80], ms:620 }, { frame:8, type:'shake', level:'heavy' }, { frame:8, type:'se', se:'se_enemy_bite' }, { frame:8, type:'se', se:'se_rockimpact' } ] },
+    { frame:0, type:'se', se:'se_enemy_dragonroar' }, { frame:8, type:'fgOff', ms:110 }, { frame:8, type:'biteShock', at:[0.45,0.645], ms:620 }, { frame:8, type:'shake', level:'heavy' }, { frame:8, type:'se', se:'se_enemy_bite' }, { frame:8, type:'se', se:'se_rockimpact' } ] },
   missClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:20, inPlace:true, fx:[   // M＝仰天吼：Wan 片還沒跑，先用吼叫片代演
     { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:20, type:'seedRain' } ] },
 });
