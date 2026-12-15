@@ -228,11 +228,15 @@ function playEntryFilm(en){
       if(entryFilmSeq!==enemySeq){ hideLive(false); return; }
       const vg=$('topVignette'); if(vg) topEl.insertBefore(el, vg); else topEl.appendChild(el);
       state.enemyAtkSuppressUntil=Math.max(state.enemyAtkSuppressUntil||0, Date.now()+T+600);
-      let p=0, shook=false; const t0=performance.now();
+      let p=0, shook=false; const jolts=(EF.jolts||[]).slice(), t0=performance.now();
       const step=()=>{ if(!el.isConnected) return;
         const q=Math.floor((performance.now()-t0)*fps/1000);
         if(q>=seq.length){ hideLive(false); el.animate([{opacity:1},{opacity:0}],{duration:260}).onfinish=()=>el.remove(); return; }
         if(q!==p || !el.src){ p=q; el.src=fr[seq[q]].src; }
+        /* 爪子攀上平台的那幾格各震一下（`jolts:[格…]`，12-15 A.L.「每一隻爪攀上時都要震動」）：一記重的、快速收掉 */
+        while(jolts.length && seq[q]>=jolts[0]){ jolts.shift(); const J=topEl.clientWidth*0.045, kf=[{ translate:'0 0' }];
+          for(let k=0;k<10;k++){ const d=1-k/10; kf.push({ translate:`${((k%2?1:-1)*J*0.5*d*Math.random()).toFixed(1)}px ${((k%2?-1:1)*J*d).toFixed(1)}px` }); } kf.push({ translate:'0 0' });
+          topEl.animate(kf,{ duration:380, easing:'linear' }); }
         if(EF.hold && seq[q]===EF.hold.frame && !shook){ shook=true; const ms=(EF.hold.n||1)*1000/fps, A=topEl.clientWidth*(EF.shake||0.05), kf=[];   // 劇烈：整段等幅，不衰減
           for(let k=0;k<Math.round(ms/35);k++) kf.push({ translate:`${((Math.random()*2-1)*A).toFixed(1)}px ${((Math.random()*2-1)*A).toFixed(1)}px` }); kf.push({ translate:'0 0' });
           topEl.animate(kf,{ duration:ms, easing:'linear' }); }
