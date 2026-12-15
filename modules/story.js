@@ -4430,7 +4430,7 @@ function stopKerberos(){
      **在那 460ms 之間被中止（進戰鬥／回檔／換場／再演一次門），第 ⑤ 步就永遠不會跑**，
      暗罩留在舞台上，症狀正是「整個畫面變暗、而且點不掉」。
      -903 之前這裡只拔 `kerb-open`，等於漏了那一片真正會變暗的。 */
-  if(st) st.classList.remove('kerb-open','kerb-veil');
+  if(st) st.classList.remove('kerb-top','kerb-open','kerb-veil');
 }
 /* `opts.fromRisen`（ver -387）：**門已經在飛行頁推上來了** —— 從「已推到頂」的狀態
    接下去演（撞頂 → 解鎖 → 圓盤 → 開門），不重演上推、也不再播一次撞擊音。
@@ -4494,6 +4494,9 @@ function playKerberos(onGap, onDone, opts){
        ⚠ ver -1433：卡上寫 `bgmOnRise` 的那幾場**已經在上推那一瞬播過**，這裡跳過
          （再叫一次是同一首，`playBgm` 會當成同曲 —— 但那就有兩個播放點了，鐵律 7）。 */
     if(!riseEarly()) riseCue();
+    /* 門已經蓋滿整個畫面：原本的對話場景（背景／背景動畫／插圖／立繪）在這一刻就清掉（12-15 A.L.「推棺到頂以後就要把原本的對話背景清掉」）。
+       拔掉的是 stopKerberos（close 也走它）。 */
+    st.classList.add('kerb-top');
     hap.kerbThud();              // 撞頂：全場最重的一下（ver -398，Ray 指定）
     kerbPendSwing(22, 2.6);      // 吊墜也是：撞頂＝甩得最兇的那一下（ver -411）
     st.classList.remove('shake','hold'); void st.offsetWidth; st.classList.add('shake');

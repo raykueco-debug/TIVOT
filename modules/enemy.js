@@ -202,7 +202,7 @@ function setRiseVines(en){
 }
 
 /* ══ 整格的出場片（12-14 A.L. 樹寄生龍二番戰：從平台下方攀上 → 對鏡頭吼 → 歸位）══
-   卡上 `entryFilm:{ dir, hold:{frame,n}, shake }`：片子是**整個敵窗**的畫面（背景＋龍一起，不透明），蓋在敵窗最上層播，播完淡掉露出真的背景與立繪。
+   卡上 `entryFilm:{ dir, hold:{frame,n}, shake }`：片子是**整個敵窗**的畫面（龍＋平台地板；平台後方透明，底下的樹蔓照樣看得到，12-15），蓋在敵窗最上層播，播完淡掉露出真的背景與立繪。
    · hold＝第 frame 格停 n 格（A.L.：「188 loop 20 次」＝輸出的第 33 格），那一段敵窗劇烈震動（shake＝振幅，敵窗寬的比例）
    · 播放期間押住敵人的主動攻擊（enemyAtkSuppressUntil，defense 排程會讓）
    · 一隻怪只播一次（enemySeq）。 */
@@ -218,12 +218,13 @@ function playEntryFilm(en){
     const seq=[]; for(let i=0;i<N;i++) for(let k=0;k<Math.max(1,holds[i]||1);k++) seq.push(i);
     const fr=Array.from({length:N},(_,i)=>{ const f=new Image(); f.src=EF.dir+'frame_'+String(i).padStart(2,'0')+'.webp'; return f; });
     const el=document.createElement('img'); el.id='enEntryFilm'; el.alt='';
-    el.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;z-index:4;pointer-events:none;';
+    el.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;pointer-events:none;';
     const T=seq.length*1000/fps; state.enemyAtkSuppressUntil=Math.max(state.enemyAtkSuppressUntil||0, Date.now()+T+600);
     /* 背景先出（12-14 A.L.）：龍先藏起來，背景（含往下捲的樹蔓）亮著 bgFirst 毫秒，片子才開始 */
     const hideLive=on=>{ topEl.classList.toggle('entry-wait', on); if(!on && idleT && !clipT) runIdle(); };   // 掛 class 不逐個改：待機層是後來才生出來的；放出來那一刻待機從第 0 格起（＝出場片的最後姿勢）
     hideLive(true);
-    Promise.all([...fr.map(f=>f.decode ? f.decode().catch(()=>{}) : 0), new Promise(r=>setTimeout(r, EF.bgFirst!=null?EF.bgFirst:900))]).then(()=>{
+    /* ⚠ bgFirst 從**門全開**起算（12-15 A.L.「先出背景再出怪」）：開戰那一拍門還蓋著、開門要 1.2 秒，從開戰起算的話門開完龍已經在爬了 */
+    Promise.all([...fr.map(f=>f.decode ? f.decode().catch(()=>{}) : 0), new Promise(r=>afterGateOpen(()=>setTimeout(r, EF.bgFirst!=null?EF.bgFirst:900)))]).then(()=>{
       if(entryFilmSeq!==enemySeq){ hideLive(false); return; }
       const vg=$('topVignette'); if(vg) topEl.insertBefore(el, vg); else topEl.appendChild(el);
       state.enemyAtkSuppressUntil=Math.max(state.enemyAtkSuppressUntil||0, Date.now()+T+600);
@@ -5145,6 +5146,7 @@ export function preloadBattleCard(en){
     for(const d of [].concat(v||[])) if(d) need.push(loadClip(typeof d==='string' ? d : d.dir));   // 陣列（多版本待機）全收：開打那一刻才抽哪一版
   }
   try{ preloadActionClips(en); preloadDodge(en); preloadSpawn(en); }catch(_){}
+  if(en.riseVines) for(const L of en.riseVines.layers) need.push(warmImg(L.src));   // 平台戰後方的樹蔓：門一開就要在（12-15 A.L.）
   if(en.suck && en.suck.r) need.push(loadClip(en.suck.r));   // 吸血的 R（12-12 吸根蚊）：清盤那一刻要接得上
   const ls=en.lastStand; if(ls) [ls.image, ls.ci].forEach(k=>{ const p=k && asset(k); if(p) warmImg(p); });
   return Promise.all(need);

@@ -2488,7 +2488,7 @@ export const ENEMIES = {
       keepRingsOnMiss:true,
       resetRingsOnAssault:true,
       fit:{ mode:'contain', pos:'50% 100%', scale:0.9, shiftY:-0.07 },   // 爪背（原圖 71%）對到平台邊緣（框 85%）
-      entryFilm:{ dir:'resources/enemy/anim/tree_dragon_lift_entry_v1/', hold:{ frame:36, n:20 }, shake:0.05 },   // 12-14 A.L. 剪的 tree_dragon_lift_entry_nowm_cut（輸出已烘進停格，第 36 格＝原片 188 張嘴）；「188 loop 20次 且在188播放期間演出窗劇烈震動」
+      entryFilm:{ dir:'resources/enemy/anim/tree_dragon_lift_entry_v2/', hold:{ frame:36, n:20 }, shake:0.05 },   // 12-14 A.L. 剪的 tree_dragon_lift_entry_nowm_cut（輸出已烘進停格，第 36 格＝原片 188 張嘴）；「188 loop 20次 且在188播放期間演出窗劇烈震動」
       riseVines:{ horizon:721/1024, layers:[   // 12-14 A.L.：平台上升、後方樹蔓往下捲（遠層慢、近層快）
         { src:'resources/enemy/lift_vines/vine_far.webp', ar:804/1536, x:0.12, w:0.76, sec:9, bright:1, op:0.9 },
         { src:'resources/enemy/lift_vines/vine_near_a.webp', ar:804/366, x:0.12, w:0.2, sec:3.6, bright:0.55 },

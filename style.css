@@ -3032,20 +3032,24 @@
 
   /* 門在開的那一刻，舞台其餘的東西都要讓開（縫裡要露出底下的戰鬥畫面）。 */
   #storyStage.kerb-open{background:transparent;}
-  #storyStage.kerb-open #storyBg,#storyStage.kerb-open #storyCast,
+  /* `kerb-top`＝推棺撞頂那一刻（門已蓋滿畫面），場景就先清掉；`kerb-open`＝開門。同一份清單（12-15 A.L.）。
+     ⚠ `.bg-anim`／`.cg-anim` ＝會動的背景／插圖的畫布：以前漏了，門開了舊的對話背景還擋在戰鬥前面。 */
+  #storyStage:is(.kerb-top,.kerb-open) .bg-anim,#storyStage:is(.kerb-top,.kerb-open) .cg-anim,
+  #storyStage:is(.kerb-top,.kerb-open) #storyCg2,#storyStage:is(.kerb-top,.kerb-open) #storyDust,
+  #storyStage:is(.kerb-top,.kerb-open) #storyBg,#storyStage:is(.kerb-top,.kerb-open) #storyCast,
   /* ⚠⚠ 中景層（ver -870 的 `#storyCgBack`）**也要讓開**（ver -879，Ray：「鹿主戰
      在開門時要把舊的鹿主圖清掉，重新 harm」）—— 漏了它，門的縫裡露出的是**劇情層
      那張舊的鹿主**，戰鬥層的降臨（harm）等於被蓋在後面。
      這一層是這條規則寫完之後才加的，正是鐵律 8 那類漏接：**新增任何舞台層時，
      先問「開門那一刻我要不要讓開？」** */
-  #storyStage.kerb-open #storyCgBack,#storyStage.kerb-open #storyCgBackShadow,   /* 影子跟著中景層讓開（ver -1702） */
-  #storyStage.kerb-open #storyCg,#storyStage.kerb-open #storyCi,
-  #storyStage.kerb-open #storyFx,#storyStage.kerb-open #storyCard,
-  #storyStage.kerb-open #storyBoard,#storyStage.kerb-open #storyBubble,
+  #storyStage:is(.kerb-top,.kerb-open) #storyCgBack,#storyStage:is(.kerb-top,.kerb-open) #storyCgBackShadow,   /* 影子跟著中景層讓開（ver -1702） */
+  #storyStage:is(.kerb-top,.kerb-open) #storyCg,#storyStage:is(.kerb-top,.kerb-open) #storyCi,
+  #storyStage:is(.kerb-top,.kerb-open) #storyFx,#storyStage:is(.kerb-top,.kerb-open) #storyCard,
+  #storyStage:is(.kerb-top,.kerb-open) #storyBoard,#storyStage:is(.kerb-top,.kerb-open) #storyBubble,
   /* ⚠ ver -413 起 `#storyExit` **不在這一列**：它已經是門的一部分（齒輪），
      開門那一拍要跟著右半扇滑出去，`display:none` 會讓它在門開之前先憑空消失。
      滑出去之後由 `#kerb` 的 `overflow:hidden` 收掉，點擊則早在 `.rise` 就鎖住了。 */
-  #storyStage.kerb-open #storyTouch{display:none;}
+  #storyStage:is(.kerb-top,.kerb-open) #storyTouch{display:none;}
   /* 進場：從**自己那一側**滑入，450ms ease-out（CLAUDE.md §6.5）。 */
   /* ⚠ opacity 也要進 transition：同一個人只換表情時走**淡入淡出**（Ray 指定
      「不要直接切」）；換人才走滑入滑出（那是 transform 那一條）。 */
