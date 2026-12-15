@@ -6265,3 +6265,13 @@ ENEMIES.valse_pirate = Object.assign({}, ENEMIES.pirate_ship, { name:'黑船洛�
    ⚠ 砲口／冒煙點（assaultFx／damageSmoke）沿用母卡（本船）座標，同 test_pirate_nN 的作法。 */
 for(const base of ['pirate_ship'])   // 瓦爾士的黑船洛爾夫固定黑色船身＝本船（ver -3017，飛行遭遇寫 look:''），不給衍生卡
   for(const n of [1,2,3,4,5,6,8,9,10]) ENEMIES[base+'@n'+n] = Object.assign({}, ENEMIES[base], { image:'enemy_pirate_n'+n+'_side' });
+
+/* 樹寄生龍平台戰 A 造型（12-15 A.L.「待機跟出場都照A重做」「接起來進遊戲跑看看」）：測試用衍生卡，數值全同 tree_dragon_lift，只換立繪／出場片／前景。
+   片子由 tools/anim/treelift_film.py 組；點頭後才換到正式的 uc_lift_dragon。 */
+ENEMIES.tree_dragon_lift_a = Object.assign({}, ENEMIES.tree_dragon_lift, {
+  image:'enemy_tree_dragon_lift_a', fit:{},
+  entryFilm:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_entry_v1/', hold:{ frame:160, n:20 }, shake:0.05, jolts:[8,62],
+    landFx:{ at:[[0.17,0.79],[0.80,0.84]], se:'se_rockimpact', dust:{ n:24, spread:0.34, size:0.5, rise:1.3, ms:1200, col:[128,118,104] } } },   // 左爪／右爪落點（敵窗比例）：煙塵＋重擊聲
+  noShadow:1,   // 身體在平台後面，爪影固定烘在圖裡（每格重算的投影會抖）
+  fgCut:'resources/enemy/mon_tree_dragon_lift_slim_fg.webp?v=8564a28d',
+});

@@ -3,10 +3,10 @@
 片子 768×832＝敵窗；平台地平線在 y=586（＝背景 721/1024）。龍身在地板後、兩隻爪在地板前。"""
 from PIL import Image
 import numpy as np, cv2, glob, json, os, sys
-SET = sys.argv[1]; P = 'treelift' + SET + '_'
+SET = sys.argv[1]; NAME = {'A': 'a', 'C': 'slim'}[SET]; P = 'treelift' + SET + '_'
 W, H, HY = 768, 832, 586
 BODY = {'A': 1110, 'C': 945}[SET]; S = {'A': 0.47, 'C': 0.55}[SET]          # 龍圖（1254 座標）的哪一列貼在地平線、縮放
-CLAW = {'A': [(-160, 395), (868, 1420)], 'C': [(-160, 400), (850, 1420)]}[SET]   # 爪子的橫向範圍（1254 座標）
+CLAW = {'A': [(-160, 395), (868, 1420)], 'C': [(-160, 328), (863, 1420)]}[SET]   # 爪子的橫向範圍（1254 座標）
 SRC = '../ComfyUI-master/tivot_wan/out/enemy_atk/'; OUT = 'resources/enemy/anim/'
 OX, OY = (W - 1254 * S) / 2, HY - BODY * S
 K = round(1560 * S); PX, PY = round(OX - 153 * S), round(OY - 220 * S)
@@ -26,7 +26,7 @@ def tone(fr, ref):   # 開頭沒有人物、Wan 沒做去閃的那一段：每�
         a = np.asarray(im).copy(); m = a[..., 3] > 200
         if m.sum() > 400:
             l = lab(a)
-            for c in (1, 2): l[..., c] = (l[..., c] - l[..., c][m].mean()) * 0.6 + t[c]
+            for c in (1, 2): l[..., c] = (l[..., c] - l[..., c][m].mean()) * (0.6 if SET == 'A' else 0.35) + t[c]
             a[..., :3] = (np.clip(cv2.cvtColor(l, cv2.COLOR_LAB2RGB), 0, 1) * 255).round()
         out.append(Image.fromarray(a))
     return out
@@ -38,19 +38,31 @@ def save(d, ims, **j):
 c1 = F('empty_c1'); c1 = tone(c1, c1[-1])
 segs = [c1, F('climb1_c2')[1:], F('climb2_c3')[1:], F('idle_AB_roar')[1:], F('roar_BA_roar')[1:]]
 film = [x for s in segs for x in s]; at = np.cumsum([0] + [len(s) for s in segs])
-fl, fr = Image.fromarray(floor), Image.fromarray(front); ims = []
-for im in film:
-    o = fl.copy(); o.alpha_composite(place(im)); o.alpha_composite(fr); ims.append(o)
-holds = [1] * len(ims); holds[9] = 22          # 第一隻爪攀定後停一秒（A.L. 12-15）
-save(OUT + f'tree_dragon_lift_{SET}_entry_v1/', ims, holds=holds)
 idle = [place(x) for x in F('idle_idleloop')]
-save(OUT + f'mon_tree_dragon_lift_{SET}_idle_v1/', idle, canvas=[W, H], box=[0, 0, W, H], px=[W, H], loop=True)
-idle[0].save(f'resources/enemy/mon_tree_dragon_lift_{SET}.webp', quality=90)
+# 爪子的接地影（12-15 A.L.「影子不要抖」）：位置固定的一張，烘在爪子底下（片子從落爪那格才有）；卡上 noShadow 關掉每格重算的投影
+u = np.max([np.asarray(x)[..., 3] for x in idle], 0) * claw
+sh = cv2.GaussianBlur(np.roll(u, (9, 7), (0, 1)).astype('float32'), (0, 0), 7) / 255 * 0.62; sh[:HY] = 0
+half = np.arange(W)[None] < W // 2
+def dark(im, m):
+    z = np.zeros((H, W, 4), 'uint8'); z[..., 3] = (m * 255).round(); o = im.copy(); o.alpha_composite(Image.fromarray(z)); return o
+LAND = (8, at[1] + (15 if SET == 'A' else 13)); ims = []
+for i, im in enumerate(film):
+    m = sh * np.where(half, i >= LAND[0], i >= LAND[1]); f0 = dark(Image.fromarray(floor), m); g0 = np.asarray(f0).copy(); g0[claw, 3] = 0
+    o = f0.copy(); o.alpha_composite(place(im)); o.alpha_composite(Image.fromarray(g0)); ims.append(o)
+holds = [1] * len(ims); holds[9] = 22          # 第一隻爪攀定後停一秒（A.L. 12-15）
+save(OUT + f'tree_dragon_lift_{NAME}_entry_v1/', ims, holds=holds)
+def under(im): z = dark(Image.new('RGBA', (W, H)), sh); z.alpha_composite(im); return z
+idle = [under(x) for x in idle]
+save(OUT + f'mon_tree_dragon_lift_{NAME}_idle_v1/', idle, canvas=[W, H], box=[0, 0, W, H], px=[W, H], loop=True)
+idle[0].save(f'resources/enemy/mon_tree_dragon_lift_{NAME}.webp', quality=90)
 # 洞照爪子自己的輪廓開（稍微放大、邊緣柔化）：方形的洞會露出底下敵人影子的邊，看起來是一塊方形色差
 sc = bg.height / H; a = np.asarray(bg.convert('RGBA')).copy()
-u = np.max([np.asarray(x)[..., 3] for x in idle], 0) * claw
 h = np.zeros((bg.height, bg.width)); big = np.asarray(Image.fromarray(u.astype('uint8')).resize((round(W * sc), bg.height))).astype(float); x1 = (bg.width - big.shape[1]) // 2
-h[:, x1:x1 + big.shape[1]] = big; h = np.clip(cv2.GaussianBlur(cv2.dilate(h, np.ones((5, 5))), (0, 0), 1.2), 0, 255)
+h[:, x1:x1 + big.shape[1]] = big; hs = np.zeros_like(h); hs[:, x1:x1 + big.shape[1]] = cv2.resize(sh, (big.shape[1], bg.height)); a[..., :3] = (a[..., :3] * (1 - hs[..., None])).round(); h = np.clip(cv2.GaussianBlur(cv2.dilate(h, np.ones((5, 5))), (0, 0), 1.2), 0, 255)
 a[..., 3] = 255 - h; a[:721, :, 3] = 0
-Image.fromarray(a).save(f'resources/enemy/mon_tree_dragon_lift_{SET}_fg.webp', quality=90)
-print('左爪落地 8，右爪落地', at[1] + 15, '，大吼停格', at[4] - 1)
+Image.fromarray(a).save(f'resources/enemy/mon_tree_dragon_lift_{NAME}_fg.webp', quality=90)
+print('落爪', LAND, '大吼停格', at[4] - 1)
+if '--chk' in sys.argv:   # 整支丟進 animechk 給 A.L. 剪
+    import shutil, pathlib
+    d = pathlib.Path(SRC + P + 'entry_full'); d.mkdir(exist_ok=True)
+    for f in glob.glob(OUT + f'tree_dragon_lift_{NAME}_entry_v1/frame_*.webp'): shutil.copy(f, d / ('frame_%03d.webp' % int(f[-8:-5].lstrip('e_'))))

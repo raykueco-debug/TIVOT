@@ -228,13 +228,14 @@ function playEntryFilm(en){
       if(entryFilmSeq!==enemySeq){ hideLive(false); return; }
       const vg=$('topVignette'); if(vg) topEl.insertBefore(el, vg); else topEl.appendChild(el);
       state.enemyAtkSuppressUntil=Math.max(state.enemyAtkSuppressUntil||0, Date.now()+T+600);
-      let p=0, shook=false; const jolts=(EF.jolts||[]).slice(), t0=performance.now();
+      let p=0, shook=false, landN=0; const jolts=(EF.jolts||[]).slice(), t0=performance.now();
       const step=()=>{ if(!el.isConnected) return;
         const q=Math.floor((performance.now()-t0)*fps/1000);
         if(q>=seq.length){ hideLive(false); el.animate([{opacity:1},{opacity:0}],{duration:260}).onfinish=()=>el.remove(); return; }
         if(q!==p || !el.src){ p=q; el.src=fr[seq[q]].src; }
         /* 爪子攀上平台的那幾格各震一下（`jolts:[格…]`，12-15 A.L.「每一隻爪攀上時都要震動」）：一記重的、快速收掉 */
-        while(jolts.length && seq[q]>=jolts[0]){ jolts.shift(); const J=topEl.clientWidth*0.045, kf=[{ translate:'0 0' }];
+        while(jolts.length && seq[q]>=jolts[0]){ jolts.shift(); const LF=EF.landFx; if(LF){ clipFx({ type:'groundDust', ...LF.dust, at:LF.at[landN++] }); if(LF.se) SFX.play(asset(LF.se), sfxGain(LF.se)); }   // 落爪：煙塵＋重擊聲（12-15 A.L.「爪攀上給煙塵給音效」）
+          const J=topEl.clientWidth*0.045, kf=[{ translate:'0 0' }];
           for(let k=0;k<10;k++){ const d=1-k/10; kf.push({ translate:`${((k%2?1:-1)*J*0.5*d*Math.random()).toFixed(1)}px ${((k%2?-1:1)*J*d).toFixed(1)}px` }); } kf.push({ translate:'0 0' });
           topEl.animate(kf,{ duration:380, easing:'linear' }); }
         if(EF.hold && seq[q]===EF.hold.frame && !shook){ shook=true; const ms=(EF.hold.n||1)*1000/fps, A=topEl.clientWidth*(EF.shake||0.05), kf=[];   // 劇烈：整段等幅，不衰減
@@ -3158,7 +3159,7 @@ function clipFx(f, el){
   /* 振翅揚塵（ver -3159，Ray：「兩次振翅下方都有塵 塵是由中心往兩側吹飛」）：在牠腳下那條地面線（立繪底緣）從中心炸開、貼地往左右兩邊吹，邊飛邊變大變淡。
      `n`＝團數、`spread`＝往兩側吹多遠（敵人區寬的比例）、`col`＝[r,g,b]、`ms`＝壽命。 */
   if(f.type==='groundDust'){ const top=$('top'), eImg=$('enemyImg'); if(!top) return; const W=top.clientWidth, H=top.clientHeight, hr=top.getBoundingClientRect();
-    let ox=W/2, gy=H*0.92; const pr=eImg && eImg.getBoundingClientRect(); if(pr && pr.width){ ox=pr.left-hr.left+pr.width/2; gy=Math.min(H-4, pr.bottom-hr.top-pr.height*0.03); }
+    let ox=W/2, gy=H*0.92; const pr=eImg && eImg.getBoundingClientRect(); if(pr && pr.width){ ox=pr.left-hr.left+pr.width/2; gy=Math.min(H-4, pr.bottom-hr.top-pr.height*0.03); } if(f.at){ ox=W*f.at[0]; gy=H*f.at[1]; }   // at＝直接指定落點（敵窗寬高的比例；出場片落爪）
     const C=(f.col||[176,160,138]).join(','), N=f.n||22, ms=f.ms||1100, sp=f.spread||0.55, SZ=f.size||1, RI=f.rise!=null?f.rise:1;   // size＝團的大小倍率、rise＝往上揚的倍率（12-06 守墓者爪擊地：「煙太大片 只有底部」）
     for(let k=0;k<N;k++){ const side=k%2?1:-1, d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.08+Math.random()*0.1)*SZ;
       d.style.cssText=`left:${ox-sz/2+side*W*0.03*Math.random()}px;top:${gy-sz*0.6}px;width:${sz}px;height:${sz*0.7}px;z-index:6;background:radial-gradient(ellipse,rgba(${C},.85) 0%,rgba(${C},.55) 45%,rgba(${C},0) 72%);`; top.appendChild(d);
