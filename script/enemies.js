@@ -6273,9 +6273,9 @@ ENEMIES.tree_dragon_seed = Object.assign({}, ENEMIES.tree_dragon_lift, {
   atkClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:29, inPlace:true, fx:[   // A＝噴種：龍吼＋無數子彈掠音
     { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:13, type:'seedShot', at:[0.70,0.30], ms:580, fly:26 }, { frame:13, type:'shake', level:'heavy' }, { frame:29, type:'seedHit', se:'se_brickcrush' } ] },
   delayClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:14, inPlace:true, fx:[   // D＝突襲：Wan 片還沒跑，先用關鍵格代演
-    { frame:5, type:'ambushStill', img:'resources/enemy/lift_vines/tmp_ambush_kf.webp', ms:1000 }, { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:14, type:'shake', level:'heavy' } ] },
+    { frame:5, type:'ambushStill', img:'resources/enemy/lift_vines/tmp_ambush_kf.webp?v=0d9bb619', ms:1000 }, { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:14, type:'shake', level:'heavy' } ] },
   missClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_roar_v1/', hit:20, inPlace:true, fx:[   // M＝仰天吼：Wan 片還沒跑，先用吼叫片代演
-    { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:20, type:'flowerSeed' } ] },
+    { frame:5, type:'se', se:'se_enemy_dragonroar' }, { frame:20, type:'seedRain' } ] },
 });
 for(const base of ['pirate_ship'])   // 瓦爾士的黑船洛爾夫固定黑色船身＝本船（ver -3017，飛行遭遇寫 look:''），不給衍生卡
   for(const n of [1,2,3,4,5,6,8,9,10]) ENEMIES[base+'@n'+n] = Object.assign({}, ENEMIES[base], { image:'enemy_pirate_n'+n+'_side' });

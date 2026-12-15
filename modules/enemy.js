@@ -2516,11 +2516,18 @@ export function seedIntercept(kind, dmg, land){
   const en=curCard()||{}; if(!en.seedDM || state.saintMode || state.niMode || state.coopMode || state.over) return false;
   if(seed.holding()){ const v=dmg+seedSurge(); seedOwe+=v; seedLand=land; if(api.floatDmg) api.floatDmg('+'+v,'14%','80%',false,'vinedmg'); return true; }
   if(kind==='delay'){ if(api.clearThreat) api.clearThreat(); return playActionClip('delay', null, { onHit:()=>land(dmg) })>0; }
-  if(missPending() || flower.full()) return true;   // 正在吼／地上已經滿三株：這一下不再叫新的
-  return playActionClip('miss')>0; }
-let seedLand=null;
+  if(missPending()) return true;   // 正在對天吼：同一次只下一場雨
+  seedRainHit=()=>land(dmg,'wrong'); return playActionClip('miss')>0; }
+let seedLand=null, seedRainHit=null;
 function seedSettle(){ const d=seedOwe, f=seedLand; seedOwe=0; seedLand=null; if(!(d>0) || !f || state.over || state.enemyHp<=0 || state.saintMode || state.niMode) return;
   if(api.clearThreat) api.clearThreat(); if(!(playActionClip('delay', null, { onHit:()=>f(d) })>0)) f(d); }
+/* 無數子彈掠過的聲音（12-15 A.L.「龍吼＋無數子彈掠音」「花射下也要子彈音效」）：n 聲撒在 from～from+ms 之間 */
+function flyBy(n, from, ms){ const WH=(curCard()||{}).rainSe||[]; for(let i=0;i<n && WH.length;i++){ const k=WH[(Math.random()*WH.length)|0]; setTimeout(()=>{ if(state.over) return; try{ SFX.playRate(asset(k), sfxGain(k)*0.6, 0.75+Math.random()*0.65); }catch(_){} }, from+i/n*ms+Math.random()*30); } }
+/* M：背上往天上噴一大片種子 → 像下雨一樣落下 → 其中一顆長成花；地上已經兩株就只有雨的傷害（12-15 A.L.） */
+function seedRain(f){ const key=state.currentEnemyKey, T=flower.rain({ back:f.back }); if(!T) return; const ok=()=>!state.over && state.enemyHp>0 && state.currentEnemyKey===key, hit=seedRainHit; seedRainHit=null;
+  flyBy(16,0,T.up); flyBy(34,T.rain,T.end-T.rain);
+  setTimeout(()=>{ if(ok() && !flower.full() && !state.saintMode && !state.niMode) flowerPlant(); }, T.plant);
+  setTimeout(()=>{ if(ok() && hit) hit(); }, T.hit); }
 function flowerPlant(){ const en=curCard()||{}, SE=en.flowerSe||{}, key=state.currentEnemyKey; if(state.over || state.enemyHp<=0) return;
   flower.plant({ ringMs:en.flowerRing, alive:()=>!state.over && state.enemyHp>0 && state.currentEnemyKey===key && !state.saintMode && !state.niMode,
     paused:()=>!!(state.threats && state.threats.length && !state.threatTick) || !!state.cutinPlaying,
@@ -3326,10 +3333,10 @@ function clipFx(f, el){
       if(hr && r.width) o={ x:r.left-hr.left+f.at[0]*r.width, y:r.top-hr.top+f.at[1]*r.height }; }
     return silkShot(o, f); }
   if(f.type==='seedShot'){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el && el.getBoundingClientRect(); if(!hr) return;   // 寄生種子（12-15）：從嘴裡朝鏡頭掃射
-    { const WH=(curCard()||{}).rainSe||[], n=f.fly||0; for(let i=0;i<n && WH.length;i++){ const k=WH[(Math.random()*WH.length)|0]; setTimeout(()=>{ try{ SFX.playRate(asset(k), sfxGain(k)*0.6, 0.75+Math.random()*0.65); }catch(_){} }, 40+i/n*(f.ms||500)+Math.random()*30); } }   // 無數子彈掠過的聲音（12-15 A.L.「龍吼＋無數子彈掠音」）
+    flyBy(f.fly||0, 40, f.ms||500);
     return seed.shoot(r && r.width ? [(r.left+f.at[0]*r.width-hr.left)/hr.width, (r.top+f.at[1]*r.height-hr.top)/hr.height] : f.at, f.ms); }
   if(f.type==='seedHit') return seedHit();
-  if(f.type==='flowerSeed') return flowerPlant();
+  if(f.type==='seedRain') return seedRain(f);
   if(f.type==='ambushStill') return ambushStill(f, el);
   if(f.type==='shroudBind') return bindBoardShroud(f);   // 綑盤：好幾條布綁滿數字盤、點 10 下才散（12-07 守墓者墓穴突襲型 D）
   if(f.type==='shroudShot'){   // 袖口射布（ver -2919）：`at`＝[[u,v],…] 每個袖口一條

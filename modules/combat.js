@@ -1723,7 +1723,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
     if(state.farPhase && (kind==='delay' || kind==='wrong')){ if(!state.farBeaming){ state.farBeaming=true; enemy.farBeam(dmg, kind); } return; }
     if(kind==='delay' && !state.farPhase && !state.over && state.enemyHp>0){ defense.clearThreat(); setFarPhase(true); state.farBeaming=false; enemy.farStart(); resetIntervalDeadline(); return; }
   }
-  if(!_rainLanded && !_scriptedAtk && (kind==='delay'||kind==='wrong') && enemy.seedIntercept(kind, dmg, d=>{ if(!state.over) enemyAttack(d,'delay',undefined,true); })){ breakCombo(); return; }   // 寄生種子（12-15 A.L.）：蔓生中 D／M 記帳、花枯瞬間突襲一次結算；平時 D＝突襲、M＝天外種子
+  if(!_rainLanded && !_scriptedAtk && (kind==='delay'||kind==='wrong') && enemy.seedIntercept(kind, dmg, (d,k)=>{ if(!state.over) enemyAttack(d,k||'delay',undefined,true); })){ breakCombo(); return; }   // 寄生種子（12-15 A.L.）：蔓生中 D／M 記帳、花枯瞬間突襲一次結算；平時 D＝突襲、M＝天外種子
   /* 斷連擊＋取消完美清盤＝觸發當下判一次（12-03 Ray：「斷連擊判定應該要即時 同時影響完美清盤」）。
      `_rainLanded`＝這一下是延後結算回來的（鱗雨／毒液／動作片打到／defense 收圈後的 A）—— 觸發時已經判過，結算時**不再判**：
      不然 M／A 排隊晚幾秒才打到，會把失誤之後新打出來的連擊、甚至下一盤的完美清盤一起斷掉（罰兩次）。 */

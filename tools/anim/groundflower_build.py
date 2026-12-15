@@ -19,6 +19,8 @@ for name, f in (('grow', 'ground_grow_alpha.png'), ('idle', 'ground_idle_alpha.p
         o = Image.new('RGBA', (P, P)); x, y = round(P / 2 - (l + r) / 2 * z), round(BASE - bot * z)
         t = Image.new('RGBA', (P * 2, P * 2)); t.paste(im, (x + P // 2, y + P // 2)); o = t.crop((P // 2, P // 2, P // 2 + P, P // 2 + P))
         A = np.asarray(o).copy(); slab = yy > BASE - 34; g = np.where(slab, np.where(yy > BASE, 0, fade), 1); A[..., 3] = (A[..., 3] * g).astype('uint8')
+        c3 = A[..., :3].astype(int); st = (c3.max(2) - c3.min(2) < 60) & (c3.max(2) > 12) & (yy > BASE - (78 if name == 'grow' else 60)) & ((c3[..., 0] - c3[..., 2] < 38) | (name == 'grow' and k == 0))   # 石頭（灰、在底下）壓到平台地板的明度
+        A[..., :3] = np.where(st[..., None], (c3 * 0.46).astype(int), c3).astype('uint8')
         Image.fromarray(A).save(O + f'{name}_{k:02d}.webp', quality=84, method=5); n += os.path.getsize(O + f'{name}_{k:02d}.webp')
         if k in (0, 15): print(name, k, 'slab', l, r, 'bot', bot, 'z %.2f' % z)
     print(name, n // 1024, 'KB')
