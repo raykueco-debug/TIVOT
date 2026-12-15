@@ -1140,7 +1140,7 @@ def main():
                     err('%s.lines[%d]：img「%s」不在 ASSETS 裡' % (tag, j, img))
                 if ln.get('se') and not audio_ok(ln['se'], se_map, se_alias):
                     err('%s.lines[%d]：沒有這個音效 %s' % (tag, j, ln['se']))
-                if not str(ln.get('text') or '').strip():
+                if not str(ln.get('text') or '').strip() and not (ln.get('img') and ln.get('text')==''):   # 明寫 text:'' ＋ 差分＝只有表情的一拍（同飛行／劇情）
                     err('%s.lines[%d]：空台詞' % (tag, j))
 
     # ══ 快取版本號有沒有同步（ver -1131）══ index.html 的 `?v=` 由 tools/bust.py

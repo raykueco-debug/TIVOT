@@ -122,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.15-3687';
+export const VERSION = 'ver 2026.12.15-3688';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -1865,6 +1865,10 @@ export const GAME_CONFIG = {
       put('tut_sorana',             S);
       put('tut_sorana_guardtalk',   S, S.expr.guardtalk);
       put('tut_sorana_ready',       S, S.expr.ready);
+      /* 地下古城第一場（怕蟲，12-15）用到的差分。 */
+      for(const [w,P,es] of [['renna',R,['intense2','smile','upset']],['anya',A,['scare','nod','panic']],
+                             ['sorana',S,['think','talk','panic']],['nouvelle',N,['stare','faint']]])
+        for(const e of es) put('tut_'+w+'_'+e, P, Object.assign({}, P.expr[e]));
       put('tut_sh_villager',        V1);
       put('tut_sh_villager2',       V2);
       put('tut_sh_chief',           C);
@@ -2408,7 +2412,22 @@ export const GAME_CONFIG = {
        · uc_bug_fight：地底河的第一場戰鬥（蟲）—— 諾薇兒昏倒 ⇒ 不能派她（夥伴限索菈娜／安雅）。敵人暫借吸根蚊（佔位，等敵人副理定）。
        · uc_lift_dragon：升降梯平台戰（龍趴在平台上跟著升降梯，背景不斷下移）—— ⚠ 佔位：暫借樹寄生龍的卡與背景，
          「背景不斷下移」的戰鬥演出要空戰／背景副理做。 */
-    uc_bug_fight:   { enemy:'uglake_rootgnat', ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180, story:1, partner:'sorana', partners:['sorana','anya'] },
+    uc_bug_fight:   { enemy:'uglake_rootgnat', ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180, story:1, partner:'sorana', partners:['sorana','anya'],
+      /* 怕蟲那一段：**進戰鬥才演**（12-15 A.L.），台詞照 12-14 的稿。站位同飛行段：蕾娜／諾薇兒左、索菈娜／安雅右。打贏過就不再講。 */
+      talkOnce:'uc_bug_talk', talkSides:{ renna:'left', nouvelle:'left', sorana:'right', anya:'right' },
+      talk:[ { trigger:'battleStart', lines:[
+        { who:'renna',    img:'tut_renna_intense2', text:i18nT('果然有呢，禍魘。') },
+        { who:'anya',     img:'tut_anya_scare',     text:i18nT('噫！'), se:'se_enemy_bug01' },
+        { who:'renna',    img:'tut_renna_smile',    text:i18nT('啊，原來安雅小姐怕蟲啊。') },
+        { who:'anya',     img:'tut_anya_nod',       text:'' },
+        { who:'sorana',   img:'tut_sorana_think',   text:i18nT('我懂……看起來就很難吃的樣子。') },
+        { who:'renna',    img:'tut_renna_upset',    text:i18nT('妳才不懂啊！評判的標準很奇怪吧！') },
+        { who:'nouvelle', img:'tut_nouvelle_stare', text:i18nT('……') },
+        { who:'sorana',   img:'tut_sorana_talk',    text:i18nT('哪有，妳看諾薇兒就很冷靜啊。') },
+        { who:'nouvelle', img:'tut_nouvelle_faint', text:'' },
+        { who:'anya',     img:'tut_anya_panic',     text:i18nT('昏倒了！') },
+        { who:'sorana',   img:'tut_sorana_panic',   text:i18nT('現在這麼忙、別睡啊！') },
+      ]} ] },
     uc_lift_dragon: { enemy:'tree_dragon_lift', story:1 },   // 12-14 A.L.：二番戰改用攀在平台邊緣的那一張（背景 uc_lift_platform）
     dm_misha:        { enemy:'misha', allowLose:true },
     /* ══ 守墓者（ver -1525）══ 三張追擊、一張決戰（規格 §九）。
@@ -5803,9 +5822,10 @@ export const ASSETS = {
 })();
 
 (function tutPortraits(){
-  const need = { nouvelle:['steady','run'], renna:['shock','run'],
+  const need = { nouvelle:['steady','run','stare','faint'], renna:['shock','run','intense2','smile','upset'],
+                 anya:['scare','nod','panic'],   // 地下古城第一場（怕蟲，12-15）
                  /* ver -839：夏爾村村戰的戰鬥內對白。 */
-                 sorana:['guardtalk','ready'],
+                 sorana:['guardtalk','ready','think','talk','panic'],
                  sh_villager:[], sh_villager2:[], sh_chief:[],
                  /* ver -1886：帝都第一夜的夢境戰。 */
                  cecilie:['saintinstall'] };

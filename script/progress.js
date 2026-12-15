@@ -1596,7 +1596,7 @@ const BA_CHAPTERS = [
      起點＝**主祭壇（米夏戰）演完、從羅賽爾廢城起飛** —— 一進飛行畫面升空完就演返回帝都的飛行對白
      （flight 的 `crFlightMaybe`）→ 開大地圖標帝都 → 降落帝都廣場演 `cr_return`（script/town.js 的 CAP_RETURN）。
      ⚠ 旗＝Stage 16 那一份＋`dm_altar_done`（主祭壇那一段本身）。 */
-  { id:'stage17', name:'Stage 17', sub:i18nT('廢城升空 → 返回帝都（米夏戰之後）'),
+  { id:'stage17', name:'Stage 17', sub:i18nT('深淵樹海升空 → 返回帝都（米夏戰之後）'),
     stage:17, clockHour:14, named:true, aff:A_AFF,
     flags:[ ...BA_M1_EXIT, 'tomb_exit_done','tomb_misha_met','tomb_done','vn_after_tomb',
             's14_flight_talk','ss_arrive','ss_cityhall','ss_4pm','ss_inn_merge',
@@ -1606,7 +1606,7 @@ const BA_CHAPTERS = [
             'mapcard_dunmor','dm_arrive','dm_gate_done','dm_cairn_call','dm_altar_first',
             'dunmor_lit_ossuary','dunmor_lit_cairn','dunmor_lit_kingsbarrow','dunmor_lit_brochtop',
             'uc_updraft','uc_isles','uc_gate_found','uc_river','uc_bug_won','uc_bug_post','uc_treedragon_won','uc_drg_post','uc_altar_done','dm_altar_done' ],
-    enter:'flight', flight:{ town:'dunmor' } },
+    enter:'flight', flight:{ x:510*20, y:702*20 } },   // 深淵樹海上空（12-15 A.L.）＝ uc_story.js 的 UC_CROWN_XY ×20
   /* ══ Stage 17 帝都廣場（ver -2198，Ray：「要開給我廣場戲」）══ 跳過飛行段，直接在攝政王廣場演返回帝都
      （`cr_chase` 前半）→ 廣場往下通帝都外郊 → 廢風車演後半（`cr_return`）。旗＝Stage 17 那一份＋`cr_flight_talk`。 */
   { id:'stage17sq', name:i18nT('Stage 17　帝都廣場'), sub:i18nT('返回帝都：廣場 → 追安雅出城（帝都外郊）→ 廢風車'),
