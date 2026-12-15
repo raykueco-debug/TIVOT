@@ -211,7 +211,7 @@ function setRiseVines(en){
    · 一隻怪只播一次（enemySeq）。 */
 let entryFilmSeq=-1;
 function playEntryFilm(en){
-  const old=$('enEntryFilm'); if(old) old.remove(); if($('top')) $('top').classList.remove('entry-wait');
+  const old=$('enEntryFilm'); if(old) old.remove(); { const g=$('enGouge'); if(g) g.remove(); } if($('top')) $('top').classList.remove('entry-wait');
   const EF=en && en.entryFilm, topEl=$('top'); if(!EF || !topEl || entryFilmSeq===enemySeq) return;
   entryFilmSeq=enemySeq;
   topEl.classList.add('entry-wait');   // 一進場就藏（不等 anim.json 回來，免得龍先閃一下）
@@ -1719,6 +1719,7 @@ function actionClipDirs(en){ const out=[]; if(!en) return out; const add=d=>{ if
 function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } return out; }
 function idleDirsOf(en){ if(!en || en.group || en.idle===false) return []; const v=(typeof en.idle==='string') ? en.idle : ENEMY_IDLE[imgStem(en)]; return [].concat(v||[]).map(d=>typeof d==='string' ? d : d && d.dir).filter(Boolean); }
 function preloadActionClips(en){ for(const d of actionClipDirs(en)) loadClip(d);
+  for(const k of ['atk','delay','miss','down']){ const c=clipFor(k,en); for(const f of (c && c.fx)||[]) if(f.src) (new Image()).src=f.src; }   // 片子用到的單張圖（爪痕）
   { const c=clipFor('atk',en); if(c && c.dir && c.idleNear) loadClip(c.dir).then(()=>{ if(curCard()===en && !clipT) placeIdle(); }); }
   for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(c && c.sweepImg) (new Image()).src=c.sweepImg; if(c && c.exitDive && c.exitDive.sweepImgs) c.exitDive.sweepImgs.forEach(k=>{ (new Image()).src=asset(k); }); } }
 function preloadDodge(en){ for(const d of dodgeDirs(en)) loadClip(d); }   // sweep＝A 本體（準備動作之後那一支，-2550）
@@ -3339,6 +3340,10 @@ function clipFx(f, el){
   if(f.type==='seedHit') return seedHit();
   if(f.type==='seedRain') return seedRain(f);
   if(f.type==='biteShock') return biteShock.play(f);   // 咬合的水平衝擊（12-15 A.L.，樹寄生龍突襲）
+  /* 地上的爪痕（12-15 A.L.「補上爪痕」）：一張與敵窗同框的透明圖，墊在怪後面、地板前面，由近往遠刮出來（ms）；換怪時 playEntryFilm 收掉 */
+  if(f.type==='gouge'){ const top=$('top'), im=$('enemyImg'); if(!top || !im) return; const old=$('enGouge'); if(old) old.remove();
+    const d=document.createElement('div'); d.id='enGouge'; d.style.cssText=`position:absolute;inset:0;pointer-events:none;background:url("${f.src}") center/cover no-repeat;`; im.parentNode.insertBefore(d, im);
+    d.animate([{ clipPath:'inset(98% 0 0 0)' },{ clipPath:`inset(${((f.to!=null?f.to:0.7)*100).toFixed(1)}% 0 0 0)` }],{ duration:f.ms||330, easing:'ease-out', fill:'forwards' }); return; }
   if(f.type==='fgOff'){ const fg=$('enFgCut'); if(fg){ fg.style.visibility='hidden'; setTimeout(()=>{ fg.style.visibility=''; }, f.ms||120); } return; }   // 這一格有東西伸到前景地板前面（嘴尖插地）：前景先收，片子自己裁過
   if(f.type==='shroudBind') return bindBoardShroud(f);   // 綑盤：好幾條布綁滿數字盤、點 10 下才散（12-07 守墓者墓穴突襲型 D）
   if(f.type==='shroudShot'){   // 袖口射布（ver -2919）：`at`＝[[u,v],…] 每個袖口一條

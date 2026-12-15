@@ -122,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.15-3733';
+export const VERSION = 'ver 2026.12.15-3735';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -7663,6 +7663,7 @@ export const ASSET_VER = {
   'mon_stag_rot': '5671f64b',
   'mon_stone_adder': 'e3e8744c',
   'mon_tomb_bear': '532d0a28',
+  'mon_tree_dragon_lift_gouge': '738ee990',
   'mon_tree_dragon_lift_slim': '609e235f',
   'mon_twin_skull_hound': '91ccfda0',
   'mon_uglake_scalewing_side': '940ef26d',
@@ -8337,8 +8338,6 @@ export const ASSET_VER = {
   'se_rockimpact': 'd2a1f043',
   'se_steps': 'd271dff8',
   'se_stepsbig': 'c1670181',
-  'se_treedragon_fallroar': 'e3047b92',
-  'se_treedragon_slide': 'be3fce43',
   'se_waterfall': '8db65283',
   'se_weapon_cannon': '5faf9cfe',
   'se_weapon_heavygun': '35919155',

@@ -6277,9 +6277,13 @@ ENEMIES.tree_dragon_seed = Object.assign({}, ENEMIES.tree_dragon_lift, {
   missClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_skyroar_v2/', hit:17, inPlace:true, fx:[   // M＝仰天吼（12-15 A.L. 剪；播咬的是 D）：頭朝天張滿那一格種子從身後放射射出 → 種子雨
     { frame:11, type:'se', se:'se_enemy_dragonroar' }, { frame:16, type:'shake', level:'heavy' }, { frame:17, type:'seedRain' } ] },
   downClip:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_down_v1/', inPlace:true, hang:1900, fx:[   // 擊敗（12-15 A.L. 剪；tools/anim/treelift_down.py）：砸在平台上揚塵 → 爪子刮地滑落 → 掉出畫面、龍吼越來越遠（第 1 格＝原片第 15 格、第 15 格開始滑、第 22 格只剩爪子）
-    { frame:1, type:'fgOff', ms:2000 },   // 第 0 格的 fx 不會觸發（step 先 i++），最早只能掛第 1 格
-    { frame:1, type:'groundDust', at:[0.52,0.74], n:34, spread:0.55, size:0.62, rise:1.5, ms:1500, col:[128,118,104] }, { frame:1, type:'se', se:'se_rockimpact' }, { frame:2, type:'shake', level:'heavy' },
-    { frame:15, type:'se', se:'se_treedragon_slide' },
+    { frame:1, type:'fgOff', ms:8000 },   // 第 0 格的 fx 不會觸發（step 先 i++），最早只能掛第 1 格；到閉棺都不放回來（前景地板會蓋住爪痕）
+    /* 倒下：頭砸到地板那一格（第 2 格）——頭與兩爪三處大揚塵＋落石重擊＋碎石＋重震 */
+    { frame:2, type:'groundDust', at:[0.47,0.78], n:46, spread:0.6, size:0.72, rise:3.4, ms:1700, col:[152,140,120] }, { frame:2, type:'groundDust', at:[0.47,0.79], n:20, spread:0.2, size:0.6, rise:2.2, ms:1300, col:[168,155,134] }, { frame:2, type:'groundDust', at:[0.15,0.75], n:14, spread:0.22, size:0.5, rise:2.2, ms:1300, col:[152,140,120] }, { frame:2, type:'groundDust', at:[0.83,0.78], n:14, spread:0.22, size:0.5, rise:2.2, ms:1300, col:[152,140,120] },
+    { frame:2, type:'se', se:'se_rockimpact', vol:1.5 }, { frame:2, type:'se', se:'se_crash_rocks', vol:1.5 }, { frame:2, type:'shake', level:'heavy' },
+    /* 滑落：爪痕由近往遠刮出來、兩爪各拖一道塵 */
+    { frame:15, type:'gouge', src:'resources/enemy/mon_tree_dragon_lift_gouge.webp?v=738ee990', to:586/832, ms:330 }, { frame:15, type:'se', se:'se_treedragon_slide', vol:1.4 },
+    { frame:16, type:'groundDust', at:[0.17,0.78], n:12, spread:0.16, size:0.38, rise:1.2, ms:900, col:[140,128,110] }, { frame:16, type:'groundDust', at:[0.82,0.79], n:12, spread:0.16, size:0.38, rise:1.2, ms:900, col:[140,128,110] },
     { frame:20, type:'se', se:'se_treedragon_fallroar' } ] },
 });
 for(const base of ['pirate_ship'])   // 瓦爾士的黑船洛爾夫固定黑色船身＝本船（ver -3017，飛行遭遇寫 look:''），不給衍生卡
