@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>米夏 劈落 實播</title>
+<style>body{margin:0;background:#14161c;color:#eee;font:17px/1.6 "Microsoft JhengHei",sans-serif;padding:12px}
+.r{display:flex;gap:14px;flex-wrap:wrap}.s{width:430px;height:430px;position:relative;overflow:hidden;background:#3a3f4a url(/resources/background/undercity/uc_altar_platform_glow.webp) center/cover}
+.s img{position:absolute;left:-85px;top:-50px;width:600px;visibility:hidden}.s img.on{visibility:visible}button{font-size:17px;padding:6px 16px;margin-right:8px}</style>
+<h3 style="margin:0">米夏 劈落（防禦）— 四格實播，自動重複</h3><p style="margin:4px 0 10px"><button onclick="sp=sp==1?4:1;this.textContent=sp==1?'放慢 4 倍':'正常速度'">放慢 4 倍</button>每格停留：蓄勢 80／劈中 90／劈到底 140／收刀 130 毫秒</p>
+<div class="r"><div><b>A　正手（左上往右下）</b><div class="s" id="A"></div></div><div><b>B　反手（右上往左下）</b><div class="s" id="B"></div></div><div><b>A、B 輪流（連續開槍時）</b><div class="s" id="C"></div></div></div>
+<script>let sp=1;const T=[80,90,140,130],P='/resources/enemy/_misha_battle/parry/',V='?t='+Date.now();
+for(const [id,seq] of [['A','A'],['B','B'],['C','AB']]){const s=document.getElementById(id),m={};for(const f of ['idle',...[...seq].flatMap(n=>[1,2,3,4].map(k=>n+k))]){const i=new Image();i.src=P+f+'.webp'+V;s.append(i);m[f]=i}
+const L=[['idle',700],...[...seq].flatMap(n=>T.map((t,k)=>[n+(k+1),t]))];let k=0;(function go(){const [f,t]=L[k];for(const x in m)m[x].className=x===f?'on':'';k=(k+1)%L.length;setTimeout(go,t*sp)})()}</script>
