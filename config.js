@@ -123,7 +123,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.17-3768';
+export const VERSION = 'ver 2026.12.17-3769';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6283,7 +6283,7 @@ export const SHIP_TRAIL = {
 /* 空戰撞擊組（12-03 Ray）：船被撞的那一下從這四支隨機挑一支放（clipFx 的 `shipCrash`、exitDive 的 `crash`） */
 export const SHIP_CRASH_SE = ['se_ship_crash_1','se_ship_crash_2','se_ship_crash_3','se_ship_crash_4'];
 export const ENEMY_ATK = {
-  man_misha: { dir:'resources/enemy/anim/man_misha_stab_v1/', hit:18, fx:[{ frame:18, type:'shake', level:'heavy' }] },   // 米夏 A（12-17 A.L.：照插圖 mishasting 左右閃逼近 → 刺向鏡頭，刺出逐格放大）：第 18 格刺中；血由 hitFx 的 misha_stab 噴
+  man_misha: { dir:'resources/enemy/anim/man_misha_stab_v1/', hit:18, fx:[{ frame:18, type:'shake', level:'heavy' }] },   // 米夏 A（12-17 A.L.：照插圖 mishasting 左右閃逼近 → 刺向鏡頭，刺出逐格放大 → 後跳歸位 R）：第 18 格刺中；血由 hitFx 的 misha_stab 噴
   mon_uglake_sewnwing_side: { dir:'resources/enemy/anim/mon_uglake_sewnwing_side_atk_v1/', hit:21, inPlace:true, cover:{ from:0 }, windupSe:'se_barkwasp_wing', windupMs:0, fx:[{ frame:21, se:'se_rootgnat_stab' }],   /* 起手昆蟲振翅、第 21 格尾針刺到＝刺擊音（12-14 A.L.，同掠飛者掛在片子上，ADM 一律響） */ flyBack:{ ms:1000, waitMs:300 } },   // 縫翅刃蟲 A＝邊轉身邊撲近→尾針螫→往下滑出畫面（12-11 Ray 剪 Kling 35 格，第 21 格尾針刺到最近＝打到；第 29 格起美術已烘進往下平移、末格空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「縫翅刃蟲也接上 注意不要裁邊」：cover 蓋滿敵窗，片框邊不露；D／M 還沒做，三支先共用 A
   mon_uglake_sicklearm_side: { dir:'resources/enemy/anim/mon_uglake_sicklearm_side_atk_v1/', hit:16, inPlace:true, cover:{ from:0 }, windupSe:'se_dragon_flapgust', windupMs:0, fx:[{ frame:16, se:'se_slash' }],   /* 12-14 A.L.「不要振翅音 那是給蟲類用的」：起手改大翼拍風（se_dragon_flapgust）；振翅（起手）＋劈砍（打到那一格）都掛在片子上，ADM 一律同一套（12-14 A.L.） */ flyBack:{ ms:1000, waitMs:300 } },   // 鐮臂掠飛者 A＝飛近雙鐮劈下→快速飛遠（12-11 Ray 剪 Kling 32 格，第 16 格雙鐮交叉劈到最大＝打到；片尾已飛遠成空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「掠飛者的 ADM 沒接上嗎」：D／M 還沒做，三支先共用 A
   mon_uglake_fireflyqueen_side: { dir:'resources/enemy/anim/mon_uglake_fireflyqueen_side_idle_v1/', hit:10, inPlace:true },   // 螢光蟲后：A/D/M 還沒做，先播 I（第 10 格算打到）
@@ -6415,14 +6415,11 @@ export const ENEMY_ENTER = {
    同一個生成空間（box/px 相同，接著播不跳）。播放器 enemy.enemyEvade（閃出播完立刻接下一個或歸位，不停留，ver -2806）；chainFrom＝連續換閃避時從 out 的第幾格接（跳過開頭的站姿格）。 */
 export const ENEMY_DODGE = {
   man_misha: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/man_misha_guard_heavy_v1/', hold:[1,6] }, cuts:[
-    { dir:'resources/enemy/anim/man_misha_guard_A2s_v2/', f:0, arc:[49,-240,280,782,1270,950] },
-    { dir:'resources/enemy/anim/man_misha_guard_B2w_v2/', f:1, arc:[587,-396,-370,-152,-457,1109] },
-    { dir:'resources/enemy/anim/man_misha_guard_A3_v2/', f:0, arc:[326,-283,1457,22,1257,1239] },
-    { dir:'resources/enemy/anim/man_misha_guard_B3_v1/', f:2, arc:[413,-370,-457,-22,-65,1396] },
-    { dir:'resources/enemy/anim/man_misha_guard_A3s_v2/', f:3, arc:[-256,-327,687,-764,1457,279] },
-    { dir:'resources/enemy/anim/man_misha_guard_B1_v2/', f:0, arc:[326,1283,1457,804,1387,-196] },
-    { dir:'resources/enemy/anim/man_misha_guard_A2f_v2/', f:1, arc:[-167,232,383,1092,1348,959] },
-  ] } },   // 劈落（12-16 A.L.「走索拉娜閃避那一套」「依照他的揮刀角度加入劈落特效」；海螺出刀＋Wan 收刀，A.L. 剪的 7 支）：普攻每被擋一發輪流播一支。f＝劈中那一格、arc＝刀尖掃過的弧（立繪座標：起點／控制點／終點），刀光沿它畫
+    { dir:'resources/enemy/anim/man_misha_parry_dl_v1/', f:1, arc:[1195,-195,830,995,-302,1289] },
+    { dir:'resources/enemy/anim/man_misha_parry_ur_v1/', f:1, arc:[-261,1407,762,999,1341,-256] },
+    { dir:'resources/enemy/anim/man_misha_parry_dr_v1/', f:1, arc:[-142,-240,130,906,1255,1260] },
+    { dir:'resources/enemy/anim/man_misha_parry_ul_v1/', f:1, arc:[1287,1300,123,935,-287,-255] },
+  ] } },   // 劈落（12-16 A.L.「走索拉娜閃避那一套」「依照他的揮刀角度加入劈落特效」；海螺出刀＋Wan 收刀，A.L. 剪的 7 支）：普攻每被擋一發輪流播一支。f＝劈中那一格、arc＝刀尖掃過的弧（立繪座標：起點／控制點／終點），刀光沿它畫；12-17 A.L.「劈落要全部重跑 腳不要動 動手就好」：換成 GPT 四宮格四支 —— DL 右上→左下劈、UR 左下→右上挑、DR 左上→右下劈、UL 右下→左上挑（tools/anim/misha_parry4.py）
   sorana_si_guard: { chainFrom:3,
     dodge:{
       L:{ out:'resources/enemy/anim/sorana_guard_dodgeL_v4/', chainFrom:0},   // Ray 剪的 np_sorana_dodgeL_full_cut_2：一段到底
