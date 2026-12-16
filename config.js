@@ -122,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.16-3764';
+export const VERSION = 'ver 2026.12.16-3765';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6482,6 +6482,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_flap_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:48, type:'rubble', se:'se_rockimpact' }] },   // M＝大力振翅（81 格），下拍到底噴瓦礫（ver -2525）
 };
 export const ENEMY_DELAY = {
+  man_misha: { dir:'resources/enemy/anim/man_misha_delay_v1/', hit:3 },   // 米夏 D（12-16 A.L. 剪的 misha_abc_hailuo_v1_cut：舉刀→踏出劈落→收回，8 格 24fps；第 3 格刀光出來＝打到）；點錯沒有自己的片，照通則借這一支
   mon_uglake_sewnwing_side: { dir:'resources/enemy/anim/mon_uglake_sewnwing_side_atk_v1/', hit:21, inPlace:true, cover:{ from:0 }, windupSe:'se_barkwasp_wing', windupMs:0, fx:[{ frame:21, se:'se_rootgnat_stab' }],   /* 起手昆蟲振翅、第 21 格尾針刺到＝刺擊音（12-14 A.L.，同掠飛者掛在片子上，ADM 一律響） */ flyBack:{ ms:1000, waitMs:300 } },   // 縫翅刃蟲 A＝邊轉身邊撲近→尾針螫→往下滑出畫面（12-11 Ray 剪 Kling 35 格，第 21 格尾針刺到最近＝打到；第 29 格起美術已烘進往下平移、末格空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「縫翅刃蟲也接上 注意不要裁邊」：cover 蓋滿敵窗，片框邊不露；D／M 還沒做，三支先共用 A
   mon_uglake_sicklearm_side: { dir:'resources/enemy/anim/mon_uglake_sicklearm_side_atk_v1/', hit:16, inPlace:true, cover:{ from:0 }, windupSe:'se_dragon_flapgust', windupMs:0, fx:[{ frame:16, se:'se_slash' }],   /* 12-14 A.L.「不要振翅音 那是給蟲類用的」：起手改大翼拍風（se_dragon_flapgust）；振翅（起手）＋劈砍（打到那一格）都掛在片子上，ADM 一律同一套（12-14 A.L.） */ flyBack:{ ms:1000, waitMs:300 } },   // 鐮臂掠飛者 A＝飛近雙鐮劈下→快速飛遠（12-11 Ray 剪 Kling 32 格，第 16 格雙鐮交叉劈到最大＝打到；片尾已飛遠成空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「掠飛者的 ADM 沒接上嗎」：D／M 還沒做，三支先共用 A
   mon_uglake_fireflyqueen_side: { dir:'resources/enemy/anim/mon_uglake_fireflyqueen_side_summon_v1/', hit:20, inPlace:true },   // 12-13 Ray「女王發動光點攻擊要展翅震動張開手腳鳴叫再歸位」「uglake_fireflyqueen_wan_summon_v1_f_cut 接上」：D＝展翅鳴叫片（Ray 剪 24 格），第 10 格起放光點、第 20 格打到

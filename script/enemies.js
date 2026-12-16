@@ -551,7 +551,7 @@ export const ENEMIES = {
       stageScale:1,
       stack:1,
       image:'enemy_misha',
-      fit:{ mode:'contain', pos:'50% 100%', scale:0.66, shiftY:0.106 },   // 12-16 A.L.「戰鬥中米夏縮到66%」（原 0.9），腳底留在原來的地面
+      fit:{ mode:'contain', pos:'50% 100%', scale:0.66, shiftY:-0.014 },   // 12-16 A.L.「戰鬥中米夏縮到66%」（原 0.9），腳底留在原來的地面
       hp:610,   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       attack:25,   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       atkInterval:null,
