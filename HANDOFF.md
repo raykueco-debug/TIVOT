@@ -142,7 +142,7 @@
 - 空戰背景依腔室換（-3423，`state.ucRoom`）；2 石柱廳是四張接成的長條（-3424，Ray 認可「照著做下去」）；6 沼澤的牆改綠一階（-3422）。
 
 **⚠ 欠／等 Ray**
-- **12-16 -3743 地下古城空戰背景**：5 崩落廳、7 斷橋深谷整條換新（512 高、四宮格接圖，`tools/uc_strip_grid.py`，Ray：「可以 用四宮格出接圖」），17 懸崖廊插進單薄峭壁一段；12 裂光側室水面不捲（`uc_water_12.webp` 墊底、長條的水挖透明，`tools/uc_water_still.py`），瀑布亮度獨立（編輯頁多一條，預設 0.75）。原始 PNG 只在本機 `_undercity_skybattle/redo_1216/`。✔ 不欠；Ray 的逐間調整值已進 `script/uc_sky_tune.js`。
+- **12-16 -3743 地下古城空戰背景**：5 崩落廳、7 斷橋深谷整條換新（512 高、四宮格接圖，`tools/uc_strip_grid.py`，Ray：「可以 用四宮格出接圖」），17 懸崖廊插進單薄峭壁一段；12 裂光側室水面不捲（`uc_water_12.webp` 墊底、長條的水挖透明，`tools/uc_water_still.py`），瀑布亮度獨立（編輯頁多一條，預設 0.75）；-3744 起底圖改成有弧度的捲動（`modules/ucsky.js` 的 `curveLayer`，config 那一間的 `curve`，Ray：「改成有弧度」，瀑布與水不動）。原始 PNG 只在本機 `_undercity_skybattle/redo_1216/`。✔ 不欠；Ray 的逐間調整值已進 `script/uc_sky_tune.js`。
 - **12-16 -3740 地下古城 14 條修改（Ray）**：
   · ✔ 不欠：1 入口豎井不遇敵（進來就收掉追兵、沒有戰鬥背景）｜3 天光裂隙 3D 改成湖邊九階岩台＋草＋淡色拱門｜9 迴廊盡頭 3D 封口（腔室頂到地圖底邊露出天空）｜13 星孔廳光點改 GL 點精靈（`glDrawUcDots`）｜9、11 石柱三層分速捲動｜8 底部黑霧｜12 瀑布全程式畫、釘在畫面正中、底圖不留天花板與洞（`modules/ucsky.js` 的 fallLayer）｜16 底圖裁掉水（3D 是乾的採石場）
   · 編輯頁 `tools/uc_sky_edit.html`（要用 devserver 開，存進 `script/uc_sky_tune.js`，遊戲與編輯頁同一份畫法）；改底圖跑 `tools/uc_strip_fix.py` → `tools/perf/tile_strip.py`

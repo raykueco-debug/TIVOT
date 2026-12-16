@@ -28,7 +28,7 @@ const C=GAME_CONFIG.tuning.skyBattle.undercity, $=id=>document.getElementById(id
 const NAME={2:'石柱廳',3:'天光裂隙',4:'層岩高廳',5:'崩落廳',6:'瘴氣間',7:'斷橋深谷',8:'風穴',9:'迴廊盡頭',11:'斷柱迴廊',12:'裂光側室',14:'落石坡',16:'層岩小廳',17:'懸崖廊'}, WANT=[2,4,8,14];
 const read=async()=>structuredClone((await import('../script/uc_sky_tune.js?t='+Date.now()+Math.random())).UC_SKY_TUNE);
 let tune=await read(), RN=+(new URLSearchParams(location.search).get('room')||2), V, dirty=new Set(), S;
-const G=[['底圖',null,[['br','亮度',0.2,1,0.01],['bs','捲動速度',0.5,8,0.1]]],
+const G=[['底圖',null,[['br','亮度',0.2,1,0.01],['bs','捲動速度',0.5,8,0.1],['cv','弧度（0＝平移）',0,2,0.05]]],
  ['後層石柱','back',[['s','大小',0.15,1.2,0.01],['v','速度（×底圖）',0.5,20,0.1],['b','亮度',0.05,1,0.01],['g','間距',0.1,4,0.05]]],
  ['中層石柱','mid',[['s','大小',0.15,1.2,0.01],['v','速度（×底圖）',0.5,20,0.1],['b','亮度',0.05,1,0.01],['g','間距',0.1,4,0.05]]],
  ['近層石柱（蓋在怪前面）','front',[['s','大小',0.15,1.6,0.01],['v','速度（×底圖）',1,40,0.5],['b','亮度',0,1,0.01],['g','間距',0.1,6,0.05]]],
@@ -39,7 +39,7 @@ const img=u=>{ const i=new Image(); i.src='../'+u; return i; };
 const R=()=>C.rooms[RN];
 function open(n){ RN=n; history.replaceState(0,'','?room='+n); V=U.ucTune(C.props,R(),tune[n]); const r=R();
   const im=r.props ? ['a','b','c'].map(k=>img(`${C.props.dir}uc_prop_${n}_${k}.webp`)) : null, full=r.props==='full';
-  S={ bg:img(r.src), wt:r.water && img(r.water.src), im, views:[...document.querySelectorAll('.view')].map(el=>({ el, cv:el.querySelector('canvas'), p:im ? { back:U.pillarLayer(im,full), mid:U.pillarLayer(im,full), front:U.pillarLayer(im,full) } : {}, fog:U.fogLayer(), fall:r.fall && U.fallLayer(), fc:document.createElement('canvas'), nearAt:2, near:null })) };
+  S={ bg:img(r.src), wt:r.water && img(r.water.src), im, views:[...document.querySelectorAll('.view')].map(el=>({ el, cv:el.querySelector('canvas'), p:im ? { back:U.pillarLayer(im,full), mid:U.pillarLayer(im,full), front:U.pillarLayer(im,full) } : {}, fog:U.fogLayer(), fall:r.fall && U.fallLayer(), arc:r.tiles && U.curveLayer(i=>'../'+r.src.split('?')[0].replace(/([^/]+)\.webp$/,'tiles/$1_t'+i+'.webp')+'?t='+T0, r.tiles.n, r.tiles.w), ac:document.createElement('canvas'), fc:document.createElement('canvas'), nearAt:2, near:null })) };
   $('v3').firstChild.src=`../resources/background/_undercity_skybattle/3d/room${n}.jpg?t=${T0}`; $('v3').lastChild.textContent=`3D ${n} ${NAME[n]}`;
   ui(); tabs(); }
 function tabs(){ $('tabs').replaceChildren(...Object.keys(NAME).map(n=>{ const b=document.createElement('button'); b.textContent=n+' '+NAME[n]+(dirty.has(+n) ? ' •' : ''); b.className=(+n===RN ? 'on ' : '')+(WANT.includes(+n) ? 'want' : ''); b.onclick=()=>{ keep(); open(+n); }; return b; })); }
@@ -64,7 +64,8 @@ function frame(now){ const dt=Math.min(0.06,(now-last)/1000); last=now; t+=dt; c
     if(w.cv.width!==Math.round(W*D)){ w.cv.width=Math.round(W*D); w.cv.height=Math.round(H*D); }
     const g=w.cv.getContext('2d'); g.setTransform(D,0,0,D,0,0); const bw=H*r.aspect, v=H*C.aspect/C.baseSec*V.bs;   // 底圖每秒幾像素（同遊戲）
     w.off=((w.off||0)+v*dt)%bw; if(S.wt && S.wt.naturalWidth){ const h=H*r.water.h, ww=h*S.wt.naturalWidth/S.wt.naturalHeight; for(let x=(W-ww)/2-ww*Math.ceil((W-ww)/2/ww+1e-6); x<W; x+=ww) g.drawImage(S.wt,x,H-h,ww,h); }
-    if(S.bg.complete && S.bg.naturalWidth){ g.drawImage(S.bg,-w.off,0,bw,H); g.drawImage(S.bg,bw-w.off,0,bw,H); }
+    if(V.cv>0 && w.arc){ w.ac.width=w.cv.width; w.ac.height=w.cv.height; const a=w.ac.getContext('2d'); a.setTransform(D,0,0,D,0,0); w.arc(a,W,H,w.off,bw,V.cv,1); g.drawImage(w.ac,0,0,W,H); }
+    else if(S.bg.complete && S.bg.naturalWidth){ g.drawImage(S.bg,-w.off,0,bw,H); g.drawImage(S.bg,bw-w.off,0,bw,H); }
     if(V.br<1){ g.fillStyle=`rgba(0,0,0,${1-V.br})`; g.fillRect(0,0,W,H); }
     for(const k of ['back','mid']) if(V[k].on && w.p[k]) w.p[k](g,W,H,D,V[k],v,dt,1);
     if(w.fall){ w.fc.width=w.cv.width; w.fc.height=w.cv.height; const f=w.fc.getContext('2d'); f.setTransform(D,0,0,D,0,0); w.fall(f,W,H,dt,V.fall.b,V.fall); g.drawImage(w.fc,0,0,W,H); }

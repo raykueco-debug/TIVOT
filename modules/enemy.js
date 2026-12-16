@@ -13,7 +13,7 @@
  *    受擊特效為純 DOM 輸出，不寫任何狀態。
  * ========================================================================== */
 
-import { ucTune, pillarLayer, fogLayer, fallLayer } from './ucsky.js';
+import { ucTune, pillarLayer, fogLayer, fallLayer, curveLayer } from './ucsky.js';
 import { UC_SKY_TUNE } from '../script/uc_sky_tune.js';
 import { i18nT } from '../i18n/scriptTr.js';   // 介面字譯文（ver -1909；中文時原樣回傳）
 import * as clock from '../script/clock.js';   // 立繪的時段差分（ver -423）
@@ -3595,7 +3595,7 @@ export function stopSkyBattle(force){
      視差背景陪牠一起演到閉棺蓋上才收；換怪／重開（setSkyBattle）一律 force 立刻收。 */
   if(!force && sky.dying) return;
   cancelAnimationFrame(sky.raf);
-  if(!force && sky.still){ const t=$('top'), u=sky.still(); if(t && u) t.style.backgroundImage=`url("${u}")`; }   // 戰敗：捲動層收掉後，上半留當下那一段（空戰時 #top 不掛底圖，12-16）
+  if(!force && sky.still){ const t=$('top'), u=sky.still(); if(t && u) t.style.backgroundImage=`url("${u}")`+(sky.C.water ? `,url("${sky.C.water.src}")` : ''); }   // 戰敗：捲動層收掉後，上半留當下那一段（空戰時 #top 不掛底圖，12-16）
   for(const el of sky.els) el.remove();
   clearTimeout(sky.showT);
   const top=$('top'); if(top) top.classList.remove('sky-on');
@@ -3663,7 +3663,8 @@ function setSkyBattle(key){
     if(U.br<1) C={ ...C, dim:U.br };            // 底圖壓暗
     if(U.fog.on) C={ ...C, miasma:U.fog };      // 底部的霧（6 瘴氣、8 黑霧）
     if(R.fall) C={ ...C, fall:R.fall };
-    if(R.water) C={ ...C, water:R.water }; }       // 置中不捲的瀑布（12）
+    if(R.water) C={ ...C, water:R.water };
+    if(U.cv>0 && R.tiles) C={ ...C, curve:U.cv }; }       // 置中不捲的瀑布（12）
   const top=$('top'), eImg=$('enemyImg'), vig=$('topVignette'); if(!top || !eImg) return;
   const mk=(cls,before)=>{ const d=document.createElement('div'); d.className='sky-l '+cls; top.insertBefore(d,before); return d; };
   const base=mk('sky-base', top.firstChild), mid=mk('sky-mid', $('enemyShadow')||eImg);
@@ -3671,7 +3672,12 @@ function setSkyBattle(key){
   else { if(!C.strip) base.style.backgroundImage=`url("${C.base}")`; if(!C.wall) mid.style.backgroundImage=`url("${C.mid}")`; }
   /* 水面不捲（12 裂光側室，12-16 Ray）：長條的水那一塊是透明的，靜止的水墊在捲動層底下（tools/uc_water_still.py） */
   const wat=C.water ? mk('sky-base', base) : null; if(wat) wat.style.background=`url("${C.water.src}") center bottom / auto ${C.water.h*100}% repeat-x`;
-  const strip=C.strip ? stripLayer(base, C.strip, DIR) : null;
+  let strip=null;
+  if(C.strip && C.curve){ const cv=document.createElement('canvas'); cv.style.cssText='position:absolute;inset:0;width:100%;height:100%'; base.appendChild(cv);   // 有弧度的底圖（12）
+    const draw=curveLayer(i=>stripTile(C.strip,i).src, C.strip.tiles.n, C.strip.tiles.w);
+    strip=(off,bw,H,W)=>{ const D=Math.min(2,window.devicePixelRatio||1), w=Math.round(W*D), h=Math.round(H*D); if(cv.width!==w || cv.height!==h){ cv.width=w; cv.height=h; }
+      const g=cv.getContext('2d'); g.setTransform(D,0,0,D,0,0); g.clearRect(0,0,W,H); draw(g,W,H,off,bw,C.curve,DIR); }; }
+  else if(C.strip) strip=stripLayer(base, C.strip, DIR);
   if(strip) top.style.backgroundImage='';   // 上一次收掉時留的那一段（stopSkyBattle）：捲動層接手就放掉
   /* 壓暗改蓋一片黑（12-16）：brightness(k)＝蓋 1−k 的黑，顏色相同；濾鏡掛在捲動層上手機每一禎都要重算 */
   let dimEl=null; if(C.dim){ dimEl=mk('sky-base', base.nextSibling); dimEl.style.background=`rgba(0,0,0,${1-C.dim})`; }

@@ -2,11 +2,11 @@
    遊戲（enemy.setSkyBattle）與編輯頁（tools/uc_sky_edit.html）**用同一份**，調到什麼就是什麼（鐵律 8）。 */
 
 /* 一間的調整值＝config 的預設 ＋ script/uc_sky_tune.js 那一間存的。P＝config 的 undercity.props、R＝rooms 那一間。
-   br 底圖亮度｜bs 底圖速度倍率｜back／mid／front 三層連續的石柱（後、中、怪的前面）：s 大小（畫面高的比例）、v 速度（×底圖）、b 亮度、g 間距
+   br 底圖亮度｜bs 底圖速度倍率｜cv 底圖的弧度（0＝平移）｜back／mid／front 三層連續的石柱（後、中、怪的前面）：s 大小（畫面高的比例）、v 速度（×底圖）、b 亮度、g 間距
    near 每隔幾秒掃過的剪影｜fog 底部的霧：k 濃度、h 高度、col green／black */
 export function ucTune(P, R, T){
   T=T||{}; const on=R.props ? 1 : 0, M=R.miasma;
-  const D={ br:R.dim||1, bs:1,
+  const D={ br:R.dim||1, bs:1, cv:R.curve||0,
     back:{ on:0, s:0.46, v:1.8, b:0.42, g:0.55 },
     mid:{ on, s:P.midScale, v:P.midSpeed, b:P.midBright, g:P.midGap },
     front:{ on:0, s:0.5, v:9, b:0.14, g:1.6 },
@@ -15,6 +15,27 @@ export function ucTune(P, R, T){
     fog:{ on:M ? 1 : 0, k:M ? M.k : 1.5, h:M ? M.h : 0.45, col:'green' } };
   for(const k in D) if(T[k]!=null) D[k]=(typeof D[k]==='object') ? { ...D[k], ...T[k] } : T[k];
   return D;
+}
+
+/* ── 有弧度的底圖（12 裂光側室，12-16 Ray：「瀑布在中間不動 水也不捲動 只捲背景」「改成有弧度」）：
+   長條貼在一圈岩壁的內側，人在圓心看 —— 正中（瀑布後面）最遠：慢、原大小；越靠左右越近：快、拉寬拉高。
+   一直欄一直欄畫（2px 一欄）：畫面 x（−1~1）→ 角度 atan(cv·x)，高度倍率 √(1+cv²x²)，以 EYE（畫面高的比例）為視線高度上下撐開。
+   url(i)＝第 i 段的網址，n 段、整條 w 寬，段界同 enemy.stripTile（每段右邊多帶 pad 欄）。 */
+const EYE=0.5;
+export function curveLayer(url, n, w){
+  const im=new Map(), get=i=>{ let m=im.get(i); if(!m){ m=new Image(); m.decoding='async'; m.src=url(i); im.set(i,m); } return m; };
+  return (g, W, H, off, bw, cv, dir)=>{
+    const R=W/2, k=Math.max(0.01,cv), ss=w/bw, at=x=>off+R+R*Math.atan(k*(x/R-1))/k, seg=s=>Math.floor((s*ss)*n/w), used=new Set();
+    let s0=at(0);
+    for(let x=0;x<W;x+=2){ const s1=at(x+2), q=((s0*ss)%w+w)%w; let i=Math.floor(q*n/w); if(q<Math.floor(i*w/n)) i--;
+      const m=get(i); used.add(i);
+      if(m.complete && m.naturalWidth){ const u=k*((x+1)/R-1), z=Math.sqrt(1+u*u), sx=q-Math.floor(i*w/n), sw=Math.min((s1-s0)*ss, m.naturalWidth-sx);
+        if(sw>0) g.drawImage(m, sx, 0, sw, m.naturalHeight, x, H*EYE*(1-z), 2.5, H*z); }
+      s0=s1; }
+    used.add(((seg(at(dir<0 ? 0 : W))+(dir<0 ? -1 : 1))%n+n)%n);   // 捲動方向的下一段先載
+    for(const i of used) get(i);
+    for(const i of [...im.keys()]) if(!used.has(i)) im.delete(i);
+  };
 }
 
 /* ── 連續的石柱層：三件原色壓暗，隨機間距，往捲動方向走。full＝頂端平切的件（整根撐滿畫面高） */
