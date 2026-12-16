@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>樹寄生龍瘦身比對</title>
+<style>body{margin:0;background:#15131c;color:#eee;font:16px/1.5 "Microsoft JhengHei",sans-serif}
+#bar{position:sticky;top:0;z-index:5;background:#221e2e;padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;padding:6px 14px;border:1px solid #665;background:#2c2738;color:#eee;border-radius:6px;cursor:pointer}button.on{background:#c9a64e;color:#111}
+#k{flex:1;min-width:160px}#cols{display:flex;gap:12px;padding:12px 16px}.c{flex:1;min-width:0}.c h3{margin:0 0 6px;font-size:17px}.c small{color:#bba}
+.v{position:relative;overflow:hidden;background:#000 url(../../resources/background/undercity/uc_lift_platform.webp) center/cover;aspect-ratio:768/832;cursor:crosshair}
+.v img{position:absolute;max-width:none}</style>
+<div id="bar"></div><div id="cols"></div><script>
+const A='../../resources/enemy/anim/',N={mon_tree_dragon_lift_slim_idle_v3:'待機',tree_dragon_lift_slim_roar_v1:'吼叫',tree_dragon_lift_slim_strike_v1:'爪擊',tree_dragon_lift_slim_skyroar_v2:'仰天吼',tree_dragon_lift_slim_down_v1:'倒地'};
+let D,cur,seq,i=0,play=true,z=1,fx=.6,fy=.2,vs=[],im={};const bar=document.getElementById('bar'),cols=document.getElementById('cols');
+const pad=n=>String(n).padStart(2,'0'),mb=b=>(b/1e6).toFixed(1)+' MB',dm=b=>Math.round(b/1048576)+' MB';
+function draw(){const f=seq[i%seq.length],[W,H]=cur.px,q=cur.rects[f];vs.forEach((v,n)=>{const w=v.clientWidth,h=v.clientHeight,s=w/W*z,ox=-(W*s-w)*fx,oy=-(H*s-h)*fy,r=n?q:[0,0,W,H],e=v.firstChild;
+ e.src=im[n][f].src;e.style.left=ox+r[0]*s+'px';e.style.top=oy+r[1]*s+'px';e.style.width=r[2]*s+'px';e.style.height=r[3]*s+'px';});k.value=i;kn.textContent=(i+1)+'/'+seq.length;}
+async function pick(n){cur=D[n];seq=cur.seq||[...Array(cur.frames).keys()].flatMap(a=>Array(Math.max(1,(cur.holds||[])[a]||1)).fill(a));i=0;vs=[];
+ [...bar.querySelectorAll('[data-n]')].forEach(b=>b.classList.toggle('on',b.dataset.n===n));cols.innerHTML='';
+ [['原檔',A+n+'/','org',0],['新版（品質 88）',A+'_review/slim_cmp/'+n+'/q88/','q88',1],['新版・再小一點（品質 80）',A+'_review/slim_cmp/'+n+'/q80/','q80',1]].forEach(([t,d,s,p],c)=>{
+  const el=document.createElement('div');el.className='c';el.innerHTML=`<h3>${t} <small>檔案 ${mb(cur.size[s])}・解碼 ${dm(cur.dec[p])}</small></h3><div class="v"><img></div>`;cols.append(el);const v=el.querySelector('.v');vs.push(v);
+  v.onclick=e=>{const r=v.getBoundingClientRect();if(z>1){z=1}else{fx=(e.clientX-r.left)/r.width;fy=(e.clientY-r.top)/r.height;z=3}draw()};
+  im[c]=[...Array(cur.frames).keys()].map(a=>{const m=new Image();m.src=d+'frame_'+pad(a)+'.webp';return m})});
+ k.max=seq.length-1;draw();}
+fetch(A+'_review/slim_cmp/data.json').then(r=>r.json()).then(d=>{D=d;for(const n in N){const b=document.createElement('button');b.textContent=N[n];b.dataset.n=n;b.onclick=()=>pick(n);bar.append(b)}
+ bar.insertAdjacentHTML('beforeend','<button id="pl">暫停</button><button id="pv">上一格</button><button id="nx">下一格</button><input type="range" id="k" min="0" value="0"><span id="kn"></span><span>點畫面＝放大 3 倍</span>');
+ const st=o=>{play=false;pl.textContent='播放';i=(i+o+seq.length)%seq.length;draw()};pl.onclick=()=>{play=!play;pl.textContent=play?'暫停':'播放'};pv.onclick=()=>st(-1);nx.onclick=()=>st(1);k.oninput=()=>{i=+k.value;st(0)};
+ pick(Object.keys(N)[0]);setInterval(()=>{if(play){i=(i+1)%seq.length;draw()}},1000/24)});onresize=()=>draw();
+</script></html>

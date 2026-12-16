@@ -3521,8 +3521,12 @@ function spawnRubble(o, n, speed){
 }
 let idleFr=null;
 let idleRate=1, idleI=0, idleFreeze=false, idleMul=1;   // idleFreeze／idleMul：爬牆的（startWallCrawl）停著凍在第 0 格、爬的時候照爬速加快   // idleRate：子彈時間放慢待機影格（ver -3048，combat.bulletTime 叫 setIdleRate）
-function runIdle(keep){ clearInterval(idleT); if(!idleEl || !idleFr) return; if(!keep) idleI=0; idleEl.src=idleFr[idleI%idleFr.length].src; framePad(idleEl);   // 動作片的裁邊 padding 收掉
-  idleT=setInterval(()=>{ if(idleFreeze) return; idleI=(idleI+1)%idleFr.length; idleEl.src=idleFr[idleI].src; nearTick(); }, 1000/(((idleJ&&idleJ.fps)||8)*idleRate*idleMul)); }
+/* 待機也可以逐格裁邊（12-16 樹寄生龍；tools/perf/slim_clip.py --crop）：第 idleI 拍＝anim.json 的第 seq[idleI] 格。
+   ⚠ 會把待機那一格的 src 抄到別的元素上的怪（編隊 flock、遠影、程式投影）不要裁待機 —— 那幾處只抄圖、不抄 padding。 */
+function idlePad(){ if(!idleEl || !idleFr) return; const j=idleJ, i=idleI%idleFr.length;
+  framePad(idleEl, j, j && j.seq ? j.seq[i] : i, { width:parseFloat(idleEl.style.width)||0, height:parseFloat(idleEl.style.height)||0 }); }
+function runIdle(keep){ clearInterval(idleT); if(!idleEl || !idleFr) return; if(!keep) idleI=0; idleEl.src=idleFr[idleI%idleFr.length].src; idlePad();   // 動作片的裁邊 padding 收掉／換成待機這一格自己的
+  idleT=setInterval(()=>{ if(idleFreeze) return; idleI=(idleI+1)%idleFr.length; idleEl.src=idleFr[idleI].src; idlePad(); nearTick(); }, 1000/(((idleJ&&idleJ.fps)||8)*idleRate*idleMul)); }
 export function setIdleRate(r){ idleRate=r>0 ? r : 1; if(idleT && !clipT) runIdle(true); }
 function stopIdleLoop(){ farKill(); downFor=null; downNear=false; if(nearAnim){ try{ nearAnim.cancel(); }catch(_){} nearAnim=null; } clearInterval(idleT); idleT=0; clearTimeout(clipT); clipT=0; clipKind=null; dropActQ(); if(clipEl){ clipEl.remove(); clipEl=null; } idleFr=null; if(idleEl){ idleEl.remove(); idleEl=null; }
   const e=$('enemyImg'); if(e && e.style.visibility==='hidden' && !document.querySelector('#top .en-fall')) e.style.visibility=''; }
