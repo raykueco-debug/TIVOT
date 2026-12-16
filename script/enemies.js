@@ -538,7 +538,7 @@ export const ENEMIES = {
                      換上時用自己的取景：頭頂到腳底約 350～1220（光環上緣 297）。放大 1.45 倍、不偏移 ——
                      光環頂離上緣約 5%（1.57 倍會切到光環）、腳底 92.7%（一般版 94.2%），人比一般版小約 8%。
                      待機循環＝動畫 dc7527d8 的 24 格 3 秒（縮六成的 _s60，解碼約 22 MB）。 */
-                  fit:{ mode:'contain', pos:'center bottom', scale:0.957, shiftY:0.146 },   // 12-16：同縮到 66%（原 1.45）
+                  fit:{ mode:'contain', pos:'center bottom', scale:1.063, shiftY:0.115 },   // 12-16：跟一般米夏同比例縮（原 1.45）
                   idle:'resources/enemy/anim/man_misha_ni_idle_s60/' },
       weaponMod:{ '重機槍':[0,0], '霰彈槍':[0,0], '萊福槍':[0,0] },
       openAssault:[1,2],
@@ -551,7 +551,7 @@ export const ENEMIES = {
       stageScale:1,
       stack:1,
       image:'enemy_misha',
-      fit:{ mode:'contain', pos:'center bottom', scale:0.594, shiftY:0.135 },   // 12-16 A.L.「戰鬥中米夏縮到66%」：0.9×0.66，腳底留在原來的地面
+      fit:{ mode:'contain', pos:'50% 100%', scale:0.66, shiftY:0.106 },   // 12-16 A.L.「戰鬥中米夏縮到66%」（原 0.9），腳底留在原來的地面
       hp:610,   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       attack:25,   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       atkInterval:null,

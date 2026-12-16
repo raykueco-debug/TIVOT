@@ -1662,11 +1662,13 @@ function openEnemyEdit(opt){
     }
     else if(t.dataset.act==='save'){
       const fit=fitOf(); msg=i18nT('寫入中…'); render();
-      fetch(new URL('__efit', location.href).pathname, { method:'POST', body:JSON.stringify({ key, fit }) })
+      /* 衍生卡（例：ws_misha＝Object.assign({}, misha)）取景是跟本卡共用的同一個物件，檔案裡沒有自己那一行 → 存到本卡、共用的一起更新（12-16 A.L.「手動調存不進去」：以前一律 409）。 */
+      const cards=GAME_CONFIG.enemies, shared=en.fit ? Object.keys(cards).filter(k=>cards[k] && cards[k].fit===en.fit) : [], fitOwner=shared[0]||key;
+      fetch(new URL('__efit', location.href).pathname, { method:'POST', body:JSON.stringify({ key:fitOwner, fit }) })
         .then(r=>r.text().then(x=>({ok:r.ok, x})))
         .then(r=>{ if(r.ok){ const nf={}; if(fit.mode) nf.mode=fit.mode; nf.pos=fit.pos;
                               if(fit.scale!==1) nf.scale=fit.scale; if(fit.shiftY) nf.shiftY=fit.shiftY; if(fit.flip) nf.flip=true;
-                              en.fit=nf; }
+                              for(const k of shared) cards[k].fit=nf; en.fit=nf; }
                    msg = r.ok ? i18nT('已存檔（')+r.x+i18nT('）') : i18nT('存檔失敗：')+r.x; render(); })
         .catch(err=>{ msg=i18nT('存檔失敗：')+err; render(); });
       return;
