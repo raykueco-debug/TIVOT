@@ -5,9 +5,10 @@ body{margin:0;background:#14120f;color:#ddd;font:14px/1.5 "Noto Sans TC",sans-se
 #tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px}
 #tabs button,.act button{padding:5px 12px;border:1px solid #5a5140;border-radius:4px;background:#241f18;color:#ddd;font:inherit;cursor:pointer}
 #tabs button.on{background:#e8c870;color:#111}#tabs button.want{border-color:#e8c870}
-.wrap{display:flex;gap:14px;padding:0 12px}
+.wrap{display:flex;flex-wrap:wrap;gap:14px;padding:0 12px}
 .view{position:relative;overflow:hidden;background:#000;border:1px solid #333;height:440px}
-#v1{width:390px;flex:none}#v2{flex:1;min-width:420px}
+#v1{width:390px;flex:none}#v2{flex:1.2;min-width:420px}
+#v3{flex:1;min-width:420px;height:440px;position:relative;background:#000;border:1px solid #333}#v3 img{width:100%;height:100%;object-fit:contain;display:block}#v3 span{position:absolute;left:8px;top:6px;padding:1px 8px;background:#000a;color:#e8c870}
 .view canvas,.view img{position:absolute;inset:0;width:100%;height:100%}
 .view img{object-fit:contain;object-position:center;display:none}
 #ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;padding:12px}
@@ -16,7 +17,7 @@ label{display:flex;gap:8px;align-items:center}input[type=range]{flex:1;min-width
 .act{display:flex;gap:10px;align-items:center;padding:4px 12px 14px}.act .go{background:#e8c870;color:#111}
 </style></head><body>
 <div id="tabs"></div>
-<div class="wrap"><div class="view" id="v1"><canvas></canvas></div><div class="view" id="v2"><canvas></canvas></div></div>
+<div class="wrap"><div class="view" id="v1"><canvas></canvas></div><div class="view" id="v2"><canvas></canvas></div><div id="v3"><img alt=""><span></span></div></div>
 <div class="act" style="padding-top:10px"><button id="save" class="go">存檔（這一間）</button><button id="reset">這一間回預設</button><button id="submit" class="go">全部調好，提交</button><span id="msg"></span></div>
 <div id="ctl"></div>
 <script type="module">
@@ -39,6 +40,7 @@ const R=()=>C.rooms[RN];
 function open(n){ RN=n; history.replaceState(0,'','?room='+n); V=U.ucTune(C.props,R(),tune[n]); const r=R();
   const im=r.props ? ['a','b','c'].map(k=>img(`${C.props.dir}uc_prop_${n}_${k}.webp`)) : null, full=r.props==='full';
   S={ bg:img(r.src), wt:r.water && img(r.water.src), im, views:[...document.querySelectorAll('.view')].map(el=>({ el, cv:el.querySelector('canvas'), p:im ? { back:U.pillarLayer(im,full), mid:U.pillarLayer(im,full), front:U.pillarLayer(im,full) } : {}, fog:U.fogLayer(), fall:r.fall && U.fallLayer(), fc:document.createElement('canvas'), nearAt:2, near:null })) };
+  $('v3').firstChild.src=`../resources/background/_undercity_skybattle/3d/room${n}.jpg?t=${T0}`; $('v3').lastChild.textContent=`3D ${n} ${NAME[n]}`;
   ui(); tabs(); }
 function tabs(){ $('tabs').replaceChildren(...Object.keys(NAME).map(n=>{ const b=document.createElement('button'); b.textContent=n+' '+NAME[n]+(dirty.has(+n) ? ' •' : ''); b.className=(+n===RN ? 'on ' : '')+(WANT.includes(+n) ? 'want' : ''); b.onclick=()=>{ keep(); open(+n); }; return b; })); }
 function keep(){ if(dirty.has(RN)) tune[RN]=structuredClone(V); }
