@@ -453,14 +453,14 @@ for k_, nbig, nsmall in (('F', 12, 0), ('J', 6, 0)):            # -3411：小塊
             rad = rng3.uniform(rlo, rhi); el = rng3.uniform(0.6, 1.0); an = rng3.uniform(0, 3.14)
             du = ((XX - px) * math.cos(an) + (YY - py) * math.sin(an)) / rad; dv = (-(XX - px) * math.sin(an) + (YY - py) * math.cos(an)) / (rad * el)
             bump = np.clip(1 - (du * du + dv * dv) * (1 + 0.35 * scal), 0, 1) ** 0.45
-            floor = np.maximum(floor, np.where(bump > 0, floor + bump * rng3.uniform(hlo, hhi) * (owner == k_), floor))
+            floor = np.maximum(floor, np.where(bump > 0, floor + bump * rng3.uniform(hlo, hhi) * (owner == k_) * (k_ != 'F'), floor))   # 12-16：5 的石堆改照 2D 的位置擺（F_RING），亂數照抽
 floor = np.where((owner == 'F') | (owner == 'J'), np.minimum(floor, ALT - 150), floor)   # 石堆疊起來也不准頂到船
 # 12-12 晚（Ray：「改成湖」）：4 層岩高廳、5 崩落廳照 2D 是一整片湖 —— 整間同一個水面，低於水位的地方成湖、湖底在水面下 34。
 #   4：水位＝中間低地上 180（內圈五階梯田淹掉）⇒ 中間那片古城殘跡的牆基抬到水面上 24、成一座座小島，外圈梯田變成湖岸一階階往上。
 #   5：水位＝地面上 40 ⇒ 地上的大石堆（高 90～190）露出水面成岩島（2D 的湖上岩塊）。⚠ 不動任何亂數，只改高度與水的遮罩
 floor = np.where((owner == 'E') & (best > 0) & e_ruin, e_base + 204, floor)   # 4 的古城殘跡牆基抬到水面上 24（成島，不被淹）
 for k_, lv_ in (('E', e_base + 180), ('F', ROOMS['F']['floor'] + ZOFF + 40)):   # 4：水位淹到第五階梯田（0～4 階成湖、外圈 5～6 階是湖岸）
-    m_ = (owner == k_) & (best > 0) & openm & (floor < lv_)
+    m_ = (owner == k_) & (best > 0) & openm & (floor < lv_ + (60 if k_ == 'F' else 0))   # 12-16：5 的地形石堆拿掉後，湖底那道稜剛好冒出水面一線 ⇒ 一起淹掉
     water |= m_; lev[m_] = lv_
     floor = np.where(m_, np.minimum(floor, lv_ - 34), floor)
 floor[abyss_m] = 30
@@ -632,6 +632,7 @@ _kw = (owner == 'K') & ~solid & ~water & (dist < WALL_W + 6)     # 12-12 照 2D�
 _kmo = np.clip((ovn - 0.30) * 3, 0, 1)[..., None]
 col[_kw] = (col * (1 - _kmo * 0.8) + np.array([78, 118, 60], np.float32) * _kmo * 0.8)[_kw]
 col[water] = col[water] * 0.35 + np.array([40, 70, 96], np.float32) * 0.65   # 水底
+_fl = water & (owner == 'F'); col[_fl] = col[_fl] * 0.35 + np.array([24, 92, 96], np.float32) * 0.65   # 12-16：5 崩落廳的湖底照 2D 偏青綠
 _bw = (owner == 'B') & ~water & (best > -WALL_W - 4)   # 12-12 晚（照 2D）：2 石柱廳的岩壁與洞頂＝赭紅砂岩（一層一層）
 col[_bw] = (np.array([108, 62, 66], np.float32) * (0.85 + 0.25 * tone))[_bw]
 _mud = np.array([74, 70, 48], np.float32) * (0.82 + 0.10 * np.clip(_blob(4.0), -2, 2))[..., None]   # 泥：暗的橄欖褐
@@ -855,11 +856,45 @@ for tu in np.linspace(-0.80, 0.80, 11):
     px, py = RF_['x'] + lu_ * cf_ - lv_ * sf_, RF_['y'] + lu_ * sf_ + lv_ * cf_
     q_ = rng4.random(); rr = round(float(rng4.uniform(0, 90)), 1); u2_ = rng4.uniform(150, 205)
     if not _ok(px, py, 3) or owner[int(py), int(px)] != 'F': continue
-    g_ = _gz(px, py)
-    if q_ < 0.88:                                   # 12-12（Ray：「石柱沒斷的都要頂天」）：立著的一律頂到洞頂，倒掉的只剩碎磚
-        top_ = float(ceil[int(py), int(px)]) + 120; sc_ = (top_ - g_ + 6) / 3.99
-        mdl('Lo_Column_Round', px, py, g_ - 6, rr, sc_); PILLARS.append([round(px * 20), round(py * 20), round(0.33 * sc_ * 1.05), round(top_)])
-    else: mdl('Lo_Bricks', px, py, g_ - 4, rr, rng4.uniform(55, 75))
+    if q_ >= 0.88: rng4.uniform(55, 75)             # 12-16：這一排不擺了（改成下面照 2D 的一圈），亂數照抽
+# 12-16（Ray：「把崩落廳的 3D 依照 2D 圖做柱的排列 數量修正」）：2D 長捲軸＝人在廳中央往外看的一圈 ⇒ 3D 沿牆排成一圈。
+#   2D 一圈 28 個柱位、站著 23 根：倒柱缺口（2 位）→ 13 根 → 岩坡缺口（3 位）→ 10 根。柱一樣粗、一樣間距、全部頂到洞頂、柱座站在湖裡。
+#   兩個缺口剛好對上兩個出入口：倒柱在西（通 4）、岩坡在東（通 6）；2D 左→右＝地圖上順時針。
+_fa, _fb, _fk = RF_['a'] * 1.2, RF_['b'] * 1.2, 0.76
+def _ring(s_, k=_fk):                                    # s_＝柱位（0～28，照弧長等分）；k＝離中心的比例
+    i_ = int((s_ % 28) / 28 * 2000) % 2000; a_ = _fth[i_]; lu_, lv_ = math.cos(a_) * k * _fa, math.sin(a_) * k * _fb
+    return RF_['x'] + lu_ * cf_ - lv_ * sf_, RF_['y'] + lu_ * sf_ + lv_ * cf_
+_th = np.linspace(0, 2 * math.pi, 20001); _al = np.concatenate([[0], np.cumsum(np.hypot(np.diff(np.cos(_th) * _fa), np.diff(np.sin(_th) * _fb)))])
+_fth = np.interp(np.arange(2000) / 2000 * _al[-1], _al, _th)
+def _mouth(lk):                                          # 迴廊口在第幾個柱位
+    d_ = link_dt(lk)[0]; return min(np.arange(0, 28, 0.05), key=lambda q: d_[int(_ring(q)[1]), int(_ring(q)[0])])
+_mE, _mD = _mouth(('E', 'F')), _mouth(('F', 'D')); print('5 崩落廳 出入口柱位', round(_mE, 2), round(_mD, 2), '相距', round((_mD - _mE) % 28, 2))
+_s0 = _mE + ((_mD - _mE) % 28 - 15.5) / 3                # 倒柱缺口中心（兩個出入口的誤差分攤，窄的那個缺口少偏一點）；岩坡缺口中心＝_s0＋15.5
+F_SLOT = [_s0 + 1.5 + i_ for i_ in range(13)] + [_s0 + 18 - 0.5 + i_ for i_ in range(10)]
+_fp = []
+for s_ in F_SLOT:
+    k_ = _fk
+    while k_ > 0.5 and not _ok(*_ring(s_, k_), 4): k_ -= 0.02
+    _fp.append((s_, *_ring(s_, k_)))
+_top = [float(ceil[int(py), int(px)]) + 60 for _, px, py in _fp]; _gg = [_gz(px, py) for _, px, py in _fp]
+_fs = 300.0                                              # 同一個縮放＝一樣粗；頂不到的整根往上多疊（見下）
+for (s_, px, py), top_, g_ in zip(_fp, _top, _gg):
+    _a = math.degrees(math.atan2(py - RF_['y'], px - RF_['x']))
+    _sc = max(_fs, (top_ - g_ + 6) / 3.99)
+    mdl('Lo_Column_Round', px, py, g_ - 6, _a, _sc); PILLARS.append([round(px * 20), round(py * 20), round(0.33 * _sc * 1.05), round(g_ - 6 + 3.99 * _sc)])
+print('5 崩落廳 柱', len(_fp), '間距', round(min(math.hypot(_fp[i][1] - _fp[i - 1][1], _fp[i][2] - _fp[i - 1][2]) for i in range(1, 13)) * 20), '縮放', sorted(round(max(_fs, (t_ - g_ + 6) / 3.99)) for t_, g_ in zip(_top, _gg)))
+_fw = ROOMS['F']['floor'] + ZOFF + 40                     # 水面
+F_ROCKS = []                                             # 2D 湖上的長苔岩塊：[柱位（由倒柱缺口右緣的第 1 根起算）, 離中心比例, 半徑, 高]
+for s_, k_, r_, h_ in ((-11.2, .60, 60, 60), (-9.6, .50, 70, 60), (-8.2, .56, 34, 34), (3.6, .50, 48, 44), (4.9, .46, 105, 95), (5.9, .56, 130, 150), (6.5, .44, 56, 56), (7.3, .50, 48, 44), (10.6, .42, 46, 42), (-12.6, .52, 70, 66), (-13.6, .46, 44, 40)):
+    px, py = _ring(_s0 + 1.5 + s_, k_); F_ROCKS.append([round(px * 20), round(py * 20), r_, h_ + 34, _fw - 34])
+F_DRUMS = []                                             # 倒下的柱身：[x, y, 軸心高, 長, 半徑, 方位（度）]
+for s_, k_, L_, a_ in ((-0.45, .70, 330, 20), (0.75, .64, 130, 75)):
+    px, py = _ring(_s0 + s_, k_); F_DRUMS.append([round(px * 20), round(py * 20), _fw + 26, L_, 78, round(math.degrees(math.atan2(py - RF_['y'], px - RF_['x'])) + a_)])
+F_SLABS = []                                             # 岩坡：一塊塊往湖裡滑下來的大石板 [x, y, 中心高, 長, 寬, 厚, 方位（度，朝外）, 仰角（度）]；頂都壓在船下
+for s_, k_, z_, L_, W_, T_, da_, p_ in ((-0.9, .92, 90, 520, 210, 90, -8, 22), (0.35, .86, 60, 560, 230, 100, 6, 20), (1.15, .98, 110, 460, 190, 90, 14, 24), (-0.2, 1.06, 170, 420, 260, 90, 0, 20), (0.0, .66, 4, 300, 190, 80, -14, 14)):
+    px, py = _ring(_s0 + 15.5 + s_, k_); F_SLABS.append([round(px * 20), round(py * 20), _fw + z_, L_, W_, T_, round(math.degrees(math.atan2(py - RF_['y'], px - RF_['x'])) + da_), p_])
+for s_, k_, r_, h_ in ((-1.3, .66, 80, 80), (-0.5, .56, 70, 60), (0.9, .60, 90, 90), (1.4, .70, 70, 100)):
+    px, py = _ring(_s0 + 15.5 + s_, k_); F_ROCKS.append([round(px * 20), round(py * 20), r_, h_ + 34, _fw - 34])
 # 8 風穴（H）照 2D：岩架上的小石屋殘跡（切石疊幾層＋碎磚）
 _hy_, _hx_ = np.nonzero(H_LEDGE & (dist > WALL_W + 2) & ~solid)
 _hn_ = 0
@@ -876,7 +911,7 @@ for q in (rng4.permutation(len(_hx_))[:400] if len(_hx_) else []):
 # 12-12 晚（Ray：「其他沙包也都拿掉」）：切石疊（Lo_Floor_Standard）與碎磚（Lo_Bricks）在畫面上就是沙包 ⇒ 全圖一件不留。
 #   ⚠ 只在這裡濾掉、上面的亂數照抽 —— 不然 rng3／rng4 後面的東西（光束、柱子）會整批移位。
 MODELS = [m for m in MODELS if m[1] not in ('Lo_Floor_Standard', 'Lo_Bricks')]
-BOULDERS = []   # 同上：5、14 號長青苔的多面岩塊看起來也是沙包 ⇒ 拿掉（亂數在上面照抽，不影響別的東西）
+BOULDERS = F_ROCKS   # 12-16：5 號照 2D 的湖上岩塊（第 5 欄＝底高）；其餘照舊不放。以下是 12-12 的紀錄：：5、14 號長青苔的多面岩塊看起來也是沙包 ⇒ 拿掉（亂數在上面照抽，不影響別的東西）
 ax, ay, bx, by = ROOMS['A']['x'], ROOMS['A']['y'], ROOMS['B']['x'], ROOMS['B']['y']
 # ══ 6 障氣沼澤的藤（-3418，Ray：「太扯了 藤蔓是立體的 參考最終腔室的樹蔓」）══
 #   不是畫在牆上的花紋，是一條條真的管子（飛行頁用藤蔓樹那一支 vineTube 鋪）：從天頂與牆頂垂下來，貼著岩壁往下爬，
@@ -988,6 +1023,7 @@ data = {
     'aqueduct': {'segs': AQ_SEGS, 'z': BR_Z + 230},          # 7 峭壁的拱橋水道（12-12 晚）：橋面高
     'spires': SPIRES,                                       # 9 迴廊盡頭的岩塔（12-12 晚）：飛行頁 ucPropGeom 畫、實體障礙物
     'hoodoos': HOODOOS,                                     # 2 石柱廳的風蝕砂岩柱（12-12 晚）：飛行頁 ucPropGeom 畫、也是實體障礙物
+    'drums': F_DRUMS, 'slabs': F_SLABS,                     # 5 的倒柱與岩坡（12-16 照 2D）
     'boulders': BOULDERS,                                   # 落石（-3431）：飛行頁 ucPropGeom 畫成多面岩塊、也是實體障礙物
     'houses': HOUSES,                                       # 4 的土屋（-3431）：飛行頁畫成夯土方塊                                     # 風蝕石柱（-2435）：撞到它跟撞到樹柱一樣，索菈娜會吐槽
     'forest': FOREST,                                       # 斷橋深谷底下往 10 延伸的樹海：[x, y, 樹冠頂, 黑暗×100]（-2434）
