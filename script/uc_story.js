@@ -62,8 +62,8 @@ return [
   nou('surprise','摔下去了！'),
   sor('angry','好好睡著啦！別再來了！'),
   any('point','出口！看得到了！'),
-  /* ── 抵達，深淵樹海 ── 背景佔位：`forest_glade`（樹海的圖還沒有） */
-  beat({ bg:'forest_glade_day', bgNoTime:true, tremor:false, auto:1200, hide:['RENNA','NOUVELLE','SORANA','ANYA'] }),
+  /* ── 抵達，深淵樹海 ── 背景 `uc_crown_altar`（12-16，A.L. 定稿：坑底巨樹前的平台式祭壇） */
+  beat({ bg:'uc_crown_altar', bgNoTime:true, tremor:false, auto:1200, hide:['RENNA','NOUVELLE','SORANA','ANYA'] }),
   nou('think','現在應該是……下午三點啊？'),
   any('lookup','好多樹、天空都被、遮起來了。'),
   sor('watch','不知道綠月的樹海是不是也長這樣？'),

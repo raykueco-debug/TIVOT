@@ -3,7 +3,7 @@
 規矩見 `tools/floor_masks.py` 檔頭。✔＝遮罩已交；⚠＝欠遮罩（新圖要補）。
 「無地面」＝遮罩全透明（整張沒有可站的地面，影子不畫）。
 
-共 316 張（天空背景不切）：✔ 314／⚠ 2
+共 317 張（天空背景不切）：✔ 315／⚠ 2
 
 | 狀態 | 背景 | 遮罩 | 差分數 | 備註 | 用在 |
 |---|---|---|---|---|---|
@@ -237,6 +237,7 @@
 | ✔ | tomb_vestibule | resources/background/tomb/tomb_vestibule_floor.webp | 1 | 牆底約0.69、中央拱門後延伸到0.66／右側階梯與碎石不算 | tomb:vestibule |
 | ✔ | tomb_waterstair | resources/background/tomb/tomb_waterstair_floor.webp | 1 | 只算前景石地（0.72以下）／中央水道當深水不算，兩側石階塊不算 | tomb:waterstair |
 | ✔ | tomb_wellyard | resources/background/tomb/tomb_wellyard_floor.webp | 1 | 柱腳線約0.76／井身挖掉，井座台階算地 | tomb:wellyard |
+| ✔ | uc_crown_altar | resources/background/undercity/uc_crown_altar_floor.webp | 1 | 深淵樹海祭壇（護衛戰／米夏戰）；樹根線約0.69，祭壇基座挖掉 | card |
 | ✔ | uc_lift_platform | resources/background/undercity/uc_lift_platform_floor.webp | 1 | 地下古城升降梯平台（樹寄生龍二番戰）；地平線 y=721/1024，上方純黑 | card |
 | ⚠ 欠 | uc_room_16 | — | 1 |  | card |
 | ⚠ 欠 | uc_room_6 | — | 1 |  | card |

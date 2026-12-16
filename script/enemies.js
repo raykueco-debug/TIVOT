@@ -6238,6 +6238,8 @@ ENEMIES.ws_guards = Object.assign({}, ENEMIES.misha_guards, {
   group: Object.assign({}, ENEMIES.misha_guards.group, { plate:undefined }),
   fit: { mode:'contain', pos:'center bottom' },
 });
+/* `uc_guards`（12-16）＝深淵樹海祭壇前的護衛戰：同 ws_guards，不帶 plate（那張畫的是羅賽爾舊主祭壇）⇒ 背景由戰鬥卡 `dm_misha_guards` 的 `bg` 給。 */
+ENEMIES.uc_guards = Object.assign({}, ENEMIES.ws_guards);
 ENEMIES.ws_misha = Object.assign({}, ENEMIES.misha, {
   lastStand: Object.assign({}, ENEMIES.misha.lastStand, { noKill:true }),
 });
