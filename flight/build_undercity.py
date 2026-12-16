@@ -147,6 +147,9 @@ for (x0, y0), (x1, y1) in zip(MOUTH, MOUTH[1:]):
 tunnel_f = np.maximum(tunnel_f, 18 * (1 + 0.18 * wob + 0.10 * scal) - d)
 outside = (XX < OUTW + 7 * wob + 3 * scal) & (np.abs(YY - (ay_ + 10)) < 70 + 18 * wob)   # -2428：只留出口外那一段；-2436：崖面的邊照風蝕的起伏走（直線的邊從洞裡看出去是一道直角的黑柱＝破圖）
 openm = (best > 0) | (tunnel_f > 0) | outside
+# 12-16（Ray：「迴廊盡頭的3D圖不要有出口 封起來」）：9 號放大之後碰到地圖下緣，那一段牆沒了、看得到洞外的天 ⇒ 地圖四邊留 EDGE 格一定是岩石（洞口 outside 那一條除外）
+EDGE = 13 + 6 * wob + 4 * scal                      # 照風蝕的起伏走，不是一道直牆
+openm &= ((XX >= EDGE) & (XX < N - EDGE) & (YY >= EDGE) & (YY < N - EDGE)) | outside | (XX < OUTW + 30) & (tunnel_f > 0)
 dist = cv2.distanceTransform(openm.astype(np.uint8), cv2.DIST_L2, 5).astype(np.float32)
 
 def field(key, default):
@@ -329,7 +332,16 @@ water &= openm & ~outside
 LAKE = {'K': 900, 'C': 715, 'B': 685, 'A': 655}
 # 3 天光裂隙（C）12-12 照 2D 長捲軸：湖在中間，往牆一圈一圈的岩台（stacked rock terraces）往上收
 RC_ = ROOMS['C']; uc_, vc_ = room_uv(RC_); rc_ = np.sqrt(uc_ * uc_ + vc_ * vc_) * (1 + 0.10 * wob)
-C_LAKE = rc_ < 0.60
+C_LAKE = rc_ < 0.52
+# 12-16（Ray：「天光裂隙3D改得更像2D一點」）：岩台由五階（收在船底下）改成九階、一路疊到船頭頂上的圓形看台；越上面一階越高、寬窄不一（照 2D 的層層岩台）。
+#   兩條迴廊口（往 2、往 12）留谷：離中心線 13 格內壓低，船照樣進出。
+C_EDGE = (0.52, 0.61, 0.67, 0.74, 0.79, 0.86, 0.91, 0.97, 1.03); C_RISE = (24, 92, 168, 236, 322, 404, 492, 580, 668)
+def c_terrace(rc, cap):
+    h = np.full(rc.shape, 715.0 + C_RISE[0], np.float32)
+    for e_, r_ in zip(C_EDGE, C_RISE): h = np.where(rc >= e_, 715.0 + r_, h)
+    return np.minimum(h, cap)
+_dcb, _dck = link_dt(('B', 'C'))[0], link_dt(('C', 'K'))[0]
+C_CAP = 739 + np.maximum(0, np.minimum(_dcb, _dck) - 13) * 34
 lev = np.zeros((N, N), np.float32); lbest = np.full((N, N), 1e9, np.float32)
 fdx = np.zeros((N, N), np.float32); fdy = np.zeros((N, N), np.float32)   # 流向（-2428 Ray：「水要有流向，高至低」）
 for i_, (x_, y_, z_) in enumerate(stream):                  # 迴廊：最近的那一個水道點給水位與流向
@@ -428,7 +440,7 @@ qo = np.maximum(np.abs(uo) * 1.05, np.abs(vo))
 O_BENCH = (owner == 'O') & (best > 0)
 floor = np.where(O_BENCH, RO['floor'] + ZOFF - 150 + np.clip(np.floor(qo * 4.5), 0, 4) * 58, floor)
 C_TERR = (owner == 'C') & (best > 0) & ~C_LAKE & ~water        # 12-12：3 號外圈的岩台 —— 水面上 24 起，一階高 60、五階收到牆腳（流進來的水道照樣切過岩台）
-floor = np.where(C_TERR, LAKE['C'] + 24 + np.clip(np.floor((rc_ - 0.60) / 0.085), 0, 4) * 60, floor)
+floor = np.where(C_TERR, c_terrace(rc_, C_CAP), floor)
 # 5 崩落廳（F）與 11 斷柱迴廊（J）：地上的亂石堆（高度圖，跟洞壁同一種岩）—— 大塊夾小塊、一路堆到牆腳
 for k_, nbig, nsmall in (('F', 12, 0), ('J', 6, 0)):            # -3411：小塊改成 Poly Haven 的岩石模型（見 MODELS），高度圖只留大石堆
     R_ = ROOMS[k_]; c_, s_ = math.cos(math.radians(R_['rot'])), math.sin(math.radians(R_['rot']))
@@ -466,15 +478,15 @@ floor[solid] = SOLID; ceil[solid] = SOLID
 _ra = np.random.default_rng(SEED + 1313)
 _RC = ROOMS['C']
 _flat = np.ones_like(solid)
-for _ax, _d in ((0, 3), (0, -3), (1, 3), (1, -3)): _flat &= np.abs(floor - np.roll(floor, _d, _ax)) < 1
-_ys, _xs = np.nonzero(C_TERR & _flat & ~solid & ~water & (floor <= ALT - 230))
+for _ax, _d in ((0, 2), (0, -2), (1, 2), (1, -2)): _flat &= np.abs(floor - np.roll(floor, _d, _ax)) < 1
+_ys, _xs = np.nonzero(C_TERR & _flat & ~solid & ~water & (floor <= ALT + 320))   # 12-16：上層的岩台也有（2D 一路散到高處）
 ARCHES = []                                         # [x, y, 地面高, 拱面朝向（度）, 樣式 0~1]
 for _i in _ra.permutation(len(_ys)):
     x_, y_ = int(_xs[_i]), int(_ys[_i])
-    if any(math.hypot(x_ - q[0] / 20, y_ - q[1] / 20) < 15 for q in ARCHES): continue
+    if any(math.hypot(x_ - q[0] / 20, y_ - q[1] / 20) < 11 for q in ARCHES): continue
     _ang = math.degrees(math.atan2(y_ - _RC['y'], x_ - _RC['x'])) + 90 + _ra.uniform(-25, 25)
     ARCHES.append([x_ * 20, y_ * 20, round(float(floor[y_, x_])), round(_ang, 1), round(float(_ra.uniform(0, 1)), 3)])
-    if len(ARCHES) >= 11: break
+    if len(ARCHES) >= 24: break
 _RG = ROOMS['G']; _cg, _sg = math.cos(math.radians(_RG['rot'])), math.sin(math.radians(_RG['rot']))
 AQ_SEGS, _seg = [], []                               # 水道：沿 7 號的邊（不跨石橋那半）一串橋墩點，遇到迴廊口就斷開
 for k in range(19):
@@ -560,6 +572,7 @@ osh = cv2.GaussianBlur(outside.astype(np.float32), (0, 0), 14); osh = np.clip(os
 _abw = cv2.GaussianBlur(cv2.dilate((abyss_m | wind_m).astype(np.uint8), np.ones((2 * WALL_W + 9, 2 * WALL_W + 9), np.uint8)).astype(np.float32), (0, 0), 4)
 spill = np.maximum(spill, _abw * 0.55)   # -3414（Ray：「無底洞的黑色會吃到岩壁上」）：無底那幾間的牆一整圈給同樣的底光 —— 不然只有天光照到的那一片亮，其餘的牆是黑的、在光柱邊上剪成一根根黑齒；往下變暗只交給 UC_ABYSS_FADE
 spill = np.maximum(spill, cv2.GaussianBlur(cv2.dilate(swamp_m.astype(np.uint8), np.ones((15, 15), np.uint8)).astype(np.float32), (0, 0), 12) * 0.45)   # -3417：沼澤一整間給一層淡淡的底光（瘴氣自己微微泛光），不然牆上的藤一片黑看不見
+spill = np.maximum(spill, cv2.GaussianBlur(((owner == 'C') & (best > -WALL_W - 4)).astype(np.float32), (0, 0), 9) * 0.62)   # 12-16：3 天光裂隙照 2D，整圈岩台都吃得到天光（不然只有光束底下亮、四周岩台是黑的）
 spill = np.maximum(spill, osh * 1.1)   # -2436：只進溢光（照亮表面），不進光柱 —— 光柱那一格會累積成體積光，整個出口變成一片霧白（Ray：「出口還是有霧白破圖」）
 
 # ── 顏色：砂岩（赭黃～褐），岩層一層一層；都市地面＝鋪石＋街道 ───────────────
@@ -660,6 +673,9 @@ floor2[upn(bridge_m).astype(bool)] = up(floor)[upn(bridge_m).astype(bool)]
 _ab2 = upn(cv2.dilate((abyss_m | wind_m).astype(np.uint8), np.ones((3, 3), np.uint8)) & ~solid).astype(bool)   # -3414：無底那幾間的牆往下不加岩壁的粗糙度 —— 加了會在深淵前面立一排黑齒（Ray：「邊緣黑色羽化」）
 floor2[_ab2] = up(floor, cv2.INTER_LINEAR)[_ab2]
 _flat2 = upn(((owner == 'E') | O_BENCH) & (best > 1) & ~solid).astype(bool)          # -3409：土屋與採石台要直角的邊（三次內插會在台階邊上冒出尖刺）
+# 12-16：3 號的岩台在加密圖上直接算（等高線才是順的曲線，不是 2×2 的鋸齒；三次內插會在階緣冒尖刺）
+C2 = upn(C_TERR & ~solid).astype(bool); rc2 = up(rc_); rc2 += (fine * 0.030 + mid * 0.035)
+_ct2 = c_terrace(rc2, up(C_CAP)); floor2[C2] = (SOLID * (1 - tt) + _ct2 * tt)[C2]
 floor2[_flat2] = cv2.resize(floor.astype(np.float32), (N2, N2), interpolation=cv2.INTER_NEAREST)[_flat2]   # 橋面是平的（不吃岩壁的粗糙度）
 open2 = ~solid2
 floor2[open2] = np.minimum(floor2[open2], np.maximum(up(floor)[open2], ALT - 90))
@@ -708,7 +724,7 @@ col2[water2] = bed[water2]
 # 12-12 晚（Ray：「其他腔室也照 2D 修」）：各間岩壁照 2D 的岩色（只取岩石本身的色相，不取 2D 的大氣色調）。
 #   牆帶＝tt<0.9（牆往地面的過渡＋牆本身）；歸屬＝離哪一間的橢圓最近（迴廊的牆也算進去）；顏色圖先模糊 ⇒ 迴廊裡兩間交界不會一刀切。
 #   B 石柱廳整間是湖、水底色一路塗上牆 ⇒ 牆帶連水底那幾格也蓋（其他間只蓋非水）。12 裂光側室牆上有苔、13 全黑、16 沒有 2D ⇒ 不動。
-WALLC = {'B': (108, 62, 66), 'C': (150, 108, 68), 'E': (142, 72, 66), 'F': (96, 102, 112), 'D': (98, 96, 94), 'G': (92, 98, 112),
+WALLC = {'B': (108, 62, 66), 'C': (190, 124, 78), 'E': (142, 72, 66), 'F': (96, 102, 112), 'D': (98, 96, 94), 'G': (92, 98, 112),
          'H': (92, 66, 72), 'I': (128, 96, 64), 'J': (112, 92, 80), 'M': (132, 82, 62), 'P': (110, 76, 62)}
 _nrm = np.full((N, N), 99.0, np.float32); _rid = np.full((N, N), -1, np.int16); _keys = list(ROOMS)
 for i_, k_r in enumerate(_keys):
@@ -728,6 +744,14 @@ FLOORC = {'I': (176, 138, 72), 'J': (124, 104, 84), 'M': (150, 96, 72)}
 for k_r, c_r in FLOORC.items():
     _f = upn(_rid == _keys.index(k_r)).astype(bool) & (tt >= 0.9) & ~water2
     col2[_f] = (np.array(c_r, np.float32)[None, None, :] * (0.90 + 0.18 * up(tone[..., 0])[..., None]) * (1 + 0.06 * mott[..., None]))[_f]
+# 12-16：3 號岩台照 2D 上色 —— 橘褐的岩、台面長滿草、草從階緣一叢一叢垂下來（階緣那一格的顏色就是立面的顏色）
+_in2 = np.zeros((N2, N2), np.float32)                                     # 離階緣多遠（0＝階緣、1＝台面裡側）
+for e0_, e1_ in zip(C_EDGE, C_EDGE[1:] + (1.12,)): _in2 = np.where((rc2 >= e0_) & (rc2 < e1_), (rc2 - e0_) / (e1_ - e0_), _in2)
+_gn = cv2.GaussianBlur(np.random.default_rng(SEED + 1616).random((N2, N2)).astype(np.float32), (0, 0), 3.2); _gn = (_gn - _gn.mean()) / _gn.std()
+_rock3 = np.array([196, 130, 82], np.float32)[None, None, :] * (0.84 + 0.26 * up(tone[..., 0])[..., None]) * (1 + 0.07 * mott[..., None])
+_grs3 = np.array([92, 128, 62], np.float32)[None, None, :] * (0.86 + 0.14 * np.clip(silt, -1.5, 1.5)[..., None])
+_gk3 = np.where(_in2 > 0.30, np.clip(0.75 + _gn * 0.55, 0, 1), np.clip((_gn - 0.85) * 2.2, 0, 1))[..., None]
+col2 = np.where(C2[..., None], _rock3 * (1 - _gk3) + _grs3 * _gk3, col2)
 _pool2 = upn(pool_m).astype(bool); col2[_pool2] = (np.array([44, 46, 28], np.float32)[None, None, :] * k_[..., None])[_pool2]   # 沼澤水底：爛泥
 col2 = np.clip(col2, 0, 255).astype(np.uint8)
 

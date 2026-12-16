@@ -142,6 +142,11 @@
 - 空戰背景依腔室換（-3423，`state.ucRoom`）；2 石柱廳是四張接成的長條（-3424，Ray 認可「照著做下去」）；6 沼澤的牆改綠一階（-3422）。
 
 **⚠ 欠／等 Ray**
+- **12-16 -3740 地下古城 14 條修改（Ray）**：
+  · ✔ 不欠：1 入口豎井不遇敵（進來就收掉追兵、沒有戰鬥背景）｜3 天光裂隙 3D 改成湖邊九階岩台＋草＋淡色拱門｜9 迴廊盡頭 3D 封口（腔室頂到地圖底邊露出天空）｜13 星孔廳光點改 GL 點精靈（`glDrawUcDots`）｜9、11 石柱三層分速捲動｜8 底部黑霧｜12 瀑布全程式畫、釘在畫面正中、底圖不留天花板與洞（`modules/ucsky.js` 的 fallLayer）｜16 底圖裁掉水（3D 是乾的採石場）
+  · 編輯頁 `tools/uc_sky_edit.html`（要用 devserver 開，存進 `script/uc_sky_tune.js`，遊戲與編輯頁同一份畫法）；改底圖跑 `tools/uc_strip_fix.py` → `tools/perf/tile_strip.py`
+  · ⚠ 等 Ray：2 石柱廳、4 層岩高廳、8 風穴、14 落石坡 在編輯頁調完按提交
+  · ⚠ 欠圖、等 Ray 點頭才生：5 崩落廳、7 斷橋深谷（中景要有斷橋）、17 懸崖廊（其中一段畫單薄峭壁），都以 `_undercity_skybattle/3d/room<n>.jpg` 當底
 - **13 間腔室長捲軸**（12-12 夜跑，地圖副理）：
   · ✔ **構圖原則改定**（12-11 Ray：「景物要遠要小 地面佔比要小」）→ `_undercity_skybattle/_spec.md`「空戰長捲軸構圖原則」；提示詞常數 `tools/strip_step.py` 的 `COMPOSE`。
   · ✔ **3／4／5 依新原則重畫完**（p0 從零畫＋7 段延伸＋收環）：候選 `strip{3,4,5}/uc_room_{n}.webp`（9513／9362／9418×1024），總覽頁 `tools/strip_review.html`（靜態＋試捲，一頁）。**⚠ 線上 `undercity_skybattle/uc_room_3/4/5.webp` 沒換、config 沒加 aspect —— 等 Ray 驗收點頭**才 recycle 舊的、搬候選、加 aspect。
