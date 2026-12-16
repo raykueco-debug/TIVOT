@@ -1285,11 +1285,11 @@ function gunHitOnEnemy(cell, pierce, slowMs){
   const sy0=cr.top +cr.height/2 - top.top;
   const imp=crypt.aim(top.width, top.height) || enemy.enemyImpact(sx0, top.width, top.height);   // 墓穴突襲：落點跟著片子裡的屍體走（12-07）
   enemy.noteImpact(imp.x, imp.y);   // 群體敵人：血量達標時倒的是被這一發打到的那一個（ver -2043）
-  /* 劈落（ver -1957，米夏）：子彈打到那一點被銀色刀光擋下 —— 不噴槍火、不冒煙。
+  /* 劈落（ver -1957，米夏）：子彈打到那一點被銀色刀光擋下 —— 槍火照噴（12-16 A.L.「防禦時的彈道跟槍火都沒了?」）、不冒煙。
      ⚠ 條件與 `enemyDamage` 擋普攻那一條同一組（`parryNow`，鐵律 7）。 */
   if(!pierce && parryNow()){
     enemy.fireTracer(enemy.tracerOrigin(sx0, top.width), sy0, imp.x, imp.y);
-    if(!enemy.hasEvade()) enemy.spawnParry(imp.x, imp.y);   // 閃避型（索菈娜）：子彈打空，不演刀光（她閃開了）
+    if(!enemy.hasEvade()){ enemy.spawnParry(imp.x, imp.y); muzzleBurst(fxTop, imp.x, imp.y); }   // 閃避型（索菈娜）：子彈打空，不演刀光也沒有槍火（她閃開了）
     return;
   }
   /* 六角護罩（ver -2120）：子彈打在那一點的護罩上 —— 不噴槍火，閃一片六角形。暴擊也打不穿（防禦率 100%）。 */

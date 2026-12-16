@@ -20,7 +20,7 @@ function make(c, cut){
   const ui=document.createElementNS(NS,'svg'); ui.setAttribute('viewBox',VIEW); ui.setAttribute('class','ui'); w.append(ui);
   const bar=document.createElement('div'); bar.className='ae'; w.after(bar);
   bar.innerHTML='<button class=pl>播放</button><label>左右<input data-k=x type=number step=5></label><label>上下<input data-k=y type=number step=5></label><label>大小%<input data-k=s type=number step=2 min=10></label><label>角度<input data-k=r type=number step=1></label><button class=fx>左右翻轉</button><button class=fy>上下翻轉</button><button class=rs>還原</button><button class="sv ok">存檔</button><i></i>';
-  const e={ id, c, cut, base, T, saved:sv && sv.saved || '', play:false }; E.push(e);
+  const e={ id, c, cut, base, T, saved:(sv && JSON.stringify(sv.base)===JSON.stringify(base) && sv.saved) || '', play:false }; E.push(e);
   const cx=(base[0]+2*base[2]+base[4])/4, cy=(base[1]+2*base[3]+base[5])/4;   // 繞刀光的中心縮放旋轉
   e.arc=()=>{ const a=T.r*Math.PI/180, co=Math.cos(a)*T.s, si=Math.sin(a)*T.s, o=[]; for(let i=0;i<6;i+=2){ const x=(base[i]-cx)*(T.fx?-1:1), y=(base[i+1]-cy)*(T.fy?-1:1); o.push(r1(cx+T.x+x*co-y*si), r1(cy+T.y+x*si+y*co)); } return o; };
   const R0=Math.max(160, Math.min(330, Math.hypot(base[0]-base[4],base[1]-base[5])*.3));
