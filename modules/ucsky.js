@@ -11,7 +11,7 @@ export function ucTune(P, R, T){
     mid:{ on, s:P.midScale, v:P.midSpeed, b:P.midBright, g:P.midGap },
     front:{ on:0, s:0.5, v:9, b:0.14, g:1.6 },
     near:{ on, s:P.nearScale, b:P.nearBright, e:10, w:P.nearSweep },
-    fall:{ s:0.34, v:1, y:0.87, b:0.75 },      // 置中的瀑布（config 那一間寫 fall:1 才有）
+    fall:{ s:0.34, v:1, y:0.9, b:0.75 },      // 置中的瀑布（config 那一間寫 fall:1 才有）
     fog:{ on:M ? 1 : 0, k:M ? M.k : 1.5, h:M ? M.h : 0.45, col:'green' } };
   for(const k in D) if(T[k]!=null) D[k]=(typeof D[k]==='object') ? { ...D[k], ...T[k] } : T[k];
   return D;
