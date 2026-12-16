@@ -31,6 +31,7 @@ import { GROUP_COMPS } from '../script/group_comps.js';   // 群戰編組：立�
 import { lowSpec } from './device.js';   // 低階機判準（ver -3127，唯一一支）
 import * as groundShadow from './groundShadow.js';   // 接地陰影（ver -1702，葉節點）
 import * as biteShock from './biteshock.js';
+import { swing, guardArcSvg, ARC_SWEEP, ARC_LIFE } from './guardarc.js';   // 劈落刀光的唯一畫法（編輯頁共用）
 import * as flower from './seedflower.js';   // 地上妖花（同上，M；12-15）
 import * as seed from './seedbloom.js';   // 寄生種子（樹寄生龍平台戰 A，12-15）：種子／花藤全在那一支畫，這裡只接流程
 import { sakuraBurst } from './sakura.js';   // 鹿主的櫻花狂亂（ver -899）——同一支花瓣引擎，見 spawnSakura
@@ -469,9 +470,6 @@ function bandPath(cx, cy, rx, ry, a0, a1, wOf, squash){
   }
   return 'M'+out.join(' L')+' L'+inn.reverse().join(' L')+'Z';
 }
-/* 起刀慢慢長、過了 peak 急收成尖（不對稱，才是「揮出去」不是一圈環）。 */
-const swing = (wMax, peak, grow, cut) => (t)=>
-  wMax * (t<peak ? Math.pow(t/peak, grow) : Math.pow((1-t)/(1-peak), cut));
 function parrySvgList(){
   if(parrySvgs) return parrySvgs;
   const D=Math.PI/180;
@@ -2419,15 +2417,12 @@ export function guardHeavy(ms){
 /* 刀光：沿刀尖掃過的弧（二次曲線）畫一道銀色月牙，起刀尖細、收尾粗；先沿刀路掃出來再淡掉。位置大小跟著立繪走（canvasBoxInTop）。 */
 function guardArc(q, j){
   const host=$('fxTop'), r=canvasBoxInTop($('enemyImg'), { canvas:j.canvas, box:[-500,-500,2000,2000] }); if(!host || !r) return;
-  const P=t=>[0,1].map(i=>(1-t)*(1-t)*q[i]+2*(1-t)*t*q[i+2]+t*t*q[i+4]+500), mx=(q[0]+q[4])/2+500, my=(q[1]+q[5])/2+500, w=swing(0.24,0.8,1.3,0.6), N=48, pts=f=>Array.from({length:N+1},(_,k)=>f(k/N).map(v=>v.toFixed(0)).join(' '));
-  const band=(o,k)=>'M'+pts(t=>{ const [x,y]=P(t); return [x+(mx-x)*o,y+(my-y)*o]; }).join(' L')+' L'+pts(t=>{ const [x,y]=P(t), v=o+w(t)*k; return [x+(mx-x)*v,y+(my-y)*v]; }).reverse().join(' L')+'Z';
   const d=document.createElement('div'); d.className='fx-guardarc'; d.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-  const id='ga'+guardN, line='M'+pts(P).join(' L');
-  d.innerHTML=`<svg viewBox="0 0 2000 2000" width="100%" height="100%"><mask id="${id}" maskUnits="userSpaceOnUse" x="-500" y="-500" width="3000" height="3000"><path d="${line}" pathLength="1" fill="none" stroke="#fff" stroke-width="900" stroke-dasharray="1 2" stroke-dashoffset="1"/></mask><g mask="url(#${id})"><path d="${band(0,1)}" fill="#fff"/><path d="${band(0.34,0.16)}" fill="#fff" opacity=".7"/></g></svg>`;
+  d.innerHTML=guardArcSvg(q, 'ga'+guardN);
   host.appendChild(d);
-  d.querySelector('mask path').animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:90,easing:'ease-out',fill:'forwards'});
-  d.animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration:300,easing:'ease-out',fill:'forwards'});
-  setTimeout(()=>d.remove(), 320);
+  d.querySelector('mask path').animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:ARC_SWEEP,easing:'ease-out',fill:'forwards'});
+  d.animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration:ARC_LIFE,easing:'ease-out',fill:'forwards'});
+  setTimeout(()=>d.remove(), ARC_LIFE+20);
 }
 /* 格擋正在播嗎（ver -2810，Ray：「格擋動畫要播完期間不觸發其他動畫且攻擊有效」）——combat 讀它讓這段期間每一發都有效。 */
 export function parryPlaying(){ return dodgePlaying==='parry'; }
