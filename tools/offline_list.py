@@ -34,6 +34,20 @@ def _referenced(f, code):
     return b in code or os.path.splitext(b)[0] in code or f in code
 SKIP_EXT = {'.md', '.py', '.xlsx', '.docx', '.pptx', '.psd', '.tsv', '.txt', '.sh', '.bat', '.log', '.kra', '.blend'}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# 執行時沒有人讀的素材（12-16 效能副理，地下古城瘦身）：檔案留在 repo，只是不下載。
+#   · uc_room_<間>.webp 是長捲軸的來源，遊戲讀的是 tiles/ 那一組；*_lo.* 只有網址帶 ?drg3dlo 才讀。
+#   ⚠ 哪天又要用其中一支，把那一列拿掉（動檔資料夾有程式引用時自動放行，見 _dead）。
+DEAD_RE = re.compile(r'resources/background/undercity_skybattle/uc_room_\d+\.webp$'
+                     r'|flight/enemy/fl[mh]_[^/]+/[^/]+_lo(\.glb|_ik\.json)$'
+                     r'|flight/enemy/flm_uglake_spider/mon3d(_front120|_front150|_rig|_rig150|_rig2|_rig3|_rigF)?(_atlas)?\.(glb|webp)$')
+DEAD_CLIPS = ('mon_tree_dragon_lift_idle_v1', 'mon_tree_dragon_lift_A_idle_v1', 'tree_dragon_lift_entry_v1', 'tree_dragon_lift_entry_v2',
+              'tree_dragon_lift_entry_v3', 'tree_dragon_lift_A_entry_v1', 'mon_uglake_saccrown_side_spit_v2', 'mon_uglake_saccrown_side_miss_v1',
+              'mon_uglake_rootgnat_suck_i_v1', 'mon_uglake_rootgnat_idle_sq_v1', 'mon_uglake_rootgnat_side_idle_v1',
+              'mon_uglake_spider_front_silk_v1', 'mon_uglake_spider_front_silk_r_v1')
+def _dead(f, code):
+    if DEAD_RE.search(f): return True
+    m = re.match(r'resources/enemy/anim/([^/]+)/', f)
+    return bool(m and m.group(1) in DEAD_CLIPS and m.group(1) not in code())
 
 def build(root=ROOT):
     files = subprocess.run(['git', 'ls-files', '-z'], cwd=root, capture_output=True).stdout.decode('utf-8').split('\0')
@@ -51,6 +65,7 @@ def build(root=ROOT):
         if STRAY(f):
             if code is None: code = _runtime_code(root)
             if not _referenced(f, code): continue
+        if _dead(f, lambda: code if code is not None else _runtime_code(root)): continue
         out.append(f); total += os.path.getsize(p)
     s = open(os.path.join(root, 'config.js'), encoding='utf-8').read()
     ver = re.search(r"export const VERSION = '([^']+)'", s).group(1)

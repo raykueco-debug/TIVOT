@@ -18,7 +18,7 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
-def slim(d, scale, crop):
+def slim(d, scale, crop, qmax=None):
     d = os.path.abspath(d)
     jp = os.path.join(d, 'anim.json'); j = json.load(open(jp, encoding='utf8'))
     if j.get('res'): print(os.path.basename(d), '已瘦過，略過'); return
@@ -44,7 +44,7 @@ def slim(d, scale, crop):
         tw, th = max(1, round(w * scale)), max(1, round(h * scale))
         if (tw, th) != im.size: im = im.convert('RGBa').resize((tw, th), Image.LANCZOS).convert('RGBA')
         lim = os.path.getsize(src)   # 下載量不准變大：依序試 無損 → q92 … q60，取第一個不超過原檔的
-        for q in (None, 92, 88, 84, 80, 75, 70, 65, 60):
+        for q in ([q for q in (92, 88, 84, 80, 75, 70, 65, 60) if q <= qmax] if qmax else (None, 92, 88, 84, 80, 75, 70, 65, 60)):
             buf = io.BytesIO()
             if q is None: im.save(buf, 'WEBP', lossless=True, quality=60, method=4, exact=False)
             else: im.save(buf, 'WEBP', quality=q, method=4)
@@ -68,5 +68,5 @@ def slim(d, scale, crop):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('dirs', nargs='+'); ap.add_argument('--scale', type=float, required=True)
-    ap.add_argument('--crop', action='store_true'); a = ap.parse_args()
-    for d in a.dirs: slim(d, a.scale, a.crop)
+    ap.add_argument('--crop', action='store_true'); ap.add_argument('--qmax', type=int, help='直接從這個有損品質起跳（要連檔案一起瘦時用，12-16）'); a = ap.parse_args()
+    for d in a.dirs: slim(d, a.scale, a.crop, a.qmax)

@@ -215,11 +215,12 @@ function playEntryFilm(en){
   const EF=en && en.entryFilm, topEl=$('top'); if(!EF || !topEl || entryFilmSeq===enemySeq) return;
   entryFilmSeq=enemySeq;
   topEl.classList.add('entry-wait');   // 一進場就藏（不等 anim.json 回來，免得龍先閃一下）
-  fetch(EF.dir+'anim.json').then(r=>r.json()).then(j=>{
+  fetch(EF.dir+'anim.json', { cache:'no-cache' }).then(r=>r.json()).then(j=>{
     const N=j.frames|0, fps=j.fps||24, holds=(j.holds||[]).slice(); if(!N) return;
     if(EF.hold && EF.hold.n && EF.hold.frame<N) holds[EF.hold.frame]=EF.hold.n;
     const seq=[]; for(let i=0;i<N;i++) for(let k=0;k<Math.max(1,holds[i]||1);k++) seq.push(i);
-    const fr=Array.from({length:N},(_,i)=>{ const f=new Image(); f.src=EF.dir+'frame_'+String(i).padStart(2,'0')+'.webp'; return f; });
+    const qv=j.res ? '?r='+j.res : '';   // 瘦過的片同名覆蓋：網址換新（同 loadFrames）
+    const fr=Array.from({length:N},(_,i)=>{ const f=new Image(); f.src=EF.dir+'frame_'+String(i).padStart(2,'0')+'.webp'+qv; return f; });
     const el=document.createElement('img'); el.id='enEntryFilm'; el.alt='';
     el.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;pointer-events:none;';
     const T=seq.length*1000/fps; state.enemyAtkSuppressUntil=Math.max(state.enemyAtkSuppressUntil||0, Date.now()+T+600);
@@ -3611,6 +3612,7 @@ export function stopSkyBattle(force){
      視差背景陪牠一起演到閉棺蓋上才收；換怪／重開（setSkyBattle）一律 force 立刻收。 */
   if(!force && sky.dying) return;
   cancelAnimationFrame(sky.raf);
+  if(!force && sky.still){ const t=$('top'), u=sky.still(); if(t && u) t.style.backgroundImage=`url("${u}")`; }   // 戰敗：捲動層收掉後，上半留當下那一段（空戰時 #top 不掛底圖，12-16）
   for(const el of sky.els) el.remove();
   clearTimeout(sky.showT);
   const top=$('top'); if(top) top.classList.remove('sky-on');
@@ -3627,6 +3629,24 @@ export function skyDefeatHide(){
 /* 這一隻用哪一套視差背景：卡上的 `sky` 優先；從地下古城交棒來的（state.ucRoom）一律用 undercity 那一套（換成那一間的底圖，-3423） */
 /* 固定遭遇的怪（卡上 `ucHome`：螢光蟲后 13、骨蕨懸刺者 6）戰鬥背景一律用自己那一間（12-14 Ray：「為什麼星孔間有樹蔓」——
    追擊途中被追到別的腔室／通道才撞上，交棒帶的腔室號就不是牠那一間，沒有底圖的號碼會退回最終腔室那張有樹蔓的）。 */
+/* ══ 長捲軸切段（12-16 效能副理，Ray「背景也要瘦」）══ 整條約 9400×1024＝解碼 37 MB，畫面上同時只看得到約一成。
+   config 的 rooms 那一間寫 `tiles:{ n, w }` ⇒ 檔案是 tiles/uc_room_<間>_t<k>.webp（tools/perf/tile_strip.py 切的，每段右邊多帶 4 欄墊接縫），
+   只把畫面上的那幾段＋捲動方向的下一段掛在 DOM，捲過去就拆。段界一律 floor(k*w/n)，與切圖工具同一條式子。 */
+const STRIP_PAD=4;
+function stripTile(R, k){ const n=R.tiles.n, w=R.tiles.w, i=((k%n)+n)%n, x0=Math.floor(i*w/n), x1=Math.floor((i+1)*w/n);
+  const src=R.src.split('?')[0].replace(/([^/]+)\.webp$/, 'tiles/$1_t'+i+'.webp');
+  return { src:src+assetVer(src), left:Math.floor(k/n)+x0/w, width:(x1-x0+STRIP_PAD)/w }; }   // left／width 的單位＝整條的寬
+function stripLayer(host, R, dir){   // 回傳 (offset, bw, H, W)：offset＝捲過的像素（一直累加，帶正負）
+  const live=new Map(); host.style.willChange='transform';
+  return (off, bw, H, W)=>{ const tw=bw/R.tiles.n, a=Math.floor(off/tw), b=Math.floor((off+W)/tw), lo=dir<0 ? a-1 : a, hi=dir<0 ? b : b+1;
+    for(const [k,im] of live) if(k<lo || k>hi){ im.remove(); live.delete(k); }
+    for(let k=lo;k<=hi;k++){ let im=live.get(k); const T=stripTile(R,k);
+      if(!im){ im=document.createElement('img'); im.alt=''; im.decoding='async'; im.src=T.src; im.style.cssText='position:absolute;top:0;max-width:none;pointer-events:none;'; host.appendChild(im); live.set(k,im); im._bw=0; }
+      if(im._bw!==bw || im._h!==H){ im._bw=bw; im._h=H; im.style.left=(T.left*bw)+'px'; im.style.width=(T.width*bw)+'px'; im.style.height=H+'px'; } }
+    host.style.transform=`translateX(${-off}px)`; }; }
+/* 開門那一刻要看得到的那幾段（preloadBattleCard 先暖）：卡上／交棒的那一間；不是切段的那一套回 null。 */
+function stripFirst(en){ const C=((GAME_CONFIG.tuning||{}).skyBattle||{}).undercity, m=String((en && en.bg)||'').match(/uc_room_(\d+)/), R=C && C.rooms && (C.rooms[ucRoomOf(en)] || (m && C.rooms[m[1]]));
+  return R ? (R.tiles ? (en.skyDir===-1 ? [0,-1] : [0,1]).map(k=>stripTile(R,k).src) : []) : null; }
 function ucRoomOf(en){ return (en && en.ucHome) || state.ucRoom || 0; }
 function skyKeyOf(en){ return en ? (en.sky || (ucRoomOf(en) ? 'undercity' : null)) : null; }
 export function restoreSkyBattle(){ const en=(GAME_CONFIG.enemies||{})[state.currentEnemyKey]; setSkyBattle(skyKeyOf(en)); }
@@ -3648,7 +3668,7 @@ function setSkyBattle(key){
        捲動速度不變（一張的寬走 baseSec 秒），所以一圈的秒數照長條比例拉長 */
     if(typeof R==='string') C={ ...C, base:R };
     else if(R.black) C={ ...C, base:null, black:true, bugs:R.bugs||{} };   // 黑幕＋發光蟲（13 星孔廳，見 config 的 rooms 註解）
-    else C={ ...C, base:R.src, baseAspect:R.aspect, baseSec:C.baseSec*R.aspect/(C.aspect||1.5) };
+    else C={ ...C, base:R.src, baseAspect:R.aspect, baseSec:C.baseSec*R.aspect/(C.aspect||1.5), strip:R.tiles ? R : null };
     /* 樹蔓只在最終腔室（12-13 Ray：「只有最終腔室的空戰背景有樹蔓」「不要有樹蔓」）：換了腔室底圖的每一間都不放中景樹／近景樹／落葉 ——
        只捲那一間的底圖。最終腔室（10 地下都市）沒有自己的底圖，照舊走上面那一套（含樹蔓）。 */
     C={ ...C, wall:true };
@@ -3662,8 +3682,11 @@ function setSkyBattle(key){
   const mk=(cls,before)=>{ const d=document.createElement('div'); d.className='sky-l '+cls; top.insertBefore(d,before); return d; };
   const base=mk('sky-base', top.firstChild), mid=mk('sky-mid', $('enemyShadow')||eImg);
   if(C.black){ base.style.background='#000'; mid.style.display='none'; }
-  else { base.style.backgroundImage=`url("${C.base}")`; mid.style.backgroundImage=`url("${C.mid}")`; }
-  if(C.dim) base.style.filter=`brightness(${C.dim})`;
+  else { if(!C.strip) base.style.backgroundImage=`url("${C.base}")`; if(!C.wall) mid.style.backgroundImage=`url("${C.mid}")`; }
+  const strip=C.strip ? stripLayer(base, C.strip, DIR) : null;
+  if(strip) top.style.backgroundImage='';   // 上一次收掉時留的那一段（stopSkyBattle）：捲動層接手就放掉
+  /* 壓暗改蓋一片黑（12-16）：brightness(k)＝蓋 1−k 的黑，顏色相同；濾鏡掛在捲動層上手機每一禎都要重算 */
+  let dimEl=null; if(C.dim){ dimEl=mk('sky-base', base.nextSibling); dimEl.style.background=`rgba(0,0,0,${1-C.dim})`; }
   if(C.wall) mid.style.display='none';   // 腔室底圖那幾間：只捲底圖，不放中景樹蔓
   /* 前後景件的中景：一張畫布（同中景的層次：在怪的影子之下），三件原色壓暗，隨機間距往同一方向捲 */
   let pcv=null, pimg=null, pdark=null, pmid=[];
@@ -3689,15 +3712,16 @@ function setSkyBattle(key){
     g.fillStyle=gr; g.fillRect(0,0,64,64);
     bugs=Array.from({length:C.bugs.n||150},()=>{ const z=Math.random()<0.6?rnd(0.15,0.4):Math.random()<0.75?rnd(0.4,0.75):rnd(0.75,1);
       return { x:Math.random(), y:Math.pow(Math.random(),1.5)*0.95, z, s:rnd(0.7,1.4)*(Math.random()<0.08?1.8:1), ph:Math.random()*6.283, f:rnd(0.4,1.2) }; }); }
-  sky={ C, showT, els:[base,mid,near,lv].concat(pcv ? [pcv] : []), raf:0, t0:performance.now(), last:performance.now(), nearAt:(C.wall && !C.prop) ? Infinity : performance.now()+rnd(3,6)*1000, nearT:-1, nearPause:false, lunge:null };
+  sky={ C, showT, els:[base,mid,near,lv].concat(pcv ? [pcv] : [], dimEl ? [dimEl] : []), raf:0, t0:performance.now(), last:performance.now(), nearAt:(C.wall && !C.prop) ? Infinity : performance.now()+rnd(3,6)*1000, nearT:-1, nearPause:false, lunge:null };
+  sky.still=()=>{ if(!C.strip) return C.base; const H=top.clientHeight, bw=H*C.baseAspect, off=DIR*(performance.now()-sky.t0)/1000/C.baseSec*bw; return stripTile(C.strip, Math.floor((off+top.clientWidth/2)/(bw/C.strip.tiles.n))).src; };
   const tick=now=>{
     if(!sky) return;
     let dt=Math.min(now-sky.last,60); sky.last=now;
     const H=top.clientHeight, W=top.clientWidth, tw=H*(C.aspect||1.5), t=(now-sky.t0)/1000;
     const bw=H*(C.baseAspect||C.aspect||1.5);   // 底圖一圈的寬（長條＝好幾張接起來）
-    base.style.backgroundSize=`${bw}px ${H}px`; mid.style.backgroundSize=`${tw}px ${H}px`;
-    base.style.backgroundPositionX=`${-DIR*((t/C.baseSec)%1)*bw}px`;
-    mid.style.backgroundPositionX=`${-DIR*((t/C.midSec)%1)*tw}px`;
+    if(strip) strip(DIR*t/C.baseSec*bw, bw, H, W);
+    else { base.style.backgroundSize=`${bw}px ${H}px`; base.style.backgroundPositionX=`${-DIR*((t/C.baseSec)%1)*bw}px`; }
+    if(!C.wall){ mid.style.backgroundSize=`${tw}px ${H}px`; mid.style.backgroundPositionX=`${-DIR*((t/C.midSec)%1)*tw}px`; }
     if(pcv){ const P=C.prop, DPR=Math.min(2, window.devicePixelRatio||1);
       if(pcv.width!==Math.round(W*DPR) || pcv.height!==Math.round(H*DPR)){ pcv.width=Math.round(W*DPR); pcv.height=Math.round(H*DPR); }
       const g=pcv.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H);
@@ -5038,6 +5062,7 @@ export function releaseBattleMemory(){ stopSkyBattle(true); gasKill();
   for(const k of Object.keys(clipCache)) delete clipCache[k];
   memberClips.clear(); memberHeld.clear();
   for(const u of frameBlobs) URL.revokeObjectURL(u); frameBlobs=[];   // 縮過的動畫格（frameScale）
+  larvaeClear(); for(const k of Object.keys(larvaImgs)) delete larvaImgs[k];   // 囊冠飛魘的幼體 68 格（12-16：以前打過一次就一直留著，約 75 MB）
   warmImgs=[];   // 戰前預載的參照（ver -3064）
   stopIdleLoop();
   clearInterval(groupAnimT); groupAnimT=0;
@@ -5211,6 +5236,7 @@ export function preloadBattleCard(en){
      ⚠ 時段／城鎮那一格是「現在」猜的 —— 飛行怪一生出就預載，交棒時才定時段，猜錯只是多抓一張，開門那一刻 setEnemy 照樣掛對的。 */
   if(!(en.group && en.group.plate)){ const nm=battleBgNameOf(en, boardBand);
     if(nm && story.bgVideoOf(nm)){ /* 會動的戰鬥背景不暖靜態圖（ver -3135） */ }
+    else if(nm && stripFirst(en)){ for(const u of stripFirst(en)) need.push(warmImg(u)); }   // 空戰長捲軸：只暖開門看得到的那兩段（12-16）
     else if(nm){ const url=story.bgUrl(nm); need.push(warmImg(url));
       if(!skyKeyOf(en) && /^sky_/i.test(nm)) for(const L of skyPanLayers(nm, url)) if(L.src!==url) need.push(warmImg(L.src)); } }
   if(en.group){ const G=en.group;
@@ -6546,7 +6572,8 @@ export function setEnemy(key, opts){ gasKill();
        程式層要的地面圖由 startBattleBgFx 自己載（不上畫面）；開門前的預熱（preloadBattleCard）照舊暖它。 */
     const bgMoves = !plate && !!nm && story.bgMoves(nm);
     topEl.dataset.bg = plate ? '' : nm ? story.bgUrl(nm) : '';
-    topEl.style.backgroundImage = plate ? ('url("'+plate+'")') : (nm && !bgMoves) ? ('url("'+story.bgUrl(nm)+'")') : '';
+    const hasSky = !plate && !!((GAME_CONFIG.tuning||{}).skyBattle||{})[skyKeyOf(en)];   // 空戰有自己的捲動底圖：#top 不再掛卡上那一張（12-16：那張也是整條長捲軸，等於白解碼 37 MB）；名字照舊記在 data-bg
+    topEl.style.backgroundImage = plate ? ('url("'+plate+'")') : (nm && !bgMoves && !hasSky) ? ('url("'+story.bgUrl(nm)+'")') : '';
     setBattleBgVideo(plate ? '' : nm);   // 動態背景（ver -2729，Ray：「戰鬥時要用動態背景」）：有對應影片就疊在靜態圖上播，沒有照舊
     /* plate 與人層是**同一張原圖拆出來的**：背景要照卡上的 `fit.pos` 對位，人才會落回原位（ver -2066，米夏親衛隊 35%）。
        縮放／上下偏移照舊只套在人那一組（applyEnemyFit）。不是 plate 的背景維持 CSS 原本的對位。 */
