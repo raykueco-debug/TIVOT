@@ -1,0 +1,67 @@
+{
+ "at": "2026/12/17 上午1:03:36",
+ "submitted": true,
+ "keep": [
+  {
+   "id": "man_misha_guard_A2s_v2",
+   "title": "第 1 刀 正手短劈",
+   "dir": "resources/enemy/anim/man_misha_guard_A2s_v2/",
+   "f": 0,
+   "arc": [
+    49,
+    -240,
+    280,
+    782,
+    1270,
+    950
+   ]
+  },
+  {
+   "id": "man_misha_guard_B2w_v2",
+   "title": "第 2 刀 反手大開",
+   "dir": "resources/enemy/anim/man_misha_guard_B2w_v2/",
+   "f": 1,
+   "arc": [
+    587,
+    -396,
+    -370,
+    -152,
+    -457,
+    1109
+   ]
+  },
+  {
+   "id": "man_misha_guard_A3_v2",
+   "title": "第 3 刀 正手到底",
+   "dir": "resources/enemy/anim/man_misha_guard_A3_v2/",
+   "f": 0,
+   "arc": [
+    326,
+    -283,
+    1457,
+    22,
+    1257,
+    1239
+   ]
+  },
+  {
+   "id": "man_misha_guard_B1_v2",
+   "title": "第 6 刀 反手上挑",
+   "dir": "resources/enemy/anim/man_misha_guard_B1_v2/",
+   "f": 0,
+   "arc": [
+    326,
+    1283,
+    1457,
+    804,
+    1387,
+    -196
+   ]
+  }
+ ],
+ "drop": [
+  "man_misha_guard_B3_v1",
+  "man_misha_guard_A3s_v2",
+  "man_misha_guard_A2f_v2"
+ ]
+}
