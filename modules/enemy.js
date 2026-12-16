@@ -491,6 +491,8 @@ function parrySvgList(){
 }
 export function spawnParry(px, py){
   const host=$('fxTop'); if(!host) return;
+  const gS=dodgeSpec(), own=!!(gS && gS.guard); if(own) guardSlash(gS.guard);   // 劈落型：本人揮刀（12-16 米夏），刀光由 guardArc 照刀路畫，這裡不再補隨機角度的那一道
+  if(!own){
   const d=document.createElement('div');
   d.className='fx-parry';
   d.style.left=px+'px'; d.style.top=py+'px';
@@ -499,6 +501,7 @@ export function spawnParry(px, py){
   const L=parrySvgList(); d.innerHTML=L[(Math.random()*L.length)|0];
   host.appendChild(d);
   setTimeout(()=>d.remove(), 360);
+  }
   for(let i=0;i<5;i++){
     const k=document.createElement('div'); k.className='fx-parry-spark';
     const a=Math.random()*Math.PI*2, r=18+Math.random()*34;
@@ -1719,7 +1722,7 @@ function actionClipDirs(en){ const out=[]; if(!en) return out; const add=d=>{ if
   { const fu=en.farD && en.farD.upClip, fb=en.farD && en.farD.backClip; [].concat(fu||[]).forEach(c=>{ if(c && c.dir) add(c.dir); }); if(fb) add(fb.dir); if(en.farD) add(farSilDir(en.farD)); }   // 遠影 D 的飛離片＋遠方黑影（12-04）
   for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.pre) add(c.pre.dir); if(c.lead) add(c.lead.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
   return out; }
-function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } return out; }
+function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...S.guard.cuts.map(c=>c.dir)); return out; }
 function idleDirsOf(en){ if(!en || en.group || en.idle===false) return []; const v=(typeof en.idle==='string') ? en.idle : ENEMY_IDLE[imgStem(en)]; return [].concat(v||[]).map(d=>typeof d==='string' ? d : d && d.dir).filter(Boolean); }
 function preloadActionClips(en){ for(const d of actionClipDirs(en)) loadClip(d);
   for(const k of ['atk','delay','miss','down']){ const c=clipFor(k,en); for(const f of (c && c.fx)||[]) if(f.src) (new Image()).src=f.src; }   // 片子用到的單張圖（爪痕）
@@ -2330,7 +2333,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
 export function warmClipDir(dir){ return dir ? loadClip(dir) : null; }
 export function warmCardIdle(key){ const d=idleDirFor((GAME_CONFIG.enemies||{})[key]); return d ? loadClip(d) : null; }   // 換卡前先把下一張卡的待機動檔載好（12-08 變身：片子播完就接得上）
 export function playClipDir(dir, kind){ if(!dir) return 0; const clip=(typeof dir==='object') ? dir : { dir }; const L=clipCache[clip.dir]; if(!L || !L.fr){ loadClip(clip.dir); return 0; } return playActionClip(kind||'retract', null, { clip }); }   // dir 可以是 {dir, from}（12-06 數不清：玩家擊破上棺接光束片第 53 格起的 R）
-export function playHurt(){ if(clipT || state.enemyHp<=0 || dodgeSpec() || !clipFor('hurt')) return; playActionClip('hurt'); }
+export function playHurt(){ if(clipT || state.enemyHp<=0 || hasEvade() || !clipFor('hurt')) return; playActionClip('hurt'); }
 /* ══ 閃避／格擋（ver -2805，Ray 11-19 索菈娜：「閃避圖是玩家開槍時播放 打中時則是用刀防禦」
    「如果玩家沒有持續攻擊就歸位 有持續攻擊就換另一個閃避動作」）══
    表在 config.ENEMY_DODGE（鑰匙＝立繪檔名）：每個動作兩段 out（站姿→過渡格→姿勢，停在姿勢）＋ back（姿勢→站姿）。
@@ -2387,7 +2390,31 @@ function startEvade(S, kind){
   return ok;
 }
 /* 這隻怪有沒有閃避／格擋表（combat 用來決定「被擋下的那一發」演閃避而不是刀光）。 */
-export function hasEvade(){ return !!dodgeSpec(); }
+export function hasEvade(){ const S=dodgeSpec(); return !!(S && (S.dodge||S.parry)); }
+/* 劈落型（12-16 米夏，A.L.：「走索拉娜閃避那一套」）：表上寫 `guard:{ cuts:[{dir,f,arc}…], minMs }`＝每劈落一發播下一支（待機→劈完→待機，A.L. 剪的一段到底），輪流。
+   播到一半又開槍：這一支播超過 minMs 就立刻換下一支（連發武器不會每幾毫秒換一支）。規則照卡上 parryBasic（GUARD、反擊全效、BR 打穿），不算閃避型。
+   唯一入口是 spawnParry（刀光那一支）。攻擊／延時片在播（clipT 有、dodgeBusy 沒有）就不搶。 */
+let guardN=0, guardFree=0;
+function guardSlash(g){
+  if(state.over || (clipT && !dodgeBusy)) return;
+  const now=performance.now(); if(dodgeBusy && now<guardFree) return;
+  const c=g.cuts[guardN%g.cuts.length], L=clipCache[c.dir]; if(!playDodgeDir(c.dir, 0, true, idleBack)) return;
+  const dt=1000/(L.j.fps||24), n=++guardN; guardFree=now+Math.max(g.minMs||120, (c.f+1)*dt+20);   // 還沒劈中之前不換下一支
+  setTimeout(()=>{ if(guardN===n && dodgeBusy && !state.over) guardArc(c.arc, L.j); }, c.f*dt);
+}
+/* 刀光：沿刀尖掃過的弧（二次曲線）畫一道銀色月牙，起刀尖細、收尾粗；先沿刀路掃出來再淡掉。位置大小跟著立繪走（canvasBoxInTop）。 */
+function guardArc(q, j){
+  const host=$('fxTop'), r=canvasBoxInTop($('enemyImg'), { canvas:j.canvas, box:[-500,-500,2000,2000] }); if(!host || !r) return;
+  const P=t=>[0,1].map(i=>(1-t)*(1-t)*q[i]+2*(1-t)*t*q[i+2]+t*t*q[i+4]+500), mx=(q[0]+q[4])/2+500, my=(q[1]+q[5])/2+500, w=swing(0.24,0.8,1.3,0.6), N=48, pts=f=>Array.from({length:N+1},(_,k)=>f(k/N).map(v=>v.toFixed(0)).join(' '));
+  const band=(o,k)=>'M'+pts(t=>{ const [x,y]=P(t); return [x+(mx-x)*o,y+(my-y)*o]; }).join(' L')+' L'+pts(t=>{ const [x,y]=P(t), v=o+w(t)*k; return [x+(mx-x)*v,y+(my-y)*v]; }).reverse().join(' L')+'Z';
+  const d=document.createElement('div'); d.className='fx-guardarc'; d.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+  const id='ga'+guardN, line='M'+pts(P).join(' L');
+  d.innerHTML=`<svg viewBox="0 0 2000 2000" width="100%" height="100%"><mask id="${id}" maskUnits="userSpaceOnUse" x="-500" y="-500" width="3000" height="3000"><path d="${line}" pathLength="1" fill="none" stroke="#fff" stroke-width="900" stroke-dasharray="1 2" stroke-dashoffset="1"/></mask><g mask="url(#${id})"><path d="${band(0,1)}" fill="#fff"/><path d="${band(0.34,0.16)}" fill="#fff" opacity=".7"/></g></svg>`;
+  host.appendChild(d);
+  d.querySelector('mask path').animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:90,easing:'ease-out',fill:'forwards'});
+  d.animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration:300,easing:'ease-out',fill:'forwards'});
+  setTimeout(()=>d.remove(), 320);
+}
 /* 格擋正在播嗎（ver -2810，Ray：「格擋動畫要播完期間不觸發其他動畫且攻擊有效」）——combat 讀它讓這段期間每一發都有效。 */
 export function parryPlaying(){ return dodgePlaying==='parry'; }
 /* kind：'dodge'（三種閃避擇一，不重複上一個）／'parry'（格擋）。回傳有沒有演。 */

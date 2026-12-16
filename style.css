@@ -1263,6 +1263,8 @@
     transform:scaleX(var(--flip,1)) rotate(calc(var(--deg,0deg) - 28deg)) scale(.7);opacity:0;
     animation:parryCut .32s ease-out forwards;}
   .fx-parry svg{display:block;overflow:visible;}
+  .fx-guardarc{position:absolute;pointer-events:none;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px rgba(215,230,255,.9));}   /* 米夏劈落：沿刀尖路徑的刀光（enemy.guardArc） */
+  .fx-guardarc svg{display:block;overflow:visible;}
   @keyframes parryCut{0%{opacity:0;transform:scaleX(var(--flip,1)) rotate(calc(var(--deg,0deg) - 28deg)) scale(.7)}
     22%{opacity:1;transform:scaleX(var(--flip,1)) rotate(calc(var(--deg,0deg) - 6deg)) scale(.98)}
     100%{opacity:0;transform:scaleX(var(--flip,1)) rotate(var(--deg,0deg)) scale(1.06)}}

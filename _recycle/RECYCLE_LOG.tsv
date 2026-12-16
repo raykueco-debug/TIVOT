@@ -3815,3 +3815,4 @@ when	from	to	reason
 20261216-142238	resources/background/undercity_skybattle/tiles/uc_room_7_t6.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_7_t6.webp	5/7 改成短條，不切段
 20261216-142239	resources/background/undercity_skybattle/tiles/uc_room_5_t7.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_5_t7.webp	5/7 改成短條，不切段
 20261216-142239	resources/background/undercity_skybattle/tiles/uc_room_7_t7.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_7_t7.webp	5/7 改成短條，不切段
+20261216-164633	resources/enemy/anim/man_misha_parry_v1	_recycle/resources/enemy/anim/man_misha_parry_v1	米夏劈落第一版（一格一劈，A.L. 否決），改用 man_misha_guard_* 七支
