@@ -122,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.16-3742';
+export const VERSION = 'ver 2026.12.16-3743';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -3490,7 +3490,7 @@ export const GAME_CONFIG = {
                    /* 各腔室的底圖（-3423，Ray：「把各腔室都生空戰背景然後接上」）：鍵＝腔室編號；飛行頁交棒時記下最後進過的那一間（tivot_uc_room_v1），
                       enemy.setSkyBattle 換底圖。沒列的（10 地下都市、1 入口、15 出口）＝上面那張 base
                       `{ black:true, bugs:{n} }`＝黑幕＋程式跑的發光蟲（13 星孔廳，12-12 Ray：「應該是黑幕 然後光點用程式跑 顏色都偏黃」）：不用底圖、中景樹與落葉也不出，只留近景樹（龍的攻擊演出靠它遮） */
-                   rooms:{ 2:{ src:'resources/background/undercity_skybattle/uc_room_2.webp?v=71720b76', aspect:9.098, tiles:{ n:8, w:9316 }, props:1 }, 3:{ src:'resources/background/undercity_skybattle/uc_room_3.webp?v=6d565775', aspect:9.290, tiles:{ n:8, w:9513 }, props:1 }, 4:{ src:'resources/background/undercity_skybattle/uc_room_4.webp?v=c70908fb', aspect:9.180, tiles:{ n:8, w:9400 }, props:1 }, 5:{ src:'resources/background/undercity_skybattle/uc_room_5.webp?v=d873f0cc', aspect:9.216, tiles:{ n:8, w:9437 }, props:1 }, 6:{ src:'resources/background/undercity_skybattle/uc_room_6.webp?v=0adde34e', aspect:9.197, tiles:{ n:8, w:9418 }, dim:0.6, miasma:{ k:2.2, h:0.51 } }, 7:{ src:'resources/background/undercity_skybattle/uc_room_7.webp?v=891c6c8b', aspect:9.062, tiles:{ n:8, w:9279 }, props:1 }, 8:{ src:'resources/background/undercity_skybattle/uc_room_8.webp?v=62b9efe0', aspect:9.290, tiles:{ n:8, w:9513 }, props:1 }, 9:{ src:'resources/background/undercity_skybattle/uc_room_9.webp?v=bb66575e', aspect:9.161, tiles:{ n:8, w:9381 }, props:1 }, 11:{ src:'resources/background/undercity_skybattle/uc_room_11.webp?v=7aa450ce', aspect:9.152, tiles:{ n:8, w:9372 }, props:1 }, 12:{ src:'resources/background/undercity_skybattle/uc_room_12.webp?v=450ab3a4', aspect:11.287, tiles:{ n:8, w:9131 }, props:'full', fall:1 }, 13:{ black:true, bugs:{ n:150 } }, 14:{ src:'resources/background/undercity_skybattle/uc_room_14.webp?v=95020df0', aspect:9.226, tiles:{ n:8, w:9447 }, props:1 }, 16:{ src:'resources/background/undercity_skybattle/uc_room_16.webp?v=0b0d240f', aspect:10.855, tiles:{ n:8, w:9400 }, props:1 }, 17:{ src:'resources/background/undercity_skybattle/uc_room_17.webp?v=9dd92ea9', aspect:9.318, tiles:{ n:8, w:9542 }, props:1 } },   /* 12-13 Ray「本機改色調吧」「換上去」：各間換成 tools/strip_grade.py 調過色的長捲軸（約 9300×1024，收過環）；aspect＝寬÷高 */
+                   rooms:{ 2:{ src:'resources/background/undercity_skybattle/uc_room_2.webp?v=71720b76', aspect:9.098, tiles:{ n:8, w:9316 }, props:1 }, 3:{ src:'resources/background/undercity_skybattle/uc_room_3.webp?v=6d565775', aspect:9.290, tiles:{ n:8, w:9513 }, props:1 }, 4:{ src:'resources/background/undercity_skybattle/uc_room_4.webp?v=c70908fb', aspect:9.180, tiles:{ n:8, w:9400 }, props:1 }, 5:{ src:'resources/background/undercity_skybattle/uc_room_5.webp?v=70c5268d', aspect:6.000, tiles:{ n:8, w:3072 }, props:1 }, 6:{ src:'resources/background/undercity_skybattle/uc_room_6.webp?v=0adde34e', aspect:9.197, tiles:{ n:8, w:9418 }, dim:0.6, miasma:{ k:2.2, h:0.51 } }, 7:{ src:'resources/background/undercity_skybattle/uc_room_7.webp?v=43d4d65d', aspect:6.000, tiles:{ n:8, w:3072 }, props:1 }, 8:{ src:'resources/background/undercity_skybattle/uc_room_8.webp?v=62b9efe0', aspect:9.290, tiles:{ n:8, w:9513 }, props:1 }, 9:{ src:'resources/background/undercity_skybattle/uc_room_9.webp?v=bb66575e', aspect:9.161, tiles:{ n:8, w:9381 }, props:1 }, 11:{ src:'resources/background/undercity_skybattle/uc_room_11.webp?v=7aa450ce', aspect:9.152, tiles:{ n:8, w:9372 }, props:1 }, 12:{ src:'resources/background/undercity_skybattle/uc_room_12.webp?v=9afb0f63', aspect:11.287, tiles:{ n:8, w:9131 }, props:'full', fall:1, water:{ src:'resources/background/undercity_skybattle/uc_water_12.webp', h:0.2361 } }, 13:{ black:true, bugs:{ n:150 } }, 14:{ src:'resources/background/undercity_skybattle/uc_room_14.webp?v=95020df0', aspect:9.226, tiles:{ n:8, w:9447 }, props:1 }, 16:{ src:'resources/background/undercity_skybattle/uc_room_16.webp?v=0b0d240f', aspect:10.855, tiles:{ n:8, w:9400 }, props:1 }, 17:{ src:'resources/background/undercity_skybattle/uc_room_17.webp?v=d97b036f', aspect:11.818, tiles:{ n:8, w:6051 }, props:1 } },   /* 12-13 Ray「本機改色調吧」「換上去」：各間換成 tools/strip_grade.py 調過色的長捲軸（約 9300×1024，收過環）；aspect＝寬÷高 */
                    aspect:1.5, nearAspect:0.357, nearScale:1.8, baseSec:70, midSec:16, nearEvery:[10,12], nearSweep:1.1, leaves:46 },   // nearScale：近樹整根放大幾倍（ver -2446 Ray：「近樹粗一點」）
     },
     /* 清過的格子再出怪的機率（ver -924，Ray：「已經擊敗敵人的區域，
@@ -8772,15 +8772,15 @@ export const ASSET_VER = {
   'uc_near_trunk_a': 'c342e024',
   'uc_near_trunk_b': '6822ab4d',
   'uc_room_11': '7aa450ce',
-  'uc_room_12': '450ab3a4',
-  'uc_room_12_t0': '711fcd29',
-  'uc_room_12_t1': '53c37609',
-  'uc_room_12_t2': '1757e777',
-  'uc_room_12_t3': '8fb5189f',
-  'uc_room_12_t4': 'f0be277b',
-  'uc_room_12_t5': '96962a99',
-  'uc_room_12_t6': '3d00f9f3',
-  'uc_room_12_t7': 'b8fda02f',
+  'uc_room_12': '9afb0f63',
+  'uc_room_12_t0': '4500e88c',
+  'uc_room_12_t1': 'c41258ad',
+  'uc_room_12_t2': '9f876b8b',
+  'uc_room_12_t3': '15d5ef7e',
+  'uc_room_12_t4': 'f55c784a',
+  'uc_room_12_t5': '1dab1261',
+  'uc_room_12_t6': '197d14fc',
+  'uc_room_12_t7': '9106f3df',
   'uc_room_14': '95020df0',
   'uc_room_16': '0b0d240f',
   'uc_room_16_t0': '44263675',
@@ -8791,13 +8791,37 @@ export const ASSET_VER = {
   'uc_room_16_t5': '2e992819',
   'uc_room_16_t6': '3f35bacc',
   'uc_room_16_t7': '628adca6',
-  'uc_room_17': '9dd92ea9',
+  'uc_room_17': 'd97b036f',
+  'uc_room_17_t0': 'bba0142c',
+  'uc_room_17_t1': '45503801',
+  'uc_room_17_t2': '8d48bce7',
+  'uc_room_17_t3': '1e465346',
+  'uc_room_17_t4': '12b7befd',
+  'uc_room_17_t5': '855d452d',
+  'uc_room_17_t6': 'fdb1f401',
+  'uc_room_17_t7': '3869a9c6',
   'uc_room_2': '71720b76',
   'uc_room_3': '6d565775',
   'uc_room_4': 'c70908fb',
-  'uc_room_5': 'd873f0cc',
+  'uc_room_5': '70c5268d',
+  'uc_room_5_t0': 'd2e4e08b',
+  'uc_room_5_t1': '9dbb8e6d',
+  'uc_room_5_t2': '4b8abd14',
+  'uc_room_5_t3': '56710561',
+  'uc_room_5_t4': '39a0f53a',
+  'uc_room_5_t5': '56af6ab3',
+  'uc_room_5_t6': '19a5e751',
+  'uc_room_5_t7': '28a5e968',
   'uc_room_6': '0adde34e',
-  'uc_room_7': '891c6c8b',
+  'uc_room_7': '43d4d65d',
+  'uc_room_7_t0': 'da8ede6b',
+  'uc_room_7_t1': '12f6d28b',
+  'uc_room_7_t2': '8635c3b8',
+  'uc_room_7_t3': '368e4d0a',
+  'uc_room_7_t4': '414a469a',
+  'uc_room_7_t5': '89e55c21',
+  'uc_room_7_t6': '3e08cc8c',
+  'uc_room_7_t7': 'c99defa2',
   'uc_room_8': '62b9efe0',
   'uc_room_9': 'bb66575e',
   'varn_bistro': '17edd9b2',

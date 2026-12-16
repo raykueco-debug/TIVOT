@@ -3629,7 +3629,7 @@ function stripLayer(host, R, dir){   // 回傳 (offset, bw, H, W)：offset＝捲
     host.style.transform=`translateX(${-off}px)`; }; }
 /* 開門那一刻要看得到的那幾段（preloadBattleCard 先暖）：卡上／交棒的那一間；不是切段的那一套回 null。 */
 function stripFirst(en){ const C=((GAME_CONFIG.tuning||{}).skyBattle||{}).undercity, m=String((en && en.bg)||'').match(/uc_room_(\d+)/), R=C && C.rooms && (C.rooms[ucRoomOf(en)] || (m && C.rooms[m[1]]));
-  return R ? (R.tiles ? (en.skyDir===-1 ? [0,-1] : [0,1]).map(k=>stripTile(R,k).src) : []) : null; }
+  return R ? (R.tiles ? (en.skyDir===-1 ? [0,-1] : [0,1]).map(k=>stripTile(R,k).src).concat(R.water ? [R.water.src] : []) : []) : null; }
 function ucRoomOf(en){ return (en && en.ucHome) || state.ucRoom || 0; }
 function skyKeyOf(en){ return en ? (en.sky || (ucRoomOf(en) ? 'undercity' : null)) : null; }
 export function restoreSkyBattle(){ const en=(GAME_CONFIG.enemies||{})[state.currentEnemyKey]; setSkyBattle(skyKeyOf(en)); }
@@ -3662,12 +3662,15 @@ function setSkyBattle(key){
       C={ ...C, prop:{ full:R.props==='full', urls }, near:urls, nearScale:U.near.s, nearEvery:[U.near.e*0.9,U.near.e*1.1], nearSweep:U.near.w, nearOn:U.near.on }; }
     if(U.br<1) C={ ...C, dim:U.br };            // 底圖壓暗
     if(U.fog.on) C={ ...C, miasma:U.fog };      // 底部的霧（6 瘴氣、8 黑霧）
-    if(R.fall) C={ ...C, fall:R.fall }; }       // 置中不捲的瀑布（12）
+    if(R.fall) C={ ...C, fall:R.fall };
+    if(R.water) C={ ...C, water:R.water }; }       // 置中不捲的瀑布（12）
   const top=$('top'), eImg=$('enemyImg'), vig=$('topVignette'); if(!top || !eImg) return;
   const mk=(cls,before)=>{ const d=document.createElement('div'); d.className='sky-l '+cls; top.insertBefore(d,before); return d; };
   const base=mk('sky-base', top.firstChild), mid=mk('sky-mid', $('enemyShadow')||eImg);
   if(C.black){ base.style.background='#000'; mid.style.display='none'; }
   else { if(!C.strip) base.style.backgroundImage=`url("${C.base}")`; if(!C.wall) mid.style.backgroundImage=`url("${C.mid}")`; }
+  /* 水面不捲（12 裂光側室，12-16 Ray）：長條的水那一塊是透明的，靜止的水墊在捲動層底下（tools/uc_water_still.py） */
+  const wat=C.water ? mk('sky-base', base) : null; if(wat) wat.style.background=`url("${C.water.src}") center bottom / auto ${C.water.h*100}% repeat-x`;
   const strip=C.strip ? stripLayer(base, C.strip, DIR) : null;
   if(strip) top.style.backgroundImage='';   // 上一次收掉時留的那一段（stopSkyBattle）：捲動層接手就放掉
   /* 壓暗改蓋一片黑（12-16）：brightness(k)＝蓋 1−k 的黑，顏色相同；濾鏡掛在捲動層上手機每一禎都要重算 */
@@ -3701,7 +3704,7 @@ function setSkyBattle(key){
     bugs=Array.from({length:C.bugs.n||150},()=>{ const z=Math.random()<0.6?rnd(0.15,0.4):Math.random()<0.75?rnd(0.4,0.75):rnd(0.75,1);
       return { x:Math.random(), y:Math.pow(Math.random(),1.5)*0.95, z, s:rnd(0.7,1.4)*(Math.random()<0.08?1.8:1), ph:Math.random()*6.283, f:rnd(0.4,1.2) }; }); }
   for(const c of [pcv,qcv,fcv]) if(c){ c.style.width='100%'; c.style.height='100%'; }   // 畫布開到裝置像素，顯示大小＝框
-  sky={ C, showT, els:[base,mid,near,lv].concat([pcv,qcv,fcv].filter(Boolean), dimEl ? [dimEl] : []), raf:0, t0:performance.now(), last:performance.now(), nearAt:(C.wall && !(C.prop && U.near.on)) ? Infinity : performance.now()+rnd(3,6)*1000, nearT:-1, nearPause:false, lunge:null };
+  sky={ C, showT, els:[base,mid,near,lv].concat([pcv,qcv,fcv,wat].filter(Boolean), dimEl ? [dimEl] : []), raf:0, t0:performance.now(), last:performance.now(), nearAt:(C.wall && !(C.prop && U.near.on)) ? Infinity : performance.now()+rnd(3,6)*1000, nearT:-1, nearPause:false, lunge:null };
   sky.still=()=>{ if(!C.strip) return C.base; const H=top.clientHeight, bw=H*C.baseAspect, off=DIR*(performance.now()-sky.t0)/1000/C.baseSec*bw; return stripTile(C.strip, Math.floor((off+top.clientWidth/2)/(bw/C.strip.tiles.n))).src; };
   const tick=now=>{
     if(!sky) return;
@@ -3716,7 +3719,7 @@ function setSkyBattle(key){
       const g=pcv.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H);
       const v=bw/C.baseSec;   // 底圖每秒幾像素
       for(const k of ['back','mid']) if(U[k].on && pill[k]) pill[k](g, W, H, DPR, U[k], v, dt/1000, DIR);
-      if(fall){ fcv.width=pcv.width; fcv.height=pcv.height; const f=fcv.getContext('2d'); f.setTransform(DPR,0,0,DPR,0,0); fall(f, W, H, dt/1000, U.br, U.fall); } }
+      if(fall){ fcv.width=pcv.width; fcv.height=pcv.height; const f=fcv.getContext('2d'); f.setTransform(DPR,0,0,DPR,0,0); fall(f, W, H, dt/1000, U.fall.b, U.fall); } }
     if(qcv){ const DPR=Math.min(2, window.devicePixelRatio||1);   // 怪前面那一層石柱
       if(qcv.width!==Math.round(W*DPR) || qcv.height!==Math.round(H*DPR)){ qcv.width=Math.round(W*DPR); qcv.height=Math.round(H*DPR); }
       const g=qcv.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H); pill.front(g, W, H, DPR, U.front, bw/C.baseSec, dt/1000, DIR); }

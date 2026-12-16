@@ -18,14 +18,14 @@ a = ap.parse_args(); os.makedirs(os.path.join(D, 'tiles'), exist_ok=True)
 rooms = a.rooms or sorted((re.search(r'uc_room_(\d+)', f).group(1) for f in glob.glob(os.path.join(D, 'uc_room_*.webp'))), key=int)
 T0 = T1 = 0
 for r in rooms:
-    src = os.path.join(D, 'uc_room_%s.webp' % r); im = np.asarray(Image.open(src).convert('RGB')); H, W = im.shape[:2]
-    if W < 4096: print(r, '不是長條，略過', (W, H)); continue
+    src = os.path.join(D, 'uc_room_%s.webp' % r); im = Image.open(src); md = 'RGBA' if im.mode == 'RGBA' else 'RGB'; im = np.asarray(im.convert(md)); H, W = im.shape[:2]
+    if W < 4 * H: print(r, '不是長條，略過', (W, H)); continue
     out = 0; err = 0.0
     for k in range(a.n):
         x0, x1 = k * W // a.n, (k + 1) * W // a.n
         t = np.take(im, np.arange(x0, x1 + PAD) % W, axis=1)
         b = io.BytesIO(); Image.fromarray(t).save(b, 'WEBP', quality=a.q, method=6); out += b.tell()
-        err += ((np.asarray(Image.open(b).convert('RGB')).astype(np.float32) - t) ** 2).mean()
+        err += ((np.asarray(Image.open(b).convert(md)).astype(np.float32) - t) ** 2).mean()
         open(os.path.join(D, 'tiles', 'uc_room_%s_t%d.webp' % (r, k)), 'wb').write(b.getvalue())
     T0 += os.path.getsize(src); T1 += out
     print('%s: tiles:{ n:%d, w:%d }  %.2f → %.2f MB  PSNR %.1f dB' % (r, a.n, W, os.path.getsize(src) / 1e6, out / 1e6, 10 * np.log10(65025 / (err / a.n))), flush=True)

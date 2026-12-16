@@ -11,7 +11,7 @@ export function ucTune(P, R, T){
     mid:{ on, s:P.midScale, v:P.midSpeed, b:P.midBright, g:P.midGap },
     front:{ on:0, s:0.5, v:9, b:0.14, g:1.6 },
     near:{ on, s:P.nearScale, b:P.nearBright, e:10, w:P.nearSweep },
-    fall:{ s:0.34, v:1, y:0.87 },      // 置中的瀑布（config 那一間寫 fall:1 才有）
+    fall:{ s:0.34, v:1, y:0.87, b:0.75 },      // 置中的瀑布（config 那一間寫 fall:1 才有）
     fog:{ on:M ? 1 : 0, k:M ? M.k : 1.5, h:M ? M.h : 0.45, col:'green' } };
   for(const k in D) if(T[k]!=null) D[k]=(typeof D[k]==='object') ? { ...D[k], ...T[k] } : T[k];
   return D;
@@ -61,7 +61,7 @@ export function fogLayer(){
 /* ── 置中的瀑布（12 裂光側室，Ray：「瀑布要一直置中不捲動 營造出船繞著瀑布轉的感覺」「大一點 在中間 不要貼背景 水給程式跑」
    「不要畫出天花版」「連洞都不用留」）：全部程式畫，從畫面頂直落、立在牆與怪之間。平塗硬邊（§5）：
    水體底色＋三層往下捲的水紋（越亮越快、圓柱狀兩側較暗），兩側飛散的水束、落點的水花與水面的泡沫圈。
-   水紋是開場畫一次的直向無縫貼圖，每禎只貼圖，手機不吃力。F：s 寬度（畫面高的比例）、v 流速、y 落點高度 */
+   水紋是開場畫一次的直向無縫貼圖，每禎只貼圖，手機不吃力。F：s 寬度（畫面高的比例）、v 流速、y 落點高度、b 亮度（不跟底圖） */
 export function fallLayer(){
   const rnd=(a,b)=>a+Math.random()*(b-a), TW=256, TH=1024;
   const tile=(n,col,w0,w1,l0,l1,edge)=>{ const c=document.createElement('canvas'); c.width=TW; c.height=TH; const g=c.getContext('2d'); g.fillStyle=col;

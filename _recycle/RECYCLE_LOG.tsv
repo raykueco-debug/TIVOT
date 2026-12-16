@@ -3799,3 +3799,19 @@ when	from	to	reason
 20261215-235113	resources/enemy/anim/mon_tree_dragon_enc_front	_recycle/resources/enemy/anim/mon_tree_dragon_enc_front	樹寄生龍飛行圖改用 3D 模型（12-15 A.L.：2D空戰圖可以撤了）
 20261216-120000	resources/background/undercity_skybattle/uc_fall_12.webp	_recycle/resources/background/undercity_skybattle/uc_fall_12.webp	12 號瀑布改全程式畫，洞與天花板不留（Ray 12-16）
 20261216-120138	resources/background/undercity/_crown	_recycle/resources/background/undercity/_crown	深淵樹海祭壇 v2 工作檔，母版已在 _originals
+20261216-142235	resources/background/undercity_skybattle/tiles/uc_room_5_t0.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_5_t0.webp	5/7 改成短條，不切段
+20261216-142235	resources/background/undercity_skybattle/tiles/uc_room_7_t0.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_7_t0.webp	5/7 改成短條，不切段
+20261216-142235	resources/background/undercity_skybattle/tiles/uc_room_5_t1.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_5_t1.webp	5/7 改成短條，不切段
+20261216-142235	resources/background/undercity_skybattle/tiles/uc_room_7_t1.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_7_t1.webp	5/7 改成短條，不切段
+20261216-142236	resources/background/undercity_skybattle/tiles/uc_room_5_t2.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_5_t2.webp	5/7 改成短條，不切段
+20261216-142236	resources/background/undercity_skybattle/tiles/uc_room_7_t2.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_7_t2.webp	5/7 改成短條，不切段
+20261216-142236	resources/background/undercity_skybattle/tiles/uc_room_5_t3.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_5_t3.webp	5/7 改成短條，不切段
+20261216-142236	resources/background/undercity_skybattle/tiles/uc_room_7_t3.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_7_t3.webp	5/7 改成短條，不切段
+20261216-142237	resources/background/undercity_skybattle/tiles/uc_room_5_t4.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_5_t4.webp	5/7 改成短條，不切段
+20261216-142237	resources/background/undercity_skybattle/tiles/uc_room_7_t4.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_7_t4.webp	5/7 改成短條，不切段
+20261216-142237	resources/background/undercity_skybattle/tiles/uc_room_5_t5.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_5_t5.webp	5/7 改成短條，不切段
+20261216-142237	resources/background/undercity_skybattle/tiles/uc_room_7_t5.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_7_t5.webp	5/7 改成短條，不切段
+20261216-142238	resources/background/undercity_skybattle/tiles/uc_room_5_t6.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_5_t6.webp	5/7 改成短條，不切段
+20261216-142238	resources/background/undercity_skybattle/tiles/uc_room_7_t6.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_7_t6.webp	5/7 改成短條，不切段
+20261216-142239	resources/background/undercity_skybattle/tiles/uc_room_5_t7.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_5_t7.webp	5/7 改成短條，不切段
+20261216-142239	resources/background/undercity_skybattle/tiles/uc_room_7_t7.webp	_recycle/resources/background/undercity_skybattle/tiles/uc_room_7_t7.webp	5/7 改成短條，不切段
