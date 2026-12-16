@@ -15,7 +15,7 @@
 | ⚠ **確定 ElevenLabs**（聲音吻合） | `vo_sorana_found1` `found2` `search1` `search2` `pack` `pack2`、`vo_anya_obe`、`vo_nemo_slow1` `slow2`、`vo_nouvelle_lvup` | 相關 0.97～1.00，且領先第二名 0.09 以上 |
 | ⚠ **幾乎確定**（聲音高度吻合＋台詞對得上） | `vo_nemo_feint` `win` `bulletrain` `play`、`vo_sorana_supply1` `supply2` `obe1` `obe2`、`vo_nouvelle_lifereturn` `saintinstall`、`vo_anya_nightmarereload` | 相關 0.90～0.97 且對到的是同一句台詞 |
 | ⚠ **很可能**（台詞與日期對得上，聲音比對不夠明顯） | `vo_nouvelle_saintreload`、`vo_maria_dishdone`、`vo_sorana_search3`、`vo_sorana_roar` `roar2` `lvup`、`vo_nouvelle_deathguard` | 要 Ray 聽一下 |
-| ⚠ **確定 ElevenLabs**（History 沒有，但原稿在 `_originals`） | `vo_cecilie_miss1～5` | Ayaka 草稿 |
+| ✔ 不欠：11-25 付費期重生版已換上（ver -3031） | `vo_cecilie_miss1～5` | 見二之五 |
 | ✔ 不欠：Ray 自己配 | `vo_luna_*` `vo_lunamg` `vo_renee_*` `vo_malzeno_*`、`vo_nouvellemiss1～3` | Ray 11-25 確認 |
 | ✔ 不欠：比對不到任何 ElevenLabs | `vo_misha_*`（20）、`vo_torsten_*`、`vo_anya_dreambreaker1/2` `nightmareinstall` `luciddream` `lvup`、`vo_nouvelle_obe`、`vo_sorana_miss1～4`、`vo_cecilie_saintinstall` `obe` `deathguard` `lifereturn` | 每一筆的最佳相關都只是「長錄音的背景值」，沒有明顯贏家 |
 
@@ -53,7 +53,7 @@
 | **1 試玩必用** | 諾薇兒：`vo_nouvelle_saintinstall`／`lifereturn`／`saintreload`／`deathguard`？／`lvup`（`lvup` 已重生 2 個 take，在 `resources/audio/_raw/vo_regen_1125/`） | 試玩全程的搭檔 |
 | **1 試玩必用** | 安雅：`vo_anya_nightmarereload`、`vo_anya_obe`（比對確定；`luciddream`／`nightmareinstall` 比對不到，不欠） | 北泊惡夢化與明晰之夢都在試玩範圍 |
 | 2 待確認 | 索菈娜：`vo_sorana_found1/2`／`search1～3`／`roar`／`roar2`／`pack`／`pack2` | 她在試玩終點那一戰才登場；「發現了」若在試玩的飛行畫面會響就升 1 |
-| 3 正式版 | 尼莫 6 支、瑪麗亞 `dishdone`、賽西莉失誤 5 支 | 鏡湖戰、Stage 8 料理、賽西莉都不在試玩九場主戰裡 |
+| 3 正式版 | 尼莫 6 支、瑪麗亞 `dishdone` | 鏡湖戰、Stage 8 料理、賽西莉都不在試玩九場主戰裡 |
 
 ## 二之二、額度（2026-11-25 量）
 

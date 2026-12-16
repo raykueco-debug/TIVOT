@@ -202,13 +202,13 @@
    · 懷疑方向：主頁 `#flightFrame` iframe 那條路（外層同時在跑的東西），或畫面節奏不穩（慢速平移才看得出頓，×4 看不出來）。
 
 ### 行銷（tivot-mkt）
-**✔ 不欠**：`docs/DEMO_LAUNCH_MARKETING.md`（巴哈小屋主發布＋Penana 通知）、`docs/DEMO_WAVE3_POST.md`（第三波貼文）、`docs/ITCH_PAGE_DRAFT.md`（itch 頁草稿，劇本不勾 AI 已由 Ray 11-28 確認）、統計上報、APK 版本自檢；讀者基數：巴哈 11-25 累計 19,416 次瀏覽、Penana 累計 38,757 次閱讀。
+**總計畫：`docs/PROMO_PLAN.md`**（12-16 重寫，巴哈列入；只管 TIVOT，VR 遊戲不管）。
+**✔ 不欠**：網頁體驗版與 itch 都已公開（v3148，itch 的 AI 聲明已填）；巴哈獨立遊戲板兩篇（snA=478／703）＋小屋三篇已發；`apk_latest.json` 線上有；閱讀快照在 `docs/eos_*`。
 **⚠ 欠／等 Ray**
-- itch 頁：文案空格（體驗時數、正式版時程、試玩範圍）、分類、封面 630×500、AI 聲明勾選、公開與否。
-- 行銷素材 9 項一項都沒做：封面、橫幅、實機截圖 6～8 張、手機錄影 5 段、GIF 3 張、角色介紹卡、玩法說明圖、30 秒短影音、PV1 是否已公開。截圖錄影要 Ray 用手機拍。
-- 發布日期未定；第三波草稿寫「11-27 晚上巴哈發布」，查不到發了沒。
-- **不一致要 Ray 確認**：itch 草稿寫 `TIVOT-demo-v3119.apk`，這台 `dist/apk/` 只有 v3082；`apk_latest.json` 不在 repo、網頁有沒有部署不知道（沒有它 APK 更新提示不出現）；網頁版到底在 Cloudflare Pages 還是 GitHub Pages（-3176 commit 寫 GitHub Pages 前的 CDN）；Supabase 的 `docs/STATS_SETUP.sql` 跑過沒。
-- 發布前必修：Ray 手機完整玩一輪、iPhone 斷網驗證、APK 真機側載、結束卡文案、iPhone 飛行無聲；新機要重裝 JDK 21＋Android SDK 才能再打 APK。
+- ⚠⚠ 巴哈 8/17 那篇的 GitHub Pages 連結開出來是開發中最新版，不是體驗版 → 連結要改、Pages 關不關等 Ray 定。
+- itch 安裝說明的檔名還寫 v3119；itch 有玩家留言要英文版。
+- 巴哈每週五在 snA=703 更新（提案，等 Ray 點頭）；Penana 公告發了沒待確認。
+- 實機截圖、錄影、GIF、角色卡等素材。
 
 **X（Twitter）每日開發日誌（12-07～12-11 新交辦，計畫全文 `docs/TWITTER_DEVLOG_PLAN.md`）**
 - ✔ 定案：開新的日文帳號，顯示名稱 `AL Works`（作者帳號，EOS 小說／插圖／TIVOT 都在此）；每天 **JST 21:00**、週末照發、**12-11 開始**；每篇三圖一影片、只寫日文、不用流行語、每句附中文給 Ray 校；對外不寫「日本語版／日本語化」；PV 日文版由 Ray 自剪，剪好在第 3～4 天發並置頂；體驗版連結等日文 UI 上線才放；璐娜、芙蕾雅可以出現；劇透每天審稿時逐篇定；閒聊只聊創作相關、一週 2～3 篇、第一週不發；第一輪題材＝三篇巴哈文章拆成 13 天「開発記録」回顧（「時間是資源」已拿掉）。
@@ -217,7 +217,8 @@
 - 每天流程：台灣 12:00 前交草稿到 `_marketing/devlog/日期/` → Ray 19:00 前審 → 21:00 發。
 
 ### 上架前必做（跨部）
-- 賽西莉失誤語音 `vo_cecilie_miss1～5` 是 ElevenLabs **免費帳號**草稿（無商用授權），上架前用付費帳號重生並重量 `tuning.fileGain`。原檔 `resources/_originals/audio/vo/cecilie_miss_ayaka_draft_all.mp3`。
+- ✔ 賽西莉失誤語音 5 支：11-25 已換成付費期重生版（ver -3031），不欠。
+- ⚠ 還沒換的免費期語音（無商用授權，清單 `docs/VO_LICENSE_AUDIT.md` 第〇節）：索菈娜 14 支、尼莫 6 支、瑪麗亞 `dishdone`。
 - 挑戰素材第三批回收：等 Ray 點頭（清單 `challenge_removed_list_v3133.md` 在 Mac 的筆記夾）。
 
 ---
