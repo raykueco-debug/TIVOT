@@ -122,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.16-3757';
+export const VERSION = 'ver 2026.12.16-3758';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6413,13 +6413,13 @@ export const ENEMY_ENTER = {
    同一個生成空間（box/px 相同，接著播不跳）。播放器 enemy.enemyEvade（閃出播完立刻接下一個或歸位，不停留，ver -2806）；chainFrom＝連續換閃避時從 out 的第幾格接（跳過開頭的站姿格）。 */
 export const ENEMY_DODGE = {
   man_misha: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/man_misha_guard_heavy_v1/', hold:[1,6] }, cuts:[
-    { dir:'resources/enemy/anim/man_misha_guard_A2s_v1/', f:1, arc:[-109,-109, 935,-22, 1239, 935] },
-    { dir:'resources/enemy/anim/man_misha_guard_B2w_v1/', f:3, arc:[587,-396,-370,-152,-457, 1109] },
-    { dir:'resources/enemy/anim/man_misha_guard_A3_v1/', f:0, arc:[326,-283, 1457, 22, 1257, 1239] },
+    { dir:'resources/enemy/anim/man_misha_guard_A2s_v2/', f:0, arc:[-109,-109, 935,-22, 1239, 935] },
+    { dir:'resources/enemy/anim/man_misha_guard_B2w_v2/', f:1, arc:[587,-396,-370,-152,-457, 1109] },
+    { dir:'resources/enemy/anim/man_misha_guard_A3_v2/', f:0, arc:[326,-283, 1457, 22, 1257, 1239] },
     { dir:'resources/enemy/anim/man_misha_guard_B3_v1/', f:2, arc:[413,-370,-457,-22,-65, 1396] },
-    { dir:'resources/enemy/anim/man_misha_guard_A3s_v1/', f:3, arc:[761,-483, 1413, 326, 587, 1326] },
-    { dir:'resources/enemy/anim/man_misha_guard_B1_v1/', f:0, arc:[326, 1283, 1457, 804, 1387,-196] },
-    { dir:'resources/enemy/anim/man_misha_guard_A2f_v1/', f:3, arc:[-109,-152, 935,-22, 1239, 935] },
+    { dir:'resources/enemy/anim/man_misha_guard_A3s_v2/', f:3, arc:[761,-483, 1413, 326, 587, 1326] },
+    { dir:'resources/enemy/anim/man_misha_guard_B1_v2/', f:0, arc:[326, 1283, 1457, 804, 1387,-196] },
+    { dir:'resources/enemy/anim/man_misha_guard_A2f_v2/', f:1, arc:[-109,-152, 935,-22, 1239, 935] },
   ] } },   // 劈落（12-16 A.L.「走索拉娜閃避那一套」「依照他的揮刀角度加入劈落特效」；海螺出刀＋Wan 收刀，A.L. 剪的 7 支）：普攻每被擋一發輪流播一支。f＝劈中那一格、arc＝刀尖掃過的弧（立繪座標：起點／控制點／終點），刀光沿它畫
   sorana_si_guard: { chainFrom:3,
     dodge:{
