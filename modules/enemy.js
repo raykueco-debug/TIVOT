@@ -1722,7 +1722,7 @@ function actionClipDirs(en){ const out=[]; if(!en) return out; const add=d=>{ if
   { const fu=en.farD && en.farD.upClip, fb=en.farD && en.farD.backClip; [].concat(fu||[]).forEach(c=>{ if(c && c.dir) add(c.dir); }); if(fb) add(fb.dir); if(en.farD) add(farSilDir(en.farD)); }   // 遠影 D 的飛離片＋遠方黑影（12-04）
   for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.pre) add(c.pre.dir); if(c.lead) add(c.lead.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
   return out; }
-function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...S.guard.cuts.map(c=>c.dir)); return out; }
+function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...S.guard.cuts.map(c=>c.dir)); if(S.guard && S.guard.heavy) out.push(S.guard.heavy.dir); return out; }
 function idleDirsOf(en){ if(!en || en.group || en.idle===false) return []; const v=(typeof en.idle==='string') ? en.idle : ENEMY_IDLE[imgStem(en)]; return [].concat(v||[]).map(d=>typeof d==='string' ? d : d && d.dir).filter(Boolean); }
 function preloadActionClips(en){ for(const d of actionClipDirs(en)) loadClip(d);
   for(const k of ['atk','delay','miss','down']){ const c=clipFor(k,en); for(const f of (c && c.fx)||[]) if(f.src) (new Image()).src=f.src; }   // 片子用到的單張圖（爪痕）
@@ -2401,6 +2401,18 @@ function guardSlash(g){
   const c=g.cuts[guardN%g.cuts.length], L=clipCache[c.dir]; if(!playDodgeDir(c.dir, 0, true, idleBack)) return;
   const dt=1000/(L.j.fps||24), n=++guardN; guardFree=now+Math.max(g.minMs||120, (c.f+1)*dt+20);   // 還沒劈中之前不換下一支
   setTimeout(()=>{ if(guardN===n && dodgeBusy && !state.over) guardArc(c.arc, L.j); }, c.f*dt);
+}
+/* 雙手硬擋（12-16 A.L. 剪的 misha_guard2h_full_cut）：劈落擋不掉、真的扣到血的那一發（暴擊／反擊／BR）播 `guard.heavy`。傷害不變，只是演出。
+   蓋得掉劈落，自己播完之前不讓劈落插進來。`hold:[起,迄]`＝架著刀的那幾格：連發時播到迄就回到起（不站起來再蹲），最後一發之後才收刀。唯一入口是 combat.enemyDamage 扣血那一刻。 */
+let heavyUntil=0, heavyT0=0, heavyFrom=0;
+export function guardHeavy(){
+  const S=dodgeSpec(), g=S && S.guard; if(!g || !g.heavy || state.over || (clipT && !dodgeBusy)) return;
+  const L=clipCache[g.heavy.dir]; if(!L || !L.fr) return; const now=performance.now(), dt=1000/(L.j.fps||24), [h0,h1]=g.heavy.hold;
+  const on=dodgeBusy && now<heavyUntil; if(on && heavyFrom+(now-heavyT0)/dt<h1) return;
+  const from=(on || now-heavyUntil<120) ? h0 : 0; if(!playDodgeDir(g.heavy.dir, from, true, idleBack)) return;
+  heavyT0=now; heavyFrom=from;
+  guardN++; guardFree=heavyUntil=now+(L.fr.length-from)*dt;
+  const se=asset('se_bulletguard'); if(se) SFX.play(se, sfxGain('se_bulletguard'));
 }
 /* 刀光：沿刀尖掃過的弧（二次曲線）畫一道銀色月牙，起刀尖細、收尾粗；先沿刀路掃出來再淡掉。位置大小跟著立繪走（canvasBoxInTop）。 */
 function guardArc(q, j){

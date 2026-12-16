@@ -2218,6 +2218,7 @@ function enemyDamage(dmg,isCrit,silent,src){
       if(src!=='perfmb') state.boardDmg=(state.boardDmg||0)+(state.enemyHp - Math.max(0,after));   // 五連完美清盤的底數（ver -3045）
       enemy.spawnAbsorb(state.enemyHp - Math.max(0,after));   // 點錯生出來的怪先吃傷害（ver -2980）
       state.enemyHp=Math.max(0,after);
+      if(state.enemyHp>0 && ['basic','counter','dual'].includes(src||'basic')) enemy.guardHeavy();   // 打穿劈落的那一發（暴擊／反擊／BR）：雙手硬擋（12-16 米夏；沒有這一支的怪不動作）
       tutorial.onHpChange();          // 血量觸發的 talk 步驟（ver -599）
       updateBars();
       /* 卡上語音（ver -1967，米夏）：這一下真的打進去了 → 受創語音；跨過血量門檻 → 那一句。
