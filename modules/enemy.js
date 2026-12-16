@@ -1081,7 +1081,7 @@ function visibleEnemyEl(){
 }
 /* 圖真正畫在哪（#top 相對）：object-fit 只有立繪本體有；動檔格子的 box 就是圖本身。 */
 function drawnRect(el, tr){
-  const r=el.getBoundingClientRect(); let L=r.left-tr.left, T=r.top-tr.top, W=r.width, H=r.height;
+  const r=groundShadow.pictureRect(el); let L=r.left-tr.left, T=r.top-tr.top, W=r.width, H=r.height;   // 逐格裁邊的格要扣掉 padding
   const cs=getComputedStyle(el), fit=cs.objectFit, iw=el.naturalWidth, ih=el.naturalHeight;
   if((fit==='cover' || fit==='contain') && iw && ih){
     const s = fit==='cover' ? Math.max(W/iw, H/ih) : Math.min(W/iw, H/ih), dw=iw*s, dh=ih*s;

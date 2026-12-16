@@ -139,7 +139,7 @@ export function placeOnFrame(img, shadow, host, opt){
   if(!img || !shadow || !host) return false;
   const m = measureFeet(img);
   if(!m) return false;
-  const r = img.getBoundingClientRect(), hr = host.getBoundingClientRect();
+  const r = pictureRect(img), hr = host.getBoundingClientRect();
   if(!r.width || !r.height) return false;
   const P = (u,v)=>[ r.left - hr.left + u*r.width, r.top - hr.top + v*r.height ];
   const [x1,y1] = P(m.fx, m.fy);
@@ -162,12 +162,21 @@ export function placeOnFrame(img, shadow, host, opt){
    拿畫面上那一格動畫的剪影（同一張圖、塗黑），以**前腳底那一條線**為原點壓扁＋斜推，倒在地上 —— 腳底接著原圖。
    `castEl` 是一張 <img>（CSS `.enemy-cast`：塗黑、半透明、柔邊、往上漸淡），這裡只負責 src、外框與變形。
    ⚠ 外框用 getBoundingClientRect（含撲近的放大），所以投影跟著位移與縮放走。回 true＝擺好了。 */
+/* 圖在畫面上真正佔的框（12-16 效能副理）：動畫格逐格裁掉透明邊之後，`<img>` 靠 padding 撐回原本的大小（enemy.framePad）——
+   外框要扣掉 padding（乘上 transform 的縮放）才是圖本身；沒裁過的格 padding 是 0，結果與 getBoundingClientRect 相同。 */
+export function pictureRect(img){
+  const r = img.getBoundingClientRect(), cs = getComputedStyle(img), p = k=>parseFloat(cs[k])||0;
+  const pt = p('paddingTop'), pr = p('paddingRight'), pb = p('paddingBottom'), pl = p('paddingLeft');
+  if(!(pt||pr||pb||pl) || !img.offsetWidth || !img.offsetHeight) return r;
+  const kx = r.width/img.offsetWidth, ky = r.height/img.offsetHeight;
+  return { left:r.left+pl*kx, top:r.top+pt*ky, width:Math.max(0, r.width-(pl+pr)*kx), height:Math.max(0, r.height-(pt+pb)*ky) };
+}
 export function castOnFrame(img, castEl, host, opt){
   if(!img || !castEl || !host) return false;
   const f = measureFeet(img), m = measure(img);
   if(f===undefined || m===undefined) return false;
   const fy = f ? f.fy : (m ? m.bot : 1);
-  const r = img.getBoundingClientRect(), hr = host.getBoundingClientRect();
+  const r = pictureRect(img), hr = host.getBoundingClientRect();
   if(!r.width || !r.height) return false;
   const src = img.getAttribute('src');
   if(castEl.getAttribute('src')!==src) castEl.setAttribute('src', src);
