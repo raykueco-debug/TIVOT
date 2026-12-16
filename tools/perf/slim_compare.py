@@ -1,23 +1,32 @@
 # -*- coding: utf-8 -*-
-"""瘦身候選（效能副理，12-16）：把動檔照 0.7 倍＋逐格裁邊壓成幾種品質放進 _review/slim_cmp/，線上那份不動。
-給 tools/enemy_review/treedragon_slim.html 並排比對。用法：py -X utf8 tools/perf/slim_compare.py <scale> <動檔名>…"""
+"""瘦身候選（效能副理，12-16）：把動檔照倍率＋逐格裁邊壓成 q88（比原檔大就往下降，同 slim_clip）放進 _review/slim_cmp/<名>/q88/，線上那份不動。
+給 tools/enemy_review/slim_cmp.html 新舊並排。已瘦過（有 res）的略過。
+用法：py -X utf8 tools/perf/slim_compare.py <scale> <動檔名>…   （data.json 累加，可分次跑）"""
 import io, json, os, sys
 import numpy as np
 from PIL import Image
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'resources', 'enemy', 'anim')
-scale = float(sys.argv[1]); meta = {}
+scale = float(sys.argv[1])   # 名字後面可接 :a-b ＝這幾格不裁（片框正在放大的那段，padding 跟不上 CSS 過場）
+out = os.path.join(A, '_review', 'slim_cmp', 'data.json')
+meta = json.load(open(out, encoding='utf8')) if os.path.exists(out) else {}
 for n in sys.argv[2:]:
-    j = json.load(open(os.path.join(A, n, 'anim.json'), encoding='utf8')); W, H = j['px']; N = j['frames']; rects = []; size = {'org': 0, 'q88': 0, 'q80': 0}; area = 0
+    n, _, keep = n.partition(':'); ka, kb = map(int, keep.split('-')) if keep else (1, 0)
+    j = json.load(open(os.path.join(A, n, 'anim.json'), encoding='utf8'))
+    if j.get('res'): print(n, '已瘦過，略過'); continue
+    W, H = j['px']; N = j['frames']; rects = []; qs = []; now = 0.7 if W * H > 600000 else 1; org = new = area = 0; d = os.path.join(A, '_review', 'slim_cmp', n, 'q88'); os.makedirs(d, exist_ok=True)
     for i in range(N):
-        f = os.path.join(A, n, 'frame_%02d.webp' % i); size['org'] += os.path.getsize(f); im = Image.open(f).convert('RGBA')
-        a = np.asarray(im)[..., 3]; ys, xs = np.nonzero(a > 0)
+        f = os.path.join(A, n, 'frame_%02d.webp' % i); org += os.path.getsize(f); im = Image.open(f).convert('RGBA')
+        ys, xs = np.nonzero(np.asarray(im)[..., 3] > 0)
         if not len(xs): xs = ys = np.array([0])   # 整格透明（倒地片尾）
         x0, y0 = max(0, int(xs.min()) - 1), max(0, int(ys.min()) - 1); w, h = min(W, int(xs.max()) + 2) - x0, min(H, int(ys.max()) + 2) - y0
-        t = im.crop((x0, y0, x0 + w, y0 + h)).convert('RGBa').resize((round(w * scale), round(h * scale)), Image.LANCZOS).convert('RGBA')
+        if ka <= i <= kb: x0, y0, w, h = 0, 0, W, H
+        t = im.crop((x0, y0, x0 + w, y0 + h)).convert('RGBa').resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.LANCZOS).convert('RGBA')
+        p = os.path.join(d, 'frame_%02d.webp' % i); 
+        for q in (88, 84, 80, 75, 70, 65, 60):
+            b = io.BytesIO(); t.save(b, 'WEBP', quality=q, method=4)
+            if b.tell() <= os.path.getsize(f): break
+        qs.append(q); open(p, 'wb').write(b.getvalue()); new += os.path.getsize(p)
         rects.append([x0, y0, w, h]); area += t.width * t.height
-        for q in (88, 80):
-            d = os.path.join(A, '_review', 'slim_cmp', n, 'q%d' % q); os.makedirs(d, exist_ok=True); p = os.path.join(d, 'frame_%02d.webp' % i)
-            t.save(p, 'WEBP', quality=q, method=4); size['q%d' % q] += os.path.getsize(p)
-    meta[n] = dict(frames=N, fps=j['fps'], px=[W, H], seq=j.get('seq'), holds=j.get('holds'), rects=rects, size=size, dec=[N * W * H * 4, area * 4])
-    print(n, {k: round(v / 1e6, 2) for k, v in size.items()}, 'MB 解碼', round(N * W * H * 4 / 1048576), '→', round(area * 4 / 1048576), flush=True)
-json.dump(meta, open(os.path.join(A, '_review', 'slim_cmp', 'data.json'), 'w'))
+    meta[n] = dict(scale=scale, frames=N, fps=j['fps'], px=[W, H], seq=j.get('seq'), holds=j.get('holds'), rects=rects, size=[org, new], dec=[N * round(W * now) * round(H * now) * 4, area * 4])
+    print(n, 'x%.2f' % scale, '檔案 %.2f → %.2f MB' % (org / 1e6, new / 1e6), '解碼（手機現況→新）%.0f → %.0f MB' % (N * W * H * now * now * 4 / 1048576, area * 4 / 1048576), 'q', min(qs), sum(qs) // N, flush=True)
+json.dump(meta, open(out, 'w', encoding='utf8'))
