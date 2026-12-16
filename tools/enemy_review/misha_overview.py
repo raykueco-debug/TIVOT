@@ -16,9 +16,9 @@ def cut(k,t,c): return chk(game(f'man_misha_guard_{k}_v1',t),f'gameres/{N}man_mi
 def recut(k,t,c):   # 12-16 再剪的六支：成品 v2，剪之前＝v1；最早的全格照留。B3 沒再剪
     if k=='B3': return cut(k,t,c)
     x=chk(game(f'man_misha_guard_{k}_v2',t),f'gameres/{N}man_misha_guard_{k}_v2',E+f'man_misha_guard_{k}_v1_cut',f'gameres/{N}man_misha_guard_{k}_v1'); x['l'].append(['最早全格',json.load(open(O+E+c+'/export.json'))['from']]); return x
-S=[('待機',[chk(game('man_misha_idle_v1','待機'),f'gameres/{N}man_misha_idle_v1'),chk(game('man_misha_ni_idle_s60','聖徒化待機',[0,0,1024,1536]),f'gameres/{N}man_misha_ni_idle_s60',None,'monsters/man_misha_ni_idle_s7')]),
+S=[('上一版劈落七刀（挑要留的：按「要」，選完按最上面「提交挑選」）',[recut(k,t,'misha_mix_'+c) for k,t,c in (('A2s','第 1 刀 正手短劈','1_A2s_cut'),('B2w','第 2 刀 反手大開','3_B2wide_cut'),('A3','第 3 刀 正手到底','5_A3_cut'),('B3','第 4 刀 反手到底','8_B3_cut'),('A3s','第 5 刀 正手到底（短）','5_A3_cut12'),('B1','第 6 刀 反手上挑','7_B1_cut'),('A2f','第 7 刀 正手全劈','1_Af2_cut'))]),
+ ('待機',[chk(game('man_misha_idle_v1','待機'),f'gameres/{N}man_misha_idle_v1'),chk(game('man_misha_ni_idle_s60','聖徒化待機',[0,0,1024,1536]),f'gameres/{N}man_misha_ni_idle_s60',None,'monsters/man_misha_ni_idle_s7')]),
  ('雙手硬擋（反擊／暴擊／BR 打中時）',[cut('heavy','雙手硬擋','misha_guard2h_full_cut')]),
- ('劈落七刀（普通射擊被擋時，輪流出）',[recut(k,t,'misha_mix_'+c) for k,t,c in (('A2s','第 1 刀 正手短劈','1_A2s_cut'),('B2w','第 2 刀 反手大開','3_B2wide_cut'),('A3','第 3 刀 正手到底','5_A3_cut'),('B3','第 4 刀 反手到底','8_B3_cut'),('A3s','第 5 刀 正手到底（短）','5_A3_cut12'),('B1','第 6 刀 反手上挑','7_B1_cut'),('A2f','第 7 刀 正手全劈','1_Af2_cut'))]),
  ('攻擊 A 關鍵格（遊戲裡攻擊時彈出的殘影圖）',[dict(t='攻擊圖 v2（GPT 重出，整個人不裁切）',s='man_misha_attack_v2.webp',f=['/resources/enemy/man_misha_attack_v2.webp'],box=[0,0,1,1],fps=24,loop=True,view=[0,0,1],l=[],n='靜態圖')]),
  ('米夏護衛倒下',[chk(game(f'man_misha_guards_hit_v1/guard_{i}',f'護衛 {i}',F),f'gameres/{N}man_misha_guards_hit_v1/guard_{i}') for i in (1,2,3)]),
  ('過場與插圖',[chk(out('_gameci/ci_misha_ni_v2','聖徒化 CI',F,16,True,F),'_gameci/ci_misha_ni_v2',E+'ci_misha_ni_burst77_cut','ci/ci_misha_ni_burst77'),chk(out('_gameci/ill_038_mishasting_v3','突刺插圖',F,24,True,F),'_gameci/ill_038_mishasting_v3'),

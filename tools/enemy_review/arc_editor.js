@@ -2,8 +2,9 @@
    刀光＝modules/guardarc.js（遊戲同一支）；起點讀 config.js 的 ENEMY_DODGE.man_misha.guard.cuts。
    拖刀光＝移動；黃點＝旋轉；藍點＝縮放。每格「存檔」、整頁「提交」寫 resources/enemy/_review/misha_arc.json（套進遊戲由副理做）。 */
 import { guardArcSvg, ARC_SWEEP, ARC_LIFE } from '/modules/guardarc.js';
+import { OLD, pickInit } from './guard_pick.js';
 const { ENEMY_DODGE } = await import('/config.js?t='+Date.now());
-const KEY='misha_arc_v1', FILE='/resources/enemy/_review/misha_arc.json', VIEW='-500 -510 2100 2180', cuts=ENEMY_DODGE.man_misha.guard.cuts;
+const KEY='misha_arc_v1', FILE='/resources/enemy/_review/misha_arc.json', VIEW='-500 -510 2100 2180', cuts=[...ENEMY_DODGE.man_misha.guard.cuts, ...OLD];
 let store={}; try{ store=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
 document.head.insertAdjacentHTML('beforeend',`<style>.aw{position:relative;overflow:hidden}.aw svg{position:absolute;inset:0;width:100%;height:100%;display:block}.aw .ui{touch-action:none;cursor:move}.aw .ui circle{cursor:grab}.aw .arc{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #9fc8ff)}
 .ae{padding:8px 9px 4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px}.ae label{display:flex;align-items:center;gap:3px}.ae input{width:62px;font:inherit;background:#12151b;color:#fff;border:1px solid #555;border-radius:5px;padding:3px 5px}.ae button{padding:3px 10px;font-size:14px}.ae .ok{background:#2e6b45}.ae i{font-style:normal;color:#e5a06a}
@@ -12,7 +13,7 @@ const hd=document.querySelector('header'); hd.insertAdjacentHTML('beforeend','<b
 const inX=v=>Math.max(-450,Math.min(1550,v)), inY=v=>Math.max(-460,Math.min(1620,v));   // 把手夾在框內，不會拉不到
 const E=[], r1=v=>Math.round(v), NS='http://www.w3.org/2000/svg';
 for(const c of C){ const i=cuts.findIndex(q=>q.dir.includes('/'+c.a.s+'/')); if(i<0) continue; make(c, cuts[i]); }
-const big=document.querySelector('.g.big'); if(big) big.insertAdjacentHTML('beforebegin','<p class=ahint>拖白色刀光＝移動　黃點＝旋轉　藍點＝縮放　按鈕＝左右／上下翻轉（也可以直接打數字）。預設停在劈中那一格，按「播放」看實際效果。調好按每格的「存檔」，全部好了按最上面的「提交刀光」。</p>');
+const big=document.querySelector('.g.big'); if(big) big.insertAdjacentHTML('beforebegin','<p class=ahint>拖白色刀光＝移動　黃點＝旋轉　藍點＝縮放　按鈕＝左右／上下翻轉（也可以直接打數字）。按「停在劈中格」才出現把手。調好按每格的「存檔」，全部好了按最上面的「提交刀光」。</p>');
 function make(c, cut){
   const id=c.a.s, base=cut.arc, sv=store[id], T=(sv && JSON.stringify(sv.base)===JSON.stringify(base)) ? {...sv.T} : {x:0,y:0,s:1,r:0,fx:0,fy:0};
   const card=c.v.parentNode, w=document.createElement('div'); w.className='aw'; card.prepend(w); w.append(c.v);
@@ -41,14 +42,18 @@ function make(c, cut){
     e.draw(); };
   ui.onpointerup=ui.onpointercancel=()=>{ d=null; };
   bar.oninput=v=>{ const k=v.target.dataset.k, n=parseFloat(v.target.value); if(!k || !isFinite(n)) return; T[k]=k==='s'?Math.max(.1,n/100):n; e.draw(); };
-  const setPlay=on=>{ e.play=on; c.force=on?null:cut.f; c.t=0; bar.querySelector('.pl').textContent=on?'停在劈中格':'播放'; art.style.opacity=on?0:1; e.draw(); };
+  const setPlay=on=>{ e.play=on; c.force=on?null:cut.f; c.t=0; bar.querySelector('.pl').textContent=on?'停在劈中格':'播放'; art.style.display=on?'none':''; e.draw(); };
   bar.querySelector('.pl').onclick=()=>setPlay(!e.play);
   bar.querySelector('.rs').onclick=()=>{ Object.assign(T,{x:0,y:0,s:1,r:0,fx:0,fy:0}); e.draw(); };
   for(const k of ['fx','fy']) bar.querySelector('.'+k).onclick=()=>{ T[k]=T[k]?0:1; e.draw(); };
   e.save=()=>{ e.saved=JSON.stringify(T); e.draw(); };
   bar.querySelector('.sv').onclick=async()=>{ e.save(); await post(false); };
-  e.tick=()=>{ if(!e.play || c.u==null) return; const t=c.u-cut.f*1000/c.a.fps; if(t<0||t>ARC_LIFE){ art.style.opacity=0; return; } const z=Math.min(1,t/ARC_SWEEP), k=t/ARC_LIFE; e.m.setAttribute('stroke-dashoffset',(1-z)*(1-z)); art.style.opacity=k<.35?1:1-(k-.35)/.65; };
-  setPlay(false);
+  /* 播放時不動 SVG（遮罩＋發光濾鏡每幀重算，七張一起就卡）：先烘成四張小圖，播的時候只換圖跟透明度。 */
+  const pc=document.createElement('canvas'); pc.width=360; pc.height=374; pc.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none'; w.append(pc); const px=pc.getContext('2d'); let baked=null, key='';
+  const bake=async()=>{ const k=JSON.stringify(T); if(k===key) return; key=k; const out=[]; for(const o of [.55,.22,.05,0]){ const t=document.createElement('div'); t.innerHTML=guardArcSvg(e.arc(),'b',VIEW); const g=t.querySelector('svg'); g.setAttribute('xmlns',NS); g.setAttribute('width',360); g.setAttribute('height',374); g.querySelector('mask path').setAttribute('stroke-dashoffset',o); const im=new Image(); im.src='data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(g)); await im.decode(); const q=document.createElement('canvas'); q.width=360; q.height=374; const y=q.getContext('2d'); y.shadowColor='#9fc8ff'; y.shadowBlur=9; y.drawImage(im,0,0); out.push(q); } baked=out; };
+  let lastZ=-1; e.tick=()=>{ if(!e.play){ if(pc.style.display!=='none') pc.style.display='none'; return; } bake(); if(!baked || c.u==null || !c.vis) return; const t=c.u-cut.f*1000/c.a.fps; if(t<0||t>ARC_LIFE){ if(lastZ>=0){ lastZ=-1; pc.style.display='none'; } return; }
+    const z=t>=ARC_SWEEP?3:Math.min(3,Math.floor(t/ARC_SWEEP*4)), k=t/ARC_LIFE; if(z!==lastZ){ lastZ=z; px.clearRect(0,0,360,374); px.drawImage(baked[z],0,0); pc.style.display='block'; } pc.style.opacity=k<.35?1:1-(k-.35)/.65; };
+  setPlay(true);
 }
 async function post(done){
   const body=JSON.stringify({ at:new Date().toLocaleString('zh-TW'), submitted:done, cuts:E.filter(e=>store[e.id]).map(e=>({ id:e.id, ...store[e.id] })) },null,1), m=document.getElementById('aMsg');
@@ -57,3 +62,4 @@ async function post(done){
 document.getElementById('aSub').onclick=()=>{ E.forEach(e=>e.save()); post(true); };
 (function loop(){ E.forEach(e=>e.tick()); requestAnimationFrame(loop); })();
 window.arcE=E;
+pickInit(C);
