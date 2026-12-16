@@ -31,6 +31,7 @@ import { GROUP_COMPS } from '../script/group_comps.js';   // 群戰編組：立�
 import { lowSpec } from './device.js';   // 低階機判準（ver -3127，唯一一支）
 import * as groundShadow from './groundShadow.js';   // 接地陰影（ver -1702，葉節點）
 import * as biteShock from './biteshock.js';
+import { bloodSpray } from './bloodspray.js';   // 血珠飛濺（葉節點）
 import { swing, guardArcSvg, ARC_SWEEP, ARC_LIFE } from './guardarc.js';   // 劈落刀光的唯一畫法（編輯頁共用）
 import * as flower from './seedflower.js';   // 地上妖花（同上，M；12-15）
 import * as seed from './seedbloom.js';   // 寄生種子（樹寄生龍平台戰 A，12-15）：種子／花藤全在那一支畫，這裡只接流程
@@ -401,6 +402,7 @@ function spawnFxNamed(key, fx){
     case 'sakura':spawnSakura(); break;
     /* 米夏的大絕（ver -1957）：殘影脈動彈出＋最後一斬。 */
     case 'afterimage': spawnAfterimage(fx); break;
+    case 'bloodspray': if(fx.alt && !clipFor('atk')){ spawnFxNamed(fx.alt, HITFX[fx.alt]||{}); break; } bloodSpray(hitLayer(), fx.at||[0.5,0.6], fx); break;   // alt：這張立繪沒有攻擊片（米夏 NI）就退回舊的演出   // 血珠飛濺（12-17 米夏刺擊）
     /* 王座徘徊者的放光（ver -1351）。⚠ **冷卻中就退回三爪**（ver -1666）：
        那一發照樣打中、照樣扣血，只是不再放光 —— 打中卻什麼都不演比放光太多還糟。 */
     case 'holyburst': if(!spawnHolyBurst(fx)) triggerClaw(); break;

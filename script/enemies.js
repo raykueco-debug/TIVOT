@@ -564,7 +564,7 @@ export const ENEMIES = {
       hitFx:{
         delay:'slash',
         wrong:'slash',
-        assault:'misha_attack',   // 一般攻擊＝殘影彈出＋斬（ver -1957，Ray：「大招是普攻」）
+        assault:'misha_stab',   // 一般攻擊＝左右閃刺擊＋血珠（12-17；動作片在 config 的 ENEMY_ATK，原本的殘影彈出只剩劇情殺用）
       },
     },
     /* ══ 米夏的親衛隊（ver -1969，羅賽爾廢城主祭壇「護衛戰」）══ 三人一張圖、整群當一隻（同 thug_squad 的作法）。
