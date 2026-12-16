@@ -30,7 +30,16 @@ Image.fromarray(np.dstack([im[..., ::-1], a])).save(os.path.join(D, 'uc_room_12.
 T = y.min() - 6; n = 2100; x0 = W - n - 60; s = im[y[x0:x0 + n].max() + 5:, x0:x0 + n].astype(np.float32)
 s = cv2.resize(s, (n, H - T), interpolation=cv2.INTER_CUBIC); cm = cv2.GaussianBlur(s, (0, 0), 25); s += cm.mean(1, keepdims=True) - cm
 f = 240; k = np.linspace(0, 1, f)[None, :, None]; s[:, :f] = s[:, :f] * k + s[:, -f:] * (1 - k); s = s[:, :-f]
+# 水域加大（12-16 Ray：「水域大一點 背景遠一點」）：遠處小波、近處大波疊成一張高的（TALL＝畫面高的比例），上下段用漸層接起來
+TALL = 0.46; HH = int(H * TALL); WW = s.shape[1]; s -= s.mean((1, ), keepdims=True)
+far = np.concatenate([cv2.resize(s, (WW // 2, 96), interpolation=cv2.INTER_AREA)] * 2, 1); mid = s; near = np.roll(s[::-1], 700, 1)
+O = np.zeros((HH, WW, 3), np.float32); Z = np.zeros((HH, 1, 1), np.float32); yy = 0
+for q in (far, mid, near):
+    h = q.shape[0]; m = np.clip(np.minimum(np.arange(h) + 1, h - np.arange(h)) / 30, 0, 1)[:, None, None].astype(np.float32); e = min(HH, yy + h)
+    O[yy:e] += (q * m)[:e - yy]; Z[yy:e] += m[:e - yy]; yy += h - 30
+g = np.linspace(0, 1, HH)[:, None, None]; col = im[y.max() + 8:].reshape(-1, 3).mean(0)
+s = O / np.maximum(Z, 1e-3) * (0.8 + 0.35 * g) + col * (1.10 - 0.20 * g)
 Image.fromarray(np.clip(s, 0, 255).astype(np.uint8)[..., ::-1]).save(os.path.join(D, 'uc_water_12.webp'), quality=85, method=6)
 print('water', s.shape, '畫面高的比例 %.4f' % (s.shape[0] / H))
-p = np.zeros((H, W, 3), np.float32); t = np.concatenate([s] * 5, 1)[:, :W]; p[T:] = t; A = a[..., None] / 255.; o = im * A + p * (1 - A)
+p = np.zeros((H, W, 3), np.float32); t = np.concatenate([s] * 5, 1)[:, :W]; p[H - t.shape[0]:] = t; A = a[..., None] / 255.; o = im * A + p * (1 - A)
 cv2.imwrite(os.path.join(R, 'resources/background/_undercity_skybattle/redo_1216/z3.jpg'), np.vstack([cv2.resize(o[380:, i * W // 4:(i + 1) * W // 4], (1500, 282)) for i in range(4)]))
