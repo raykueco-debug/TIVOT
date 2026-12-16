@@ -122,7 +122,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.16-3758';
+export const VERSION = 'ver 2026.12.16-3760';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -4772,7 +4772,7 @@ export const ASSETS = {
      `misha_attack` 是大絕的殘影彈出圖（`HITFX.misha_attack`），不是立繪。 */
   enemy_misha:    "resources/enemy/man_misha.webp?v=89c56bd8",
   enemy_misha_ni: "resources/enemy/man_misha_ni.webp?v=1d6384ac",      // 聖徒化版（卡還沒用到，備著）
-  misha_attack:   "resources/enemy/man_misha_attack.webp?v=a534d729",
+  misha_attack:   "resources/enemy/man_misha_attack_v2.webp?v=662f99b7",
   /* ══ 守墓者・不死者之龍（ver -1525；美術 -1501 交件、規格
      `resources/enemy/_tomb_mon_spec.md` §八～九）══
      ⚠ **四張圖 ＝ 四張卡**（Ray：「四張是同一隻，程式上算四隻，
@@ -7548,6 +7548,7 @@ export const ASSET_VER = {
   'lunaria_si_arm_half': 'a1db391e',
   'lunariaoffice': '379e7bcb',
   'mage_si_front': '6d3cf63f',
+  'man_misha_attack_v2': '662f99b7',
   'man_misha_guards': '5b0d73a9',
   'man_misha_ni': '1d6384ac',
   'man_skypirate_3': '33f9a349',

@@ -254,6 +254,7 @@ export function setup(){
     hitDamage,
     counterAtkStep: partner.counterAtkStep,       // 反擊的攻擊力帶（ver -974）
     ejectCounterShell: enemy.ejectCounterShell,   // 反擊開火時從反擊點噴彈殼（ver -812）
+    enemyGuard: enemy.guardHeavy,                 // 反擊打中：敵人的硬擋演出，一次反擊叫一次（12-16 米夏）
     throwDagger: enemy.throwDagger,               // 共鬥反擊的飛刀（ver -839；命中時刻由 enemy 唯一決定）
   });
   // 聖徒化：combat 為協調者，把 combat/defense/partner 的原語打包注入 saint，
@@ -2218,7 +2219,7 @@ function enemyDamage(dmg,isCrit,silent,src){
       if(src!=='perfmb') state.boardDmg=(state.boardDmg||0)+(state.enemyHp - Math.max(0,after));   // 五連完美清盤的底數（ver -3045）
       enemy.spawnAbsorb(state.enemyHp - Math.max(0,after));   // 點錯生出來的怪先吃傷害（ver -2980）
       state.enemyHp=Math.max(0,after);
-      if(state.enemyHp>0 && ['basic','counter','dual'].includes(src||'basic')) enemy.guardHeavy();   // 打穿劈落的那一發（暴擊／反擊／BR）：雙手硬擋（12-16 米夏；沒有這一支的怪不動作）
+      if(state.enemyHp>0 && ['basic','dual'].includes(src||'basic')) enemy.guardHeavy(0);   // 打穿劈落的那一發（暴擊／BR；反擊由 weapon 整串叫一次，帶秒數）：雙手硬擋（12-16 米夏；沒有這一支的怪不動作）
       tutorial.onHpChange();          // 血量觸發的 talk 步驟（ver -599）
       updateBars();
       /* 卡上語音（ver -1967，米夏）：這一下真的打進去了 → 受創語音；跨過血量門檻 → 那一句。

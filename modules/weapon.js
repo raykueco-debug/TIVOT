@@ -196,6 +196,7 @@ export function weaponCounter(dmgScale, hitRate, dmgRoll, grade, opt){
   const forceCrit = !!(opt && opt.crit), extraMul = (opt && opt.mul) || 1;
   const noDmg = !!(opt && opt.noDamage);   // 光點圈（12-03 王座徘徊者覺醒態）：開火演出照走、不扣敵人 HP
   const dealDmg = (...x)=>{ if(!noDmg) api.enemyDamage(...x); };
+  const guard = ms=>{ if(!noDmg && api.enemyGuard) api.enemyGuard(ms); };   // 敵人硬擋：一次反擊只叫一次，ms＝第一發到最後一發（12-16）
   /* ⚠ 本篇與試玩版是**兩套數值**（ver -378）——一律走 `weaponOf`，不要直接查 WEAPONS。 */
   const w = weaponOf(state.equippedWeapon, storyMode());
   if(!w) return;
@@ -363,6 +364,7 @@ export function weaponCounter(dmgScale, hitRate, dmgRoll, grade, opt){
     }
     const h=critHit(base, forceCrit);
     dealDmg(h.dmg, true, true, 'counter');   // 靜默扣血（含 overkill/擊殺判定）
+    guard(0);
     addCounter(h.dmg); onCounterFired(); counterEnergy(h.dmg, base);
     /* ⚠ 爆發型（陸戰萊福槍／船戰高爆砲，**同一條分支**）：一發大的 ＋ **大煙**
        （ver -1654 立、-1655 加大，Ray：「步槍跟高爆砲加大煙」）。 */
@@ -399,6 +401,7 @@ export function weaponCounter(dmgScale, hitRate, dmgRoll, grade, opt){
       dealDmg(h.dmg, true, true, 'counter');
       api.floatDmg((h.crit?L.battle.crit:'')+h.dmg, (bx-6+k*3)+'%', (34+(k%2)*6)+'%', true);
     }
+    if(sum>0) guard(0);
     addCounter(sum); onCounterFired();
     /* ⚠ `dmgRoll`（散彈黃圈的 [0,1] 那種）是絕對值清單，滿值＝清單最大值×發數。 */
     counterEnergy(sum, roll ? w.hits*Math.max.apply(null, roll) : w.hits*base);
@@ -426,6 +429,7 @@ export function weaponCounter(dmgScale, hitRate, dmgRoll, grade, opt){
      不是每發各震一下：手機會把密集的短震合併成一串黏在一起的抖動，讀起來比一條長震還糊。
      長度＝(發數−1)×間隔 ＋ 最後一發的尾巴。 */
   hap.burst((w.hits-1)*gap + 60);
+  if(sum>0) guard((w.hits-1)*gap);
   /* ⚠⚠ **這一串期間不換槍**（ver -410）：`critRate()` 是每發現查 `state.equippedWeapon` 的，
      中途換掉的話後半串會用新槍的暴擊率 —— 同一次反擊變成兩把槍混出來的傷害。
      玩家照樣按得動那顆鈕，只是排隊（見 tapSwitch）。 */
@@ -522,6 +526,7 @@ function throwOne(dmg){
         try{ SFX.play(asset('se_soranacounterhit'), sfxGain('se_soranacounterhit')); }catch(_){}
         hap.shot();
         api.enemyDamage(dmg, true, true, 'counter');   // 靜默扣血（含 overkill/擊殺判定）
+        if(api.enemyGuard) api.enemyGuard(0);
         addCounter(dmg);
         /* ══⚠⚠⚠ **飛刀不回充破防值**（ver -1006，Ray：「索拉娜飛刀也會加，
            兩個加上去整個自給自足，永動機」）══ -1005 起破防計量表**就是**共鬥的碼表，

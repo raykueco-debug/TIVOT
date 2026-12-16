@@ -2342,6 +2342,7 @@ export function playHurt(){ if(clipT || state.enemyHp<=0 || hasEvade() || !clipF
    · 攻擊／延時片接手時（playActionClip）整個狀態作廢。 */
 let dodgeCur=null, dodgeBusy=false, dodgePlaying=null;
 function dodgeSpec(en){ en=en||curCard(); return (en && !en.group) ? (ENEMY_DODGE[imgStem(en)]||null) : null; }
+let dodgeHold=null;   // 雙手硬擋的架刀區間 {a,b,until,i}（guardHeavy）
 function playDodgeDir(dir, from, hold, onDone, shift){   // shift：這一段播完時人要在的橫向位移（#top 寬的比例；左負右正，0＝回原位）
   const L=clipCache[dir]; if(!L || !L.fr) return false;
   const eImg=$('enemyImg'), r=canvasBoxInTop(eImg, L.j); if(!r) return false;
@@ -2357,10 +2358,11 @@ function playDodgeDir(dir, from, hold, onDone, shift){   // shift：這一段播
   } else if(shift!=null){   // 左右閃的位移（ver -2811，Ray：「左右閃要有位移」）：整段播放期間平滑滑到目標位置
     const top=$('top'), px=(top ? top.clientWidth : 0)*shift, dur=Math.max(1,(N-i))*dt;
     el.style.transition='translate '+Math.round(dur)+'ms cubic-bezier(.2,.8,.3,1)'; el.style.translate=px.toFixed(1)+'px 0'; }
-  dodgeBusy=true;
+  dodgeBusy=true; dodgeHold=null;
   const step=()=>{ i++;
+    if(dodgeHold){ if(i>dodgeHold.b && i===dodgeHold.i+1 && performance.now()<dodgeHold.until) i=dodgeHold.a; dodgeHold.i=i; }   // 雙手硬擋：還沒到時間就繞著架刀那幾格
     if(i<N){ el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, dt); return; }
-    clipT=0; dodgeBusy=false;
+    clipT=0; dodgeBusy=false; dodgeHold=null;
     if(!hold){ if(idleEl && idleFr){ placeIdle(); runIdle(); } else { if(clipEl){ clipEl.remove(); clipEl=null; } eImg.style.visibility=''; } }
     if(onDone) onDone(); };
   clipT=setTimeout(step, dt);
@@ -2397,21 +2399,21 @@ export function hasEvade(){ const S=dodgeSpec(); return !!(S && (S.dodge||S.parr
 let guardN=0, guardFree=0;
 function guardSlash(g){
   if(state.over || (clipT && !dodgeBusy)) return;
-  const now=performance.now(); if(dodgeBusy && now<guardFree) return;
+  const now=performance.now(); if(dodgeBusy && (dodgeHold || now<guardFree)) return;
   const c=g.cuts[guardN%g.cuts.length], L=clipCache[c.dir]; if(!playDodgeDir(c.dir, 0, true, idleBack)) return;
   const dt=1000/(L.j.fps||24), n=++guardN; guardFree=now+Math.max(g.minMs||120, (c.f+1)*dt+20);   // 還沒劈中之前不換下一支
   setTimeout(()=>{ if(guardN===n && dodgeBusy && !state.over) guardArc(c.arc, L.j); }, c.f*dt);
 }
-/* 雙手硬擋（12-16 A.L. 剪的 misha_guard2h_full_cut）：劈落擋不掉、真的扣到血的那一發（暴擊／反擊／BR）播 `guard.heavy`。傷害不變，只是演出。
-   蓋得掉劈落，自己播完之前不讓劈落插進來。`hold:[起,迄]`＝架著刀的那幾格：連發時播到迄就回到起（不站起來再蹲），最後一發之後才收刀。唯一入口是 combat.enemyDamage 扣血那一刻。 */
-let heavyUntil=0, heavyT0=0, heavyFrom=0;
-export function guardHeavy(){
-  const S=dodgeSpec(), g=S && S.guard; if(!g || !g.heavy || state.over || (clipT && !dodgeBusy)) return;
-  const L=clipCache[g.heavy.dir]; if(!L || !L.fr) return; const now=performance.now(), dt=1000/(L.j.fps||24), [h0,h1]=g.heavy.hold;
-  const on=dodgeBusy && now<heavyUntil; if(on && heavyFrom+(now-heavyT0)/dt<h1) return;
-  const from=(on || now-heavyUntil<120) ? h0 : 0; if(!playDodgeDir(g.heavy.dir, from, true, idleBack)) return;
-  heavyT0=now; heavyFrom=from;
-  guardN++; guardFree=heavyUntil=now+(L.fr.length-from)*dt;
+/* 雙手硬擋（12-16 A.L. 剪的 misha_guard2h_full_cut）：劈落擋不掉、真的扣到血時播 `guard.heavy`。傷害不變，只是演出。
+   「一次反擊只放一次防禦動畫 依秒數延長防禦幀」：ms＝這次攻擊從第一發到最後一發的長度（weapon 算好交過來），架著刀的那幾格（`hold:[起,迄]`）撐到那時候才收刀。
+   架著刀時又挨一發（連續暴擊／BR）＝只把架刀延長，不重播；已經在收刀才重新架起來。播的期間劈落不插進來。 */
+const GUARD_TAIL=90;
+export function guardHeavy(ms){
+  const S=dodgeSpec(), g=S && S.guard; if(!g || !g.heavy || state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
+  const until=performance.now()+(+ms||0)+GUARD_TAIL, on=dodgeBusy && dodgeHold, [a,b]=g.heavy.hold;
+  if(on && dodgeHold.i<=b){ dodgeHold.until=Math.max(dodgeHold.until, until); return; }
+  if(!playDodgeDir(g.heavy.dir, on ? a : 0, true, idleBack)) return;
+  dodgeHold={ a, b, until, i:on ? a : 0 }; guardN++;
   const se=asset('se_bulletguard'); if(se) SFX.play(se, sfxGain('se_bulletguard'));
 }
 /* 刀光：沿刀尖掃過的弧（二次曲線）畫一道銀色月牙，起刀尖細、收尾粗；先沿刀路掃出來再淡掉。位置大小跟著立繪走（canvasBoxInTop）。 */

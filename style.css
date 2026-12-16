@@ -1214,12 +1214,10 @@
   /* ══ 米夏的大絕：殘影脈動彈出（ver -1957，`enemy.spawnAfterimage`）══
      三層同一張攻擊圖：`--i` 0／1 是偏冷的殘影（錯開一拍、往外脈動一下就散），
      2 是實體（最後落定、撐住到那一斬）。⚠ 總長與 enemy.js 的 AFTERIMG_LIFE 同一段。
-     ⚠ 那張圖帶著自己的暗底，邊緣用 mask 羽化掉 —— 不然彈出來的是一張「卡片」。 */
+     12-16：圖換成真透明、整個人收在框內的版本（v2），邊緣羽化遮罩拿掉，刀尖與披風不再被裁。 */
   .fx-afterimg{inset:0;}
-  .fx-afterimg .fx-ghost{position:absolute;inset:-4% 6%;
+  .fx-afterimg .fx-ghost{position:absolute;inset:0 9%;
     background:center/contain no-repeat;opacity:0;
-    -webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 50%,#000 55%,transparent 100%);
-            mask-image:radial-gradient(ellipse 62% 58% at 50% 50%,#000 55%,transparent 100%);
     filter:brightness(1.25) saturate(.35) hue-rotate(185deg);
     mix-blend-mode:screen;
     animation:ghostPulse .5s ease-out calc(var(--i,0) * 140ms) forwards;}
