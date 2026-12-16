@@ -14,9 +14,10 @@
 |---|---|---|
 | ⚠ **確定 ElevenLabs**（聲音吻合） | `vo_sorana_found1` `found2` `search1` `search2` `pack` `pack2`、`vo_anya_obe`、`vo_nemo_slow1` `slow2`、`vo_nouvelle_lvup` | 相關 0.97～1.00，且領先第二名 0.09 以上 |
 | ⚠ **幾乎確定**（聲音高度吻合＋台詞對得上） | `vo_nemo_feint` `win` `bulletrain` `play`、`vo_sorana_supply1` `supply2` `obe1` `obe2`、`vo_nouvelle_lifereturn` `saintinstall`、`vo_anya_nightmarereload` | 相關 0.90～0.97 且對到的是同一句台詞 |
-| ⚠ **很可能**（台詞與日期對得上，聲音比對不夠明顯） | `vo_nouvelle_saintreload`、`vo_maria_dishdone`、`vo_sorana_search3`、`vo_sorana_roar` `roar2` `lvup`、`vo_nouvelle_deathguard` | 要 Ray 聽一下 |
+| ⚠ **很可能**（台詞與日期對得上，聲音比對不夠明顯） | `vo_nouvelle_saintreload`、`vo_maria_dishdone`、`vo_nouvelle_deathguard` | 要 Ray 聽一下 |
 | ✔ 不欠：11-25 付費期重生版已換上（ver -3031） | `vo_cecilie_miss1～5` | 見二之五 |
 | ✔ 不欠：Ray 自己配 | `vo_luna_*` `vo_lunamg` `vo_renee_*` `vo_malzeno_*`、`vo_nouvellemiss1～3` | Ray 11-25 確認 |
+| 暫列不欠：Ray 自己配（Ray 12-16：「好像是我自己配的吧」，印象非定論） | `vo_sorana_search3` `roar` `roar2` `lvup` | 11-25 比對也不明顯；`search3` 交件是 40kHz 單聲道 wav（像 RVC 輸出，ElevenLabs 那幾支是 mp3） |
 | ✔ 不欠：比對不到任何 ElevenLabs | `vo_misha_*`（20）、`vo_torsten_*`、`vo_anya_dreambreaker1/2` `nightmareinstall` `luciddream` `lvup`、`vo_nouvelle_obe`、`vo_sorana_miss1～4`、`vo_cecilie_saintinstall` `obe` `deathguard` `lifereturn` | 每一筆的最佳相關都只是「長錄音的背景值」，沒有明顯贏家 |
 
 ⚠ **RVC 不洗授權**：「ElevenLabs 生成 → 自己 RVC 轉聲」的檔，聲音包絡會和原生成幾乎一樣（安雅 OBE 0.997），來源仍是那一筆 ElevenLabs 輸出；免費期生成的照樣要換成付費期生成的再轉。
