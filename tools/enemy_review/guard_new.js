@@ -1,0 +1,2 @@
+/* Wan 版劈落四支（12-17 A.L. 剪好，還沒進遊戲）：f＝刃光起始格、arc＝刀光起點值；A.L. 在資源頁調好提交後由副理寫進 config。 */
+export const NEW=[{"dir": "resources/enemy/anim/man_misha_parryw_dl_v1/", "f": 2, "arc": [1195, -195, 830, 995, -302, 1289]}, {"dir": "resources/enemy/anim/man_misha_parryw_ur_v1/", "f": 1, "arc": [-261, 1407, 762, 999, 1341, -256]}, {"dir": "resources/enemy/anim/man_misha_parryw_dr_v1/", "f": 1, "arc": [-142, -240, 130, 906, 1255, 1260]}, {"dir": "resources/enemy/anim/man_misha_parryw_ul_v1/", "f": 1, "arc": [1287, 1300, 123, 935, -287, -255]}];
