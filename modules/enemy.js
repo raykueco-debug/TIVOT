@@ -2350,7 +2350,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(SU && i===N && state.suckHold && SU.loop && SU.loop[0]<N){ t0 += tAt(N)-tAt(SU.loop[0]); i=SU.loop[0]; suckPass++; }
     if(SU && SU.claws && SU.claws.indexOf(i)>=0 && !state.over && state.enemyHp>0) suckClaw(SU, !(suckPass===0 && i===hitF));   // 每一爪：敵窗震動＋單爪受擊（第一輪打到那一格的傷害由 A 自己結算，12-14）   // 吸血循環：播完回 loop[0]，直到清盤（suckRelease 收掉這支）
     if(CR && i===cvFrom) applyCover(); if(CR && c.cover.to>0 && i===c.cover.to) uncover();
-    if(i<N){ el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
+    if(i<N){ niOn=c.niFrom>0 && i>=c.niFrom; el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
     if(spinA){ if(spunMs>0 && i===N){ clipT=setTimeout(step, spunMs); spunMs=0; return; } el.style.visibility='hidden'; try{ spinA.cancel(); }catch(_){} spinA=null; el.style.transformOrigin=''; }   // 轉出完：藏起來、拆動畫（接 flyBack 或回待機）
     if(c.topBurst && !ED && !(opts && opts.hold)){   // `topBurst`（12-03，Ray 王座徘徊者一般態 A：「白光用holyburst接 … 圓心在畫面底部 不要遮到數字盤 僅限敵窗」）
       /* 光長滿 → 撐到 totalMs（Ray：「白光持續久一點 1.5秒」）→ 淡出 → 空畫面 emptyMs → 待機從右側重新飛入（Ray：「光退了以後空畫面 重新idle飛入」） */
@@ -3647,8 +3647,9 @@ function runIdle(keep){ clearInterval(idleT); if(!idleEl || !idleFr) return; if(
   idleT=setInterval(()=>{ if(idleFreeze) return; idleI=(idleI+1)%idleFr.length; idleEl.src=idleFr[idleI].src; idlePad(); nearTick(); }, 1000/(((idleJ&&idleJ.fps)||8)*idleRate*idleMul)); }
 export function setIdleRate(r){ idleRate=r>0 ? r : 1; if(idleT && !clipT) runIdle(true); }
 /* 給 niaura.js：待機片框現在在演出窗的哪裡（含受擊晃動、貼近的縮放）＋這一格的頭。正在播別的片（還是自帶氣浪的舊片）回 null ⇒ 程式那一層淡掉 */
-function niPose(){ const el=idleEl, t=$('top'); if(!el || !idleJ || !t || clipT || !el.isConnected) return null; const cs=getComputedStyle(el); if(cs.visibility==='hidden') return null;
-  const a=el.getBoundingClientRect(), b=t.getBoundingClientRect(), z=b.width/(t.offsetWidth||b.width)||1, H=idleJ.head; return { l:(a.left-b.left)/z-t.clientLeft, t:(a.top-b.top)/z-t.clientTop, w:a.width/z, h:a.height/z, op:+cs.opacity, head:H && H[idleI%H.length] }; }
+let niOn=false, niLast=null;   // 動作片登記表寫 `niFrom`＝從第幾拍起法環／氣浪回來（收刀段已站在待機位）；位置用最後一次待機的
+function niPose(){ const el=idleEl, t=$('top'); if(clipT && niOn && niLast) return niLast; if(!clipT) niOn=false; if(!el || !idleJ || !t || clipT || !el.isConnected) return null; const cs=getComputedStyle(el); if(cs.visibility==='hidden') return null;
+  const a=el.getBoundingClientRect(), b=t.getBoundingClientRect(), z=b.width/(t.offsetWidth||b.width)||1, H=idleJ.head; const q={ l:(a.left-b.left)/z-t.clientLeft, t:(a.top-b.top)/z-t.clientTop, w:a.width/z, h:a.height/z, op:+cs.opacity, head:H && H[idleI%H.length] }; niLast={ ...q, head:H && H[0] }; return q; }
 function stopIdleLoop(){ niAura.stop(); farKill(); downFor=null; downNear=false; if(nearAnim){ try{ nearAnim.cancel(); }catch(_){} nearAnim=null; } clearInterval(idleT); idleT=0; clearTimeout(clipT); clipT=0; clipKind=null; dropActQ(); if(clipEl){ clipEl.remove(); clipEl=null; } idleFr=null; if(idleEl){ idleEl.remove(); idleEl=null; }
   const e=$('enemyImg'); if(e && e.style.visibility==='hidden' && !document.querySelector('#top .en-fall')) e.style.visibility=''; }
 /* 片子播完回待機（12-08）：片子若是播在 clipEl 上（開播時待機層還沒建好），回待機那一刻收掉它，並把藏著等的待機層亮出來 —— 不收的話 clipEl 停在最後一格＝靜態殘圖。 */
