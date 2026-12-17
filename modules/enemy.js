@@ -148,12 +148,12 @@ function pressureBlur(f, src){ const top=$('top'), grid=$('grid'); if(!top || !s
     pressT=requestAnimationFrame(tick); }; tick(); }
 /* ══ 升斬全白（12-17 A.L. 夢魘米夏：「刃光由下往上掃過整個畫面 畫面全白」「刃光應該是銳三角 從演出窗下方往上掃」）══
    動作片的 fx `{ frame, type:'riseSlash', ms, hold, fade, from:[u,u2] }`：從演出窗（#top）下緣刺出一道銳三角刃光，尖端衝到上緣外（from＝底／頂的橫向位置比例），
-   最後三成時間往兩側張開把演出窗填白，接著整個畫面（含數字盤）全白，停 hold 再淡出 fade。片尾回待機就藏在全白底下。自己拆，不看片子有沒有被打斷。 */
+   最後三成時間往兩側張開把演出窗填白，停 hold 再淡出 fade。「a的刃光跟全屏效果都限演出窗內」⇒ 整層掛在 #top 裡、被它裁掉，數字盤不蓋。片尾回待機就藏在全白底下。自己拆，不看片子有沒有被打斷。 */
 let riseEl=null;
-function riseSlash(f){ const app=$('app'), top=$('top'); if(!app || !top) return; if(riseEl) riseEl.remove();
-  const ms=f.ms||210, hold=f.hold!=null?f.hold:150, fade=f.fade||450, R=0.75, W0=app.clientWidth, H0=app.clientHeight, ar=app.getBoundingClientRect(), tr=top.getBoundingClientRect(), z=ar.width/W0||1;
-  const cv=document.createElement('canvas'); cv.className='fx-riseslash'; cv.width=Math.round(W0*R); cv.height=Math.round(H0*R); app.appendChild(cv); riseEl=cv;
-  const x=cv.getContext('2d'), L=(tr.left-ar.left)/z*R, T=(tr.top-ar.top)/z*R, W=tr.width/z*R, H=tr.height/z*R, B=T+H, u=f.from||[0.30,0.66];
+function riseSlash(f){ const top=$('top'); if(!top) return; if(riseEl) riseEl.remove();
+  const ms=f.ms||210, hold=f.hold!=null?f.hold:150, fade=f.fade||450, R=0.75, W=top.clientWidth*R, H=top.clientHeight*R;
+  const cv=document.createElement('canvas'); cv.className='fx-riseslash'; cv.width=Math.round(W); cv.height=Math.round(H); top.appendChild(cv); riseEl=cv;
+  const x=cv.getContext('2d'), L=0, T=0, B=H, u=f.from||[0.30,0.66];
   const tri=(bx,by,ax,ay,hw)=>{ const dx=ax-bx, dy=ay-by, n=Math.hypot(dx,dy)||1, px=-dy/n*hw, py=dx/n*hw; x.beginPath(); x.moveTo(ax,ay); x.lineTo(bx+px,by+py); x.lineTo(bx-px,by-py); x.closePath(); };
   const t0=performance.now();
   const tick=()=>{ if(riseEl!==cv) return; const t=performance.now()-t0;
@@ -2256,7 +2256,8 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
      從第 from 格起片框蓋滿整個敵窗（取大的那一邊，多出去的推到敵窗外）⇒ Kling 畫面的切邊一條都不會落在敵窗裡。
      rampMs＞0＝從原本的框（＝待機的框）花這麼久放大到滿版，不跳一下（A 開頭蚊子正撲向鏡頭）。下一支片／回待機各自重擺框。 */
   const CR=c.cover ? coverBox(L.j, c.cover.over) : null, cvFrom=CR ? (c.cover.from|0) : -1;
-  const applyCover=()=>{ const ms=c.cover.rampMs|0, set=()=>{ el.style.left=CR.left+'px'; el.style.top=CR.top+'px'; el.style.width=CR.width+'px'; el.style.height=CR.height+'px'; if(airDrift){ driftPin=true; for(const m of motionTargets()) if(m){ m.style.scale=''; m.style.translate=''; } } };   // 滿版期間漂移歸零凍住（漂移一縮，切邊就退進敵窗）；回待機飛回時 goBack 再淡入
+  let cvBack=null; const uncover=()=>{ if(cvBack){ const [k,r0]=cvBack; cvBack=null; ['left','top','width','height'].forEach((p,n)=>el.style[p]=k[n]); r=r0; driftPin=false; } };   // `cover.to`＝從這一格起放回片子自己的框（12-17 夢魘米夏：衝臉放滿窗，後面接的血振不放）
+  const applyCover=()=>{ cvBack=[[el.style.left,el.style.top,el.style.width,el.style.height],r]; const ms=c.cover.rampMs|0, set=()=>{ el.style.left=CR.left+'px'; el.style.top=CR.top+'px'; el.style.width=CR.width+'px'; el.style.height=CR.height+'px'; if(airDrift){ driftPin=true; for(const m of motionTargets()) if(m){ m.style.scale=''; m.style.translate=''; } } };   // 滿版期間漂移歸零凍住（漂移一縮，切邊就退進敵窗）；回待機飛回時 goBack 再淡入
     if(ms>0){ el.style.transition=`left ${ms}ms ease-in, top ${ms}ms ease-in, width ${ms}ms ease-in, height ${ms}ms ease-in, scale ${ms}ms ease-in, translate ${ms}ms ease-in`; void el.offsetWidth; set(); setTimeout(()=>{ el.style.transition=''; }, ms+30); } else set();
     r=CR; };
   const F0=(c.from>0 && c.from<L.fr.length) ? c.from : 0; let i=F0; el.src=L.fr[i].src; if(CR && i>=cvFrom) applyCover(); framePad(el, L.j, i, r); if(el===clipEl) applyFar();   // 裁邊照「放大之後」的框算
@@ -2347,7 +2348,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(c.hitFx && c.strikes && i<hitF && c.strikes.indexOf(i)>=0) strikeFx(c.hitFx);   // 前面幾下各補一道特效＋音效（單隻也跟著片子的打擊節奏，ver -2663）
     if(SU && i===N && state.suckHold && SU.loop && SU.loop[0]<N){ t0 += tAt(N)-tAt(SU.loop[0]); i=SU.loop[0]; suckPass++; }
     if(SU && SU.claws && SU.claws.indexOf(i)>=0 && !state.over && state.enemyHp>0) suckClaw(SU, !(suckPass===0 && i===hitF));   // 每一爪：敵窗震動＋單爪受擊（第一輪打到那一格的傷害由 A 自己結算，12-14）   // 吸血循環：播完回 loop[0]，直到清盤（suckRelease 收掉這支）
-    if(CR && i===cvFrom) applyCover();
+    if(CR && i===cvFrom) applyCover(); if(CR && c.cover.to>0 && i===c.cover.to) uncover();
     if(i<N){ el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
     if(spinA){ if(spunMs>0 && i===N){ clipT=setTimeout(step, spunMs); spunMs=0; return; } el.style.visibility='hidden'; try{ spinA.cancel(); }catch(_){} spinA=null; el.style.transformOrigin=''; }   // 轉出完：藏起來、拆動畫（接 flyBack 或回待機）
     if(c.topBurst && !ED && !(opts && opts.hold)){   // `topBurst`（12-03，Ray 王座徘徊者一般態 A：「白光用holyburst接 … 圓心在畫面底部 不要遮到數字盤 僅限敵窗」）
@@ -3477,7 +3478,7 @@ function clipFx(f, el){
     if(f.wipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(f.wipe==='hold'), 160); return; }   // wipe:'hold'＝新盤等這支 A 播完才出（12-17 米夏威壓）
   if(f.type==='pressure'){ pressureBlur(f, el); if(f.wipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(f.wipe==='hold'), 60); return; }
   if(f.type==='heal'){ if(f.pct>0 && api.healEnemyPct) api.healEnemyPct(f.pct); return; }   // 純回血（不震畫面；12-05 Ray 聖印失效 M＝放 R 回血 10%）
-  if(f.type==='shake'){ if(api.screenShake) api.screenShake(f.level); /* level：'heavy'＝重震（12-03 Ray：「撞擊系的攻擊畫面震動都要大一點」） */ if(f.heal>0 && api.healEnemyPct) api.healEnemyPct(f.heal); if(f.wipe && api.wipeBoard) api.wipeBoard(); return; }   // wipe＝震掉整盤換下一盤（ver -2694）   // 震畫面＋（可選）敵回血 heal＝最大 HP 比例（ver -2692 崩岩巨像咆哮）
+  if(f.type==='shake'){ if(api.screenShake) api.screenShake(f.level); /* level：'heavy'＝重震（12-03 Ray：「撞擊系的攻擊畫面震動都要大一點」） */ if(f.heal>0 && api.healEnemyPct) api.healEnemyPct(f.heal); if(f.wipe && api.wipeBoard) api.wipeBoard(f.wipe==='hold'); return; }   // wipe＝震掉整盤（'hold'＝新盤等這支 A 播完才出）換下一盤（ver -2694）   // 震畫面＋（可選）敵回血 heal＝最大 HP 比例（ver -2692 崩岩巨像咆哮）
 }
 /* 紫白光芒（ver -2525，Ray：「暴炎時從中心發出紫白光芒快速籠罩畫面後快速淡出，用首頁的光圈特效來改，外圈改紫色」）：
    首頁那一顆聖光綻放的配方（白核心＋多層羽化），外圈換紫（CSS `--violet-glow`）；從敵人圖的中心發出，
