@@ -14,6 +14,7 @@ import { L, LANG, applyToConfig, applyToDom, decorateLine } from './i18n.js';   
 import { UI_LANGS } from './i18n/ui/langs.js';   // 語種清單（i18n_ui.xlsx 的譯文欄，ver -2582）
 import { trTree, trDom } from './i18n/scriptTr.js';   // 劇本譯文（戰鬥卡上的對白 talk 那一族，ver -1908）
 import { state } from './state.js';
+import { initBoardKeys } from './modules/boardkeys.js';   // PC 鍵盤打數字盤（12-18）
 import { SFX } from './audio.js';
 import { TEL } from './telemetry.js';   // 遙測（未設定後端時 no-op）
 import * as combat from './modules/combat.js';
@@ -2925,6 +2926,7 @@ window.addEventListener('orientationchange', ()=>setTimeout(combat.fitGridSquare
      關掉會讓劇情卡在一拍沒有出口的地方。確認框（`#exitConfirm` / `#tutSkipConfirm`）
      的「否」＝取消，那才是 Esc 該做的事，所以它們在表上。
    ⚠ 新增面板時**加一列**就好；漏加的代價只是「那一層 Esc 沒反應」，不會壞。 */
+initBoardKeys(state);
 (function bindEscClose(){
   const PANELS = [
     ['#tutSkipConfirm', '.ec-no'],      // 跳過教學：Esc ＝繼續教學
