@@ -33,7 +33,7 @@ small{color:#888}
  倍速 <input id=sp type=range min=0.1 max=3 step=0.05 value=1 style="width:160px"> <b id=spv></b>
  基準 <select id=base><option>24</option><option>16</option><option>12</option><option>8</option></select> fps
  停格 <button class=ha data-h=1>全×1</button><button class=ha data-h=2>全×2</button><button class=ha data-h=3>全×3</button> <button id=qc title="Ray 的剪法（cecilienemo_s7_mouthlock2_cut）：原片隔一抽一，每 4 張裡第 3 張停 ×2（1,1,2,1 循環），基準 24fps" style="background:#2a6;color:#fff;font-weight:bold">⚡ 一鍵快剪</button>
- <button id=selclr title="把打勾（藍框）的格全部取消勾選；同 Esc">打勾全清</button> <button id=clr title="把打 ✕ 的格全部恢復播放">全部取消打✕</button> <span id=dur style="font:bold 15px monospace;color:#9f9;margin-left:8px"></span> <button id=exp style="background:#c90;color:#000;font-weight:bold">⬇ 輸出</button>
+ <button class=cb data-c=c title="Ctrl+C">複製</button><button class=cb data-c=x title="Ctrl+X">剪下</button><button class=cb data-c=v title="Ctrl+V：貼在目前格後面">貼上</button><button class=cb data-c=del title="Delete：刪掉打勾的格" style="background:#a33;color:#fff">刪除</button> <button id=selclr title="把打勾（藍框）的格全部取消勾選；同 Esc">打勾全清</button> <button id=clr title="把打 ✕ 的格全部恢復播放">全部取消打✕</button> <span id=dur style="font:bold 15px monospace;color:#9f9;margin-left:8px"></span> <button id=exp style="background:#c90;color:#000;font-weight:bold">⬇ 輸出</button>
  <small>Enter＝播放/暫停・← →＝逐格・空白（或 X）＝勾/取消目前格・<b style="color:#4af">左鍵縮圖＝打勾・右鍵＝打 ✕（不播），兩個都可按住拖過去整排標・打勾的格：Ctrl+C／X＝複製／剪下、Ctrl+V＝貼在目前格後、Delete＝刪掉・Ctrl+A 全勾・Esc 全部取消勾</b>・<b style="color:#9f9">停格：數字 1～9＝凍結幾格（1＝不停）</b>・<b style="color:#fc6">有打勾＝整組一起變：停格、打 ✕、刪除都同步；沒打勾＝只改目前格</b></small>
 </div>
 <div id=main><div id=list></div>
@@ -79,7 +79,7 @@ function build(){const s=$('strip');s.innerHTML='';seq.forEach((sk,k)=>{const u=
  d.innerHTML=`<img loading=lazy src="${u}"><span>${typeof sk==='number'?sk:'外'+(sk.match(/(\d+)\.\w+$/)||['',''])[1]}</span><input type=checkbox title="勾＝選取（複製／剪下用）"><b></b>`;
  d.oncontextmenu=e=>{e.preventDefault()};
  d.querySelector('input').checked=sel.has(k);
- d.onpointerdown=e=>{if(e.button!==0&&e.button!==2)return;e.preventDefault();stop();drag=e.button===2?{m:'off',v:!off.has(k)}:{m:'sel',v:!sel.has(k)};paint(k);i=k;show()};
+ d.onpointerdown=e=>{if(e.button!==0&&e.button!==2)return;e.preventDefault();document.activeElement&&document.activeElement.blur();stop();drag=e.button===2?{m:'off',v:!off.has(k)}:{m:'sel',v:!sel.has(k)};paint(k);i=k;show()};
  d.onpointerenter=()=>{if(drag===null)return;paint(k)};s.appendChild(d);new Image().src=u});mark()}
 function paint(k){if(!drag)return;if(drag.m==='off'){if(off.has(k)!==drag.v)tog(sel.has(k)?grp():[k],drag.v)}else{drag.v?sel.add(k):sel.delete(k);mark()}}
 function tog(ks,v){for(const k of ks)v?off.add(k):off.delete(k);save();mark();keptText()}
@@ -161,6 +161,9 @@ function clipOp(c){stop();const ps=[...sel].sort((a,b)=>a-b);const all=ents(seq.
  if(c==='v'){const cb=getClip();if(!cb||!cb.length)return;const at=Math.min(seq.length,i+1);const ins=cb.map(e=>({...e,x:e.x?{...e.x}:undefined}));
   all.splice(at,0,...ins);setEnts(all);sel=new Set(ins.map((_,j)=>at+j));anc=at;i=at;save();build();show();return}}
 $('ghon').onchange=()=>show();
+/* 12-17 A.L.「剪貼刪除功能怎麼沒了」：碰過循環／倍速／單幀調整／篩選欄之後焦點卡在那個欄位，快捷鍵全失效 → 用完就還焦點（點縮圖也還）；另加看得到的四顆鈕。 */
+document.addEventListener('change',e=>{if(e.target.matches('input[type=checkbox],input[type=range],select'))e.target.blur()});
+document.querySelectorAll('.cb').forEach(b=>b.onclick=()=>{b.blur();if(!A)return;if(b.dataset.c!=='v'&&!sel.size){$('info').textContent='先在右邊縮圖打勾要'+b.textContent+'的格';return}clipOp(b.dataset.c)});
 /* 滑鼠：在預覽框拖曳＝移動這一格、滾輪＝縮放（以腳底中心為支點）；Shift＋滾輪＝細調 */
 let vd=null;
 $('vw').addEventListener('pointerdown',e=>{if(!A||!$('xfon').checked)return;stop();e.preventDefault();$('vw').setPointerCapture(e.pointerId);const t=XF(i);vd={x:e.clientX,y:e.clientY,dx:t.dx,dy:t.dy,s:t.s}});
