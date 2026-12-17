@@ -31,6 +31,7 @@ import { GROUP_COMPS } from '../script/group_comps.js';   // 群戰編組：立�
 import { lowSpec } from './device.js';   // 低階機判準（ver -3127，唯一一支）
 import * as groundShadow from './groundShadow.js';   // 接地陰影（ver -1702，葉節點）
 import * as biteShock from './biteshock.js';
+import * as niAura from './niaura.js';   // 夢魘米夏的法環／氣浪／眼光（葉節點，12-18）
 import { bloodSpray } from './bloodspray.js';   // 血珠飛濺（葉節點）
 import { swing, guardArcSvg, ARC_SWEEP, ARC_LIFE } from './guardarc.js';   // 劈落刀光的唯一畫法（編輯頁共用）
 import * as flower from './seedflower.js';   // 地上妖花（同上，M；12-15）
@@ -3645,7 +3646,10 @@ function idlePad(){ if(!idleEl || !idleFr) return; const j=idleJ, i=idleI%idleFr
 function runIdle(keep){ clearInterval(idleT); if(!idleEl || !idleFr) return; if(!keep) idleI=0; idleEl.src=idleFr[idleI%idleFr.length].src; idlePad();   // 動作片的裁邊 padding 收掉／換成待機這一格自己的
   idleT=setInterval(()=>{ if(idleFreeze) return; idleI=(idleI+1)%idleFr.length; idleEl.src=idleFr[idleI].src; idlePad(); nearTick(); }, 1000/(((idleJ&&idleJ.fps)||8)*idleRate*idleMul)); }
 export function setIdleRate(r){ idleRate=r>0 ? r : 1; if(idleT && !clipT) runIdle(true); }
-function stopIdleLoop(){ farKill(); downFor=null; downNear=false; if(nearAnim){ try{ nearAnim.cancel(); }catch(_){} nearAnim=null; } clearInterval(idleT); idleT=0; clearTimeout(clipT); clipT=0; clipKind=null; dropActQ(); if(clipEl){ clipEl.remove(); clipEl=null; } idleFr=null; if(idleEl){ idleEl.remove(); idleEl=null; }
+/* 給 niaura.js：待機片框現在在演出窗的哪裡（含受擊晃動、貼近的縮放）＋這一格的頭。正在播別的片（還是自帶氣浪的舊片）回 null ⇒ 程式那一層淡掉 */
+function niPose(){ const el=idleEl, t=$('top'); if(!el || !idleJ || !t || clipT || !el.isConnected) return null; const cs=getComputedStyle(el); if(cs.visibility==='hidden') return null;
+  const a=el.getBoundingClientRect(), b=t.getBoundingClientRect(), z=b.width/(t.offsetWidth||b.width)||1, H=idleJ.head; return { l:(a.left-b.left)/z-t.clientLeft, t:(a.top-b.top)/z-t.clientTop, w:a.width/z, h:a.height/z, op:+cs.opacity, head:H && H[idleI%H.length] }; }
+function stopIdleLoop(){ niAura.stop(); farKill(); downFor=null; downNear=false; if(nearAnim){ try{ nearAnim.cancel(); }catch(_){} nearAnim=null; } clearInterval(idleT); idleT=0; clearTimeout(clipT); clipT=0; clipKind=null; dropActQ(); if(clipEl){ clipEl.remove(); clipEl=null; } idleFr=null; if(idleEl){ idleEl.remove(); idleEl=null; }
   const e=$('enemyImg'); if(e && e.style.visibility==='hidden' && !document.querySelector('#top .en-fall')) e.style.visibility=''; }
 /* 片子播完回待機（12-08）：片子若是播在 clipEl 上（開播時待機層還沒建好），回待機那一刻收掉它，並把藏著等的待機層亮出來 —— 不收的話 clipEl 停在最後一格＝靜態殘圖。 */
 function idleTakeover(){ if(clipEl && clipEl!==idleEl){ clipEl.remove(); clipEl=null; } if(idleEl && idleEl.dataset.waitClip){ delete idleEl.dataset.waitClip; idleEl.style.visibility=''; } }
@@ -3663,6 +3667,7 @@ function startIdleLoop(dir){
       const el=document.createElement('img'); el.className='en-idle'; el.alt='';
       el.style.left=r.left+'px'; el.style.top=r.top+'px'; el.style.width=r.width+'px'; el.style.height=r.height+'px';
       el.src=fr[0].src; eImg.after(el); idleEl=el; idleJ=j; idleFr=fr; eImg.style.visibility='hidden'; applyFar();
+      if(j.fx==='niAura') niAura.start($('top'), eImg, niPose, lowSpec());   // 法環／氣浪由程式畫、跟著頭（anim.json 的 `head`）；stopIdleLoop 收
       if(clipT && clipEl && clipEl!==el){ el.style.visibility='hidden'; el.dataset.waitClip='1'; }   // 12-08 Ray「變身以後靜態殘圖留在畫面」：片子先開了自己的 clipEl 在播（待機層那時還沒建好）⇒ 新待機層先藏著，片子播完由 idleTakeover 接手並收掉 clipEl
       if(!clipT) runIdle();   // 攻擊動畫正在演就等它演完再接（它收尾會叫 runIdle）
     }
