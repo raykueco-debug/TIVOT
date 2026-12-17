@@ -2547,15 +2547,23 @@ function catchSpot(p){ const S=dodgeSpec(), c=S && S.catchGun, L=c && clipCache[
   const t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1, k=r.width/L.j.px[0]; return { x:t.left+(r.left+p[0]*k)*z, y:t.top+(r.top+p[1]*k)*z, r:26*k*z }; }
 /* 反擊的彈著點（weapon 問）：「反擊子彈會全往他手上打 有火花就好」—— 火線與槍火一律打在掌心。出招中沒在接就回 null，照舊打在玩家點的圈裡。 */
 export function counterAim(){ const S=dodgeSpec(); if(!S || !S.catchGun || (clipT && !dodgeBusy)) return null; return catchSpot(S.catchGun.palm); }
-/* 甩回來的彈片＝火線（「甩出彈片用火線就好 機槍跟散彈都是複數 步槍單發」）：接了幾發就甩幾條，從手往鏡頭扇形射出、越近越粗；機槍逐條、散彈齊發。 */
+/* 甩回來的彈片＝火線，往鏡頭飛來（「不要太整齊 且要往pov飛去的感覺 擊中給彈孔特效」）：接了幾發就甩幾條。
+   落點亂散在玩家眼前那片玻璃上，依透視走——離手時細短慢、逼近時粗長快；到位開一個彈孔（bulletSVG，與受擊彈孔同一支）。機槍零零落落地來、散彈幾乎齊到；多發時有幾條擦過畫面外不留孔。純演出，不扣血。 */
 function tossTracers(h, n, burst){
-  const app=$('app'), ar=(app||$('top')).getBoundingClientRect(), x0=h.x-ar.left, y0=h.y-ar.top, W=ar.width, H=ar.height;
+  const ar=($('app')||$('top')).getBoundingClientRect(), x0=h.x-ar.left, y0=h.y-ar.top, W=ar.width, H=ar.height, R=(a,b)=>a+Math.random()*(b-a);
   const box=document.createElement('div'); box.className='fx-shards'; box.style.cssText=`left:${ar.left}px;top:${ar.top}px;width:${W}px;height:${H}px`; document.body.appendChild(box);
-  n=Math.max(1, n); for(let k=0;k<n;k++){ const u=n===1 ? .42 : (k+.2+Math.random()*.6)/n, x1=W*(-.15+1.3*u), y1=H*(n===1 ? 1.1 : 1.0+Math.random()*.18), dx=x1-x0, dy=y1-y0, D=Math.hypot(dx,dy), g=Math.atan2(dy,dx)*180/Math.PI, len=Math.min(D*.55, TRACER_LEN*2.4), e=document.createElement('i'); e.className='tracer'; e.style.width=len+'px'; box.appendChild(e);
-    const T=(d,sx,sy)=>`translate(${x0+dx/D*d}px,${y0+dy/D*d}px) rotate(${g}deg) scale(${sx},${sy})`;
-    e.animate([{transform:T(0,.15,.8),opacity:.6},{transform:T(D*.4,.8,1.8),opacity:1,offset:.5},{transform:T(D,1.2,4),opacity:1}],{duration:190+Math.random()*50,delay:burst ? Math.random()*25 : k*26,easing:'ease-in',fill:'both'}); }
+  const P=t=>t<=0 ? 0 : t/(5.5-4.5*t), hit=[]; let end=0; n=Math.max(1, n);
+  for(let k=0;k<n;k++){
+    const out=n>3 && k%4===3; let x1, y1, q=0;
+    if(out){ const a=R(.1,3.04); x1=x0+Math.cos(a)*W*1.3; y1=y0+Math.sin(a)*H; }
+    else { do { x1=W*(n===1 ? R(.36,.64) : R(.08,.92)); y1=H*(n===1 ? R(.2,.4) : R(.06,.56)); } while(++q<14 && hit.some(p=>Math.hypot(p[0]-x1,p[1]-y1)<W*.17)); hit.push([x1,y1]); }
+    const dx=x1-x0, dy=y1-y0, D=Math.hypot(dx,dy)||1, g=Math.atan2(dy,dx)*180/Math.PI, dur=R(230,340), delay=burst ? R(0,70) : k*R(26,44), tail=R(.12,.24), fat=R(16,30);
+    const e=document.createElement('i'); e.className='fx-tosstracer'; box.appendChild(e);
+    e.animate(Array.from({length:11},(_,m)=>{ const t=m/10, p=P(t), L=Math.max(5, D*(p-P(t-tail))); return { transform:`translate(${x0+dx*p-100}px,${y0+dy*p}px) rotate(${g}deg) scale(${L/100},${(1.6+fat*p)/10})`, opacity:t<.05?.5:1 }; }), { duration:dur, delay, fill:'backwards' }).onfinish=()=>{ e.remove(); if(out) return;
+      const px=Math.round(R(n===1?150:78, n===1?170:150)), b=document.createElement('div'); b.className='fx-bullet fx-tosshole'; b.style.cssText=`left:${x1}px;top:${y1}px;width:${px}px;height:${px}px;margin:${-px/2}px 0 0 ${-px/2}px;rotate:${R(0,360)|0}deg`; b.innerHTML=bulletSVG(px); box.appendChild(b); topShake(.006, 110); };
+    e.style.opacity=0; end=Math.max(end, delay+dur); }
   bulletsFlySe(); const se=asset('se_sword_swing'); if(se) SFX.play(se, sfxGain('se_sword_swing')*.6);
-  topShake(.008, 220); setTimeout(()=>box.remove(), 800);
+  setTimeout(()=>box.remove(), end+900);
 }
 /* 刀光：沿刀尖掃過的弧（二次曲線）畫一道銀色月牙，起刀尖細、收尾粗；先沿刀路掃出來再淡掉。位置大小跟著立繪走（canvasBoxInTop）。 */
 function guardArc(q, j){
