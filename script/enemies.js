@@ -538,7 +538,7 @@ export const ENEMIES = {
                      換上時用自己的取景：頭頂到腳底約 350～1220（光環上緣 297）。放大 1.45 倍、不偏移 ——
                      光環頂離上緣約 5%（1.57 倍會切到光環）、腳底 92.7%（一般版 94.2%），人比一般版小約 8%。
                      待機循環＝動畫 dc7527d8 的 24 格 3 秒（縮六成的 _s60，解碼約 22 MB）。 */
-                  fit:{ mode:'contain', pos:'center bottom', scale:1.063, shiftY:0.115 },   // 12-16：跟一般米夏同比例縮（原 1.45）
+                  fit:{ mode:'contain', pos:'43.6% 100%', scale:1.148, shiftY:-0.0317 },   // 12-17 A.L.「i的尺寸位置對齊夢魘化前的尺寸」：頭頂、腳底、左右都對到一般米夏（0.66／-0.014）；改一般那組要重算這組
                   idle:'resources/enemy/anim/man_misha_ni_idle_s60/' },
       weaponMod:{ '重機槍':[0,0], '霰彈槍':[0,0], '萊福槍':[0,0] },
       openAssault:[1,2],
@@ -6250,7 +6250,6 @@ ENEMIES.ws_misha_ni = Object.assign({}, ENEMIES.misha, {
   image: ENEMIES.misha.lastStand.image,
   fit: ENEMIES.misha.lastStand.fit,
   idle: ENEMIES.misha.lastStand.idle,   // 待機片也要接（12-17 A.L.「夢魘米夏的i呢?」：lastStand 拿掉時一起掉了，人是靜止的）
-  float:1,   // 飄浮系：微幅上下浮（ver -2506）
 });
 
 /* `test_sorana`（ver -2805，敵人線測試卡）：索菈娜的閃避／格擋動畫試演。數值照森住民（man_sorana），
