@@ -146,26 +146,25 @@ function pressureBlur(f, src){ const top=$('top'), grid=$('grid'); if(!top || !s
     host.classList.toggle('neg', top.classList.contains('bg-neg'));   // 背景負片開著 ⇒ 殘影的背景也翻
     if(G){ show(G.a, G.base); show(G.v, zoomSmear(G.a, G.b, G.cx, G.cy, z*0.35)); G.v.style.opacity=Math.min(1, s*1.6).toFixed(3); }
     pressT=requestAnimationFrame(tick); }; tick(); }
-/* ══ 升斬全白（12-17 A.L. 夢魘米夏：「程式刃光由下往上掃過整個畫面 畫面全白」）══
-   動作片的 fx `{ frame, type:'riseSlash', ms, hold, fade }`：一道斜的弧形刃光從畫面底下掃到頂（ms），刃過之處留白；掃完整個畫面全白（含數字盤），停 hold 再淡出 fade。
-   蓋在整個 #app 上；片尾回待機就藏在全白底下。自己拆，不看片子有沒有被打斷（拆一半會閃一下）。 */
+/* ══ 升斬全白（12-17 A.L. 夢魘米夏：「刃光由下往上掃過整個畫面 畫面全白」「刃光應該是銳三角 從演出窗下方往上掃」）══
+   動作片的 fx `{ frame, type:'riseSlash', ms, hold, fade, from:[u,u2] }`：從演出窗（#top）下緣刺出一道銳三角刃光，尖端衝到上緣外（from＝底／頂的橫向位置比例），
+   最後三成時間往兩側張開把演出窗填白，接著整個畫面（含數字盤）全白，停 hold 再淡出 fade。片尾回待機就藏在全白底下。自己拆，不看片子有沒有被打斷。 */
 let riseEl=null;
-function riseSlash(f){ const app=$('app'); if(!app) return; if(riseEl) riseEl.remove();
-  const ms=f.ms||210, hold=f.hold!=null?f.hold:150, fade=f.fade||450, R=0.6, W0=app.clientWidth, H0=app.clientHeight;
+function riseSlash(f){ const app=$('app'), top=$('top'); if(!app || !top) return; if(riseEl) riseEl.remove();
+  const ms=f.ms||210, hold=f.hold!=null?f.hold:150, fade=f.fade||450, R=0.75, W0=app.clientWidth, H0=app.clientHeight, ar=app.getBoundingClientRect(), tr=top.getBoundingClientRect(), z=ar.width/W0||1;
   const cv=document.createElement('canvas'); cv.className='fx-riseslash'; cv.width=Math.round(W0*R); cv.height=Math.round(H0*R); app.appendChild(cv); riseEl=cv;
-  const x=cv.getContext('2d'), W=cv.width, H=cv.height, tilt=W*0.85, bow=W*0.11, M=tilt/2+bow+H*0.16;   // 左低右高、中間往上拱
-  const lag=Array.from({length:14},()=>({ d:Math.random()*H*0.22+H*0.015, a:0.25+Math.random()*0.5, w:1+Math.random()*3, u:Math.random()*0.5, v:0.5+Math.random()*0.5 }));   // 刃前的細光絲
-  const ey=(u,y)=>y+tilt*(0.5-u)+bow*Math.pow(2*u-1,2);
-  const path=(y,a,b)=>{ x.beginPath(); for(let i=0;i<=24;i++){ const u=a+(b-a)*i/24; i?x.lineTo(u*W,ey(u,y)):x.moveTo(u*W,ey(u,y)); } };
+  const x=cv.getContext('2d'), L=(tr.left-ar.left)/z*R, T=(tr.top-ar.top)/z*R, W=tr.width/z*R, H=tr.height/z*R, B=T+H, u=f.from||[0.30,0.66];
+  const tri=(bx,by,ax,ay,hw)=>{ const dx=ax-bx, dy=ay-by, n=Math.hypot(dx,dy)||1, px=-dy/n*hw, py=dx/n*hw; x.beginPath(); x.moveTo(ax,ay); x.lineTo(bx+px,by+py); x.lineTo(bx-px,by-py); x.closePath(); };
   const t0=performance.now();
   const tick=()=>{ if(riseEl!==cv) return; const t=performance.now()-t0;
-    if(t<ms){ const p=t/ms, e=p*p*(1.6-0.6*p), y=(H+M)+(-M*1.2-(H+M))*e; x.clearRect(0,0,W,H);
-      for(let k=0;k<7;k++){ path(y-k*H*0.018,0,1); x.strokeStyle=`rgba(255,${226-k*7},${168-k*16},${(0.30*(1-k/7)).toFixed(3)})`; x.lineWidth=H*(0.03+k*0.012); x.stroke(); }   // 刃前的金暈
-      path(y,0,1); x.lineTo(W,H*2); x.lineTo(0,H*2); x.closePath(); const g=x.createLinearGradient(0,y-bow*0.2,0,y+H*0.9); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.22,'rgba(255,253,246,.94)'); g.addColorStop(1,`rgba(255,252,242,${(0.55+0.45*p).toFixed(2)})`); x.fillStyle=g; x.fill();
-      path(y,0,1); x.strokeStyle='#fff'; x.lineWidth=H*0.022; x.stroke();
-      for(const q of lag){ path(y-q.d,q.u,q.v); x.strokeStyle=`rgba(255,246,220,${q.a.toFixed(2)})`; x.lineWidth=q.w*R*2; x.stroke(); }
+    if(t<ms){ const p=t/ms, rise=1-Math.pow(1-Math.min(1,p/0.62),2.4), open=Math.max(0,(p-0.66)/0.34), hw=W*(0.030+0.055*rise+1.5*open*open);
+      const bx=L+W*u[0], by=B+H*0.12, ex=L+W*u[1], ey=T-H*0.55, ax=bx+(ex-bx)*rise, ay=by+(ey-by)*rise;   // 尖端衝出上緣
+      x.clearRect(0,0,cv.width,cv.height); x.save(); x.beginPath(); x.rect(L,T,W,H); x.clip();
+      for(const [k,a] of [[2.6,0.16],[1.9,0.28],[1.45,0.5]]){ tri(bx,by,ax,ay,hw*k); x.fillStyle=`rgba(255,206,112,${a})`; x.fill(); }   // 金暈
+      for(const [d,l,w] of [[-0.13,0.72,0.28],[0.11,0.84,0.34],[0.20,0.55,0.18]]){ tri(bx+W*d,by,bx+W*d*0.5+(ax-bx)*l,by+(ay-by)*l,hw*w); x.fillStyle='rgba(255,240,205,.9)'; x.fill(); }   // 兩旁的細刺
+      tri(bx,by,ax,ay,hw); x.fillStyle='#fff'; x.fill(); x.restore();
       requestAnimationFrame(tick); return; }
-    x.globalAlpha=1; x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+    x.globalAlpha=1; x.fillStyle='#fff'; x.fillRect(0,0,cv.width,cv.height);
     const a=cv.animate([{opacity:1},{opacity:1,offset:hold/(hold+fade)},{opacity:0}],{duration:hold+fade,easing:'linear',fill:'forwards'}); a.onfinish=()=>{ cv.remove(); if(riseEl===cv) riseEl=null; }; };
   tick(); }
 let bgNegT=0;
