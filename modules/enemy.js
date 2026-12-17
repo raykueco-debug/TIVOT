@@ -2462,7 +2462,7 @@ function playDodgeDir(dir, from, hold, onDone, shift){   // shift：這一段播
   } else if(shift!=null){   // 左右閃的位移（ver -2811，Ray：「左右閃要有位移」）：整段播放期間平滑滑到目標位置
     const top=$('top'), px=(top ? top.clientWidth : 0)*shift, dur=Math.max(1,(N-i))*dt;
     el.style.transition='translate '+Math.round(dur)+'ms cubic-bezier(.2,.8,.3,1)'; el.style.translate=px.toFixed(1)+'px 0'; }
-  dodgeBusy=true; dodgeHold=null;
+  dodgeBusy=true; dodgeHold=null; niOn=true;   // 人還站在原位：法環／氣浪留著（12-18 夢魘米夏）
   const step=()=>{ i++;
     if(dodgeHold && dodgeHold.onFrame) i=dodgeHold.onFrame(i);
     if(dodgeHold){ if(i>dodgeHold.b && i===dodgeHold.i+1 && performance.now()<dodgeHold.until-(dodgeHold.slack||0)) i=dodgeHold.a; dodgeHold.i=i; }   // 雙手硬擋：還沒到時間就繞著架刀那幾格

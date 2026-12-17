@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.18-3813';
+export const VERSION = 'ver 2026.12.18-3814';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6426,7 +6426,9 @@ export const ENEMY_ENTER = {
 /* ══ 閃避／格擋（ver -2805，Ray 11-19 索菈娜）══ 鑰匙＝立繪檔名。每個動作 out（站姿→過渡模糊格→姿勢）＋ back（姿勢→站姿），
    同一個生成空間（box/px 相同，接著播不跳）。播放器 enemy.enemyEvade（閃出播完立刻接下一個或歸位，不停留，ver -2806）；chainFrom＝連續換閃避時從 out 的第幾格接（跳過開頭的站姿格）。 */
 export const ENEMY_DODGE = {
-  man_misha_ni_body: { catchGun:{ dir:'resources/enemy/anim/man_misha_ni_catch_v1/', from:0, hold:[8,28], fist:30, toss:38, palm:[429,166], hand:[690,305], lead:125 } },   // 夢魘米夏接彈（12-18 A.L. 剪 misha_ni_catch3_cut）：反擊打中＝伸掌擋彈，張掌循環到那把槍打完 → 握拳 → 甩手灑碎彈片（enemy.catchGun）
+  man_misha_ni_body: { guard:{ minMs:120, cuts:[
+    { dir:'resources/enemy/anim/man_misha_ni_cutL_v1/', f:2 }, { dir:'resources/enemy/anim/man_misha_ni_cutR_v1/', f:2 } ] },   // 左右劈落（12-18）：普攻每被擋一發輪流播，規則同一般米夏
+    catchGun:{ dir:'resources/enemy/anim/man_misha_ni_catch_v1/', from:0, hold:[8,28], fist:30, toss:38, palm:[429,166], hand:[690,305], lead:125 } },   // 夢魘米夏接彈（12-18 A.L. 剪 misha_ni_catch3_cut）：反擊打中＝伸掌擋彈，張掌循環到那把槍打完 → 握拳 → 甩手灑碎彈片（enemy.catchGun）
   man_misha: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/man_misha_guard_heavy_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[
     { dir:'resources/enemy/anim/man_misha_cut8s_dl_v1/', f:2 },   // 右上往左下劈
     { dir:'resources/enemy/anim/man_misha_cut8s_ur_v1/', f:2 },   // 左下往右上挑
@@ -7165,7 +7167,6 @@ export const ASSET_VER = {
   'ci_anya_dreambreaker': '5b660d7e',
   'ci_anya_luciddream': '773af9dd',
   'ci_anya_obe': 'f8337149',
-  'ci_mishastare_red': '249493f3',
   'ci_nouvelle_deathguard': '5a505484',
   'ci_nouvelle_lifereturn': '1223b2d1',
   'ci_nouvelle_obe': '1b547b75',
