@@ -386,7 +386,7 @@ function spawnFxNamed(key, fx){
     case 'sonic': sonicHit(lastActIm); break;
     case 'dust':  spawnGroundDust(); break;
     case 'none':  break;   // 只要音效、不要受擊圖（ver -2686，肋籠獸噴火：畫面交給 spawnFlame）   // 地面揚塵（ver -2681，鐵衣苦修者錘砸）   // 聲波（ver -2655）：從剛出手的那一隻身上擴出
-    case 'slash': spawnSlash(fx); break;
+    case 'slash': if(fx.alt && !clipFor('atk')){ spawnFxNamed(fx.alt, HITFX[fx.alt]||{}); break; } spawnSlash(fx); break;
     /* 鈍器受擊（ver -375）：不見血的悶擊 —— 一圈迅速擴散的衝擊環＋畫面一沉。
        ⚠ 與 `bullet`（玻璃碎裂）刻意不同：那一隻獵人是拿槍托招呼你，不是開槍。 */
     case 'blunt': spawnBlunt(fx.scale); break;
@@ -2333,6 +2333,9 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
 export function warmClipDir(dir){ return dir ? loadClip(dir) : null; }
 export function warmCardIdle(key){ const d=idleDirFor((GAME_CONFIG.enemies||{})[key]); return d ? loadClip(d) : null; }   // 換卡前先把下一張卡的待機動檔載好（12-08 變身：片子播完就接得上）
 export function playClipDir(dir, kind){ if(!dir) return 0; const clip=(typeof dir==='object') ? dir : { dir }; const L=clipCache[clip.dir]; if(!L || !L.fr){ loadClip(clip.dir); return 0; } return playActionClip(kind||'retract', null, { clip }); }   // dir 可以是 {dir, from}（12-06 數不清：玩家擊破上棺接光束片第 53 格起的 R）
+/* D（延時）片上的兩格旗標（12-17 A.L. 米夏）：`invuln`＝這支 D 從開播到播完敵人不吃傷害（combat.enemyDamage 問這裡）；`wipe`＝打到那一格碎掉整盤（combat 的 hitNow 問）。點錯借 D 片播的不算。 */
+export function delayInvuln(){ if(!clipT || clipKind!=='delay') return false; const c=clipFor('delay'); return !!(c && c.invuln); }
+export function delayWipes(){ const c=clipFor('delay'); return !!(c && c.wipe); }
 export function playHurt(){ if(clipT || state.enemyHp<=0 || hasEvade() || !clipFor('hurt')) return; playActionClip('hurt'); }
 /* ══ 閃避／格擋（ver -2805，Ray 11-19 索菈娜：「閃避圖是玩家開槍時播放 打中時則是用刀防禦」
    「如果玩家沒有持續攻擊就歸位 有持續攻擊就換另一個閃避動作」）══

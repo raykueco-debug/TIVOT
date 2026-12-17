@@ -1783,7 +1783,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
       enemy.boardFxNow('miss'); }   // 第 1 條：盤面效果（碎盤）在點錯當下就發生，動畫只負責演
     const hitNow = kind==='wrong'
       ? ()=>{ const o=owedMiss; owedMiss=null; if(state.over || !o || state.enemyHp<=0) return; missHealNow(o.n); adSwapFlip(); enemyAttack(o.dmg, 'wrong', o.n>1 ? o.saint : saintAmt, true); }
-      : ()=>{ if(state.over || state.enemyHp<=0) return; enemyAttack(dmg, kind, saintAmt, true); };
+      : ()=>{ if(state.over || state.enemyHp<=0) return; enemyAttack(dmg, kind, saintAmt, true); if(enemy.delayWipes()){ wipeBoard(); resetIntervalDeadline(); } };   // 片上寫 wipe＝打到那一格整盤碎掉（12-17 米夏 D）
     const wait=enemy.playActionClip(kind==='wrong' ? 'miss' : 'delay', null, { onHit:hitNow, boardDone:kind==='wrong' });   // 點錯播 M（沒有 M 的怪 clipFor 會借延時那一支，ver -2524）；12-03 ADM 排隊：扣血由 enemy 在真的打到那一刻叫 hitNow
     if(wait>0) return;
     if(kind==='wrong') owedMiss=null;   // 沒有動作片（當場結算）＝沒有欠
@@ -2156,6 +2156,7 @@ function shieldUp(){ return !!state.enemyHexShield && !state.shieldDown && state
 function enemyDamage(dmg,isCrit,silent,src){
   if(window.__dmgDbg) window.__dmgDbg(dmg, src, new Error().stack);   // 除錯掛鉤（沒掛就不做事）
   if(state.farPhase && src!=='dev') return;   // 遠影期間無敵（12-03 覺醒態 D）
+  if(src!=='dev' && enemy.delayInvuln()){ if(!silent) floatDmg('GUARD', (30+Math.random()*40)+'%', '35%', false, 'guardnum'); return; }   // D 播放期間無敵（片上 invuln，12-17 米夏）
   if(coffin.veilActive() && src!=='dev') return;   // 12-06 Ray「上棺在敵人就不扣血」：敵窗石棺蓋著期間敵人無敵（點數字改算點棺，見 tap）
   /* 劈落（ver -1957，Ray：「普攻無效」「劈落在畫面顯示字樣跳 guard」）：普攻整發不計，
      浮一個 GUARD。⚠ 連擊／破防值／清盤照常（`tap` 那一支在這之外記帳）——

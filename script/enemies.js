@@ -562,9 +562,9 @@ export const ENEMIES = {
       special:[],
       boardGrids:[9,9,9,16,16],   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       hitFx:{
-        delay:'slash',
+        delay:'misha_stab',   // D＝左右閃刺擊＋血珠（12-17）
         wrong:'slash',
-        assault:'misha_stab',   // 一般攻擊＝左右閃刺擊＋血珠（12-17；動作片在 config 的 ENEMY_ATK，原本的殘影彈出只剩劇情殺用）
+        assault:'misha_slash',   // 一般攻擊＝踏出劈落（12-17；動作片在 config 的 ENEMY_ATK，NI 沒有片就退回殘影彈出）
       },
     },
     /* ══ 米夏的親衛隊（ver -1969，羅賽爾廢城主祭壇「護衛戰」）══ 三人一張圖、整群當一隻（同 thug_squad 的作法）。
