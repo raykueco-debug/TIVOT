@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.17-3783';
+export const VERSION = 'ver 2026.12.17-3784';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2409,7 +2409,7 @@ export const GAME_CONFIG = {
     /* 羅賽爾廢城主祭壇（ver -1969，Ray 的「羅塞爾廢城_台詞差分」）：護衛戰 → 米夏戰。
        ⚠ 米夏戰**打不贏**（卡上 lastStand：血到 1 → NI → 劇情殺）⇒ `allowLose`，腳本 `onLose` 接後面的戲。
        曲子沒指定，走預設戰鬥曲。 */
-    dm_misha_guards: { enemy:'uc_guards', bg:'uc_crown_altar' },   // 12-16：深淵樹海祭壇
+    dm_misha_guards: { enemy:'uc_guards', bg:'uc_crown_altar_misha' },   // 12-16：深淵樹海祭壇
     /* 地下古城 → 深淵樹海（12-14，A.L. 的稿；script/uc_story.js、flight UC_STORY）。
        · uc_bug_fight：地底河的第一場戰鬥（蟲）—— 諾薇兒昏倒 ⇒ 不能派她（夥伴限索菈娜／安雅）。敵人暫借吸根蚊（佔位，等敵人副理定）。
        · uc_lift_dragon：升降梯平台戰（龍趴在平台上跟著升降梯，背景不斷下移）—— ⚠ 佔位：暫借樹寄生龍的卡與背景，
@@ -8754,8 +8754,6 @@ export const ASSET_VER = {
   'tomb_waterstair': '5ee26f62',
   'tomb_wellyard': 'fe37cc69',
   'torsten_si_back': 'a56f91a6',
-  'uc_crown_altar_misha': 'ee10ee42',
-  'uc_crown_altar_misha_floor': '423e97d9',
   'uc_near_trunk_a': 'c342e024',
   'uc_near_trunk_b': '6822ab4d',
   'uc_room_11': '7aa450ce',
