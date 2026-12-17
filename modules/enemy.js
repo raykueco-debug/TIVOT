@@ -3393,6 +3393,7 @@ function clipFx(f, el){
     return seed.shoot(r && r.width ? [(r.left+f.at[0]*r.width-hr.left)/hr.width, (r.top+f.at[1]*r.height-hr.top)/hr.height] : f.at, f.ms); }
   if(f.type==='seedHit') return seedHit();
   if(f.type==='seedRain') return seedRain(f);
+  if(f.type==='figNeg'){ const t=el; if(t){ t.classList.add('fig-neg'); setTimeout(()=>t.classList.remove('fig-neg'), f.ms||42); } return; }   // 人物也翻負片一格（12-17 A.L.「88格的前一格連人物也轉負片」）
   if(f.type==='bgNeg') return bgNegative(f.ms);   // 敵窗背景紫紅負片（12-17 A.L. 米夏袈裟斬）
   if(f.type==='biteShock') return biteShock.play(f);   // 咬合的水平衝擊（12-15 A.L.，樹寄生龍突襲）
   /* 地上的爪痕（12-15 A.L.「補上爪痕」）：一張與敵窗同框的透明圖，墊在怪後面、地板前面，由近往遠刮出來（ms）；換怪時 playEntryFilm 收掉 */
