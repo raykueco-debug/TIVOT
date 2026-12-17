@@ -13,7 +13,7 @@ const hd=document.querySelector('header'); hd.insertAdjacentHTML('beforeend','<b
 const inX=v=>Math.max(-450,Math.min(1550,v)), inY=v=>Math.max(-460,Math.min(1620,v));   // 把手夾在框內，不會拉不到
 const E=[], r1=v=>Math.round(v), NS='http://www.w3.org/2000/svg';
 for(const c of C){ const i=cuts.findIndex(q=>q.dir.includes('/'+c.a.s+'/')); if(i<0) continue; make(c, cuts[i]); }
-const big=document.querySelector('.g.big'); if(big) big.insertAdjacentHTML('beforebegin','<p class=ahint>「刃光起始格」＝動畫播到第幾格刃光出現（從 0 算，同 chk 的格號），一到那格整道刃光立刻出來，沒有延遲。按「停在起始格」會停在那一格並出現把手：拖白色刀光＝移動　黃點＝旋轉　藍點＝縮放。全部好了按最上面的「提交刀光」。</p>');
+const big=document.querySelector('.g.big'); if(big) big.insertAdjacentHTML('beforebegin','<p class=ahint>「刃光起始格」＝動畫播到第幾格刃光出現（從 0 算，同 chk 的格號），一到那格整道刃光立刻出來，沒有延遲。把手隨時可以直接拖（一碰就自動停在起始格，調完按「播放」）：拖白色刀光或白點＝移動　黃點＝旋轉　藍點＝縮放。全部好了按最上面的「提交刀光」。</p>');
 function make(c, cut){
   const id=c.a.s, base=cut.arc, sv=store[id], T=(sv && JSON.stringify(sv.base)===JSON.stringify(base)) ? {...sv.T} : {x:0,y:0,s:1,r:0,fx:0,fy:0};
   const card=c.v.parentNode, w=document.createElement('div'); w.className='aw'; card.prepend(w); w.append(c.v);
@@ -28,14 +28,14 @@ function make(c, cut){
   const R0=Math.max(160, Math.min(330, Math.hypot(base[0]-base[4],base[1]-base[5])*.3));
   e.draw=()=>{ art.innerHTML=guardArcSvg(e.arc(), 'e'+id, VIEW); e.m=art.querySelector('mask path'); e.m.setAttribute('stroke-dashoffset', e.play?1:0);
     const X=cx+T.x, Y=cy+T.y, R=R0*T.s, a=T.r*Math.PI/180, rx=inX(X+Math.sin(a)*R), ry=inY(Y-Math.cos(a)*R), q=a+Math.PI/4, sx=inX(X+Math.cos(q)*R), sy=inY(Y+Math.sin(q)*R), Q=e.arc();
-    ui.innerHTML=e.play?'':`<path data-h=m d="M${Q[0]} ${Q[1]} Q${Q[2]} ${Q[3]} ${Q[4]} ${Q[5]}" fill="rgba(255,255,255,.01)" stroke="rgba(255,255,255,.01)" stroke-width="130"/><circle data-h=m cx=${X} cy=${Y} r=${R} fill="none" stroke="#ffe08a" stroke-opacity=".45" stroke-width="5" stroke-dasharray="18 14" pointer-events="none"/><circle data-h=m cx=${X} cy=${Y} r=34 fill="#fff" fill-opacity=".85" stroke="#333" stroke-width="5"/><circle data-h=r cx=${rx} cy=${ry} r=40 fill="#f5c542" stroke="#333" stroke-width="5"/><circle data-h=s cx=${sx} cy=${sy} r=40 fill="#58a6ff" stroke="#333" stroke-width="5"/>`;
+    ui.innerHTML=`<path data-h=m d="M${Q[0]} ${Q[1]} Q${Q[2]} ${Q[3]} ${Q[4]} ${Q[5]}" fill="rgba(255,255,255,.01)" stroke="rgba(255,255,255,.01)" stroke-width="130"/><circle data-h=m cx=${X} cy=${Y} r=${R} fill="none" stroke="#ffe08a" stroke-opacity=".45" stroke-width="5" stroke-dasharray="18 14" pointer-events="none"/><circle data-h=m cx=${X} cy=${Y} r=34 fill="#fff" fill-opacity=".85" stroke="#333" stroke-width="5"/><circle data-h=r cx=${rx} cy=${ry} r=40 fill="#f5c542" stroke="#333" stroke-width="5"/><circle data-h=s cx=${sx} cy=${sy} r=40 fill="#58a6ff" stroke="#333" stroke-width="5"/>`;
     bar.querySelectorAll('input').forEach(n=>{ if(n!==document.activeElement){ const k=n.dataset.k; n.value=k==='s'?r1(T.s*100):r1(T[k]*10)/10; } });
     bar.querySelector('.fx').classList.toggle('on',!!T.fx); bar.querySelector('.fy').classList.toggle('on',!!T.fy);
     const j=JSON.stringify(T), raw=!(T.x||T.y||T.r||T.fx||T.fy||T.s!==1) && e.f===cut.f; const fi=bar.querySelector('.fi'); if(fi!==document.activeElement) fi.value=e.f; bar.querySelector('i').textContent=j===e.saved&&e.f===e.sf?'已存檔':raw&&!e.saved?'':'未存檔';
     if(!raw||e.saved){ store[id]={ base, T:{...T}, arc:Q, dir:cut.dir, f:e.f, sf:e.sf, saved:e.saved }; localStorage.setItem(KEY,JSON.stringify(store)); } };   // 邊調邊留草稿，重新整理不會不見
   const pt=v=>{ const m=ui.getScreenCTM().inverse(), p=new DOMPoint(v.clientX,v.clientY).matrixTransform(m); return [p.x,p.y]; };
   let d=null;
-  ui.onpointerdown=v=>{ const h=v.target.dataset.h; if(!h) return; v.preventDefault(); ui.setPointerCapture(v.pointerId); const p=pt(v), X=cx+T.x, Y=cy+T.y; d={h,p,o:{...T},a:Math.atan2(p[1]-Y,p[0]-X),l:Math.hypot(p[0]-X,p[1]-Y)}; };
+  ui.onpointerdown=v=>{ const h=v.target.dataset.h; if(!h) return; v.preventDefault(); if(e.play) setPlay(false); ui.setPointerCapture(v.pointerId); const p=pt(v), X=cx+T.x, Y=cy+T.y; d={h,p,o:{...T},a:Math.atan2(p[1]-Y,p[0]-X),l:Math.hypot(p[0]-X,p[1]-Y)}; };
   ui.onpointermove=v=>{ if(!d) return; const p=pt(v), X=cx+d.o.x, Y=cy+d.o.y;
     if(d.h==='m'){ T.x=r1(d.o.x+p[0]-d.p[0]); T.y=r1(d.o.y+p[1]-d.p[1]); }
     else if(d.h==='r'){ let a=d.o.r+(Math.atan2(p[1]-Y,p[0]-X)-d.a)*180/Math.PI; a=((a+180)%360+360)%360-180; T.r=Math.round(a*2)/2; }
