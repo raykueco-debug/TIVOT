@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.17-3782';
+export const VERSION = 'ver 2026.12.17-3783';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2432,7 +2432,7 @@ export const GAME_CONFIG = {
         { who:'sorana',   img:'tut_sorana_panic',   text:i18nT('現在這麼忙、別睡啊！') },
       ]} ] },
     uc_lift_dragon: { enemy:'tree_dragon_lift', story:1 },   // 12-14 A.L.：二番戰改用攀在平台邊緣的那一張（背景 uc_lift_platform）
-    dm_misha:        { enemy:'misha', allowLose:true, bg:'uc_crown_altar' },
+    dm_misha:        { enemy:'misha', allowLose:true, bg:'uc_crown_altar_misha' },   // 12-17 A.L.「背景改成 mishasting 的色調跟背景 但保留樹海」：同構圖的紫紅暮色版
     /* ══ 守墓者（ver -1525）══ 三張追擊、一張決戰（規格 §九）。
        ⚠ 都不寫 `sessionEnd`：追擊那三場是一場一結算（玩家被追上就打一場）；
          決戰那一張是這一段的終點，等 ⑨ 追逐機制接上時再決定要不要收段。
@@ -2921,7 +2921,7 @@ export const GAME_CONFIG = {
     test_saccrown: { enemy:'uglake_saccrown', ship:true, hpLock:1, ucRoom:16, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 囊冠飛魘噴幼蟲測試戰（12-13 Ray：「把囊冠飛魘的噴幼蟲接進戰鬥」）
     test_fireflyqueen: { enemy:'uglake_fireflyqueen', ship:true, hpLock:1, ucRoom:16, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 螢光蟲后測試戰（12-13 Ray：「蟲后轉20度那份接進戰鬥」）
     test_barkwasp: { enemy:'uglake_barkwasp', ship:true, hpLock:1, ucRoom:16, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 樹皮巢蜂測試戰（12-13 Ray：「現在開始做樹皮巢蜂」）
-    test_misha_guard: { enemy:'ws_misha', story:1, hpLock:1, bg:'uc_crown_altar' },   // 米夏劈落測試戰（12-16 A.L.「接進去試一次 鎖血」）
+    test_misha_guard: { enemy:'ws_misha', story:1, hpLock:1, bg:'uc_crown_altar_misha' },   // 米夏劈落測試戰（12-16 A.L.「接進去試一次 鎖血」）
     test_treeseed: { enemy:'tree_dragon_lift', story:1, hpLock:1 },   // 樹寄生龍平台戰測試（12-15；寄生整套已併進母卡，與正式戰同一隻，只多鎖血）
     test_treelift: { enemy:'tree_dragon_lift', story:1, hpLock:1 },   // 樹寄生龍平台戰測試（12-15）：跟正式的 uc_lift_dragon 同一隻，只多鎖血
     test_spider: { enemy:'uglake_spider', hpLock:1, ucRoom:6 },   // 骨蕨懸刺者噴絲測試戰（12-13 Ray：「先做噴絲程式」「背景是瘴氣森林的捲動地圖」＝6 瘴氣間長捲軸）；不進任何怪池
@@ -8754,6 +8754,8 @@ export const ASSET_VER = {
   'tomb_waterstair': '5ee26f62',
   'tomb_wellyard': 'fe37cc69',
   'torsten_si_back': 'a56f91a6',
+  'uc_crown_altar_misha': 'ee10ee42',
+  'uc_crown_altar_misha_floor': '423e97d9',
   'uc_near_trunk_a': 'c342e024',
   'uc_near_trunk_b': '6822ab4d',
   'uc_room_11': '7aa450ce',
