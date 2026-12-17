@@ -2350,7 +2350,7 @@ function playDodgeDir(dir, from, hold, onDone, shift){   // shift：這一段播
   let el=idleEl; if(!el){ if(!clipEl){ clipEl=document.createElement('img'); clipEl.className='en-idle'; clipEl.alt=''; eImg.after(clipEl); } el=clipEl; }
   eImg.style.visibility='hidden';
   el.style.left=r.left+'px'; el.style.top=r.top+'px'; el.style.width=r.width+'px'; el.style.height=r.height+'px';
-  const N=L.fr.length, dt=1000/(L.j.fps||24); let i=Math.min(from|0, N-1); el.src=L.fr[i].src; framePad(el, L.j, i, r); if(el===clipEl) applyFar();
+  const q=L.j.seq, K=i=>q ? q[i] : i, N=q ? q.length : L.fr.length, dt=1000/(L.j.fps||24); let i=Math.min(from|0, N-1); el.src=L.fr[K(i)].src; framePad(el, L.j, K(i), r); if(el===clipEl) applyFar();   // seq＝第幾拍播第幾格（同待機那一套），i 一律數拍
   if(shift && typeof shift==='object'){   // 一段到底的左右閃（ver -2812）：第 peak 格滑到最遠、播完回原位
     const top=$('top'), px=(top ? top.clientWidth : 0)*shift.to, n=Math.max(1,N-i), pk=Math.max(1,Math.min(n-1,(shift.peak|0)-i));
     el.style.transition=''; el.style.translate='';
@@ -2361,7 +2361,7 @@ function playDodgeDir(dir, from, hold, onDone, shift){   // shift：這一段播
   dodgeBusy=true; dodgeHold=null;
   const step=()=>{ i++;
     if(dodgeHold){ if(i>dodgeHold.b && i===dodgeHold.i+1 && performance.now()<dodgeHold.until) i=dodgeHold.a; dodgeHold.i=i; }   // 雙手硬擋：還沒到時間就繞著架刀那幾格
-    if(i<N){ el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, dt); return; }
+    if(i<N){ el.src=L.fr[K(i)].src; framePad(el, L.j, K(i), r); clipT=setTimeout(step, dt); return; }
     clipT=0; dodgeBusy=false; dodgeHold=null;
     if(!hold){ if(idleEl && idleFr){ placeIdle(); runIdle(); } else { if(clipEl){ clipEl.remove(); clipEl=null; } eImg.style.visibility=''; } }
     if(onDone) onDone(); };
