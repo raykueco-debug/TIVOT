@@ -105,6 +105,16 @@ function stepSes(sp, fps, alive){ const st=sp && sp.stepSe; if(!st || !st.se) re
   /* layer:true＝陣列裡每一支同時疊著播（12-07 Ray 射布「四個疊一起播看看」），每支乘 1/√n 免得疊起來爆音 */
   const ses=Array.isArray(st.se) ? (st.layer ? st.se : [st.se[(stepSeTurn++)%st.se.length]]) : [st.se], k=st.layer ? 1/Math.sqrt(ses.length) : 1;
   for(const f of (st.at||[])) setTimeout(()=>{ if(!alive || alive()) for(const se of ses) SFX.play(asset(se), sfxGain(se)*k); }, clipFrameMs(sp, f, fps)); }
+/* ══ 敵窗背景紫紅負片（12-17 A.L. 米夏袈裟斬：「23格起背景紫紅負片 88起恢復」）══
+   動作片的 fx `{ frame, type:'bgNeg', ms }`：只翻 #top 的背景（怪、刀光、血條照原色），配方用劇情那一組 `--tint-nightmare`（單一真相）。
+   靜態背景＝抄一層同一張圖套濾鏡；畫布／影片背景＝直接在那一層套（CSS `#top.bg-neg`）。
+   ⚠ 自己收：到時間、或那一支片被打斷（換怪／倒地／結束，clipT 歸零）就拆，不會留在畫面上。 */
+let bgNegT=0;
+function bgNegOff(){ clearInterval(bgNegT); bgNegT=0; const top=$('top'), d=$('enBgNeg'); if(top) top.classList.remove('bg-neg');
+  if(d){ d.id=''; d.style.opacity='0'; setTimeout(()=>d.remove(), 280); } }
+function bgNegative(ms){ const top=$('top'); if(!top) return; bgNegOff();
+  const d=document.createElement('div'); d.id='enBgNeg'; d.className='en-bgneg'; top.style.isolation='isolate'; top.prepend(d); void d.offsetWidth; d.style.opacity='1'; top.classList.add('bg-neg');
+  const end=performance.now()+(ms||1000); bgNegT=setInterval(()=>{ if(!clipT || performance.now()>=end) bgNegOff(); }, 16); }
 /* ══ 戰鬥的動態背景（ver -2729，Ray：「戰鬥時要用動態背景」）══
    背景名（例 canyon_bones_day）查 `BG_ANIM`（城鎮舞台用的同一張表），有就在 #top 最底層放一支靜音循環影片，
    靜態圖照舊墊在底下（影片沒載到也不會黑）。換怪換背景就換片、結束戰鬥（combat.stopAll）就收掉，不在背景偷跑（鐵律 10）。 */
@@ -3383,6 +3393,7 @@ function clipFx(f, el){
     return seed.shoot(r && r.width ? [(r.left+f.at[0]*r.width-hr.left)/hr.width, (r.top+f.at[1]*r.height-hr.top)/hr.height] : f.at, f.ms); }
   if(f.type==='seedHit') return seedHit();
   if(f.type==='seedRain') return seedRain(f);
+  if(f.type==='bgNeg') return bgNegative(f.ms);   // 敵窗背景紫紅負片（12-17 A.L. 米夏袈裟斬）
   if(f.type==='biteShock') return biteShock.play(f);   // 咬合的水平衝擊（12-15 A.L.，樹寄生龍突襲）
   /* 地上的爪痕（12-15 A.L.「補上爪痕」）：一張與敵窗同框的透明圖，墊在怪後面、地板前面，由近往遠刮出來（ms）；換怪時 playEntryFilm 收掉 */
   if(f.type==='gouge'){ const top=$('top'), im=$('enemyImg'); if(!top || !im) return; const old=$('enGouge'); if(old) old.remove();
