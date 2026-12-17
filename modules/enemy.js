@@ -2396,13 +2396,13 @@ export function hasEvade(){ const S=dodgeSpec(); return !!(S && (S.dodge||S.parr
 /* 劈落型（12-16 米夏，A.L.：「走索拉娜閃避那一套」）：表上寫 `guard:{ cuts:[{dir,f,arc}…], minMs }`＝每劈落一發播下一支（待機→劈完→待機，A.L. 剪的一段到底），輪流。
    播到一半又開槍：這一支播超過 minMs 就立刻換下一支（連發武器不會每幾毫秒換一支）。規則照卡上 parryBasic（GUARD、反擊全效、BR 打穿），不算閃避型。
    唯一入口是 spawnParry（刀光那一支）。攻擊／延時片在播（clipT 有、dodgeBusy 沒有）就不搶。 */
-let guardN=0, guardFree=0;
+let guardN=0, guardFree=0, guardCut=0;   // guardCut＝輪到第幾支劈落（硬擋也會推 guardN，共用的話會跳過一支）
 function guardSlash(g){
   if(state.over || (clipT && !dodgeBusy)) return;
   const now=performance.now(); if(dodgeBusy && (dodgeHold || now<guardFree)) return;
-  const c=g.cuts[guardN%g.cuts.length], L=clipCache[c.dir]; if(!playDodgeDir(c.dir, 0, true, idleBack)) return;
-  const dt=1000/(L.j.fps||24), n=++guardN; guardFree=now+Math.max(g.minMs||120, (c.f+1)*dt+20);   // 還沒劈中之前不換下一支
-  setTimeout(()=>{ if(guardN===n && dodgeBusy && !state.over) guardArc(c.arc, L.j); }, c.f*dt);
+  const c=g.cuts[guardCut%g.cuts.length], L=clipCache[c.dir]; if(!playDodgeDir(c.dir, 0, true, idleBack)) return;
+  const dt=1000/(L.j.fps||24), n=++guardN; guardCut++; guardFree=now+Math.max(g.minMs||120, (c.f+1)*dt+20);   // 還沒劈中之前不換下一支
+  if(c.arc) setTimeout(()=>{ if(guardN===n && dodgeBusy && !state.over) guardArc(c.arc, L.j); }, c.f*dt);
 }
 /* 雙手硬擋（12-16 A.L. 剪的 misha_guard2h_full_cut）：劈落擋不掉、真的扣到血時播 `guard.heavy`。傷害不變，只是演出。
    「一次反擊只放一次防禦動畫 依秒數延長防禦幀」：ms＝這次攻擊從第一發到最後一發的長度（weapon 算好交過來），架著刀的那幾格（`hold:[起,迄]`）撐到那時候才收刀。

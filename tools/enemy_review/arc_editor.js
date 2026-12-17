@@ -4,7 +4,7 @@
 import { guardArcSvg, ARC_SWEEP, ARC_LIFE } from '/modules/guardarc.js';
 import { NEW } from './guard_new.js';
 const { ENEMY_DODGE } = await import('/config.js?t='+Date.now());
-const KEY='misha_arc_v1', FILE='/resources/enemy/_review/misha_arc.json', VIEW='-500 -510 2100 2180', cuts=[...ENEMY_DODGE.man_misha.guard.cuts, ...NEW.filter(n=>!ENEMY_DODGE.man_misha.guard.cuts.some(c=>c.dir===n.dir))];
+const KEY='misha_arc_v1', FILE='/resources/enemy/_review/misha_arc.json', VIEW='-500 -510 2100 2180', cuts=[...ENEMY_DODGE.man_misha.guard.cuts.filter(c=>c.arc), ...NEW.filter(n=>!ENEMY_DODGE.man_misha.guard.cuts.some(c=>c.dir===n.dir))];
 let store={}; try{ store=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
 document.head.insertAdjacentHTML('beforeend',`<style>.aw{position:relative;overflow:hidden}.aw svg{position:absolute;inset:0;width:100%;height:100%;display:block}.aw .ui{touch-action:none;cursor:move}.aw .ui circle{cursor:grab}.aw .arc{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #9fc8ff)}
 .ae{padding:8px 9px 4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px}.ae label{display:flex;align-items:center;gap:3px}.ae input{width:62px;font:inherit;background:#12151b;color:#fff;border:1px solid #555;border-radius:5px;padding:3px 5px}.ae button{padding:3px 10px;font-size:14px}.ae .ok{background:#2e6b45}.ae i{font-style:normal;color:#e5a06a}
