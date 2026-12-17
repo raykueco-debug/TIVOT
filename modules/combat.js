@@ -384,7 +384,8 @@ export function bootIdle(){
 /* ============================================================================
  *  盤面
  * ========================================================================== */
-export function goNextBoard(){
+/* `hold`（12-17 A.L. 米夏 A：「等到米夏斬完復位才 reload 完成」）：回傳 true 的期間 RELOADING 一直撐著，新盤不出來（最多 6 秒，保險）。 */
+export function goNextBoard(hold){
   if(state.over) return;
   const nextIdx=state.boardIndex+1;
   state.transitioning=true;
@@ -395,12 +396,15 @@ export function goNextBoard(){
   SFX.play(asset('sfx_reload'), sfxGain('sfx_reload'));   // 清盤換彈音（RELOADING 顯示時）
   t.classList.add('on');
   txt.style.animation='none'; void txt.offsetWidth; txt.style.animation='';
-  setTimeout(()=>{
+  const cap=performance.now()+6000;
+  const done=()=>{
     if(state.over) return;
+    if(hold && hold() && performance.now()<cap){ setTimeout(done, 40); return; }
     t.classList.remove('on');
     state.transitioning=false;
     loadBoard(nextIdx);
-  }, 900);   // 轉場緩衝：讓手停一下、看清新盤面
+  };
+  setTimeout(done, 900);   // 轉場緩衝：讓手停一下、看清新盤面
 }
 // 決定第 idx 盤（0-based）的格數：① 該怪 boardGrids[idx] 覆寫 → ② 第三盤(idx>=2)起 16 格。
 /* ══⚠⚠⚠ **盤序打完一輪就從頭再來 —— 這是預設，不是選項**（ver -1630，Ray：
@@ -1546,17 +1550,19 @@ function farHit(dmg, kind){ setFarPhase(false); _farLand=true; try{ enemyAttack(
 /* 遠影的開關只有這一支：順手掛／拔破防計量表的鎖（12-04 Ray：「遠景無法發動br 上個鎖 弄個禁止標微閃」；擋發動在 weapon.activateDual） */
 function setFarPhase(on){ state.farPhase=!!on; const c=$('energyClasp'); if(c) c.classList.toggle('far-lock', !!on); }
 function farDone(){ setFarPhase(false); state.farBeaming=false; resetIntervalDeadline(); }
-function wipeBoard(){
+/* `untilAtk`（動作片 fx 寫 `wipe:'hold'`）：數字一口氣全震掉（不逐格等），RELOADING 撐到這支 A 播完、敵人回到站姿才出新盤。 */
+function wipeBoard(untilAtk){
+  const gap=untilAtk ? 12 : 40;
   if(state.over || state.transitioning || state.saintMode || state.niMode) return;
   state.transitioning=true; stopIntervalTimer();   // 碎裂期間鎖點擊（goNextBoard 會再接手）
   /* 碎掉特效（Ray：「全清格要有碎掉特效」）：同 overkill 的連環爆 —— 殘留格 40ms 錯開逐一碎裂＋玻璃碎片 */
   let k=0;
   state.cells.forEach(c=>{
     if(c.classList.contains('done')) return;
-    setTimeout(()=>{ c.classList.add('done'); c.classList.remove('next'); enemy.shatterCell(c); glassShards(c); }, (k++)*40);
+    setTimeout(()=>{ c.classList.add('done'); c.classList.remove('next'); enemy.shatterCell(c); glassShards(c); }, (k++)*gap);
   });
   SFX.heavyHit();
-  setTimeout(()=>{ state.transitioning=false; goNextBoard(); }, k*40+450);
+  setTimeout(()=>{ state.transitioning=false; goNextBoard(untilAtk ? enemy.atkPlaying : null); }, k*gap+450);
 }
 /* 點錯回血（卡上 missHeal＝每點錯一下敵回最大 HP 的比例，12-05 聖印失效 Ray「m就放R 效果是回血」「10%」）：
    M 打到那一格一次結算，欠著的幾下累加（n 下＝n 倍）。 */

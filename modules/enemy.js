@@ -2345,6 +2345,7 @@ export function warmCardIdle(key){ const d=idleDirFor((GAME_CONFIG.enemies||{})[
 export function playClipDir(dir, kind){ if(!dir) return 0; const clip=(typeof dir==='object') ? dir : { dir }; const L=clipCache[clip.dir]; if(!L || !L.fr){ loadClip(clip.dir); return 0; } return playActionClip(kind||'retract', null, { clip }); }   // dir 可以是 {dir, from}（12-06 數不清：玩家擊破上棺接光束片第 53 格起的 R）
 /* D（延時）片上的兩格旗標（12-17 A.L. 米夏）：`invuln`＝這支 D 從開播到播完敵人不吃傷害（combat.enemyDamage 問這裡）；`wipe`＝打到那一格碎掉整盤（combat 的 hitNow 問）。點錯借 D 片播的不算。 */
 export function delayInvuln(){ if(!clipT || clipKind!=='delay') return false; const c=clipFor('delay'); return !!(c && c.invuln); }
+export function atkPlaying(){ return !!clipT && clipKind==='atk'; }   // A 片還在播（12-17 米夏威壓：新盤等他斬完復位）
 export function delayWipes(){ const c=clipFor('delay'); return !!(c && c.wipe); }
 export function playHurt(){ if(clipT || state.enemyHp<=0 || hasEvade() || !clipFor('hurt')) return; playActionClip('hurt'); }
 /* ══ 閃避／格擋（ver -2805，Ray 11-19 索菈娜：「閃避圖是玩家開槍時播放 打中時則是用刀防禦」
@@ -3412,7 +3413,7 @@ function clipFx(f, el){
     if(f.at && el){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect();
       if(hr && r.width) o={ x:r.left-hr.left+f.at[0]*r.width, y:r.top-hr.top+f.at[1]*r.height }; }
     spawnSoundwave(o, f.n||4); if(api.roarBlast) api.roarBlast();
-    if(f.wipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(), 160); return; }
+    if(f.wipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(f.wipe==='hold'), f.wipe==='hold' ? 60 : 160); return; }   // wipe:'hold'＝新盤等這支 A 播完才出（12-17 米夏威壓）
   if(f.type==='heal'){ if(f.pct>0 && api.healEnemyPct) api.healEnemyPct(f.pct); return; }   // 純回血（不震畫面；12-05 Ray 聖印失效 M＝放 R 回血 10%）
   if(f.type==='shake'){ if(api.screenShake) api.screenShake(f.level); /* level：'heavy'＝重震（12-03 Ray：「撞擊系的攻擊畫面震動都要大一點」） */ if(f.heal>0 && api.healEnemyPct) api.healEnemyPct(f.heal); if(f.wipe && api.wipeBoard) api.wipeBoard(); return; }   // wipe＝震掉整盤換下一盤（ver -2694）   // 震畫面＋（可選）敵回血 heal＝最大 HP 比例（ver -2692 崩岩巨像咆哮）
 }
