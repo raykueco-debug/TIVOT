@@ -1650,7 +1650,7 @@ function loadClip(dir){
   if(clipCache[dir]) return clipCache[dir].p; const c={}; clipCache[dir]=c;
   c.blobs=[];   // 這一支自己縮出來的 blob（12-04 換卡放片 dropCardClips 用；閉棺照舊整批 revoke frameBlobs）
   c.p = fetch(dir+'anim.json', { cache:'no-cache' }).then(r=>r.ok?r.json():null).then(j=>{ if(!j) return c;   // no-cache：anim.json 常被同名覆蓋（重剪、裁透明邊），每次向伺服器驗一次（沒變只回 304），不吃舊快取
-    return loadFrames(dir, j, frameScale(j, soloCssPerPx(j)), c.blobs).then(fr=>{ if(fr){ c.j=j; c.fr=fr; } return c; });
+    return loadFrames(dir, j, frameScale(j, soloCssPerPx(j)), c.blobs).then(fr=>{ if(fr){ if(j.seq && !j.loop){ fr=j.seq.map(i=>fr[i]); if(j.rects) j.rects=j.seq.map(i=>j.rects[i]); j.frames=fr.length; delete j.seq; } /* 動作片的 seq（第幾拍播第幾格，停格共用同一張圖）在這裡攤平成一拍一格，播放端的格號一律＝拍；待機（loop）照舊由 runIdle 那一支讀 seq */ c.j=j; c.fr=fr; } return c; });
   }).catch(()=>c);
   return c.p;
 }
@@ -2353,7 +2353,7 @@ function playDodgeDir(dir, from, hold, onDone, shift){   // shift：這一段播
   let el=idleEl; if(!el){ if(!clipEl){ clipEl=document.createElement('img'); clipEl.className='en-idle'; clipEl.alt=''; eImg.after(clipEl); } el=clipEl; }
   eImg.style.visibility='hidden';
   el.style.left=r.left+'px'; el.style.top=r.top+'px'; el.style.width=r.width+'px'; el.style.height=r.height+'px';
-  const q=L.j.seq, K=i=>q ? q[i] : i, N=q ? q.length : L.fr.length, dt=1000/(L.j.fps||24); let i=Math.min(from|0, N-1); el.src=L.fr[K(i)].src; framePad(el, L.j, K(i), r); if(el===clipEl) applyFar();   // seq＝第幾拍播第幾格（同待機那一套），i 一律數拍
+  const N=L.fr.length, dt=1000/(L.j.fps||24); let i=Math.min(from|0, N-1); el.src=L.fr[i].src; framePad(el, L.j, i, r); if(el===clipEl) applyFar();
   if(shift && typeof shift==='object'){   // 一段到底的左右閃（ver -2812）：第 peak 格滑到最遠、播完回原位
     const top=$('top'), px=(top ? top.clientWidth : 0)*shift.to, n=Math.max(1,N-i), pk=Math.max(1,Math.min(n-1,(shift.peak|0)-i));
     el.style.transition=''; el.style.translate='';
@@ -2364,7 +2364,7 @@ function playDodgeDir(dir, from, hold, onDone, shift){   // shift：這一段播
   dodgeBusy=true; dodgeHold=null;
   const step=()=>{ i++;
     if(dodgeHold){ if(i>dodgeHold.b && i===dodgeHold.i+1 && performance.now()<dodgeHold.until) i=dodgeHold.a; dodgeHold.i=i; }   // 雙手硬擋：還沒到時間就繞著架刀那幾格
-    if(i<N){ el.src=L.fr[K(i)].src; framePad(el, L.j, K(i), r); clipT=setTimeout(step, dt); return; }
+    if(i<N){ el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, dt); return; }
     clipT=0; dodgeBusy=false; dodgeHold=null;
     if(!hold){ if(idleEl && idleFr){ placeIdle(); runIdle(); } else { if(clipEl){ clipEl.remove(); clipEl=null; } eImg.style.visibility=''; } }
     if(onDone) onDone(); };
