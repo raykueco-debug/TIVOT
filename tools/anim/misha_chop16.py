@@ -51,3 +51,8 @@ for n,L in (('misha_chop16',[idle]*10+fr+[idle]*10),('misha_chop16_soft',[f for 
 w,h=300,round(300*H/W); o=Image.new('RGB',(w*6,h*3),(62,66,80))
 for i,q in enumerate([idle]+fr+[idle]): z=q.resize((w,h),Image.LANCZOS); o.paste(z,(i%6*w,i//6*h),z)
 o.save(SC+'c16.png')
+# 交件（12-17 A.L.「接a」）：man_misha_chop2h_v1，節奏＝BEAT（seq）；打到＝第 10 格（大月牙）
+import json
+O=R+'enemy/anim/man_misha_chop2h_v1/'; os.makedirs(O,exist_ok=True); rc=[]
+for i,f in enumerate(fr): b=f.getchannel('A').point(lambda v:255*(v>4)).getbbox(); rc.append([b[0],b[1],b[2]-b[0],b[3]-b[1]]); f.crop(b).save(f'{O}frame_{i:02d}.webp',quality=90,method=6)
+json.dump({'canvas':[1024,1536],'box':[X0,Y0,X1-X0,Y1-Y0],'frames':16,'fps':24,'loop':False,'px':[W,H],'rects':rc,'seq':[i for i,b in enumerate(BEAT) for _ in range(b)]},open(O+'anim.json','w')); print('交件 打到＝第',sum(BEAT[:9]),'拍',sum(os.path.getsize(O+x) for x in os.listdir(O))//1024,'KB')
