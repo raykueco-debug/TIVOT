@@ -254,7 +254,7 @@ export function setup(){
     hitDamage,
     counterAtkStep: partner.counterAtkStep,       // 反擊的攻擊力帶（ver -974）
     ejectCounterShell: enemy.ejectCounterShell,   // 反擊開火時從反擊點噴彈殼（ver -812）
-    enemyGuard: enemy.guardHeavy,                 // 反擊打中：敵人的硬擋演出，一次反擊叫一次（12-16 米夏）
+    enemyGuard: ms=>enemy.guardHeavy(ms, true),                 // 反擊打中：敵人的硬擋演出，一次反擊叫一次（12-16 米夏）
     throwDagger: enemy.throwDagger,               // 共鬥反擊的飛刀（ver -839；命中時刻由 enemy 唯一決定）
   });
   // 聖徒化：combat 為協調者，把 combat/defense/partner 的原語打包注入 saint，
@@ -1736,6 +1736,8 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
      `_rainLanded`＝這一下是延後結算回來的（鱗雨／毒液／動作片打到／defense 收圈後的 A）—— 觸發時已經判過，結算時**不再判**：
      不然 M／A 排隊晚幾秒才打到，會把失誤之後新打出來的連擊、甚至下一盤的完美清盤一起斷掉（罰兩次）。 */
   if(!_rainLanded) breakCombo();
+  /* 點錯＝注視一閃（12-18 夢魘米夏，卡上 missStare）：不扣血、不播動作，破防值歸零；連擊照斷 */
+  if(kind==='wrong' && !_rainLanded && !_scriptedAtk && !state.saintMode && !state.niMode && enemy.missStare()){ resetEnergy(); saint.resetSaintCombo(); hap.hit(); if(T.hintNextCell) hintCurrentCell(); return; }
   /* 卡上 `hitPlain:true`（ver -2446，樹寄生石龍；Ray：「玩家受擊…畫面震動，不用其他受擊效果」）：
      主動攻擊（assault／擋一半 block）打到時只震畫面 —— 受擊特效、紅閃、受擊音都不放（龍自己衝過畫面就是那一擊）。 */
   /* -2449（Ray：「我說了攻擊不用另外給受擊效果」「點錯或延時龍會往後噴鱗片，然後鱗片雨刮過受擊，畫面抖動」）：

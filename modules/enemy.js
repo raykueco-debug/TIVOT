@@ -148,16 +148,23 @@ function pressureBlur(f, src){ const top=$('top'), grid=$('grid'); if(!top || !s
     if(G){ show(G.a, G.base); show(G.v, zoomSmear(G.a, G.b, G.cx, G.cy, z*0.35)); G.v.style.opacity=Math.min(1, s*1.6).toFixed(3); }
     pressT=requestAnimationFrame(tick); }; tick(); }
 /* ══ 瞬閃橫斬（12-18 A.L. 夢魘米夏左閃：「用程式做瞬間閃身消失效果 消失後刃光由左向右掃過畫面」「橫向刃光跟A同模式」）══
-   動作片寫 `blinkOut:{ ms, gapMs, slashMs, hold, fade, u:[起,迄高度], se, slashSe }`：片尾那一格往左一閃拉成殘影消失（ms）→ 空一拍（gapMs）
+   動作片寫 `blinkOut:{ ms, gapMs, slashMs, hold, fade, u:[起,迄高度], se, slashSe }`：片尾那一格原地閃成殘影直接消失（ms，不位移）→ 空一拍（gapMs）
    → riseSlash 同一支刃光轉橫，由左刺到右、張開填白（slashMs，填滿那一刻＝打到）→ 人在全白底下回待機位 → 淡出。時間只在 blinkTimes 算一次（鐵律 7）。 */
 function blinkTimes(B){ const out=B.ms||110, gap=B.gapMs!=null?B.gapMs:150, sl=B.slashMs||210; return { out, gap, sl, hit:out+gap+sl, all:out+gap+sl+80 }; }
-function blinkGhost(el, x, dx, o, delay, life){ const g=el.cloneNode(); g.removeAttribute('id'); el.after(g);
-  const a=g.animate([{opacity:o,transform:`translateX(${x}px)`,filter:'blur(1px) brightness(1.25)'},{opacity:0,transform:`translateX(${x+dx}px) scaleX(1.3)`,filter:'blur(8px) brightness(1.5)'}],{duration:life,delay,fill:'both',easing:'ease-out'});
-  a.onfinish=()=>g.remove(); setTimeout(()=>g.remove(), delay+life+200); }
+/* 12-18 A.L.「左閃出屏再快一點 不要平移 七龍珠/幽遊白書瞬移那樣的殘影直接消失」：本體當下就不見，原地只留殘影 —— 橫向切成一條一條左右錯開、跳格閃兩下就沒了。人不移動。 */
 function blinkAway(el, B){ const W=$('top').clientWidth, t=blinkTimes(B); if(B.se) SFX.play(asset(B.se), sfxGain(B.se));
-  blinkGhost(el, 0, -W*0.14, 0.55, 0, 240); blinkGhost(el, -W*0.2, -W*0.16, 0.34, 35, 240);
-  el.style.transformOrigin='50% 50%';
-  xformAnims.push(el.animate([{transform:'none',opacity:1,filter:'blur(0px)'},{transform:`translateX(${-W*0.3}px) scale(1.6,.95)`,opacity:.8,filter:'blur(5px) brightness(1.3)',offset:.5},{transform:`translateX(${-W*1.3}px) scale(2.6,.82)`,opacity:0,filter:'blur(10px) brightness(1.5)'}],{duration:t.out,easing:'cubic-bezier(.45,0,1,.75)',fill:'forwards'})); }
+  xformAnims.push(el.animate([{opacity:0},{opacity:0}],{duration:t.out,fill:'forwards'}));
+  const life=t.out+80, cut=(off,h)=>`repeating-linear-gradient(0deg,transparent 0 ${off}px,#000 ${off}px ${off+h}px,transparent ${off+h}px 12px)`;
+  for(const [dir,off,dx] of [[-1,0,.022],[1,6,.022]]){ const g=el.cloneNode(); g.removeAttribute('id'); g.style.maskImage=g.style.webkitMaskImage=cut(off,6); el.after(g); const X=k=>`translateX(${(dir*W*dx*k).toFixed(1)}px)`;
+    const a=g.animate([{transform:X(0),opacity:.95,filter:'brightness(1.25)'},{transform:X(1),opacity:.75,filter:'brightness(1.1)',offset:.22},{transform:X(.3),opacity:.2,filter:'brightness(1.3)',offset:.42},{transform:X(1.8),opacity:.55,filter:'brightness(1)',offset:.6},{transform:X(2.6)+' scaleX(.96)',opacity:0,filter:'brightness(1.4)'}],{duration:life,easing:'steps(7,end)',fill:'both'});
+    a.onfinish=()=>g.remove(); setTimeout(()=>g.remove(), life+200); } }
+/* ══ 點錯＝米夏注視（12-18 夢魘米夏，卡上 `missStare:'<CI 鍵>'`）══ 同劇情 fx:'stare'（安雅感應到米夏那一拍）：半透明臉一閃＋心跳一聲，峰值對在心跳第一下（450ms）。罩演出窗；還沒到峰值又點錯就不重來。 */
+let stareEl=null, stareAt=0;
+export function missStare(){ const key=(curCard()||{}).missStare, src=key && asset(key), top=$('top'); if(!src || !top) return false;
+  const now=performance.now(); if(stareEl && now-stareAt<600) return true; if(stareEl) stareEl.remove(); stareAt=now;
+  const d=document.createElement('div'); d.className='fx-misha-stare'; d.innerHTML=`<img class="gh" alt=""><img alt="">`; for(const i of d.children) i.src=src; top.appendChild(d); stareEl=d;
+  const p='resources/audio/se/se_flight_heartbeat.m4a', cue=SFX.playCue ? SFX.playCue(p, sfxGain(p)) : null; if(cue && cue.stop) setTimeout(()=>cue.stop(120), 1150);
+  setTimeout(()=>{ d.remove(); if(stareEl===d) stareEl=null; }, 1850); return true; }
 /* ══ 升斬全白（12-17 A.L. 夢魘米夏：「刃光由下往上掃過整個畫面 畫面全白」「刃光應該是銳三角 從演出窗下方往上掃」）══
    動作片的 fx `{ frame, type:'riseSlash', ms, hold, fade, from:[u,u2] }`：從演出窗（#top）下緣刺出一道銳三角刃光，尖端衝到上緣外（from＝底／頂的橫向位置比例），
    最後三成時間往兩側張開把演出窗填白，停 hold 再淡出 fade。「a的刃光跟全屏效果都限演出窗內」⇒ 整層掛在 #top 裡、被它裁掉，數字盤不蓋。片尾回待機就藏在全白底下。自己拆，不看片子有沒有被打斷。 */
@@ -1804,7 +1811,7 @@ function actionClipDirs(en){ const out=[]; if(!en) return out; const add=d=>{ if
   { const fu=en.farD && en.farD.upClip, fb=en.farD && en.farD.backClip; [].concat(fu||[]).forEach(c=>{ if(c && c.dir) add(c.dir); }); if(fb) add(fb.dir); if(en.farD) add(farSilDir(en.farD)); }   // 遠影 D 的飛離片＋遠方黑影（12-04）
   for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.pre) add(c.pre.dir); if(c.lead) add(c.lead.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
   return out; }
-function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...S.guard.cuts.map(c=>c.dir)); if(S.guard && S.guard.heavy) out.push(S.guard.heavy.dir); return out; }
+function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...S.guard.cuts.map(c=>c.dir)); if(S.catchGun) out.push(S.catchGun.dir); if(S.guard && S.guard.heavy) out.push(S.guard.heavy.dir); return out; }
 function idleDirsOf(en){ if(!en || en.group || en.idle===false) return []; const v=(typeof en.idle==='string') ? en.idle : ENEMY_IDLE[imgStem(en)]; return [].concat(v||[]).map(d=>typeof d==='string' ? d : d && d.dir).filter(Boolean); }
 function preloadActionClips(en){ for(const d of actionClipDirs(en)) loadClip(d);
   for(const k of ['atk','delay','miss','down']){ const c=clipFor(k,en); for(const f of (c && c.fx)||[]) if(f.src) (new Image()).src=f.src; }   // 片子用到的單張圖（爪痕）
@@ -1835,7 +1842,7 @@ function purgeOtherForms(en){
    群戰：那一隻拿攻擊片代演 D／M 時，memberActOnce 記的 actFx 用牠攻擊那一套（片上 hitFx，沒寫就是群戰卡的 assault）。 */
 export function singleAttackAnim(kind){ return !groupCard && !!clipFor('atk') && !clipFor('delay') && !(kind==='wrong' && ENEMY_MISS[imgStem(curCard()||{})]); }   // 有自己的 M 片（ENEMY_MISS）時點錯照卡上的 wrong（ver -3162，王座徘徊者的吼）
 function cardAssaultKey(){ const h=groupCard && groupCard.hitFx && groupCard.hitFx.assault; return typeof h==='string' ? h : (h && h.type) || null; }
-export function hasMissClip(){ return groupCard ? groupHas('miss') : (!!clipFor('miss') || !!(curCard()||{}).featherBlock); }   // 羽蛇的 M＝羽毛封窗（程式特效，沒有動檔，ver -2792）
+export function hasMissClip(){ return groupCard ? groupHas('miss') : (!!clipFor('miss') || !!(curCard()||{}).featherBlock || !!(curCard()||{}).missStare); }   // 羽蛇的 M＝羽毛封窗（程式特效，沒有動檔，ver -2792）
 export function hasActionClips(){ return groupCard ? (groupHas('atk') || groupHas('delay')) : !!(clipFor('atk') || clipFor('delay')); }   // 這隻怪有攻擊／延時動畫嗎（ver -2496）
 /* ══ A／D／M 重疊＝排隊（12-03，Ray：「已播的動畫不會中斷 排隊播完」→ 同日改「先到者優先」）══
    正在播 A／D／M 時又來一支 A／D／M ⇒ 不打斷，排進 actQ；播完一支取下一支，**照到達順序**（D 先到就先播完 D 再播 A）。
@@ -2209,7 +2216,7 @@ export function suckRelease(){
 /* 蓋滿敵窗的片框（`cover`，12-12）：畫面（px 的比例）取大的那一邊鋪滿 #top、置中，多 15%（受擊震動／漂移會晃十幾 px，邊緣不能退進敵窗） */
 function coverBox(j, m){ const t=$('top'); if(!t) return null; const W=t.clientWidth, H=t.clientHeight, px=(j && j.px) || (j && j.canvas) || [16,9], ar=px[0]/px[1];
   const w=Math.max(W, H*ar)*(m||1.15), h=w/ar; return { left:(W-w)/2, top:(H-h)/2, width:w, height:h }; }
-function clipHitMs(c, L){ const fps=L.j.fps||24, N=L.fr.length, hitF=Math.min(N-1, (c.strikes && c.strikes.length) ? Math.max(...c.strikes) : (c.hit!=null) ? c.hit : Math.floor(N*0.4)), pm=c.preMul||1; if(c.blinkOut) return N*1000/fps+blinkTimes(c.blinkOut).hit; return hitF*1000/(fps*pm); }   // 與 playActionClip 的 tHit 同一條式子（靠近那段先回報用）
+function clipHitMs(c, L){ const fps=L.j.fps||24, N=L.fr.length, hitF=Math.min(N-1, (c.strikes && c.strikes.length) ? Math.max(...c.strikes) : (c.hit!=null) ? c.hit : Math.floor(N*0.4)), pm=c.preMul||1; if(c.blinkOut) return (hitF/pm+N-hitF)*1000/fps+blinkTimes(c.blinkOut).hit; return hitF*1000/(fps*pm); }   // 與 playActionClip 的 tHit 同一條式子（靠近那段先回報用）
 let leapTurnG=null; const xformAnims=[];   // 蓄力下跳的轉向動畫（見 playActionClip 的 leap）
 export function playActionClip(kind, onDone, opts){   // opts.hold：播完停在最後一格、不回待機（交給 onDone 收，ver -2546 蜈蚣的 A 準備動作）
   if((kind==='delay'||kind==='miss') && !(opts && opts.clip) && bwCling && (curCard()||{}).bwNest) kind='atk';   // 樹皮巢蜂：被小蜂纏住的期間 D／M 一律播 A（12-13 Ray）
@@ -2238,7 +2245,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     clipKind=kind; if(kind==='atk'||kind==='delay') adClipSeq++; clipEndAt=performance.now()+ms+clipHitMs(c,L);
     clipT=setTimeout(()=>{ try{ ap.cancel(); }catch(_){} el.style.transformOrigin=''; clipT=0; playActionClip(kind, onDone, { ...(opts||{}), approached:true, fromRatio:kMid/z.k }); }, ms);
     return (opts && opts.onHit) ? Math.max(1, Math.round(ms+clipHitMs(c,L))) : Math.round(ms+clipHitMs(c,L)); } }
-  if(dodgePlaying||dodgeCur) resetShift(); dodgeCur=null; dodgeBusy=false; dodgePend=null; dodgePlaying=null;   // 攻擊片接手：閃避狀態作廢（從待機重新起）
+  if(dodgePlaying||dodgeCur) resetShift(); dodgeCur=null; dodgeBusy=false; dodgeHold=null; dodgePend=null; dodgePlaying=null; catchClear(); niBlind=false; niOn=false;   // 攻擊片接手：閃避狀態作廢（從待機重新起）
   nearCommit();   // 低血貼近還在推：直接到位再開播（12-04）
   const eImg=$('enemyImg'); let r=canvasBoxInTop(eImg, L.j); if(!r) return 0;
   if(!c.pinFrame) r=nearMap(r);   // 低血貼近中：動作片跟待機同一個框（12-04）
@@ -2457,7 +2464,8 @@ function playDodgeDir(dir, from, hold, onDone, shift){   // shift：這一段播
     el.style.transition='translate '+Math.round(dur)+'ms cubic-bezier(.2,.8,.3,1)'; el.style.translate=px.toFixed(1)+'px 0'; }
   dodgeBusy=true; dodgeHold=null;
   const step=()=>{ i++;
-    if(dodgeHold){ if(i>dodgeHold.b && i===dodgeHold.i+1 && performance.now()<dodgeHold.until) i=dodgeHold.a; dodgeHold.i=i; }   // 雙手硬擋：還沒到時間就繞著架刀那幾格
+    if(dodgeHold && dodgeHold.onFrame) i=dodgeHold.onFrame(i);
+    if(dodgeHold){ if(i>dodgeHold.b && i===dodgeHold.i+1 && performance.now()<dodgeHold.until-(dodgeHold.slack||0)) i=dodgeHold.a; dodgeHold.i=i; }   // 雙手硬擋：還沒到時間就繞著架刀那幾格
     if(i<N){ el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, dt); return; }
     clipT=0; dodgeBusy=false; dodgeHold=null;
     if(!hold){ if(idleEl && idleFr){ placeIdle(); runIdle(); } else { if(clipEl){ clipEl.remove(); clipEl=null; } eImg.style.visibility=''; } }
@@ -2505,13 +2513,57 @@ function guardSlash(g){
    「一次反擊只放一次防禦動畫 依秒數延長防禦幀」：ms＝這次攻擊從第一發到最後一發的長度（weapon 算好交過來），架著刀的那幾格（`hold:[起,迄]`）撐到那時候才收刀。
    架著刀時又挨一發（連續暴擊／BR）＝只把架刀延長，不重播；已經在收刀才重新架起來。播的期間劈落不插進來。 */
 const GUARD_TAIL=90;
-export function guardHeavy(ms){
-  const S=dodgeSpec(), g=S && S.guard; if(!g || !g.heavy || state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
+export function guardHeavy(ms, counter){
+  const S=dodgeSpec(), g=S && S.guard; if(counter && S && S.catchGun){ catchGun(S.catchGun, +ms||0); return; } if(!g || !g.heavy || state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
   const until=performance.now()+(+ms||0)+GUARD_TAIL, on=dodgeBusy && dodgeHold, [a,b]=g.heavy.hold;
   if(on && dodgeHold.i<=b){ dodgeHold.until=Math.max(dodgeHold.until, until); return; }
   if(!playDodgeDir(g.heavy.dir, on ? a : 0, true, idleBack)) return;
   dodgeHold={ a, b, until, i:on ? a : 0 }; guardN++;
   for(const k of ['se_bulletguard', g.heavy.se]){ const se=k && asset(k); if(se) SFX.play(se, sfxGain(k)); }   // heavy.se＝架刀硬擋再疊一聲金屬（12-17 米夏）
+}
+/* ══ 接彈（12-18 夢魘米夏，A.L.：「伸手掌擋彈播多久取決於反擊武器的持續時間　機槍連射的話就繼續播　甩手同時將碎彈片灑向viewer」）══
+   反擊打中時伸掌擋彈，一次反擊只接一次。表＝ENEMY_DODGE 的 `catchGun`：hold:[a,b]＝張掌循環（b 的下一格接回 a）、fist＝握拳起、toss＝甩手灑出那一格、
+   palm／hand＝掌心／甩手時手的位置（片子像素座標）。單發：抬手一到循環頭就直接握拳；連發：掃完之前一直繞；接到一半又開槍＝延長。傷害不變，只是演出。 */
+let catchBox=null;
+function catchGun(c, ms){
+  if(state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
+  const L=clipCache[c.dir]; if(!L || !L.fr) return;
+  const w=GAME_CONFIG.weapons[state.equippedWeapon]||{}, n=Math.max(1, Math.min(24, w.hits||1)), gap=n>1 ? ms/(n-1) : 0, on=dodgeBusy && dodgeHold && dodgeHold.onFrame, [a,b]=c.hold;
+  const lead=on && dodgeHold.i<=b ? 0 : (c.lead||110), until=performance.now()+lead+ms;
+  if(on && dodgeHold.i<=b) dodgeHold.until=Math.max(dodgeHold.until, until);
+  else {
+    const r=canvasBoxInTop($('enemyImg'), L.j); if(!r || !playDodgeDir(c.dir, c.from||0, true, ()=>{ niBlind=false; catchClear(); idleBack(); })) return;
+    catchClear(); const host=$('fxTop')||$('top'), px=L.j.px, box=document.createElement('div'); box.className='fx-catch'; host.appendChild(box);
+    const at=p=>({ x:r.left+p[0]/px[0]*r.width, y:r.top+p[1]/px[1]*r.height }); catchBox={ box, p:at(c.palm), h:at(c.hand), k:r.width/px[0], n:0 };
+    niOn=true; niBlind=true; let first=true;
+    dodgeHold={ a, b, until, i:c.from||0, slack:160, onFrame:i=>{
+      if(i===a && first){ first=false; if(performance.now()>=dodgeHold.until-60) i=c.fist; }   // 單發／散彈：不繞張掌，直接握住
+      if(i>=c.fist && catchBox && !catchBox.fist){ catchBox.fist=1; for(const e of catchBox.box.querySelectorAll('.slug')) e.animate([{},{left:catchBox.p.x+'px',top:catchBox.p.y+'px',scale:'.3',opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'}); }
+      if(i>=c.toss && catchBox && !catchBox.tossed){ catchBox.tossed=1; niBlind=false; spawnShards(catchBox.h, 16+Math.min(14, catchBox.n)); }
+      return i; } };
+    const se=asset('se_bulletguard'); if(se) SFX.play(se, sfxGain('se_bulletguard')); }
+  const B=catchBox; for(let k=0;k<n;k++) setTimeout(()=>{ if(catchBox===B && B && !B.fist && !state.over) catchSlug(B); }, lead+k*gap+(gap ? 0 : k*12));
+}
+function catchClear(){ if(catchBox){ const b=catchBox.box; catchBox=null; b.remove(); } }
+/* 一發彈頭停在掌前：一圈波紋＋火星，彈頭壓扁懸著微微轉 */
+function catchSlug(B){
+  B.n++; const a=Math.random()*6.283, d=Math.sqrt(Math.random())*62*B.k, x=B.p.x+Math.cos(a)*d, y=B.p.y+Math.sin(a)*d, S=Math.max(.5, B.k*1.5), add=(cls,kf,ms,keep)=>{ const e=document.createElement('i'); e.className=cls; e.style.left=x+'px'; e.style.top=y+'px'; B.box.appendChild(e); const an=e.animate(kf,{duration:ms,easing:'ease-out',fill:'both'}); if(!keep) an.onfinish=()=>e.remove(); return e; };
+  add('ring',[{scale:.2*S,opacity:1},{scale:1.5*S,opacity:0}],260);
+  for(let k=0;k<3;k++){ const t=Math.random()*360, R=(34+Math.random()*46)*S; add('spark',[{transform:`rotate(${t}deg) translateX(4px) scaleX(1)`,opacity:1},{transform:`rotate(${t}deg) translateX(${R}px) scaleX(.3)`,opacity:0}],190+Math.random()*90); }
+  const q=Math.random()*360, z=S*(.8+Math.random()*.4); add('slug',[{scale:z*2.4,rotate:q+'deg',opacity:.4},{scale:z,rotate:q+50+'deg',opacity:1,offset:.12},{scale:z,rotate:q+130+'deg',opacity:1}],1800,true);
+  const s=B.box.querySelectorAll('.slug'); if(s.length>14) s[0].remove();
+}
+/* 碎彈片灑向鏡頭：從甩出的手扇形散開、越近越大越糊，蓋過整個遊戲畫面 */
+function spawnShards(h, n){
+  const top=$('top'), app=$('app'); if(!top) return; const tr=top.getBoundingClientRect(), ar=app ? app.getBoundingClientRect() : tr, z=tr.width/(top.offsetWidth||tr.width)||1, x0=tr.left+h.x*z-ar.left, y0=tr.top+h.y*z-ar.top, W=ar.width, H=ar.height;
+  const box=document.createElement('div'); box.className='fx-shards'; box.style.cssText=`left:${ar.left}px;top:${ar.top}px;width:${W}px;height:${H}px`; document.body.appendChild(box);
+  for(const k of ['se_bulletpiece','se_sword_swing']){ const se=asset(k); if(se) SFX.play(se, sfxGain(k)*(k==='se_bulletpiece' ? 1 : .6)); }
+  for(let k=0;k<n;k++){ const e=document.createElement('i'), m=4+(Math.random()*4|0), P=[]; for(let q=0;q<m;q++){ const t=(q+Math.random()*.7)/m*6.283, R=26+Math.random()*24; P.push((50+Math.cos(t)*R).toFixed(0)+'% '+(50+Math.sin(t)*R).toFixed(0)+'%'); }
+    const w=W*(.034+Math.random()*.04), x1=W*(-.15+1.3*((k+Math.random())/n)), y1=H*(.12+Math.random()*.95), r=Math.random()*360, big=2.6+Math.random()*4.6, ms=420+Math.random()*240;
+    e.style.cssText=`width:${w}px;height:${w*(.6+Math.random()*.8)}px;clip-path:polygon(${P.join(',')});--g:${(Math.random()*360)|0}deg`; box.appendChild(e);
+    const T=(u,s,rr)=>`translate(${x0+(x1-x0)*u}px,${y0+(y1-y0)*u}px) rotate(${rr}deg) scale(${s})`;
+    e.animate([{transform:T(0,.25,r),opacity:1,filter:'blur(0px)'},{transform:T(.35,.9,r+160),opacity:1,filter:'blur(0px)',offset:.4},{transform:T(1,big,r+420),opacity:.9,filter:'blur(1.5px)',offset:.92},{transform:T(1.12,big*1.2,r+460),opacity:0,filter:'blur(3px)'}],{duration:ms,delay:Math.random()*60,easing:'cubic-bezier(.35,.15,.75,.7)',fill:'both'}); }
+  topShake(.008, 220); setTimeout(()=>box.remove(), 900);
 }
 /* 刀光：沿刀尖掃過的弧（二次曲線）畫一道銀色月牙，起刀尖細、收尾粗；先沿刀路掃出來再淡掉。位置大小跟著立繪走（canvasBoxInTop）。 */
 function guardArc(q, j){
@@ -3668,12 +3720,12 @@ function runIdle(keep){ clearInterval(idleT); if(!idleEl || !idleFr) return; if(
   idleT=setInterval(()=>{ if(idleFreeze) return; idleI=(idleI+1)%idleFr.length; idleEl.src=idleFr[idleI].src; idlePad(); nearTick(); }, 1000/(((idleJ&&idleJ.fps)||8)*idleRate*idleMul)); }
 export function setIdleRate(r){ idleRate=r>0 ? r : 1; if(idleT && !clipT) runIdle(true); }
 /* 給 niaura.js：待機片框現在在演出窗的哪裡（含受擊晃動、貼近的縮放）＋這一格的頭。正在播別的片（還是自帶氣浪的舊片）回 null ⇒ 程式那一層淡掉 */
-let niOn=false, niLast=null;   // 動作片登記表寫 `niFrom`＝從第幾拍起法環／氣浪回來（收刀段已站在待機位）；位置用最後一次待機的
-function niPose(){ const el=idleEl, t=$('top'); if(clipT && niOn && niLast) return niLast; if(!clipT) niOn=false; if(!el || !idleJ || !t || clipT || !el.isConnected) return null; const cs=getComputedStyle(el); if(cs.visibility==='hidden') return null;
+let niOn=false, niLast=null, niBlind=false;   // niBlind＝手擋著臉（接彈），眼光先收   // 動作片登記表寫 `niFrom`＝從第幾拍起法環／氣浪回來（收刀段已站在待機位）；位置用最後一次待機的
+function niPose(){ const el=idleEl, t=$('top'); if(clipT && niOn && niLast) return niBlind ? { ...niLast, aura:{ ...(niLast.aura||{}), eyes:[] } } : niLast; if(!clipT) niOn=false; if(!el || !idleJ || !t || clipT || !el.isConnected) return null; const cs=getComputedStyle(el); if(cs.visibility==='hidden') return null;
   const a=el.getBoundingClientRect(), b=t.getBoundingClientRect(), z=b.width/(t.offsetWidth||b.width)||1, H=idleJ.head; const q={ l:(a.left-b.left)/z-t.clientLeft, t:(a.top-b.top)/z-t.clientTop, w:a.width/z, h:a.height/z, op:+cs.opacity, head:H && H[idleI%H.length] }; const U=idleJ.aura, bx=idleJ.box;
   if(U && U.frame && bx){ const F=U.frame, kx=q.w/bx[2], ky=q.h/bx[3]; q.l+=(F[0]-bx[0])*kx; q.t+=(F[1]-bx[1])*ky; q.w=F[2]*kx; q.h=F[3]*ky; q.aura=U; }   // 片框跟調整頁那個不同：換算回去（12-18 新站姿）
   niLast={ ...q, head:H && H[0] }; return q; }
-function stopIdleLoop(){ niAura.stop(); farKill(); downFor=null; downNear=false; if(nearAnim){ try{ nearAnim.cancel(); }catch(_){} nearAnim=null; } clearInterval(idleT); idleT=0; clearTimeout(clipT); clipT=0; clipKind=null; dropActQ(); if(clipEl){ clipEl.remove(); clipEl=null; } idleFr=null; if(idleEl){ idleEl.remove(); idleEl=null; }
+function stopIdleLoop(){ niAura.stop(); catchClear(); niBlind=false; farKill(); downFor=null; downNear=false; if(nearAnim){ try{ nearAnim.cancel(); }catch(_){} nearAnim=null; } clearInterval(idleT); idleT=0; clearTimeout(clipT); clipT=0; clipKind=null; dropActQ(); if(clipEl){ clipEl.remove(); clipEl=null; } idleFr=null; if(idleEl){ idleEl.remove(); idleEl=null; }
   const e=$('enemyImg'); if(e && e.style.visibility==='hidden' && !document.querySelector('#top .en-fall')) e.style.visibility=''; }
 /* 片子播完回待機（12-08）：片子若是播在 clipEl 上（開播時待機層還沒建好），回待機那一刻收掉它，並把藏著等的待機層亮出來 —— 不收的話 clipEl 停在最後一格＝靜態殘圖。 */
 function idleTakeover(){ if(clipEl && clipEl!==idleEl){ clipEl.remove(); clipEl=null; } if(idleEl && idleEl.dataset.waitClip){ delete idleEl.dataset.waitClip; idleEl.style.visibility=''; } }

@@ -5736,3 +5736,17 @@ body.battle-loading::after{ content:''; position:fixed; right:18px; bottom:calc(
 #top .crypt-rush.keying video{opacity:0;}
 #top .crypt-rush canvas.crypt-key{position:absolute;inset:0;width:100%;height:100%;}
 #top .crypt-rush canvas.crypt-crack{position:absolute;inset:0;width:100%;height:100%;}
+  /* 接彈（12-18 夢魘米夏）：掌前的彈頭／波紋／火星、甩回來的碎彈片（enemy.catchGun） */
+  .fx-catch{position:absolute;inset:0;pointer-events:none;}
+  .fx-catch i{position:absolute;display:block;}
+  .fx-catch .ring{width:54px;height:54px;margin:-27px;border-radius:50%;border:1.5px solid #ffe9b8;box-shadow:0 0 8px #ffb84d,inset 0 0 6px #ffcf7a;}
+  .fx-catch .spark{width:22px;height:2.4px;transform-origin:0 50%;background:linear-gradient(90deg,#fff,#ffb338);box-shadow:0 0 4px #ff9a1f;}
+  .fx-catch .slug{width:15px;height:10px;margin:-5px -7.5px;border-radius:45% 55% 50% 40%;background:radial-gradient(circle at 35% 30%,#fff3cf,#c98f3f 45%,#5c3a17);box-shadow:0 0 5px rgba(255,190,90,.8);}
+  .fx-shards{position:fixed;overflow:hidden;pointer-events:none;z-index:60;}
+  .fx-shards i{position:absolute;left:0;top:0;display:block;background:linear-gradient(var(--g),#3b2a1c,#b98a4a 35%,#fff0c8 50%,#8a6233 62%,#2a1d14);}
+  /* 夢魘米夏點錯（enemy.missStare）：同 #storyFx .fx-stare 的形狀，戰鬥版收在 1.8 秒、峰值照樣釘在心跳第一下 450ms */
+  .fx-misha-stare{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden;}
+  .fx-misha-stare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0;animation:mishaStare 1.8s ease-out forwards;}
+  .fx-misha-stare .gh{animation:mishaStareGh 1.1s cubic-bezier(.22,.62,.3,1) .38s forwards;}
+  @keyframes mishaStare{0%{opacity:0;transform:scale(1.10)}14%{opacity:.26;transform:scale(1.045)}25%{opacity:.72;transform:scale(1)}45%{opacity:.42;transform:scale(1.015)}100%{opacity:0;transform:scale(1.05)}}
+  @keyframes mishaStareGh{0%{opacity:0;transform:scale(1)}12%{opacity:.34}100%{opacity:0;transform:scale(1.24)}}

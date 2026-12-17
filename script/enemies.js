@@ -6249,6 +6249,7 @@ ENEMIES.ws_misha_ni = Object.assign({}, ENEMIES.misha, {
   name:'米夏', lastStand:undefined,
   image: ENEMIES.misha.lastStand.image,
   fit: ENEMIES.misha.lastStand.fit,
+  missStare:'ci_mishastare_red',   // 點錯＝米夏注視一閃（12-18 A.L.「miss用安雅感應到米夏時的特效 眼精改成紅色 不扣血但破防值清零」）；沒有 M 動作
   idle: ENEMIES.misha.lastStand.idle,   // 待機片也要接（12-17 A.L.「夢魘米夏的i呢?」：lastStand 拿掉時一起掉了，人是靜止的）
 });
 

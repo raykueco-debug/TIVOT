@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.18-3809';
+export const VERSION = 'ver 2026.12.18-3813';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -4807,6 +4807,7 @@ export const ASSETS = {
   /* 東方泊地・那一夜（ver -1557，Ray 交件）：安雅打瞌睡那一拍閃過的米夏注視。
      ⚠ 它**不是插圖**（`cg`）而是 `fx:'stare'` 那一支的素材 —— 一瞬的半透明脈動。 */
   ci_mishastare:      "resources/ci/ci_mishastare.webp",
+  ci_mishastare_red:  "resources/ci/ci_mishastare_red.webp?v=249493f3",   // 夢魘米夏點錯的注視（12-18，同一張、紅眼；卡上 missStare）
   ci_misha_ni:        "resources/ci/ci_misha_ni.webp?v=407d39b1",      // 米夏 NI 發動（ver -1964；原檔 ci_misha_dreambreaker.png 在 _originals）
   ci_sorana_predator: "resources/ci/ci_sorana_predator_start.webp",   // ver -2033：動檔 _v7 的第 0 格（Ray 新原圖 predator1）；舊的 ci_sorana_predator.webp 已沒有人用
   ci_sorana_supply:   "resources/ci/ci_sorana_supply.webp?v=2fcb31ce",   // -820 過渡圖 → -837 webp
@@ -6425,6 +6426,7 @@ export const ENEMY_ENTER = {
 /* ══ 閃避／格擋（ver -2805，Ray 11-19 索菈娜）══ 鑰匙＝立繪檔名。每個動作 out（站姿→過渡模糊格→姿勢）＋ back（姿勢→站姿），
    同一個生成空間（box/px 相同，接著播不跳）。播放器 enemy.enemyEvade（閃出播完立刻接下一個或歸位，不停留，ver -2806）；chainFrom＝連續換閃避時從 out 的第幾格接（跳過開頭的站姿格）。 */
 export const ENEMY_DODGE = {
+  man_misha_ni_body: { catchGun:{ dir:'resources/enemy/anim/man_misha_ni_catch_v1/', from:0, hold:[8,28], fist:30, toss:38, palm:[429,166], hand:[690,305], lead:125 } },   // 夢魘米夏接彈（12-18 A.L. 剪 misha_ni_catch3_cut）：反擊打中＝伸掌擋彈，張掌循環到那把槍打完 → 握拳 → 甩手灑碎彈片（enemy.catchGun）
   man_misha: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/man_misha_guard_heavy_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[
     { dir:'resources/enemy/anim/man_misha_cut8s_dl_v1/', f:2 },   // 右上往左下劈
     { dir:'resources/enemy/anim/man_misha_cut8s_ur_v1/', f:2 },   // 左下往右上挑
@@ -6493,7 +6495,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_flap_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:48, type:'rubble', se:'se_rockimpact' }] },   // M＝大力振翅（81 格），下拍到底噴瓦礫（ver -2525）
 };
 export const ENEMY_DELAY = {
-  man_misha_ni_body: { dir:'resources/enemy/anim/man_misha_ni_dash_v1/', hit:5, blinkOut:{ ms:110, gapMs:150, slashMs:210, hold:120, fade:300, se:'se_clothes', slashSe:'se_sword_swing' }, fx:[{ frame:1, se:'se_sword_flash' }] },   // 夢魘米夏 D（M 借用）＝左閃（12-18 A.L. 剪 misha_ni_dashL_cut 6 格）：片尾瞬閃消失 → 刃光左掃到右跟 A 同一支，填白那一刻打到）→ 人在白光底下回站位，全由程式（enemy.js blinkOut）
+  man_misha_ni_body: { dir:'resources/enemy/anim/man_misha_ni_dash_v1/', hit:5, preMul:1.7, blinkOut:{ ms:70, gapMs:110, slashMs:210, hold:120, fade:300, se:'se_clothes', slashSe:'se_sword_swing' }, fx:[{ frame:1, se:'se_sword_flash' }] },   // 夢魘米夏 D（M 借用）＝左閃（12-18 A.L. 剪 misha_ni_dashL_cut 6 格）：片尾瞬閃消失 → 刃光左掃到右跟 A 同一支，填白那一刻打到）→ 人在白光底下回站位，全由程式（enemy.js blinkOut）
   man_misha: { dir:'resources/enemy/anim/man_misha_stab_v2/', hit:18, invuln:1, wipe:1, fx:[{ frame:2, se:'se_sword_flash' }, { frame:6, se:'se_sword_flash' }, { frame:10, se:'se_sword_flash' }, { frame:13, se:'se_sword_flash' }, { frame:16, se:'se_slash' }, { frame:18, type:'shake', level:'heavy', se:'se_flesh' }, { frame:19, se:'se_clothes', vol:0.5 }, { frame:28, se:'se_land', vol:0.5 }] },   // 米夏 D＝左右閃逼近→刺向鏡頭（逐格放大）→後跳歸位，第 18 格刺中；血由 hitFx 的 misha_stab 噴。12-17 A.L.「D 開始播放後米夏不受傷害 刺下瞬間數字全清 不給米夏傷害」：invuln＝D 播放期間敵人不吃傷害、wipe＝打到那一格碎掉整盤換下一盤
   mon_uglake_sewnwing_side: { dir:'resources/enemy/anim/mon_uglake_sewnwing_side_atk_v1/', hit:21, inPlace:true, cover:{ from:0 }, windupSe:'se_barkwasp_wing', windupMs:0, fx:[{ frame:21, se:'se_rootgnat_stab' }],   /* 起手昆蟲振翅、第 21 格尾針刺到＝刺擊音（12-14 A.L.，同掠飛者掛在片子上，ADM 一律響） */ flyBack:{ ms:1000, waitMs:300 } },   // 縫翅刃蟲 A＝邊轉身邊撲近→尾針螫→往下滑出畫面（12-11 Ray 剪 Kling 35 格，第 21 格尾針刺到最近＝打到；第 29 格起美術已烘進往下平移、末格空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「縫翅刃蟲也接上 注意不要裁邊」：cover 蓋滿敵窗，片框邊不露；D／M 還沒做，三支先共用 A
   mon_uglake_sicklearm_side: { dir:'resources/enemy/anim/mon_uglake_sicklearm_side_atk_v1/', hit:16, inPlace:true, cover:{ from:0 }, windupSe:'se_dragon_flapgust', windupMs:0, fx:[{ frame:16, se:'se_slash' }],   /* 12-14 A.L.「不要振翅音 那是給蟲類用的」：起手改大翼拍風（se_dragon_flapgust）；振翅（起手）＋劈砍（打到那一格）都掛在片子上，ADM 一律同一套（12-14 A.L.） */ flyBack:{ ms:1000, waitMs:300 } },   // 鐮臂掠飛者 A＝飛近雙鐮劈下→快速飛遠（12-11 Ray 剪 Kling 32 格，第 16 格雙鐮交叉劈到最大＝打到；片尾已飛遠成空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「掠飛者的 ADM 沒接上嗎」：D／M 還沒做，三支先共用 A
@@ -7163,6 +7165,7 @@ export const ASSET_VER = {
   'ci_anya_dreambreaker': '5b660d7e',
   'ci_anya_luciddream': '773af9dd',
   'ci_anya_obe': 'f8337149',
+  'ci_mishastare_red': '249493f3',
   'ci_nouvelle_deathguard': '5a505484',
   'ci_nouvelle_lifereturn': '1223b2d1',
   'ci_nouvelle_obe': '1b547b75',
