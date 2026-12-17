@@ -240,7 +240,7 @@ export function weaponCounter(dmgScale, hitRate, dmgRoll, grade, opt){
        那時本來就沒有「玩家點的圈」這回事。 */
   const mz = (rx, ry, k)=>{ if(api.muzzleAt) api.muzzleAt(rx, ry, (k||1)*MZ_SHIP); };
   const mzHit = (k, spread, smoke)=>{
-    const cp = state.counterPoint;
+    const cp = (!noDmg && api.counterAim && api.counterAim()) || state.counterPoint;   // 伸掌接彈的敵人：全往手上打（12-18）
     if(cp && cp.r && api.muzzleAtPoint){
       const a=Math.random()*Math.PI*2, d=Math.sqrt(Math.random())*cp.r*(spread==null?1:spread);
       const px=cp.x+Math.cos(a)*d, py=cp.y+Math.sin(a)*d;

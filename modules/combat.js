@@ -228,6 +228,7 @@ export function setup(){
   weapon.init({
     enemyDamage, floatDmg,
     muzzleAt, muzzleAtPoint,                      // 反擊的槍火（ver -1054/-1055）：與普攻同一份特效
+    counterAim: enemy.counterAim,                // 反擊的彈著點由敵人指定（12-18 夢魘米夏伸掌接彈）
     fireTracerAt: enemy.fireTracerAt,             // 反擊的火線（ver -1652）：一發一條，發數由呼叫端決定
     muzzleSmoke: enemy.muzzleSmoke,               // 步槍的硝煙（ver -1654）：冒在火線竄出面板的那一點
 

@@ -2521,49 +2521,41 @@ export function guardHeavy(ms, counter){
   dodgeHold={ a, b, until, i:on ? a : 0 }; guardN++;
   for(const k of ['se_bulletguard', g.heavy.se]){ const se=k && asset(k); if(se) SFX.play(se, sfxGain(k)); }   // heavy.se＝架刀硬擋再疊一聲金屬（12-17 米夏）
 }
-/* ══ 接彈（12-18 夢魘米夏，A.L.：「伸手掌擋彈播多久取決於反擊武器的持續時間　機槍連射的話就繼續播　甩手同時將碎彈片灑向viewer」）══
+/* ══ 接彈（12-18 夢魘米夏，A.L.：「伸手掌擋彈播多久取決於反擊武器的持續時間　機槍連射的話就繼續播　甩手同時將碎彈片灑向viewer」「反擊子彈會全往他手上打 有火花就好 甩出彈片用火線就好」）══
    反擊打中時伸掌擋彈，一次反擊只接一次。表＝ENEMY_DODGE 的 `catchGun`：hold:[a,b]＝張掌循環（b 的下一格接回 a）、fist＝握拳起、toss＝甩手灑出那一格、
    palm／hand＝掌心／甩手時手的位置（片子像素座標）。單發：抬手一到循環頭就直接握拳；連發：掃完之前一直繞；接到一半又開槍＝延長。傷害不變，只是演出。 */
 let catchBox=null;
 function catchGun(c, ms){
   if(state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
   const L=clipCache[c.dir]; if(!L || !L.fr) return;
-  const w=GAME_CONFIG.weapons[state.equippedWeapon]||{}, n=Math.max(1, Math.min(24, w.hits||1)), gap=n>1 ? ms/(n-1) : 0, on=dodgeBusy && dodgeHold && dodgeHold.onFrame, [a,b]=c.hold;
-  const lead=on && dodgeHold.i<=b ? 0 : (c.lead||110), until=performance.now()+lead+ms;
-  if(on && dodgeHold.i<=b) dodgeHold.until=Math.max(dodgeHold.until, until);
+  const w=GAME_CONFIG.weapons[state.equippedWeapon]||{}, on=dodgeBusy && dodgeHold && dodgeHold.onFrame, [a,b]=c.hold, inHold=on && dodgeHold.i<=b;
+  const until=performance.now()+(inHold ? 0 : (c.lead||110))+ms;
+  if(inHold) dodgeHold.until=Math.max(dodgeHold.until, until);
   else {
-    const r=canvasBoxInTop($('enemyImg'), L.j); if(!r || !playDodgeDir(c.dir, c.from||0, true, ()=>{ niBlind=false; catchClear(); idleBack(); })) return;
-    catchClear(); const host=$('fxTop')||$('top'), px=L.j.px, box=document.createElement('div'); box.className='fx-catch'; host.appendChild(box);
-    const at=p=>({ x:r.left+p[0]/px[0]*r.width, y:r.top+p[1]/px[1]*r.height }); catchBox={ box, p:at(c.palm), h:at(c.hand), k:r.width/px[0], n:0 };
-    niOn=true; niBlind=true; let first=true;
+    if(!playDodgeDir(c.dir, c.from||0, true, ()=>{ niBlind=false; catchClear(); idleBack(); })) return;
+    catchBox={ n:0, burst:true }; niOn=true; niBlind=true; let first=true;
     dodgeHold={ a, b, until, i:c.from||0, slack:160, onFrame:i=>{
       if(i===a && first){ first=false; if(performance.now()>=dodgeHold.until-60) i=c.fist; }   // 單發／散彈：不繞張掌，直接握住
-      if(i>=c.fist && catchBox && !catchBox.fist){ catchBox.fist=1; for(const e of catchBox.box.querySelectorAll('.slug')) e.animate([{},{left:catchBox.p.x+'px',top:catchBox.p.y+'px',scale:'.3',opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'}); }
-      if(i>=c.toss && catchBox && !catchBox.tossed){ catchBox.tossed=1; niBlind=false; spawnShards(catchBox.h, 16+Math.min(14, catchBox.n)); }
+      if(i>=c.toss && catchBox && !catchBox.tossed){ catchBox.tossed=1; niBlind=false; const h=catchSpot(c.hand); if(h) tossTracers(h, catchBox.n, catchBox.burst); }
       return i; } };
     const se=asset('se_bulletguard'); if(se) SFX.play(se, sfxGain('se_bulletguard')); }
-  const B=catchBox; for(let k=0;k<n;k++) setTimeout(()=>{ if(catchBox===B && B && !B.fist && !state.over) catchSlug(B); }, lead+k*gap+(gap ? 0 : k*12));
+  if(catchBox){ catchBox.n=Math.min(14, catchBox.n+(w.hits||1)); if(ms>0) catchBox.burst=false; }
 }
-function catchClear(){ if(catchBox){ const b=catchBox.box; catchBox=null; b.remove(); } }
-/* 一發彈頭停在掌前：一圈波紋＋火星，彈頭壓扁懸著微微轉 */
-function catchSlug(B){
-  B.n++; const a=Math.random()*6.283, d=Math.sqrt(Math.random())*62*B.k, x=B.p.x+Math.cos(a)*d, y=B.p.y+Math.sin(a)*d, S=Math.max(.5, B.k*1.5), add=(cls,kf,ms,keep)=>{ const e=document.createElement('i'); e.className=cls; e.style.left=x+'px'; e.style.top=y+'px'; B.box.appendChild(e); const an=e.animate(kf,{duration:ms,easing:'ease-out',fill:'both'}); if(!keep) an.onfinish=()=>e.remove(); return e; };
-  add('ring',[{scale:.2*S,opacity:1},{scale:1.5*S,opacity:0}],260);
-  for(let k=0;k<3;k++){ const t=Math.random()*360, R=(34+Math.random()*46)*S; add('spark',[{transform:`rotate(${t}deg) translateX(4px) scaleX(1)`,opacity:1},{transform:`rotate(${t}deg) translateX(${R}px) scaleX(.3)`,opacity:0}],190+Math.random()*90); }
-  const q=Math.random()*360, z=S*(.8+Math.random()*.4); add('slug',[{scale:z*2.4,rotate:q+'deg',opacity:.4},{scale:z,rotate:q+50+'deg',opacity:1,offset:.12},{scale:z,rotate:q+130+'deg',opacity:1}],1800,true);
-  const s=B.box.querySelectorAll('.slug'); if(s.length>14) s[0].remove();
-}
-/* 碎彈片灑向鏡頭：從甩出的手扇形散開、越近越大越糊，蓋過整個遊戲畫面 */
-function spawnShards(h, n){
-  const top=$('top'), app=$('app'); if(!top) return; const tr=top.getBoundingClientRect(), ar=app ? app.getBoundingClientRect() : tr, z=tr.width/(top.offsetWidth||tr.width)||1, x0=tr.left+h.x*z-ar.left, y0=tr.top+h.y*z-ar.top, W=ar.width, H=ar.height;
+function catchClear(){ catchBox=null; }
+/* 片子像素座標 → 視窗座標 */
+function catchSpot(p){ const S=dodgeSpec(), c=S && S.catchGun, L=c && clipCache[c.dir], r=L && L.j && canvasBoxInTop($('enemyImg'), L.j), top=$('top'); if(!r || !top) return null;
+  const t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1, k=r.width/L.j.px[0]; return { x:t.left+(r.left+p[0]*k)*z, y:t.top+(r.top+p[1]*k)*z, r:26*k*z }; }
+/* 反擊的彈著點（weapon 問）：「反擊子彈會全往他手上打 有火花就好」—— 火線與槍火一律打在掌心。出招中沒在接就回 null，照舊打在玩家點的圈裡。 */
+export function counterAim(){ const S=dodgeSpec(); if(!S || !S.catchGun || (clipT && !dodgeBusy)) return null; return catchSpot(S.catchGun.palm); }
+/* 甩回來的彈片＝火線（「甩出彈片用火線就好 機槍跟散彈都是複數 步槍單發」）：接了幾發就甩幾條，從手往鏡頭扇形射出、越近越粗；機槍逐條、散彈齊發。 */
+function tossTracers(h, n, burst){
+  const app=$('app'), ar=(app||$('top')).getBoundingClientRect(), x0=h.x-ar.left, y0=h.y-ar.top, W=ar.width, H=ar.height;
   const box=document.createElement('div'); box.className='fx-shards'; box.style.cssText=`left:${ar.left}px;top:${ar.top}px;width:${W}px;height:${H}px`; document.body.appendChild(box);
-  for(const k of ['se_bulletpiece','se_sword_swing']){ const se=asset(k); if(se) SFX.play(se, sfxGain(k)*(k==='se_bulletpiece' ? 1 : .6)); }
-  for(let k=0;k<n;k++){ const e=document.createElement('i'), m=4+(Math.random()*4|0), P=[]; for(let q=0;q<m;q++){ const t=(q+Math.random()*.7)/m*6.283, R=26+Math.random()*24; P.push((50+Math.cos(t)*R).toFixed(0)+'% '+(50+Math.sin(t)*R).toFixed(0)+'%'); }
-    const w=W*(.034+Math.random()*.04), x1=W*(-.15+1.3*((k+Math.random())/n)), y1=H*(.12+Math.random()*.95), r=Math.random()*360, big=2.6+Math.random()*4.6, ms=420+Math.random()*240;
-    e.style.cssText=`width:${w}px;height:${w*(.6+Math.random()*.8)}px;clip-path:polygon(${P.join(',')});--g:${(Math.random()*360)|0}deg`; box.appendChild(e);
-    const T=(u,s,rr)=>`translate(${x0+(x1-x0)*u}px,${y0+(y1-y0)*u}px) rotate(${rr}deg) scale(${s})`;
-    e.animate([{transform:T(0,.25,r),opacity:1,filter:'blur(0px)'},{transform:T(.35,.9,r+160),opacity:1,filter:'blur(0px)',offset:.4},{transform:T(1,big,r+420),opacity:.9,filter:'blur(1.5px)',offset:.92},{transform:T(1.12,big*1.2,r+460),opacity:0,filter:'blur(3px)'}],{duration:ms,delay:Math.random()*60,easing:'cubic-bezier(.35,.15,.75,.7)',fill:'both'}); }
-  topShake(.008, 220); setTimeout(()=>box.remove(), 900);
+  n=Math.max(1, n); for(let k=0;k<n;k++){ const u=n===1 ? .42 : (k+.2+Math.random()*.6)/n, x1=W*(-.15+1.3*u), y1=H*(n===1 ? 1.1 : 1.0+Math.random()*.18), dx=x1-x0, dy=y1-y0, D=Math.hypot(dx,dy), g=Math.atan2(dy,dx)*180/Math.PI, len=Math.min(D*.55, TRACER_LEN*2.4), e=document.createElement('i'); e.className='tracer'; e.style.width=len+'px'; box.appendChild(e);
+    const T=(d,sx,sy)=>`translate(${x0+dx/D*d}px,${y0+dy/D*d}px) rotate(${g}deg) scale(${sx},${sy})`;
+    e.animate([{transform:T(0,.15,.8),opacity:.6},{transform:T(D*.4,.8,1.8),opacity:1,offset:.5},{transform:T(D,1.2,4),opacity:1}],{duration:190+Math.random()*50,delay:burst ? Math.random()*25 : k*26,easing:'ease-in',fill:'both'}); }
+  bulletsFlySe(); const se=asset('se_sword_swing'); if(se) SFX.play(se, sfxGain('se_sword_swing')*.6);
+  topShake(.008, 220); setTimeout(()=>box.remove(), 800);
 }
 /* 刀光：沿刀尖掃過的弧（二次曲線）畫一道銀色月牙，起刀尖細、收尾粗；先沿刀路掃出來再淡掉。位置大小跟著立繪走（canvasBoxInTop）。 */
 function guardArc(q, j){
