@@ -16,7 +16,7 @@ def cut(k,t,c): return chk(game(f'man_misha_guard_{k}_v1',t),f'gameres/{N}man_mi
 def recut(k,t,c):   # 12-16 再剪的六支：成品 v2，剪之前＝v1；最早的全格照留。B3 沒再剪
     if k=='B3': return cut(k,t,c)
     x=chk(game(f'man_misha_guard_{k}_v2',t),f'gameres/{N}man_misha_guard_{k}_v2',E+f'man_misha_guard_{k}_v1_cut',f'gameres/{N}man_misha_guard_{k}_v1'); x['l'].append(['最早全格',json.load(open(O+E+c+'/export.json'))['from']]); return x
-S=[('遊戲裡現在的劈落四支（8 格殘影版，A.L. 剪的）',[chk(game(f'man_misha_cut8_{k}_v1',t,[-580,-450,2200,2140]),f'gameres/{N}man_misha_cut8_{k}_v1',E+f'misha_cut8_{q}_cut',f'enemy_atk/misha_cut8_{q}') for k,q,t in (('dl','dl','右上往左下劈'),('ur','ur','左下往右上挑'),('dr','dr_v2','左上往右下劈'),('ul','ul_v2','右下往左上挑'))]),
+S=[('遊戲裡現在的劈落四支（8 格殘影版，A.L. 剪的）',[chk(game("man_misha_cut8_"+k+("_v2" if k=="ur" else "_v1"),t,[-580,-450,2200,2140]),f"gameres/{N}man_misha_cut8_"+k+("_v2" if k=="ur" else "_v1"),E+f'misha_cut8_{q}_cut','enemy_atk/misha_cut8_'+q.replace('_cut','')) for k,q,t in (('dl','dl','右上往左下劈'),('ur','ur_cut','左下往右上挑'),('dr','dr_v2','左上往右下劈'),('ul','ul_v2','右下往左上挑'))]),
  ('上一版的四支（已換下）',[recut(k,t,'misha_mix_'+c) for k,t,c in (('A2s','正手短劈','1_A2s_cut'),('B2w','反手大開','3_B2wide_cut'),('A3','正手到底','5_A3_cut'),('B1','反手上挑','7_B1_cut'))]),
  ('待機',[chk(game('man_misha_idle_v1','待機'),f'gameres/{N}man_misha_idle_v1'),chk(game('man_misha_ni_idle_s60','聖徒化待機',[0,0,1024,1536]),f'gameres/{N}man_misha_ni_idle_s60',None,'monsters/man_misha_ni_idle_s7')]),
  ('雙手硬擋（反擊／暴擊／BR 打中時）',[cut('heavy','雙手硬擋','misha_guard2h_full_cut')]),

@@ -123,7 +123,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.17-3773';
+export const VERSION = 'ver 2026.12.17-3774';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6416,7 +6416,7 @@ export const ENEMY_ENTER = {
 export const ENEMY_DODGE = {
   man_misha: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/man_misha_guard_heavy_v1/', hold:[1,6] }, cuts:[
     { dir:'resources/enemy/anim/man_misha_cut8_dl_v1/', f:2 },   // 右上往左下劈
-    { dir:'resources/enemy/anim/man_misha_cut8_ur_v1/', f:2 },   // 左下往右上挑
+    { dir:'resources/enemy/anim/man_misha_cut8_ur_v2/', f:2 },   // 左下往右上挑
     { dir:'resources/enemy/anim/man_misha_cut8_dr_v1/', f:2 },   // 左上往右下劈
     { dir:'resources/enemy/anim/man_misha_cut8_ul_v1/', f:3 },   // 右下往左上挑
   ] } },   // 劈落（12-16 A.L.「走索拉娜閃避那一套」）：普攻每被擋一發輪流播一支。f＝殘影掃完的那一格（播到這格之前不換下一支）；arc＝刀尖掃過的弧，有寫才由程式補畫刀光 —— 這四支（12-17 A.L. 剪的 misha_cut8_*，GPT alpha 四宮格）刀光已畫在殘影格裡，不寫
