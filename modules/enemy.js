@@ -146,6 +146,28 @@ function pressureBlur(f, src){ const top=$('top'), grid=$('grid'); if(!top || !s
     host.classList.toggle('neg', top.classList.contains('bg-neg'));   // 背景負片開著 ⇒ 殘影的背景也翻
     if(G){ show(G.a, G.base); show(G.v, zoomSmear(G.a, G.b, G.cx, G.cy, z*0.35)); G.v.style.opacity=Math.min(1, s*1.6).toFixed(3); }
     pressT=requestAnimationFrame(tick); }; tick(); }
+/* ══ 升斬全白（12-17 A.L. 夢魘米夏：「程式刃光由下往上掃過整個畫面 畫面全白」）══
+   動作片的 fx `{ frame, type:'riseSlash', ms, hold, fade }`：一道斜的弧形刃光從畫面底下掃到頂（ms），刃過之處留白；掃完整個畫面全白（含數字盤），停 hold 再淡出 fade。
+   蓋在整個 #app 上；片尾回待機就藏在全白底下。自己拆，不看片子有沒有被打斷（拆一半會閃一下）。 */
+let riseEl=null;
+function riseSlash(f){ const app=$('app'); if(!app) return; if(riseEl) riseEl.remove();
+  const ms=f.ms||210, hold=f.hold!=null?f.hold:150, fade=f.fade||450, R=0.6, W0=app.clientWidth, H0=app.clientHeight;
+  const cv=document.createElement('canvas'); cv.className='fx-riseslash'; cv.width=Math.round(W0*R); cv.height=Math.round(H0*R); app.appendChild(cv); riseEl=cv;
+  const x=cv.getContext('2d'), W=cv.width, H=cv.height, tilt=W*0.85, bow=W*0.11, M=tilt/2+bow+H*0.16;   // 左低右高、中間往上拱
+  const lag=Array.from({length:14},()=>({ d:Math.random()*H*0.22+H*0.015, a:0.25+Math.random()*0.5, w:1+Math.random()*3, u:Math.random()*0.5, v:0.5+Math.random()*0.5 }));   // 刃前的細光絲
+  const ey=(u,y)=>y+tilt*(0.5-u)+bow*Math.pow(2*u-1,2);
+  const path=(y,a,b)=>{ x.beginPath(); for(let i=0;i<=24;i++){ const u=a+(b-a)*i/24; i?x.lineTo(u*W,ey(u,y)):x.moveTo(u*W,ey(u,y)); } };
+  const t0=performance.now();
+  const tick=()=>{ if(riseEl!==cv) return; const t=performance.now()-t0;
+    if(t<ms){ const p=t/ms, e=p*p*(1.6-0.6*p), y=(H+M)+(-M*1.2-(H+M))*e; x.clearRect(0,0,W,H);
+      for(let k=0;k<7;k++){ path(y-k*H*0.018,0,1); x.strokeStyle=`rgba(255,${226-k*7},${168-k*16},${(0.30*(1-k/7)).toFixed(3)})`; x.lineWidth=H*(0.03+k*0.012); x.stroke(); }   // 刃前的金暈
+      path(y,0,1); x.lineTo(W,H*2); x.lineTo(0,H*2); x.closePath(); const g=x.createLinearGradient(0,y-bow*0.2,0,y+H*0.9); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.22,'rgba(255,253,246,.94)'); g.addColorStop(1,`rgba(255,252,242,${(0.55+0.45*p).toFixed(2)})`); x.fillStyle=g; x.fill();
+      path(y,0,1); x.strokeStyle='#fff'; x.lineWidth=H*0.022; x.stroke();
+      for(const q of lag){ path(y-q.d,q.u,q.v); x.strokeStyle=`rgba(255,246,220,${q.a.toFixed(2)})`; x.lineWidth=q.w*R*2; x.stroke(); }
+      requestAnimationFrame(tick); return; }
+    x.globalAlpha=1; x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+    const a=cv.animate([{opacity:1},{opacity:1,offset:hold/(hold+fade)},{opacity:0}],{duration:hold+fade,easing:'linear',fill:'forwards'}); a.onfinish=()=>{ cv.remove(); if(riseEl===cv) riseEl=null; }; };
+  tick(); }
 let bgNegT=0;
 function bgNegOff(){ clearInterval(bgNegT); bgNegT=0; const top=$('top'), d=$('enBgNeg'); if(top) top.classList.remove('bg-neg');
   if(d){ d.id=''; d.style.opacity='0'; setTimeout(()=>d.remove(), 280); } }
@@ -1588,7 +1610,7 @@ export function swapPortrait(assetKey, opts){
   const im=new Image(); im.src=u;
   /* 換上的那張可以有**自己的取景**與**待機循環**（ver -2068，米夏 NI 重畫：人縮小、四周留白給光效）——
      卡上 `lastStand.fit`／`lastStand.idle`。沒寫＝照舊沿用卡的取景、靜態圖。 */
-  const go=()=>{ stopIdleLoop(); el.src=u; if(opts.fit) applyEnemyFit(opts.fit); if(opts.idle) startIdleLoop(opts.idle); };
+  const go=()=>{ stopIdleLoop(); el.src=u; if(opts.fit) applyEnemyFit(opts.fit); if(opts.idle) startIdleLoop(opts.idle); preloadActionClips(curCard()); };
   (im.decode ? im.decode() : Promise.resolve()).then(go, go);
 }
 /* 立繪畫布上的一塊（anim.json 的 canvas／box）→ `#top` 座標：照 #enemyImg 現在的框與 object-fit／object-position。
@@ -1679,7 +1701,9 @@ function freezeOrStopIdle(){
   clearInterval(idleT); idleT=0; clearTimeout(clipT); clipT=0; clipKind=null; dropActQ();
   if(clipEl && clipEl!==idleEl){ clipEl.remove(); clipEl=null; }
 }
-function imgStem(en){ const p=String(asset(en && en.image)||'').split('?')[0]; return p.slice(p.lastIndexOf('/')+1).replace(/\.\w+$/,''); }
+/* NI 換上立繪期間（swapPortrait），動作片／閃避照**換上的那張**查表 —— 不然夢魘米夏出手會變回一般米夏（12-17）。 */
+function imgStem(en){ const ov=portraitOverride && en && en===curCard() && portraitOverride.key===state.currentEnemyKey;
+  const p=String((ov ? portraitOverride.src : asset(en && en.image))||'').split('?')[0]; return p.slice(p.lastIndexOf('/')+1).replace(/\.\w+$/,''); }
 function idleDirFor(en){
   if(!en || en.group || en.idle===false) return null;
   if(typeof en.idle==='string') return en.idle;
@@ -2172,8 +2196,8 @@ export function suckRelease(){
   } else { state.suckHold=false; if(idleEl && idleFr){ idleTakeover(); placeIdle(); runIdle(); } suckIdle(true); }
   return true; }
 /* 蓋滿敵窗的片框（`cover`，12-12）：畫面（px 的比例）取大的那一邊鋪滿 #top、置中，多 15%（受擊震動／漂移會晃十幾 px，邊緣不能退進敵窗） */
-function coverBox(j){ const t=$('top'); if(!t) return null; const W=t.clientWidth, H=t.clientHeight, px=(j && j.px) || (j && j.canvas) || [16,9], ar=px[0]/px[1];
-  const w=Math.max(W, H*ar)*1.15, h=w/ar; return { left:(W-w)/2, top:(H-h)/2, width:w, height:h }; }
+function coverBox(j, m){ const t=$('top'); if(!t) return null; const W=t.clientWidth, H=t.clientHeight, px=(j && j.px) || (j && j.canvas) || [16,9], ar=px[0]/px[1];
+  const w=Math.max(W, H*ar)*(m||1.15), h=w/ar; return { left:(W-w)/2, top:(H-h)/2, width:w, height:h }; }
 function clipHitMs(c, L){ const fps=L.j.fps||24, N=L.fr.length, hitF=Math.min(N-1, (c.strikes && c.strikes.length) ? Math.max(...c.strikes) : (c.hit!=null) ? c.hit : Math.floor(N*0.4)), pm=c.preMul||1; return hitF*1000/(fps*pm); }   // 與 playActionClip 的 tHit 同一條式子（靠近那段先回報用）
 let leapTurnG=null; const xformAnims=[];   // 蓄力下跳的轉向動畫（見 playActionClip 的 leap）
 export function playActionClip(kind, onDone, opts){   // opts.hold：播完停在最後一格、不回待機（交給 onDone 收，ver -2546 蜈蚣的 A 準備動作）
@@ -2232,7 +2256,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   /* `cover:{from, rampMs}`（12-12 吸根蚊，Ray：「吸血畫面不要切邊 縮放到全畫面」「A整個動作都不能裁框」「全畫面怎麼又跑掉了」）：
      從第 from 格起片框蓋滿整個敵窗（取大的那一邊，多出去的推到敵窗外）⇒ Kling 畫面的切邊一條都不會落在敵窗裡。
      rampMs＞0＝從原本的框（＝待機的框）花這麼久放大到滿版，不跳一下（A 開頭蚊子正撲向鏡頭）。下一支片／回待機各自重擺框。 */
-  const CR=c.cover ? coverBox(L.j) : null, cvFrom=CR ? (c.cover.from|0) : -1;
+  const CR=c.cover ? coverBox(L.j, c.cover.over) : null, cvFrom=CR ? (c.cover.from|0) : -1;
   const applyCover=()=>{ const ms=c.cover.rampMs|0, set=()=>{ el.style.left=CR.left+'px'; el.style.top=CR.top+'px'; el.style.width=CR.width+'px'; el.style.height=CR.height+'px'; if(airDrift){ driftPin=true; for(const m of motionTargets()) if(m){ m.style.scale=''; m.style.translate=''; } } };   // 滿版期間漂移歸零凍住（漂移一縮，切邊就退進敵窗）；回待機飛回時 goBack 再淡入
     if(ms>0){ el.style.transition=`left ${ms}ms ease-in, top ${ms}ms ease-in, width ${ms}ms ease-in, height ${ms}ms ease-in, scale ${ms}ms ease-in, translate ${ms}ms ease-in`; void el.offsetWidth; set(); setTimeout(()=>{ el.style.transition=''; }, ms+30); } else set();
     r=CR; };
@@ -3432,6 +3456,7 @@ function clipFx(f, el){
   if(f.type==='seedHit') return seedHit();
   if(f.type==='seedRain') return seedRain(f);
   if(f.type==='figNeg'){ const t=el; if(t){ t.classList.add('fig-neg'); const end=performance.now()+(f.ms||42), iv=setInterval(()=>{ if(!clipT || performance.now()>=end){ clearInterval(iv); t.classList.remove('fig-neg'); } }, 16); } return; }   // 人物也翻負片（12-17 A.L.「斬中那一瞬人物也都負片 直到88格」）；片子被打斷就一起收
+  if(f.type==='riseSlash') return riseSlash(f);   // 刃光由下往上掃過整個畫面 → 全白（12-17 A.L. 夢魘米夏衝臉）
   if(f.type==='bgNeg') return bgNegative(f.ms);   // 敵窗背景紫紅負片（12-17 A.L. 米夏袈裟斬）
   if(f.type==='biteShock') return biteShock.play(f);   // 咬合的水平衝擊（12-15 A.L.，樹寄生龍突襲）
   /* 地上的爪痕（12-15 A.L.「補上爪痕」）：一張與敵窗同框的透明圖，墊在怪後面、地板前面，由近往遠刮出來（ms）；換怪時 playEntryFilm 收掉 */
