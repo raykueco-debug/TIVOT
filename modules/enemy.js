@@ -2465,7 +2465,7 @@ export function guardHeavy(ms){
   if(on && dodgeHold.i<=b){ dodgeHold.until=Math.max(dodgeHold.until, until); return; }
   if(!playDodgeDir(g.heavy.dir, on ? a : 0, true, idleBack)) return;
   dodgeHold={ a, b, until, i:on ? a : 0 }; guardN++;
-  const se=asset('se_bulletguard'); if(se) SFX.play(se, sfxGain('se_bulletguard'));
+  for(const k of ['se_bulletguard', g.heavy.se]){ const se=k && asset(k); if(se) SFX.play(se, sfxGain(k)); }   // heavy.se＝架刀硬擋再疊一聲金屬（12-17 米夏）
 }
 /* 刀光：沿刀尖掃過的弧（二次曲線）畫一道銀色月牙，起刀尖細、收尾粗；先沿刀路掃出來再淡掉。位置大小跟著立繪走（canvasBoxInTop）。 */
 function guardArc(q, j){

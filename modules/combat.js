@@ -393,13 +393,14 @@ export function goNextBoard(hold){
   stopIntervalTimer();
   const t=$('transition'), txt=$('transText');
   txt.textContent=L.battle.reloading;
-  SFX.play(asset('sfx_reload'), sfxGain('sfx_reload'));   // 清盤換彈音（RELOADING 顯示時）
+  if(!hold) SFX.play(asset('sfx_reload'), sfxGain('sfx_reload'));   // 清盤換彈音（RELOADING 顯示時）
   t.classList.add('on');
   txt.style.animation='none'; void txt.offsetWidth; txt.style.animation='';
   const cap=performance.now()+6000;
   const done=()=>{
     if(state.over) return;
     if(hold && hold() && performance.now()<cap){ setTimeout(done, 40); return; }
+    if(hold) SFX.play(asset('sfx_reload'), sfxGain('sfx_reload'));   // 撐著等敵人復位的那種：換彈聲跟著新盤出來才響
     t.classList.remove('on');
     state.transitioning=false;
     loadBoard(nextIdx);

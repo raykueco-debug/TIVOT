@@ -3058,7 +3058,6 @@ const SE_FILES=[
   /* 船艦戰（ver -423／-425）：蜈蚣的攻擊音、艦砲、船戰用的機槍。 */
   'se_enemy_centipi.m4a', 'se_weapon_sniper.m4a', 'se_weapon_heavygun.m4a?v=35919155',
   'se_enemy_revolver.m4a', 'se_enemy_shot.m4a', 'se_enemy_slash.m4a', 'se_enemy_smack.m4a',
-  'se_land.m4a',   // 著岸（ver -744，湖上甲板）
   'se_woodbreak.m4a',   // 舵斷裂的木裂聲（ver -751，Ray 交件；取代暫代的 se_brickcrush）
   'se_windowbreak.m4a', 'se_doorbreak.m4a',   // 薇拉馮德夜襲的破窗（ver -2292，Ray 交 mp3，轉 AAC 96k，原檔進 _originals/audio/se；兩支一起播）
   /* 高跟鞋的腳步（ver -1002，Ray：「蕾娜在說科爾文……副團長之前的 se 用 se_highheels」）。
@@ -3078,7 +3077,7 @@ const SE_FILES=[
      所以不轉檔改名；返回帝都那一拍 ver -2110 改用 `se_monsterroardeep`）；`se_kidlaughter`＝孩童笑聲（ver -2104 Ray 交 mp3 → m4a 96k，8 秒，當 `amb` 循環、母親那一拍淡出）。 */
   'enemy_lowroar.mp3', 'se_kidlaughter.m4a',
   'se_sneaky.m4a',
-  'se_clothes.m4a',
+  /* `se_clothes`／`se_land`／`se_preasure` 12-17 搬去 config 的 ASSETS（米夏戰的動作片也要用，同 se_slash 那條） */
   'se_battlefield.m4a',   // ver -2138：碎片 02 開場黑幕裡由遠到近的戰場聲 —— ⚠ 檔案還沒有（交件用這個檔名），進庫前那幾拍安靜   // ver -2117：碼頭戰，愛里歐現身／撤走的衣擺聲（Ray 交 mp3 → m4a 96k）   // ver -2114：帝都旅店，安雅偷溜出房間（Ray 交 mp3 → m4a 96k，18.8 秒，當 amb）
 
   'se_villagealarm.m4a',   // 夏爾村警鐘（ver -772，Ray 交件）
@@ -3132,7 +3131,6 @@ const SE_FILES=[
   'se_tablepunch.m4a', 'se_snatch.m4a',
   /* 米夏回頭那一拍的壓迫感（ver -1561，Ray 交件）。同上：交來的 mp3 轉 AAC 96k，
      原檔進 `resources/audio/se/_raw/`（底線開頭＝不會被遊戲載入）。 */
-  'se_preasure.m4a',
   'se_troops.m4a',   // ver -1732：墓門軍隊圍上（Ray 交 mp3，轉 AAC 96k，原檔進 _originals/audio/se）
   'se_page3.m4a',   // ver -1564：圖書館「喔。這是什麼？」那一拍（Ray 指定）
   'se_ui_kagurabell.m4a', 'se_ui_pageflip.m4a', 'se_ui_sortie.m4a', 'se_walk.m4a',
