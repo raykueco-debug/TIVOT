@@ -6249,6 +6249,7 @@ ENEMIES.ws_misha_ni = Object.assign({}, ENEMIES.misha, {
   name:'米夏', lastStand:undefined,
   image: ENEMIES.misha.lastStand.image,
   fit: ENEMIES.misha.lastStand.fit,
+  idle: ENEMIES.misha.lastStand.idle,   // 待機片也要接（12-17 A.L.「夢魘米夏的i呢?」：lastStand 拿掉時一起掉了，人是靜止的）
   float:1,   // 飄浮系：微幅上下浮（ver -2506）
 });
 
