@@ -9,11 +9,12 @@ let store={}; try{ store=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){
 document.head.insertAdjacentHTML('beforeend',`<style>.aw{position:relative;overflow:hidden}.aw svg{position:absolute;inset:0;width:100%;height:100%;display:block}.aw .ui{touch-action:none;cursor:move}.aw .ui circle{cursor:grab}.aw .arc{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #9fc8ff)}
 .ae{padding:8px 9px 4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px}.ae label{display:flex;align-items:center;gap:3px}.ae input{width:62px;font:inherit;background:#12151b;color:#fff;border:1px solid #555;border-radius:5px;padding:3px 5px}.ae button{padding:3px 10px;font-size:14px}.ae .ok{background:#2e6b45}.ae i{font-style:normal;color:#e5a06a}
 #aSub{background:#2e6b45}#aMsg{color:#8fe0a8}.ahint{color:#b9c2d0;font-size:14px;margin:0 0 8px}</style>`);
-const hd=document.querySelector('header'); hd.insertAdjacentHTML('beforeend','<button id=aSub>提交刀光（全部）</button><span id=aMsg></span>');
+const ANY=C.some(c=>cuts.some(q=>q.dir.includes('/'+c.a.s+'/')));   // 這一頁沒有要調刀光的卡：按鈕不出
+const hd=document.querySelector('header'); if(ANY) hd.insertAdjacentHTML('beforeend','<button id=aSub>提交刀光（全部）</button><span id=aMsg></span>');
 const inX=v=>Math.max(-450,Math.min(1550,v)), inY=v=>Math.max(-460,Math.min(1620,v));   // 把手夾在框內，不會拉不到
 const E=[], r1=v=>Math.round(v), NS='http://www.w3.org/2000/svg';
 for(const c of C){ const i=cuts.findIndex(q=>q.dir.includes('/'+c.a.s+'/')); if(i<0) continue; make(c, cuts[i]); }
-const big=document.querySelector('.g.big'); if(big) big.insertAdjacentHTML('beforebegin','<p class=ahint>「刃光起始格」＝動畫播到第幾格刃光出現（從 0 算，同 chk 的格號），一到那格整道刃光立刻出來，沒有延遲。把手隨時可以直接拖（一碰就自動停在起始格，調完按「播放」）：拖白色刀光或白點＝移動　黃點＝旋轉　藍點＝縮放。全部好了按最上面的「提交刀光」。</p>');
+const big=document.querySelector('.g.big'); if(big && ANY) big.insertAdjacentHTML('beforebegin','<p class=ahint>「刃光起始格」＝動畫播到第幾格刃光出現（從 0 算，同 chk 的格號），一到那格整道刃光立刻出來，沒有延遲。把手隨時可以直接拖（一碰就自動停在起始格，調完按「播放」）：拖白色刀光或白點＝移動　黃點＝旋轉　藍點＝縮放。全部好了按最上面的「提交刀光」。</p>');
 function make(c, cut){
   const id=c.a.s, base=cut.arc, sv=store[id], T=(sv && JSON.stringify(sv.base)===JSON.stringify(base)) ? {...sv.T} : {x:0,y:0,s:1,r:0,fx:0,fy:0};
   const card=c.v.parentNode, w=document.createElement('div'); w.className='aw'; card.prepend(w); w.append(c.v);
@@ -62,6 +63,6 @@ async function post(done){
   const body=JSON.stringify({ at:new Date().toLocaleString('zh-TW'), submitted:done, cuts:E.filter(e=>store[e.id]).map(e=>({ id:e.id, ...store[e.id] })) },null,1), m=document.getElementById('aMsg');
   try{ const r=await fetch('/__save'+FILE,{method:'POST',body}); if(!r.ok) throw r.status; m.textContent=(done?'已提交 ':'已存檔 ')+new Date().toLocaleTimeString('zh-TW'); }catch(x){ m.textContent='存檔失敗：'+x; }
 }
-document.getElementById('aSub').onclick=()=>{ E.forEach(e=>e.save()); post(true); };
+if(ANY) document.getElementById('aSub').onclick=()=>{ E.forEach(e=>e.save()); post(true); };
 (function loop(){ E.forEach(e=>e.tick()); requestAnimationFrame(loop); })();
 window.arcE=E;
