@@ -538,8 +538,8 @@ export const ENEMIES = {
                      換上時用自己的取景：頭頂到腳底約 350～1220（光環上緣 297）。放大 1.45 倍、不偏移 ——
                      光環頂離上緣約 5%（1.57 倍會切到光環）、腳底 92.7%（一般版 94.2%），人比一般版小約 8%。
                      待機循環＝動畫 dc7527d8 的 24 格 3 秒（縮六成的 _s60，解碼約 22 MB）。 */
-                  fit:{ mode:'contain', pos:'43.6% 100%', scale:1.148, shiftY:-0.0317 },   // 12-17 A.L.「i的尺寸位置對齊夢魘化前的尺寸」：頭頂、腳底、左右都對到一般米夏（0.66／-0.014）；改一般那組要重算這組
-                  idle:'resources/enemy/anim/man_misha_ni_idle_v2/' },
+                  fit:{ mode:'contain', pos:'54.12% 100%', scale:1.5284, shiftY:-0.0926 },   // 12-17 A.L.「i的尺寸位置對齊夢魘化前的尺寸」：頭頂、腳底、左右都對到一般米夏（0.66／-0.014）；改一般那組要重算這組
+                  idle:'resources/enemy/anim/man_misha_ni_idle_v3/' },
       weaponMod:{ '重機槍':[0,0], '霰彈槍':[0,0], '萊福槍':[0,0] },
       openAssault:[1,2],
       ult:{ on:1, hp:20, count:4, atk:20, gap:0.4, cd:4 },   // 照尼莫

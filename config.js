@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.17-3793';
+export const VERSION = 'ver 2026.12.17-3794';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -4774,7 +4774,7 @@ export const ASSETS = {
   /* 米夏（ver -1957，Ray：「用 fight 當初始立繪」）—— 兩張是 SI 的 fight／ni 複製過來的（man 編碼）。
      `misha_attack` 是大絕的殘影彈出圖（`HITFX.misha_attack`），不是立繪。 */
   enemy_misha:    "resources/enemy/man_misha.webp?v=89c56bd8",
-  enemy_misha_ni: "resources/enemy/man_misha_ni_stand.webp?v=8471a4cd",      // 聖徒化版（卡還沒用到，備著）
+  enemy_misha_ni: "resources/enemy/man_misha_ni_aura.webp?v=d5c83506",      // 聖徒化版（卡還沒用到，備著）
   misha_attack:   "resources/enemy/man_misha_attack_v2.webp?v=662f99b7",
   /* ══ 守墓者・不死者之龍（ver -1525；美術 -1501 交件、規格
      `resources/enemy/_tomb_mon_spec.md` §八～九）══
@@ -6293,7 +6293,7 @@ export const SHIP_TRAIL = {
 /* 空戰撞擊組（12-03 Ray）：船被撞的那一下從這四支隨機挑一支放（clipFx 的 `shipCrash`、exitDive 的 `crash`） */
 export const SHIP_CRASH_SE = ['se_ship_crash_1','se_ship_crash_2','se_ship_crash_3','se_ship_crash_4'];
 export const ENEMY_ATK = {
-  man_misha_ni_stand: { dir:'resources/enemy/anim/man_misha_ni_rush_v2/', hit:18, cover:{ from:3, to:19, over:1.02 }, fx:[{ frame:1, se:'se_sword_flash' }, { frame:3, se:'se_clothes', vol:0.7 }, { frame:13, type:'riseSlash', ms:210, hold:120, fade:300, se:'se_sword_swing' }, { frame:18, type:'shake', level:'heavy', se:'se_flesh', vol:0.8, wipe:'hold' }, { frame:28, se:'se_sword_flash' }] },   // 夢魘米夏 A＝衝臉（12-17 A.L. 剪的 misha_ni_A_cut 19 拍）：魚眼貼臉 → 刃光由下往上掃過整個畫面、全白（＝打到），白底下回待機；第 19 拍起＝血振（GPT 四宮格），斬中那一刻數字盤全碎、血振完才出新盤
+  man_misha_ni_aura: { dir:'resources/enemy/anim/man_misha_ni_rush_v3/', hit:18, cover:{ from:3, to:19, over:1.02 }, fx:[{ frame:1, se:'se_sword_flash' }, { frame:3, se:'se_clothes', vol:0.7 }, { frame:13, type:'riseSlash', ms:210, hold:120, fade:300, se:'se_sword_swing' }, { frame:18, type:'shake', level:'heavy', se:'se_flesh', vol:0.8, wipe:'hold' }, { frame:31, se:'se_sword_flash' }, { frame:48, se:'se_clothes', vol:0.7 }] },   // 夢魘米夏 A＝衝臉（12-17 A.L. 剪的 misha_ni_A_cut 19 拍）：魚眼貼臉 → 刃光由下往上掃過整個畫面、全白（＝打到），白底下回待機；第 19 拍起＝血振（GPT 四宮格＋Wan），斬中那一刻數字盤全碎、血振完才出新盤
   man_misha: { dir:'resources/enemy/anim/man_misha_kesa_v1/', hit:15, fx:[{ frame:4, type:'pressure', at:[0.5,0.4], wipe:'hold', se:'se_preasure' }, { frame:4, type:'bgNeg', ms:1375 }, { frame:10, se:'se_sword_swing' }, { frame:15, type:'shake', level:'heavy', se:'se_flesh', vol:0.8 }, { frame:15, type:'figNeg', ms:917 }, { frame:37, se:'se_clothes', vol:0.5 }] },   // 米夏 A＝雙手袈裟斬（12-17 A.L.「雙手袈裟斬下 不是兜割」；HappyWan 跑斬＋收刀，A.L. 剪的 misha_kesa_full_cut 53 拍，第 15 拍劍光掃到底＝打到重震）；背景紫紅負片＝原片 23～88 格＝第 4～37 拍（33 拍 ×1000/24）。上一版四宮格 man_misha_chop2h_v1 hit:16（太卡通）
   mon_uglake_sewnwing_side: { dir:'resources/enemy/anim/mon_uglake_sewnwing_side_atk_v1/', hit:21, inPlace:true, cover:{ from:0 }, windupSe:'se_barkwasp_wing', windupMs:0, fx:[{ frame:21, se:'se_rootgnat_stab' }],   /* 起手昆蟲振翅、第 21 格尾針刺到＝刺擊音（12-14 A.L.，同掠飛者掛在片子上，ADM 一律響） */ flyBack:{ ms:1000, waitMs:300 } },   // 縫翅刃蟲 A＝邊轉身邊撲近→尾針螫→往下滑出畫面（12-11 Ray 剪 Kling 35 格，第 21 格尾針刺到最近＝打到；第 29 格起美術已烘進往下平移、末格空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「縫翅刃蟲也接上 注意不要裁邊」：cover 蓋滿敵窗，片框邊不露；D／M 還沒做，三支先共用 A
   mon_uglake_sicklearm_side: { dir:'resources/enemy/anim/mon_uglake_sicklearm_side_atk_v1/', hit:16, inPlace:true, cover:{ from:0 }, windupSe:'se_dragon_flapgust', windupMs:0, fx:[{ frame:16, se:'se_slash' }],   /* 12-14 A.L.「不要振翅音 那是給蟲類用的」：起手改大翼拍風（se_dragon_flapgust）；振翅（起手）＋劈砍（打到那一格）都掛在片子上，ADM 一律同一套（12-14 A.L.） */ flyBack:{ ms:1000, waitMs:300 } },   // 鐮臂掠飛者 A＝飛近雙鐮劈下→快速飛遠（12-11 Ray 剪 Kling 32 格，第 16 格雙鐮交叉劈到最大＝打到；片尾已飛遠成空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「掠飛者的 ADM 沒接上嗎」：D／M 還沒做，三支先共用 A
@@ -7562,7 +7562,7 @@ export const ASSET_VER = {
   'mage_si_front': '6d3cf63f',
   'man_misha_guards': '5b0d73a9',
   'man_misha_ni': '1d6384ac',
-  'man_misha_ni_stand': '8471a4cd',
+  'man_misha_ni_aura': 'd5c83506',
   'man_skypirate_3': '33f9a349',
   'man_skypirate_7': '30bf8a26',
   'man_sorana': '11180f49',
