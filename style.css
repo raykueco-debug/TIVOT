@@ -5620,6 +5620,11 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
    位置與捲動由 JS 每禎寫（background-position-x）；這裡只管疊層與鋪法。 */
 /* 戶外空戰的天空平移（ver -2467，modules/enemy.js 的 setSkyPan）：四張「原圖／鏡像」交替，整條往左移兩張＝一輪，無縫 */
 /* 敵窗背景紫紅負片（enemy.bgNegative，12-17 A.L.）：260ms 漸變，不閃屏 */
+/* 威壓的放射動態模糊（enemy.pressureBlur，12-17 米夏）：半解析度畫布，背景／敵人／數字盤各一張 */
+#top .fx-pressure{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;}
+#top .fx-pressure>canvas,.fx-pressure-grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+#top .fx-pressure.neg>canvas:first-child{filter:var(--tint-nightmare);}
+.fx-pressure-grid{z-index:3;}
 #top .en-bgneg{position:absolute;inset:0;z-index:-1;pointer-events:none;background:inherit;filter:var(--tint-nightmare);opacity:0;transition:opacity .26s;}
 #top .fig-neg{filter:var(--tint-nightmare) !important;}
 #top.bg-neg>.battle-bgfx, #top.bg-neg>video{filter:var(--tint-nightmare);}

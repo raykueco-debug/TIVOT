@@ -109,6 +109,43 @@ function stepSes(sp, fps, alive){ const st=sp && sp.stepSe; if(!st || !st.se) re
    動作片的 fx `{ frame, type:'bgNeg', ms }`：只翻 #top 的背景（怪、刀光、血條照原色），配方用劇情那一組 `--tint-nightmare`（單一真相）。
    靜態背景＝抄一層同一張圖套濾鏡；畫布／影片背景＝直接在那一層套（CSS `#top.bg-neg`）。
    ⚠ 自己收：到時間、或那一支片被打斷（換怪／倒地／結束，clipT 歸零）就拆，不會留在畫面上。 */
+/* ══ 威壓＝放射動態模糊（12-17 A.L. 米夏：「威壓是動態模糊 不是圓圈」）══
+   動作片的 fx `{ frame, type:'pressure', at, ms, wipe }`：以 `at`（這一格畫面的比例座標）為中心，背景／敵人／數字盤一起往外拉出拖影再收回。
+   作法＝半解析度畫布：同一張圖反覆「自己疊自己放大一點點」（每一趟取樣數加倍，5 趟＝32 張平均＝真的放射模糊），不用整層 filter:blur（手機貴、而且沒有方向）。
+   背景、敵人分兩張畫布（背景那張照負片狀態套 CSS 濾鏡）；數字盤自己一張（格子與數字重畫一次）。敵人每幀抄現在播到的格。到時間或片子被打斷就拆。 */
+let pressT=0, pressEls=[];
+function pressureOff(){ cancelAnimationFrame(pressT); pressT=0; pressEls.forEach(e=>e.remove()); pressEls=[]; }
+function zoomSmear(out, tmp, cx, cy, amp){ let a=out, b=tmp; const PASS=5;   // 每一趟：原圖＋放大 amp/2^k 的同一張，各半
+  for(let k=1;k<=PASS;k++){ const x=b.getContext('2d'), z=1+amp/Math.pow(2,k); x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='copy'; x.globalAlpha=0.5; x.drawImage(a,0,0);
+    x.globalCompositeOperation='lighter'; x.setTransform(z,0,0,z,cx*(1-z),cy*(1-z)); x.drawImage(a,0,0); [a,b]=[b,a]; }
+  return a; }
+function pressureBlur(f, src){ const top=$('top'), grid=$('grid'); if(!top || !src) return; pressureOff();
+  const ms=f.ms||520, amp=f.amp||0.5, R=0.5, tr=top.getBoundingClientRect(), sr=src.getBoundingClientRect(), at=f.at||[0.5,0.4];
+  const X=sr.left+at[0]*sr.width, Y=sr.top+at[1]*sr.height, mk=(w,h)=>{ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w*R)); c.height=Math.max(1,Math.round(h*R)); return c; };
+  const W=tr.width, H=tr.height, host=document.createElement('div'); host.className='fx-pressure'; host.style.opacity='0';
+  const bgV=mk(W,H), figV=mk(W,H), A=mk(W,H), B=mk(W,H); host.append(bgV, figV); top.appendChild(host); pressEls.push(host); top.style.isolation='isolate';
+  const show=(v, c)=>{ const x=v.getContext('2d'); x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.globalCompositeOperation='copy'; x.drawImage(c,0,0); };
+  /* 背景：畫布／影片背景直接抄那一層，不然抄 #top 的底圖（cover＋background-position） */
+  const live=top.querySelector(':scope>.battle-bgfx, :scope>video'), cs=getComputedStyle(top), m=/url\("([^"]+)"\)/.exec(cs.backgroundImage), bi=new Image(); if(m) bi.src=m[1];
+  const pos=cs.backgroundPosition.split(',').pop().trim().split(/\s+/).map(v=>/%$/.test(v) ? parseFloat(v)/100 : 0.5);
+  const drawBg=()=>{ const x=A.getContext('2d'), lv=live && (live.tagName==='CANVAS' || live.readyState>1), im=lv ? live : bi, iw=im.videoWidth||im.naturalWidth||im.width, ih=im.videoHeight||im.naturalHeight||im.height;
+    if(!iw || (!lv && !bi.complete)) return false; const k=Math.max(A.width/iw, A.height/ih); x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.globalCompositeOperation='copy';
+    x.drawImage(im, (A.width-iw*k)*pos[0], (A.height-ih*k)*(pos[1]!=null?pos[1]:0.5), iw*k, ih*k); return true; };
+  const drawFig=()=>{ const x=A.getContext('2d'), c=getComputedStyle(src), q=src.getBoundingClientRect(), g=v=>parseFloat(v)||0; x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.clearRect(0,0,A.width,A.height); if(!src.naturalWidth) return;
+    x.globalCompositeOperation='source-over'; x.drawImage(src, (q.left-tr.left+g(c.paddingLeft))*R, (q.top-tr.top+g(c.paddingTop))*R, (q.width-g(c.paddingLeft)-g(c.paddingRight))*R, (q.height-g(c.paddingTop)-g(c.paddingBottom))*R); };   // 格圖是裁邊的，位置靠 padding（framePad）
+  /* 數字盤：照現在那一盤重畫一次（底＋格＋數字），蓋在盤上往外拖 */
+  let G=null; const gp=grid && grid.parentNode; if(gp && grid.children.length){ const gr=gp.getBoundingClientRect(), base=mk(gr.width,gr.height), x=base.getContext('2d'); x.scale(R,R);
+    x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#0a0812'; x.fillRect(0,0,gr.width,gr.height); x.textAlign='center'; x.textBaseline='middle';
+    for(const c of grid.children){ if(c.classList.contains('done')) continue; const q=c.getBoundingClientRect(), k=getComputedStyle(c), l=q.left-gr.left, t=q.top-gr.top;
+      x.fillStyle=k.backgroundColor; x.fillRect(l,t,q.width,q.height); x.strokeStyle=k.borderTopColor; x.lineWidth=2; x.strokeRect(l,t,q.width,q.height); x.fillStyle='#fff'; x.font=`bold ${k.fontSize} ${k.fontFamily}`; x.fillText(c.dataset.num||c.textContent, l+q.width/2, t+q.height/2); }
+    const v=mk(gr.width,gr.height); v.className='fx-pressure-grid'; gp.appendChild(v); pressEls.push(v); G={ base, v, a:mk(gr.width,gr.height), b:mk(gr.width,gr.height), cx:(X-gr.left)*R, cy:(Y-gr.top)*R }; }
+  const cx=(X-tr.left)*R, cy=(Y-tr.top)*R, t0=performance.now();
+  const tick=()=>{ const p=(performance.now()-t0)/ms; if(p>=1 || !clipT){ pressureOff(); return; }
+    const s=p<0.18 ? Math.sin((0.25+0.75*p/0.18)*Math.PI/2) : Math.pow(1-(p-0.18)/0.82, 1.6), z=amp*s;   // 猛地拉到最滿、再慢慢收
+    if(drawBg()){ show(bgV, zoomSmear(A, B, cx, cy, z)); drawFig(); show(figV, zoomSmear(A, B, cx, cy, z)); host.style.opacity=Math.min(1, s*4).toFixed(3); }
+    host.classList.toggle('neg', top.classList.contains('bg-neg'));   // 背景負片開著 ⇒ 殘影的背景也翻
+    if(G){ show(G.a, G.base); show(G.v, zoomSmear(G.a, G.b, G.cx, G.cy, z*0.35)); G.v.style.opacity=Math.min(1, s*1.6).toFixed(3); }
+    pressT=requestAnimationFrame(tick); }; tick(); }
 let bgNegT=0;
 function bgNegOff(){ clearInterval(bgNegT); bgNegT=0; const top=$('top'), d=$('enBgNeg'); if(top) top.classList.remove('bg-neg');
   if(d){ d.id=''; d.style.opacity='0'; setTimeout(()=>d.remove(), 280); } }
@@ -3413,7 +3450,8 @@ function clipFx(f, el){
     if(f.at && el){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect();
       if(hr && r.width) o={ x:r.left-hr.left+f.at[0]*r.width, y:r.top-hr.top+f.at[1]*r.height }; }
     spawnSoundwave(o, f.n||4); if(api.roarBlast) api.roarBlast();
-    if(f.wipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(f.wipe==='hold'), f.wipe==='hold' ? 60 : 160); return; }   // wipe:'hold'＝新盤等這支 A 播完才出（12-17 米夏威壓）
+    if(f.wipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(f.wipe==='hold'), 160); return; }   // wipe:'hold'＝新盤等這支 A 播完才出（12-17 米夏威壓）
+  if(f.type==='pressure'){ pressureBlur(f, el); if(f.wipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(f.wipe==='hold'), 60); return; }
   if(f.type==='heal'){ if(f.pct>0 && api.healEnemyPct) api.healEnemyPct(f.pct); return; }   // 純回血（不震畫面；12-05 Ray 聖印失效 M＝放 R 回血 10%）
   if(f.type==='shake'){ if(api.screenShake) api.screenShake(f.level); /* level：'heavy'＝重震（12-03 Ray：「撞擊系的攻擊畫面震動都要大一點」） */ if(f.heal>0 && api.healEnemyPct) api.healEnemyPct(f.heal); if(f.wipe && api.wipeBoard) api.wipeBoard(); return; }   // wipe＝震掉整盤換下一盤（ver -2694）   // 震畫面＋（可選）敵回血 heal＝最大 HP 比例（ver -2692 崩岩巨像咆哮）
 }
