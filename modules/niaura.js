@@ -1,5 +1,6 @@
 /* ══ 夢魘米夏的法環／氣浪／眼光（12-18 A.L.「法環跟氣浪都讓程式來跑」）—— 唯一的畫法，葉節點 ══
-   立繪與動畫只畫「人」；這裡畫三樣，逐格跟著頭：
+   立繪與動畫只畫「人」；這裡畫三樣：
+   ⚠ 待機時法環位置釘死（只有符文在轉；12-18 A.L.「I的時候法環固定不用動」），眼光跟著頭；動作片要環跟著頭就讓 pose 回 haloMove:true。
      法環＝一圈立著的符文（圓柱面），頭微仰 ⇒ 前緣在上、後緣從後腦後面穿過；符文數＝圓周 ÷ 字寬（半徑變大自動補滿）
      氣浪＝半透明的風勢，一口氣噴出去再散掉
      眼光＝兩眼的紅色微光
@@ -32,7 +33,7 @@ function wave(C,b,A){ const g=b.t/b.d, hd=1-Math.pow(1-Math.min(1,g*1.7),3), tl=
   C.globalCompositeOperation='lighter'; C.fillStyle=gr('#ff9a2a','#ffb84a'); al(.13*M); rib(C,b,tl,hd,2.1*sp,0,up,16); al(.2*M); rib(C,b,tl,hd,1.25*sp,0,up,16); C.fillStyle=gr('#ffc860','#ffe6a6'); al(.26*M); rib(C,b,tl,hd,.6*sp,.08,up,18);
   C.fillStyle=gr('#ffe9b0','#ffffff'); al(.5*M); for(const [e,a,z] of b.fl) rib(C,b,tl+(hd-tl)*a,tl+(hd-tl)*z,.085,e*sp,up,18); }
 function halo(C,now,ang,A){ const S=runes(), rx=P.rr, ry=rx*P.tl, h=P.rh, pul=(.9+.1*Math.sin(now*3.1))*A, NR=Math.max(8,Math.round(PI2*rx/(h*.92)*P.de));
-  C.globalCompositeOperation='lighter'; C.translate(892+P.hx, OY+142+P.hy+Math.sin(now*1.7)*4); C.rotate(P.ro*Math.PI/180);
+  C.globalCompositeOperation='lighter'; C.translate(892+P.hx, OY+142+P.hy); C.rotate(P.ro*Math.PI/180);
   for(const front of [false,true]){ const dim=(front?1:.6)*pul;
     for(const y of [h*.72,-h*.72]){ C.beginPath(); C.ellipse(0,y,rx,ry,0,front?Math.PI:0,front?PI2:Math.PI); for(const [lw,a,col] of [[6,.13,'#ff9a2a'],[2.64,.3,'#ffc04d'],[1.2,.95,'#fff3cc']]){ C.lineWidth=lw*P.th; C.globalAlpha=.9*a*dim; C.strokeStyle=col; C.stroke(); } }
     for(let i=0;i<NR;i++){ const t=ang+i/NR*PI2, z=Math.cos(t); if((z>=0)!==front) continue; const sz=h*(1+.12*z), w=sz*.6*z; C.globalAlpha=dim*Math.min(1,Math.abs(z)*3+.25); C.save(); C.translate(rx*Math.sin(t),-ry*z); C.scale(w/48,sz/80); C.drawImage(S[(i*5)%S.length],-48,-64); C.restore(); }
@@ -58,6 +59,6 @@ export function start(top, img, pose, low){
     while(B.length<N) B.push(mk()); for(let i=B.length-1;i>=0;i--) if((B[i].t+=dt*P.s)>=B[i].d) B.splice(i,1);
     const kx=lp.w/960/Q*dpr, ky=lp.h/960/Q*dpr, al=A*lp.op, hd=lp.head||[0,0,0], base=c=>c.setTransform(kx,0,0,ky,lp.l*dpr-OX0*kx,lp.t*dpr-OY0*ky), follow=c=>{ c.translate(HX+hd[0]*Q,HY+hd[1]*Q); c.rotate(hd[2]*Math.PI/180); c.translate(-HX,-HY); };
     base(cb); base(cf); for(const b of B) if(b.t>0) wave(b.front?cf:cb,b,al);
-    cb.save(); follow(cb); halo(cb,now,ang,al); cb.restore(); cf.save(); follow(cf); eyes(cf,now,al); cf.restore(); };
+    cb.save(); if(lp.haloMove) follow(cb); halo(cb,now,ang,al); cb.restore(); cf.save(); follow(cf); eyes(cf,now,al); cf.restore(); };
   me.raf=requestAnimationFrame(t=>{ last=t; tick(t); }); }
 export function stop(){ if(!run) return; cancelAnimationFrame(run.raf); run.bk.remove(); run.ft.remove(); run=null; }
