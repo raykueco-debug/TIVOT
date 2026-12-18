@@ -5747,5 +5747,11 @@ body.battle-loading::after{ content:''; position:fixed; right:18px; bottom:calc(
   .fx-misha-stare{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden;}
   .fx-misha-stare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0;animation:mishaStare var(--stare-ms) ease-out forwards;}
   .fx-misha-stare .gh{animation:mishaStareGh calc(var(--stare-ms)*0.61) cubic-bezier(.22,.62,.3,1) calc(var(--stare-ms)*0.21) forwards;}
-  @keyframes mishaStare{0%{opacity:0;transform:scale(.84)}14%{opacity:.26;transform:scale(.93)}25%{opacity:.72;transform:scale(1)}45%{opacity:.42;transform:scale(1.03)}100%{opacity:0;transform:scale(1.08)}}
-  @keyframes mishaStareGh{0%{opacity:0;transform:scale(1)}12%{opacity:.34}100%{opacity:0;transform:scale(1.24)}}
+  @keyframes mishaStare{0%{opacity:0;transform:scale(.92)}25%{opacity:.85;transform:scale(1.22)}40%{opacity:.6;transform:scale(1.12)}100%{opacity:0;transform:scale(1.32)}}   /* 心跳一拍：25%（峰值，對 enemy.js STARE_PEAK）一下撐大、鬆一點再散開 */
+  @keyframes mishaStareGh{0%{opacity:0;transform:scale(1.15)}12%{opacity:.4}100%{opacity:0;transform:scale(1.55)}}
+  /* 破防歸零大紅字（combat.breakZeroFloat）：彈出放大→停一下→往上淡出；動畫結束就拆，長度只寫在這裡 */
+  .breakzero{position:absolute;left:50%;top:80%;z-index:8;pointer-events:none;white-space:nowrap;
+    font-size:38px;font-weight:900;letter-spacing:.12em;color:#ff2a2a;-webkit-text-stroke:1px #4a0000;
+    text-shadow:0 0 14px rgba(255,0,0,.9),0 0 4px #fff,0 2px 0 #3a0000;
+    transform:translate(-50%,-50%);animation:breakZero 1.3s cubic-bezier(.2,.8,.3,1) forwards;}
+  @keyframes breakZero{0%{opacity:0;transform:translate(-50%,-50%) scale(1.9)}12%{opacity:1;transform:translate(-50%,-50%) scale(.95)}20%{transform:translate(-50%,-50%) scale(1.05)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}

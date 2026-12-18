@@ -162,8 +162,9 @@ function blinkAway(el, B){ const W=$('top').clientWidth, t=blinkTimes(B); if(B.s
 /* ══ 點錯＝米夏注視（12-18 夢魘米夏，卡上 `missStare:'<CI 鍵>'`）══ 同劇情 fx:'stare'（安雅感應到米夏那一拍）：半透明臉由小放大一閃＋心跳一聲。罩演出窗；還沒到峰值又點錯就不重來。
    ⚠ 時間只有 STARE_MS 一個數字（鐵律 7）：CSS 讀 `--stare-ms`、峰值固定在 `mishaStare` 的 25% 那一格（改 25% 要改 STARE_PEAK）；
      心跳檔第一下在 STARE_BEAT，從 (BEAT−PEAK) 起播讓它落在峰值上；心跳收尾、拆元素都由 STARE_MS 推。
-   12-18 A.L.：「改成放大，不要縮；發動跟持續時間都快一點」—— 1.8s／峰 450ms → 1.1s／峰 275ms。 */
-const STARE_MS=1100, STARE_PEAK=STARE_MS*0.25, STARE_BEAT=450;
+   12-18 A.L.：「改成放大，不要縮；發動跟持續時間都快一點」—— 1.8s／峰 450ms → 1.1s／峰 275ms；
+   再改「快一點 大一點 像心跳一拍的感覺」—— 0.7s／峰 175ms，臉一下撐大再鬆開（CSS 的 mishaStare）。 */
+const STARE_MS=700, STARE_PEAK=STARE_MS*0.25, STARE_BEAT=450;
 let stareEl=null, stareAt=0;
 export function missStare(){ const key=(curCard()||{}).missStare, src=key && asset(key), top=$('top'); if(!src || !top) return false;
   const now=performance.now(); if(stareEl && now-stareAt<STARE_PEAK) return true; if(stareEl) stareEl.remove(); stareAt=now;

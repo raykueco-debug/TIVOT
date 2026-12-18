@@ -1494,6 +1494,9 @@ function hitDamage(){
   /* 明晰之夢：基本攻擊 +25%（ver -1700）—— **只乘在 DMG_BASE 上，不疊 combo**。 */
   return (DMG_BASE*(1+partner.lucidBaseAtk()) + c*DMG_PER_COMBO) * mainGunDmgMul();
 }
+/* 破防值被清零的大紅字（12-18 A.L.「破防歸零要跳顯眼紅字」，夢魘米夏注視）：掛在 #top、蓋在注視那層之上；動畫跑完自己拆（長度只在 CSS 的 .breakzero）。 */
+function breakZeroFloat(){ const top=$('top'); if(!top) return; const o=top.querySelector('.breakzero'); if(o) o.remove();
+  const d=document.createElement('div'); d.className='breakzero'; d.textContent=i18nT('破防歸零'); d.addEventListener('animationend', ()=>d.remove()); top.appendChild(d); }
 function floatDmg(txt,left,top,crit,extraClass){
   const d=document.createElement('div');
   d.className='dmgnum'+(crit?' critnum':'')+(extraClass?' '+extraClass:''); d.textContent=txt;
@@ -1739,7 +1742,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
      不然 M／A 排隊晚幾秒才打到，會把失誤之後新打出來的連擊、甚至下一盤的完美清盤一起斷掉（罰兩次）。 */
   if(!_rainLanded) breakCombo();
   /* 點錯＝注視一閃（12-18 夢魘米夏，卡上 missStare）：不扣血、不播動作，破防值歸零；連擊照斷 */
-  if(kind==='wrong' && !_rainLanded && !_scriptedAtk && !state.saintMode && !state.niMode && enemy.missStare()){ resetEnergy(); saint.resetSaintCombo(); hap.hit(); if(T.hintNextCell) hintCurrentCell(); return; }
+  if(kind==='wrong' && !_rainLanded && !_scriptedAtk && !state.saintMode && !state.niMode && enemy.missStare()){ resetEnergy(); breakZeroFloat(); saint.resetSaintCombo(); hap.hit(); if(T.hintNextCell) hintCurrentCell(); return; }
   /* 卡上 `hitPlain:true`（ver -2446，樹寄生石龍；Ray：「玩家受擊…畫面震動，不用其他受擊效果」）：
      主動攻擊（assault／擋一半 block）打到時只震畫面 —— 受擊特效、紅閃、受擊音都不放（龍自己衝過畫面就是那一擊）。 */
   /* -2449（Ray：「我說了攻擊不用另外給受擊效果」「點錯或延時龍會往後噴鱗片，然後鱗片雨刮過受擊，畫面抖動」）：
