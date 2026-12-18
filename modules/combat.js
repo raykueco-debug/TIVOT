@@ -141,7 +141,7 @@ export function setup(){
                     「什麼時候該震」的判斷在 defense —— 經此轉交（defense 不 import enemy）。 */
                  slamEnemy: enemy.slamEnemy,
                  roarWipe: enemy.roarWipe,   // Boss 大招前震盤（12-18 A.L.；唯一那一支在 enemy）
-                 onAssaultLand: enemy.onAssaultLand, breakCombo,
+                 onAssaultLand: enemy.onAssaultLand, spawnStrike: enemy.spawnStrike, breakCombo,
                  larvaCounter: enemy.larvaeCounter, orbWave: enemy.orbWave, orbThreat: enemy.orbThreat, orbBeam: enemy.orbBeam, orbGone: enemy.orbGone,   // 光點攻擊（12-03 王座徘徊者空戰覺醒態 A）   // breakCombo：圈沒擋下來落下那一刻就斷連擊（12-03）
                  groupRingSources: enemy.groupRingSources, enemyRingPoint: enemy.enemyRingPoint, ringOwnerAlive: enemy.ringOwnerAlive, setRingActor: enemy.setRingActor,   // 群戰一人一圈（ver -3015）
                  hasActionClips: enemy.hasActionClips,   // 有攻擊／延時動畫的怪（ver -2496）：攻擊落下就把延時倒數歸零   // 空戰怪主動攻擊的演出（ver -2445：收圈那一刻）：演出歸 enemy，「圈收了」歸 defense
@@ -3356,7 +3356,7 @@ export function missSpawnNow(){ const r=enemy.summonSpawn(); if(!r) return false
 function spawnAssaultLoop(id, first){
   const inf=enemy.spawnInfo(id), c=inf && (GAME_CONFIG.enemies||{})[inf.card]; if(!c) return;
   const ev=c.assaultEvery||[3,5], wait=(first?1.2:0)*1000 + (ev[0]+Math.random()*(ev[1]-ev[0]))*1000;
-  setTimeout(()=>{ if(state.over || !enemy.spawnAlive(id)) return; defense.spawnExtraThreat(c.attack||10); spawnAssaultLoop(id, false); }, wait); }
+  setTimeout(()=>{ if(state.over || !enemy.spawnAlive(id)) return; defense.spawnExtraThreat(c.attack||10, id); spawnAssaultLoop(id, false); }, wait); }
 function finishEnemyOrAdvance(){
   /* ══⚠⚠⚠ **不論血是怎麼歸零的，型態切換一定要發生**（ver -1486，Ray 定案：
      「應該要讓它不論怎麼歸零都會開第四型態」）══

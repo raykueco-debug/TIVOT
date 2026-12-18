@@ -4403,7 +4403,7 @@ export function spawnInfo(id){ const S=spawns.find(x=>x.id===id); return S ? { c
 export function clearSpawn(){ spawns.forEach(S=>{ clearTimeout(S.t); S.el.remove(); }); spawns=[]; }
 const spawnCards=ms=>[].concat(ms && ms.card || []);
 export function preloadSpawn(en){ const ms=en && en.missSpawn; spawnCards(ms).forEach(k=>{ const c=GAME_CONFIG.enemies[k]; if(!c) return; const st=imgStem(c);
-  [ENEMY_ENTER[st], ENEMY_IDLE[st]].forEach(x=>{ const d=x && (x.dir||x); if(typeof d==='string') loadClip(d); }); }); }
+  [ENEMY_ENTER[st], ENEMY_IDLE[st], ENEMY_ATK[st]].forEach(x=>{ const d=x && (x.dir||x); if(typeof d==='string') loadClip(d); }); }); }
 /* 回傳 { id, hp, card }；站位滿了回 null */
 export function summonSpawn(){
   const en=curCard(), ms=en && en.missSpawn; if(!ms) return null;
@@ -4418,11 +4418,17 @@ export function summonSpawn(){
   const S={ id:++spawnSeq, el, hp:ms.hp||100, t:0, card:ck, slot }; spawns.push(S);
   const play=(L, loop, fps, after)=>{ if(!L||!L.fr){ if(after) after(); return; } let i=0; const N=L.fr.length, dt=1000/(fps||L.j.fps||24);
     const step=()=>{ if(spawns.indexOf(S)<0 || S.hp<=0) return; el.src=L.fr[i].src; i++; if(i>=N){ if(loop) i=0; else { if(after) after(); return; } } S.t=setTimeout(step, dt); }; step(); };
-  const idle=()=>play(Li, true);
+  const idle=()=>play(Li, true); S.idle=idle; S.play=play;
   if(Ld && Ld.fr){ const T=Ld.fr.length*1000/(Ld.j.fps||24); el.animate([{translate:`0 ${h}px`,easing:'cubic-bezier(.2,.7,.3,1)'},{translate:`0 ${-h*0.04}px`,offset:0.8,easing:'ease-in-out'},{translate:'0 0'}],{duration:T}); play(Ld, false, 0, idle); }
   else idle();
   return { id:S.id, hp:S.hp, card:ck };
 }
+/* 分離怪自己出手（12-18 A.L.「節制者的子機怎麼不會攻了」）：牠的圈落下 ⇒ 在牠的站位上播牠卡上的攻擊片（ENEMY_ATK，-2970／-2985 交件的撲抓），
+   播完回待機；回傳「還要幾毫秒才打到」（片的 hit 格），defense 照它延後扣血。沒有片／牠已倒下回 0（當場算）。 */
+export function spawnStrike(id){ const S=spawns.find(x=>x.id===id); if(!S || S.hp<=0 || !S.play) return 0;
+  const c=GAME_CONFIG.enemies[S.card], A=c && ENEMY_ATK[imgStem(c)], L=A && clipCache[A.dir]; if(!L || !L.fr) return 0;
+  clearTimeout(S.t); const fps=L.j.fps||24; S.play(L, false, fps, S.idle);
+  return Math.round((A.hit!=null ? A.hit : L.fr.length-1)*1000/fps); }
 /* 傷害先吃分離怪的那一份（先出來的先扣）；本體的血本來就含這幾份，所以這裡只記帳、不改 enemyHp */
 export function spawnAbsorb(d){ let rem=d; for(const S of spawns){ if(!(rem>0)) break; if(S.hp<=0) continue; const t=Math.min(S.hp, rem); S.hp-=t; rem-=t;
   if(S.hp>0) continue; clearTimeout(S.t); const el=S.el; el.style.transformOrigin='50% 100%';

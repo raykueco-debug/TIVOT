@@ -320,6 +320,10 @@ export function releaseAssault(th){
   if(state.over||state.cutinPlaying) return;
   /* 收圈＝攻擊落下 ⇒ 空戰怪的攻擊演出（ver -2445／-2446，Ray：「攻擊圈沒點掉就刷一根近樹，近樹掃過龍就消失，然後龍從左下往右上衝出，玩家受擊」）：
      演出回傳「還要幾毫秒才撞到玩家」—— 扣血延到那一刻（沒有演出的怪回 0 ＝當場）。 */
+  /* 分離怪的圈（12-18 A.L.「子機怎麼不會攻了」）：由那一隻分離怪自己出手（撲抓片），打到那一格才扣血；
+     牠是另一隻怪，不清本體的圈、不動延時、不讓本體播 A（本體的 A 清圈規則只管本體）。 */
+  if(th.spawnId && api.spawnStrike){ if(api.breakCombo) api.breakCombo(); const w=api.spawnStrike(th.spawnId)||0;
+    if(w>0){ setTimeout(()=>{ if(state.over||state.enemyHp<=0) return; landAssault(th); }, w); return; } landAssault(th); return; }
   if(api.setRingActor) api.setRingActor(th.owner);   // 群戰：落下的是誰的圈就由誰出手（ver -3015）
   const hitNow=()=>{ if(state.over||state.enemyHp<=0) return; landAssault(th); };
   /* A 開播那一刻（排在 M 後面的話是輪到它的那一刻）：清掉其餘的圈（12-03 Ray：「A 的設計本來就是發動就清圈 不會連 A」）。 */
@@ -445,8 +449,8 @@ export function spawnThreat(){
 // 從清單移除單一攻擊點
 /* 額外的一顆圈（ver -2983，Ray 節制者：「分離怪出來以後就會同時多一個攻擊圈，一個是節制的，一個是分離的」）：
    不走本體的排程（不吃 stack／maxRings），由 combat 的分離怪計時器叫；`atk`＝這一顆打中扣多少。 */
-export function spawnExtraThreat(atk){ if(state.over||state.enemyHp<=0||state.cutinPlaying||state.transitioning) return;
-  const n0=state.threats.length; spawnThreat(); const th=state.threats[state.threats.length-1]; if(state.threats.length>n0 && th){ th.atk=atk; th.el.classList.add('rd-spawn'); $('chargeWarn').classList.add('on'); if(!state.threatTick && !_threatPausedAt){ state.threatTick=setInterval(updateThreats,50); } } }   // 12-18 A.L.「節制者的子機怎麼不會攻了」「紅圈出了卡著不動」：場上沒有別的圈時縮圈計時器是停的，分離怪的圈要自己把它開起來（同 spawnWave）；暫停中（對話／NI 發動）由 resumeThreats 接
+export function spawnExtraThreat(atk, spawnId){ if(state.over||state.enemyHp<=0||state.cutinPlaying||state.transitioning) return;
+  const n0=state.threats.length; spawnThreat(); const th=state.threats[state.threats.length-1]; if(state.threats.length>n0 && th){ th.atk=atk; th.spawnId=spawnId; th.el.classList.add('rd-spawn'); $('chargeWarn').classList.add('on'); if(!state.threatTick && !_threatPausedAt){ state.threatTick=setInterval(updateThreats,50); } } }   // 12-18 A.L.「節制者的子機怎麼不會攻了」「紅圈出了卡著不動」：場上沒有別的圈時縮圈計時器是停的，分離怪的圈要自己把它開起來（同 spawnWave）；暫停中（對話／NI 發動）由 resumeThreats 接
 export function removeThreat(th){
   if(th.el && th.el.parentNode) th.el.remove();
   if(th.orb){ if(api.orbGone) api.orbGone(th.orb); th.orb=null; }   // 圈被點掉／收掉 ⇒ 光點一起消失
