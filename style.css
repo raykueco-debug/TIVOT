@@ -5739,7 +5739,7 @@ body.battle-loading::after{ content:''; position:fixed; right:18px; bottom:calc(
   /* 接彈甩回來的火線（12-18 夢魘米夏，enemy.tossTracers） */
   .fx-shards{position:fixed;overflow:hidden;pointer-events:none;z-index:60;}
   .fx-tosstracer{position:absolute;left:0;top:-5px;width:100px;height:10px;transform-origin:100% 50%;clip-path:polygon(0 46%,86% 0,96% 12%,100% 50%,96% 88%,86% 100%,0 54%);
-    background:linear-gradient(90deg,rgba(255,180,80,0),rgba(255,200,110,.55) 45%,rgba(255,240,200,.97) 84%,#fff);}
+    background:linear-gradient(90deg,rgba(30,32,36,0),rgba(38,40,45,.7) 40%,#2b2d32 78%,#6b7079 94%,#3a3d43);}   /* 黑鐵色（12-18） */
   .fx-tosshole{position:absolute;animation:bulletHole .5s ease-out forwards,tossHoleOut .3s .55s linear forwards;}
   @keyframes tossHoleOut{to{opacity:0}}
   /* 夢魘米夏點錯（enemy.missStare）：同 #storyFx .fx-stare 的形狀，戰鬥版收在 1.8 秒、峰值照樣釘在心跳第一下 450ms */

@@ -2547,21 +2547,26 @@ function catchSpot(p){ const S=dodgeSpec(), c=S && S.catchGun, L=c && clipCache[
   const t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1, k=r.width/L.j.px[0]; return { x:t.left+(r.left+p[0]*k)*z, y:t.top+(r.top+p[1]*k)*z, r:26*k*z }; }
 /* 反擊的彈著點（weapon 問）：「反擊子彈會全往他手上打 有火花就好」—— 火線與槍火一律打在掌心。出招中沒在接就回 null，照舊打在玩家點的圈裡。 */
 export function counterAim(){ const S=dodgeSpec(); if(!S || !S.catchGun || (clipT && !dodgeBusy)) return null; return catchSpot(S.catchGun.palm); }
-/* 甩回來的彈片＝火線，往鏡頭飛來（「不要太整齊 且要往pov飛去的感覺 擊中給彈孔特效」）：接了幾發就甩幾條。
-   落點亂散在玩家眼前那片玻璃上，依透視走——離手時細短慢、逼近時粗長快；到位開一個彈孔（bulletSVG，與受擊彈孔同一支）。機槍零零落落地來、散彈幾乎齊到；多發時有幾條擦過畫面外不留孔。純演出，不扣血。 */
+/* 甩回來的彈片（12-18 Ray：「不要太整齊 且要往pov飛去的感覺 擊中給彈孔特效」「要扣血但不多 機槍跟散彈回擲都一樣同時 再快倍點
+   方向不是隨機 要偏畫面右側飛 要吻合甩手的方向 顏色改黑鐵色」）：接了幾發就甩幾片，一起甩出。
+   甩手是往畫面右邊甩 ⇒ 落點集中在畫面右半（略帶上下散開）；依透視走——離手時細短慢、逼近時粗長快；到位開彈孔（bulletSVG，與受擊彈孔同一支）。
+   多發時有幾片擦過右緣飛出畫面、不留孔。扣血：一次結算在最後一片打到時（單發 3、多發最多 6）。 */
 function tossTracers(h, n, burst){
   const ar=($('app')||$('top')).getBoundingClientRect(), x0=h.x-ar.left, y0=h.y-ar.top, W=ar.width, H=ar.height, R=(a,b)=>a+Math.random()*(b-a);
   const box=document.createElement('div'); box.className='fx-shards'; box.style.cssText=`left:${ar.left}px;top:${ar.top}px;width:${W}px;height:${H}px`; document.body.appendChild(box);
-  const P=t=>t<=0 ? 0 : t/(5.5-4.5*t), hit=[]; let end=0; n=Math.max(1, n);
+  const P=t=>t<=0 ? 0 : t/(5.5-4.5*t), hit=[]; let end=0, last=null; n=Math.max(1, n);
+  const dmg=n===1 ? 3 : Math.min(6, 3+Math.ceil(n/4));
   for(let k=0;k<n;k++){
     const out=n>3 && k%4===3; let x1, y1, q=0;
-    if(out){ const a=R(.1,3.04); x1=x0+Math.cos(a)*W*1.3; y1=y0+Math.sin(a)*H; }
-    else { do { x1=W*(n===1 ? R(.36,.64) : R(.08,.92)); y1=H*(n===1 ? R(.2,.4) : R(.06,.56)); } while(++q<14 && hit.some(p=>Math.hypot(p[0]-x1,p[1]-y1)<W*.17)); hit.push([x1,y1]); }
-    const dx=x1-x0, dy=y1-y0, D=Math.hypot(dx,dy)||1, g=Math.atan2(dy,dx)*180/Math.PI, dur=R(230,340), delay=burst ? R(0,70) : k*R(26,44), tail=R(.12,.24), fat=R(16,30);
+    if(out){ x1=W*R(1.05,1.3); y1=H*R(.05,.75); }
+    else { do { x1=W*(n===1 ? R(.6,.75) : R(.5,.95)); y1=H*(n===1 ? R(.24,.4) : R(.08,.6)); } while(++q<14 && hit.some(p=>Math.hypot(p[0]-x1,p[1]-y1)<W*.14)); hit.push([x1,y1]); }
+    const dx=x1-x0, dy=y1-y0, D=Math.hypot(dx,dy)||1, g=Math.atan2(dy,dx)*180/Math.PI, dur=R(115,170), delay=R(0,35), tail=R(.12,.24), fat=R(16,30);
     const e=document.createElement('i'); e.className='fx-tosstracer'; box.appendChild(e);
-    e.animate(Array.from({length:11},(_,m)=>{ const t=m/10, p=P(t), L=Math.max(5, D*(p-P(t-tail))); return { transform:`translate(${x0+dx*p-100}px,${y0+dy*p}px) rotate(${g}deg) scale(${L/100},${(1.6+fat*p)/10})`, opacity:t<.05?.5:1 }; }), { duration:dur, delay, fill:'backwards' }).onfinish=()=>{ e.remove(); if(out) return;
-      const px=Math.round(R(n===1?150:78, n===1?170:150)), b=document.createElement('div'); b.className='fx-bullet fx-tosshole'; b.style.cssText=`left:${x1}px;top:${y1}px;width:${px}px;height:${px}px;margin:${-px/2}px 0 0 ${-px/2}px;rotate:${R(0,360)|0}deg`; b.innerHTML=bulletSVG(px); box.appendChild(b); topShake(.006, 110); };
-    e.style.opacity=0; end=Math.max(end, delay+dur); }
+    const a=e.animate(Array.from({length:11},(_,m)=>{ const t=m/10, p=P(t), L=Math.max(5, D*(p-P(t-tail))); return { transform:`translate(${x0+dx*p-100}px,${y0+dy*p}px) rotate(${g}deg) scale(${L/100},${(1.6+fat*p)/10})`, opacity:t<.05?.5:1 }; }), { duration:dur, delay, fill:'backwards' });
+    a.onfinish=()=>{ e.remove(); if(out) return;
+      const px=Math.round(R(n===1?150:78, n===1?170:150)), b=document.createElement('div'); b.className='fx-bullet fx-tosshole'; b.style.cssText=`left:${x1}px;top:${y1}px;width:${px}px;height:${px}px;margin:${-px/2}px 0 0 ${-px/2}px;rotate:${R(0,360)|0}deg`; b.innerHTML=bulletSVG(px); box.appendChild(b); topShake(.006, 110);
+      if(a===last && api.tossHit) api.tossHit(dmg); };
+    e.style.opacity=0; if(!out && delay+dur>=end){ end=delay+dur; last=a; } }
   bulletsFlySe(); const se=asset('se_sword_swing'); if(se) SFX.play(se, sfxGain('se_sword_swing')*.6);
   setTimeout(()=>box.remove(), end+900);
 }
