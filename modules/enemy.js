@@ -29,6 +29,7 @@ import { GROUP_MEMBERS } from '../script/group_members.js';
 import { GROUP_LAYOUT } from '../script/group_layout.js';
 import { GROUP_COMPS } from '../script/group_comps.js';   // 群戰編組：立繪＋位置（ver -2635，tools/group_editor.html 存檔寫回）   // 群戰成員的位置與大小（ver -2632，編輯器存檔寫回）   // 群戰分層 → 原立繪的對位（自動產生，ver -2623）
 import { lowSpec } from './device.js';   // 低階機判準（ver -3127，唯一一支）
+import * as smoke from './smokefx.js';   // 煙團一律畫布（12-18 A.L.「所有固定演出的煙霧都改成畫布」）
 import * as groundShadow from './groundShadow.js';   // 接地陰影（ver -1702，葉節點）
 import * as biteShock from './biteshock.js';
 import * as niAura from './niaura.js';   // 夢魘米夏的法環／氣浪／眼光（葉節點，12-18）
@@ -307,18 +308,23 @@ function setRiseVines(en){
 let entryFilmSeq=-1;
 function playEntryFilm(en){
   const old=$('enEntryFilm'); if(old) old.remove(); { const g=$('enGouge'); if(g) g.remove(); } if($('top')) $('top').classList.remove('entry-wait');
-  const EF=en && en.entryFilm, topEl=$('top'); if(!EF || !topEl || entryFilmSeq===enemySeq) return;
+  const EF=en && en.entryFilm, topEl=$('top'); if(!EF || !topEl) return; if(entryFilmSeq===enemySeq){ preloadActionClips(en); return; }
   entryFilmSeq=enemySeq;
+  /* 動作片等出場片播完才載（12-18 效能副理，樹寄生龍：出場片 113 MB＋待機 46＋A/D/M/倒地 122 同時常駐 ⇒ 開場峰值約 280 MB）。
+     播完那一刻才 preloadActionClips；敵人主動攻擊押到動作片都到了（最多再 3 秒）。片子出錯／被換掉也照樣補載。 */
+  let late=false; const lateLoad=()=>{ if(late) return; late=true; const was=state.enemyAtkSuppressUntil||0; preloadActionClips(en);
+    state.enemyAtkSuppressUntil=Math.max(was, Date.now()+3000); Promise.all(actionClipDirs(en).map(loadClip)).then(()=>{ if(state.enemyAtkSuppressUntil>Math.max(was, Date.now())) state.enemyAtkSuppressUntil=Math.max(was, Date.now()); }); };
   topEl.classList.add('entry-wait');   // 一進場就藏（不等 anim.json 回來，免得龍先閃一下）
   fetch(EF.dir+'anim.json', { cache:'no-cache' }).then(r=>r.json()).then(j=>{
     const N=j.frames|0, fps=j.fps||24, holds=(j.holds||[]).slice(); if(!N) return;
     if(EF.hold && EF.hold.n && EF.hold.frame<N) holds[EF.hold.frame]=EF.hold.n;
     const seq=[]; for(let i=0;i<N;i++) for(let k=0;k<Math.max(1,holds[i]||1);k++) seq.push(i);
-    const qv=j.res ? '?r='+j.res : '';   // 瘦過的片同名覆蓋：網址換新（同 loadFrames）
+    const qv=j.res ? '?r='+j.res+(j.rects ? 'c' : '') : '';   // 瘦過／裁過的片同名覆蓋：網址換新（同 loadFrames）
     const fr=Array.from({length:N},(_,i)=>{ const f=new Image(); f.src=EF.dir+'frame_'+String(i).padStart(2,'0')+'.webp'+qv; return f; });
     const el=document.createElement('img'); el.id='enEntryFilm'; el.alt='';
     el.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;pointer-events:none;';
-    { const fb=en.fit && en.fit.bg, cv=j.canvas||j.px; if(fb && cv){ const place=()=>{ const W=topEl.clientWidth, H=topEl.clientHeight, k=fb[1]*Math.max(W/fb[0], H/fb[1])/cv[1], w=cv[0]*k, h=cv[1]*k;   // 片子從背景切出來：跟背景同一套 cover（同 canvasBoxInTop 的 fit.bg，12-18 手機寬度錯位）
+    let padOK=false;   // 裁邊的格只有「照背景鋪」這一條路放得回去（元素框＝整張原圖的框）
+    { const fb=en.fit && en.fit.bg, cv=j.canvas||j.px; if(fb && cv){ padOK=!!(j.rects && j.px); const place=()=>{ const W=topEl.clientWidth, H=topEl.clientHeight, k=fb[1]*Math.max(W/fb[0], H/fb[1])/cv[1], w=cv[0]*k, h=cv[1]*k;   // 片子從背景切出來：跟背景同一套 cover（同 canvasBoxInTop 的 fit.bg，12-18 手機寬度錯位）
         el.style.inset='auto'; el.style.left=((W-w)/2)+'px'; el.style.top=((H-h)/2)+'px'; el.style.width=w+'px'; el.style.height=h+'px'; el.style.objectFit='fill'; }; place(); el._place=place; } }
     const T=seq.length*1000/fps; state.enemyAtkSuppressUntil=Math.max(state.enemyAtkSuppressUntil||0, Date.now()+T+600);
     /* 背景先出（12-14 A.L.）：龍先藏起來，背景（含往下捲的樹蔓）亮著 bgFirst 毫秒，片子才開始 */
@@ -326,26 +332,28 @@ function playEntryFilm(en){
     hideLive(true);
     /* ⚠ bgFirst 從**門全開**起算（12-15 A.L.「先出背景再出怪」）：開戰那一拍門還蓋著、開門要 1.2 秒，從開戰起算的話門開完龍已經在爬了 */
     Promise.all([...fr.map(f=>f.decode ? f.decode().catch(()=>{}) : 0), new Promise(r=>afterGateOpen(()=>setTimeout(r, EF.bgFirst!=null?EF.bgFirst:900)))]).then(()=>{
-      if(entryFilmSeq!==enemySeq){ hideLive(false); return; }
+      if(entryFilmSeq!==enemySeq){ hideLive(false); lateLoad(); return; }
       const vg=$('topVignette'); if(vg) topEl.insertBefore(el, vg); else topEl.appendChild(el);
       state.enemyAtkSuppressUntil=Math.max(state.enemyAtkSuppressUntil||0, Date.now()+T+600);
       let p=0, shook=false, landN=0; const jolts=(EF.jolts||[]).slice(), t0=performance.now();
       const step=()=>{ if(!el.isConnected) return;
         const q=Math.floor((performance.now()-t0)*fps/1000);
-        if(q>=seq.length){ hideLive(false); el.animate([{opacity:1},{opacity:0}],{duration:260}).onfinish=()=>el.remove(); return; }
-        if(q!==p || !el.src){ p=q; el.src=fr[seq[q]].src; }
+        if(q>=seq.length){ hideLive(false); el.animate([{opacity:1},{opacity:0}],{duration:260}).onfinish=()=>{ el.remove(); fr.length=0; lateLoad(); }; return; }   // 片格的參照放掉再載動作片
+        if(q!==p || !el.src){ p=q; el.src=fr[seq[q]].src; if(padOK) framePad(el, j, seq[q], { width:el.offsetWidth, height:el.offsetHeight }); }   // 逐格裁邊（12-18 效能，tools/perf/crop_only.py）
         /* 爪子攀上平台的那幾格各震一下（`jolts:[格…]`，12-15 A.L.「每一隻爪攀上時都要震動」）：一記重的、快速收掉 */
         while(jolts.length && seq[q]>=jolts[0]){ jolts.shift(); const LF=EF.landFx; if(LF){ clipFx({ type:'groundDust', ...LF.dust, at:LF.at[landN++] }); if(LF.se) SFX.play(asset(LF.se), sfxGain(LF.se)); }   // 落爪：煙塵＋重擊聲（12-15 A.L.「爪攀上給煙塵給音效」）
           const J=topEl.clientWidth*0.045, kf=[{ translate:'0 0' }];
           for(let k=0;k<10;k++){ const d=1-k/10; kf.push({ translate:`${((k%2?1:-1)*J*0.5*d*Math.random()).toFixed(1)}px ${((k%2?-1:1)*J*d).toFixed(1)}px` }); } kf.push({ translate:'0 0' });
           topEl.animate(kf,{ duration:380, easing:'linear' }); }
         if(EF.hold && seq[q]===EF.hold.frame && !shook){ shook=true; if(EF.hold.se) SFX.play(asset(EF.hold.se), sfxGain(EF.hold.se));   // 大吼（12-15）
+          if(EF.hold.wipe && api.wipeBoard) api.wipeBoard();   // 吼聲把盤面震掉、換新盤（combat 的 wipeBoard，同咆哮音波那一支，鐵律 8；12-18 A.L.）
           const ms=EF.hold.ms||(EF.hold.n||1)*1000/fps, A=topEl.clientWidth*(EF.shake||0.05), kf=[];   // 劇烈：整段等幅，不衰減
           for(let k=0;k<Math.round(ms/35);k++) kf.push({ translate:`${((Math.random()*2-1)*A).toFixed(1)}px ${((Math.random()*2-1)*A).toFixed(1)}px` }); kf.push({ translate:'0 0' });
           topEl.animate(kf,{ duration:ms, easing:'linear' }); }
         requestAnimationFrame(step); };
-      el.src=fr[seq[0]].src; el.animate([{opacity:0},{opacity:1}],{duration:200}); requestAnimationFrame(step); });
-  }).catch(()=>topEl.classList.remove('entry-wait'));
+      el.src=fr[seq[0]].src; if(padOK) framePad(el, j, seq[0], { width:el.offsetWidth, height:el.offsetHeight }); el.animate([{opacity:0},{opacity:1}],{duration:200}); requestAnimationFrame(step);
+      if(EF.reload && api.goNextBoard) api.goNextBoard(); });   // reload：片子一開播先跑一次 RELOADING（goNextBoard 同一支，秒數照正常的轉場；12-18 A.L.）
+  }).catch(()=>{ topEl.classList.remove('entry-wait'); lateLoad(); });
 }
 function setBattleBgVideo(nm){
   battleVidName=nm||'';
@@ -397,14 +405,7 @@ function spawnFlame(srcEl, spec, fps, alive){
                          { transform:`translate(${tx*0.5}px,${ty*0.45}px) rotate(${(r0+r1)/2}deg) scale(2.4,1.7)`, opacity:.95, offset:.35 },
                          { transform:`translate(${tx}px,${ty}px) rotate(${r1}deg) scale(4.4,3.4)`, opacity:0 }], { duration:life, easing:'cubic-bezier(.3,.6,.5,1)' });
       a.onfinish=()=>b.remove(); setTimeout(()=>b.remove(), life+200);
-      if(Math.random()<0.55) setTimeout(()=>{   // 燒過的地方冒黑煙
-        const s=document.createElement('i'); s.className='fx-smoke'; const ss=60+Math.random()*70, sx=x+tx*0.85, sy=y+ty*0.85;
-        s.style.cssText=`left:${sx-ss/2}px;top:${sy-ss/2}px;width:${ss}px;height:${ss}px;`; host.appendChild(s);
-        const sl=1400+Math.random()*900, dx=Math.random()*60-30;
-        const sa=s.animate([{ transform:'translate(0,0) scale(.5)', opacity:0 }, { transform:`translate(${dx*0.3}px,-20px) scale(1)`, opacity:.75, offset:.2 },
-                            { transform:`translate(${dx}px,-${120+Math.random()*120}px) scale(2.2)`, opacity:0 }], { duration:sl, easing:'ease-out' });
-        sa.onfinish=()=>s.remove(); setTimeout(()=>s.remove(), sl+200);
-      }, life*0.6);
+      if(Math.random()<0.55) setTimeout(()=>{ smoke.burnSmoke(host, x+tx*0.85, y+ty*0.85); }, life*0.6);   // 燒過的地方冒黑煙（畫布，12-18）
     }
     setTimeout(emit, step);
   };
@@ -1747,7 +1748,7 @@ function idleDirFor(en){
 }
 /* 待機表的值可以是**陣列**（ver -2859，空賊船 4／5 號 Ray：「兩版都要」）＝每次登場隨機抽一版。讀 ENEMY_IDLE 一律過這一支（鐵律 8）。 */
 export function idleDirOf(v){ return Array.isArray(v) ? (v.length ? v[(Math.random()*v.length)|0] : null) : (v || null); }
-function startCardIdle(en, dir){ applyFar(en); if(portraitOverride) return; const d=dir||idleDirFor(en); if(d) startIdleLoop(d); preloadActionClips(en); preloadDodge(en); }
+function startCardIdle(en, dir){ applyFar(en); if(portraitOverride) return; const d=dir||idleDirFor(en); if(d) startIdleLoop(d); if(!en.entryFilm) preloadActionClips(en); preloadDodge(en); }   // 有出場片的動作片由 playEntryFilm 播完才載（12-18）
 /* ══ 攻擊／延時動畫（ver -2472）══ 一次性的動檔：從待機切進來、播完切回待機（Ray：「所有攻擊都要回到原本的中立動畫」）。
    動檔在換上這隻怪的那一刻預載（戰鬥內，鐵律 13）；還沒載好就不演（照舊只有受擊特效）。 */
 const clipCache={};
@@ -1931,12 +1932,7 @@ function gasMouth(el, at){ const top=$('top'); if(!top) return null; const A=at|
   return { x:r.left-hr.left+r.width*A[0], y:r.top-hr.top+r.height*A[1], W:top.clientWidth, H:top.clientHeight }; }
 function gasPuffs(el, at, col, n, dim){ const op=dim>0 ? dim : 1; const top=$('top'); if(!top) return; const W=top.clientWidth, H=top.clientHeight, C=(col||[132,178,70]).join(','), A=at||[0.5,0.5];
   let ox=W/2, oy=H*0.45; { const m=gasMouth(el, A); if(m){ ox=m.x; oy=m.y; } }
-  for(let k=0;k<n;k++){ const d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.10+Math.random()*0.10);
-    d.style.cssText=`left:${ox-sz/2}px;top:${oy-sz/2}px;width:${sz}px;height:${sz}px;z-index:10;pointer-events:none;background:radial-gradient(circle,rgba(${C},.92) 0%,rgba(${C},.65) 45%,rgba(${C},0) 72%);`; top.appendChild(d);
-    const ang=(Math.random()-0.5)*1.3, dist=(H-oy)+H*(0.1+Math.random()*0.5), tx=Math.sin(ang)*dist, ty=Math.cos(ang)*dist, life=900+Math.random()*700, delay=Math.random()*160;
-    const a=d.animate([{ transform:'translate(0,0) scale(.35)', opacity:0 },{ transform:`translate(${tx*0.25}px,${ty*0.25}px) scale(1.4)`, opacity:op, offset:.18 },
-                       { transform:`translate(${tx}px,${ty}px) scale(3.6)`, opacity:0 }], { duration:life, delay, easing:'cubic-bezier(.25,.6,.4,1)', fill:'backwards' });
-    a.onfinish=()=>d.remove(); setTimeout(()=>d.remove(), life+delay+200); } }
+  smoke.gasPuffs(top, ox, oy, col, n, op); }   // 畫布（12-18）
 function gasVeilOn(G){ if(gasVeil) return; const top=$('top'); if(!top) return; const C=(G.col||[132,178,70]).join(',');
   const v=document.createElement('div'); v.className='gas-veil'; v.style.cssText='position:absolute;inset:0;z-index:10;pointer-events:auto;';
   const eat=e=>{ e.preventDefault(); e.stopPropagation(); }; v.addEventListener('touchstart', eat, { passive:false }); v.addEventListener('click', eat);
@@ -3442,12 +3438,7 @@ function clipFx(f, el){
   if(f.type==='groundDust'){ const top=$('top'), eImg=$('enemyImg'); if(!top) return; const W=top.clientWidth, H=top.clientHeight, hr=top.getBoundingClientRect();
     let ox=W/2, gy=H*0.92; const pr=eImg && eImg.getBoundingClientRect(); if(pr && pr.width){ ox=pr.left-hr.left+pr.width/2; gy=Math.min(H-4, pr.bottom-hr.top-pr.height*0.03); } if(f.at){ ox=W*f.at[0]; gy=H*f.at[1]; }   // at＝直接指定落點（敵窗寬高的比例；出場片落爪）
     const C=(f.col||[176,160,138]).join(','), N=f.n||22, ms=f.ms||1100, sp=f.spread||0.55, SZ=f.size||1, RI=f.rise!=null?f.rise:1;   // size＝團的大小倍率、rise＝往上揚的倍率（12-06 守墓者爪擊地：「煙太大片 只有底部」）
-    for(let k=0;k<N;k++){ const side=k%2?1:-1, d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.08+Math.random()*0.1)*SZ;
-      d.style.cssText=`left:${ox-sz/2+side*W*0.03*Math.random()}px;top:${gy-sz*0.6}px;width:${sz}px;height:${sz*0.7}px;z-index:6;background:radial-gradient(ellipse,rgba(${C},.85) 0%,rgba(${C},.55) 45%,rgba(${C},0) 72%);`; top.appendChild(d);
-      const dist=W*sp*(0.45+Math.random()*0.55), rise=-H*(0.02+Math.random()*0.07)*RI, life=ms*(0.75+Math.random()*0.5), delay=Math.random()*90;
-      const a=d.animate([{ transform:'translate(0,0) scale(.4)', opacity:0 },{ transform:`translate(${side*dist*0.25}px,${rise*0.2}px) scale(1.1)`, opacity:.9, offset:.15 },
-                         { transform:`translate(${side*dist}px,${rise}px) scale(2.2)`, opacity:0 }], { duration:life, delay, easing:'cubic-bezier(.15,.7,.35,1)', fill:'backwards' });
-      a.onfinish=()=>d.remove(); setTimeout(()=>d.remove(), life+delay+200); }
+    smoke.groundDust(top, ox, gy, f);   // 畫布（12-18 效能：以前每團一個 blur(7px) 的 DOM，樹寄生龍擊敗一次 94 團 ⇒ 手機卡）
     return; }
   /* 上緣落石（12-03，Ray 王座徘徊者飛走：「上方煙之外還要落碎石」）：敵人區上緣（`x` 附近）掉下一把碎石，受重力往下、邊轉邊掉出畫面。
      `n`＝顆數、`spread`＝左右攤多寬（敵人區寬的比例）、`ms`＝最長演多久。石頭的畫法同 spawnRubble（多邊形＋深描邊）。 */
@@ -3473,23 +3464,13 @@ function clipFx(f, el){
      像牠撞上畫面外上方的東西、灰塵從上面落下來。`n`＝團數、`spread`＝左右攤多寬（敵人區寬的比例）、`col`＝[r,g,b]、`ms`＝壽命。 */
   if(f.type==='topSmoke'){ const top=$('top'); if(!top) return; const W=top.clientWidth, H=top.clientHeight;
     const ox=f.x!=null ? f.x : W/2, C=(f.col||[150,140,128]).join(','), N=f.n||24, ms=f.ms||1600, sp=f.spread||0.7;
-    for(let k=0;k<N;k++){ const d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.14+Math.random()*0.14), x=ox+(Math.random()-0.5)*W*sp;
-      d.style.cssText=`left:${x-sz/2}px;top:${-sz*0.55}px;width:${sz}px;height:${sz}px;z-index:7;background:radial-gradient(circle,rgba(${C},.9) 0%,rgba(${C},.6) 45%,rgba(${C},0) 72%);`; top.appendChild(d);
-      const fall=H*(0.12+Math.random()*0.22), drift=(Math.random()-0.5)*W*0.12, life=ms*(0.7+Math.random()*0.6), delay=Math.random()*140;
-      const a=d.animate([{ transform:'translate(0,0) scale(.5)', opacity:0 },{ transform:`translate(${drift*0.3}px,${fall*0.25}px) scale(1.2)`, opacity:.95, offset:.15 },
-                         { transform:`translate(${drift}px,${fall}px) scale(2.4)`, opacity:0 }], { duration:life, delay, easing:'cubic-bezier(.2,.7,.4,1)', fill:'backwards' });
-      a.onfinish=()=>d.remove(); setTimeout(()=>d.remove(), life+delay+200); }
+    smoke.topSmoke(top, ox, f);   // 畫布（12-18）
     return; }
   /* 爆煙（ver -2976，Ray 裂肉獸：「蓄力 然後接程式爆煙遮住敵人區」）：`col`＝[r,g,b]，`n`＝幾團，`ms`＝撐多久；從牠身上炸開、整個敵人區被罩住再慢慢散。 */
   if(f.type==='gasSpray'){ gasLand(curCard()||{}, el); return; }   // A 落下（攻擊圈縮完）才噴毒起霧（12-14 Ray：「攻擊圈沒縮完為什麼就噴毒?」）   // 毒氣噴一口（骨蕨懸刺者 A 落下那一下，12-14）
   if(f.type==='smokeBurst'){ const top=$('top'); if(!top) return; const W=top.clientWidth, H=top.clientHeight, C=(f.col||[214,222,214]).join(','), N=f.n||34, ms=f.ms||2600;
     let ox=W/2, oy=H*0.55; if(el){ const hr=top.getBoundingClientRect(), r=el.getBoundingClientRect(); if(r.width){ ox=r.left-hr.left+r.width*(f.at?f.at[0]:0.5); oy=r.top-hr.top+r.height*(f.at?f.at[1]:0.45); } }
-    for(let k=0;k<N;k++){ const d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.22+Math.random()*0.22);
-      d.style.cssText=`left:${ox-sz/2}px;top:${oy-sz/2}px;width:${sz}px;height:${sz}px;z-index:8;background:radial-gradient(circle,rgba(${C},.95) 0%,rgba(${C},.7) 45%,rgba(${C},0) 72%);`; top.appendChild(d);
-      const ang=Math.random()*6.283, dist=Math.sqrt(Math.random())*Math.max(W,H)*0.55, tx=Math.cos(ang)*dist, ty=Math.sin(ang)*dist*0.8-H*0.05, life=ms*(0.8+Math.random()*0.4);
-      const a=d.animate([{ transform:'translate(0,0) scale(.3)', opacity:0 },{ transform:`translate(${tx*0.7}px,${ty*0.7}px) scale(1.6)`, opacity:1, offset:.12 },
-                         { transform:`translate(${tx}px,${ty}px) scale(2.3)`, opacity:.95, offset:.55 },{ transform:`translate(${tx*1.1}px,${ty*1.1-40}px) scale(2.8)`, opacity:0 }], { duration:life, easing:'ease-out' });
-      a.onfinish=()=>d.remove(); setTimeout(()=>d.remove(), life+200); }
+    smoke.smokeBurst(top, ox, oy, f);   // 畫布（12-18）
     return; }
   /* 襲向鏡頭的煙塵風暴（12-03，Ray 王座徘徊者 M 振翅：「振翅應該要風暴特效 現在怎麼是霧？用襲向 viewer 的煙塵」）：
      從牠身上（`at`，預設胸口）往四周噴出土色煙塵團＋細長的風痕，**越飛越快、越飛越大**、衝出畫面邊緣 —— 讀起來是一陣沙塵迎面撲來，
@@ -3497,18 +3478,7 @@ function clipFx(f, el){
   if(f.type==='dustRush'){ const top=$('top'); if(!top) return; const W=top.clientWidth, H=top.clientHeight, C=(f.col||[168,146,116]).join(','), N=f.n||26, S=f.streaks||16, ms=f.ms||520;   // 12-03 Ray：「速度再快點」900→520
     let ox=W/2, oy=H*0.5; if(el){ const hr=top.getBoundingClientRect(), r=el.getBoundingClientRect(); if(r.width){ ox=r.left-hr.left+r.width*(f.at?f.at[0]:0.5); oy=r.top-hr.top+r.height*(f.at?f.at[1]:0.45); } }
     const R=Math.hypot(W,H);
-    for(let k=0;k<N;k++){ const d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.12+Math.random()*0.14);
-      d.style.cssText=`left:${ox-sz/2}px;top:${oy-sz/2}px;width:${sz}px;height:${sz}px;z-index:8;background:radial-gradient(circle,rgba(${C},.9) 0%,rgba(${C},.6) 42%,rgba(${C},0) 70%);`; top.appendChild(d);
-      const ang=Math.random()*6.283, dist=R*(0.55+Math.random()*0.45), tx=Math.cos(ang)*dist, ty=Math.sin(ang)*dist*0.75+H*0.12, life=ms*(0.75+Math.random()*0.5), delay=Math.random()*90;
-      const a=d.animate([{ transform:'translate(0,0) scale(.3)', opacity:0 },{ transform:`translate(${tx*0.12}px,${ty*0.12}px) scale(1)`, opacity:.85, offset:.18 },
-                         { transform:`translate(${tx}px,${ty}px) scale(${(4+Math.random()*2).toFixed(2)})`, opacity:0 }], { duration:life, delay, easing:'cubic-bezier(.55,0,.85,.55)', fill:'backwards' });
-      a.onfinish=()=>d.remove(); setTimeout(()=>d.remove(), life+delay+200); }
-    for(let k=0;k<S;k++){ const d=document.createElement('i'); const ang=Math.random()*6.283, len=W*(0.12+Math.random()*0.16), th=2+Math.random()*3;
-      d.style.cssText=`position:absolute;pointer-events:none;left:${ox}px;top:${oy}px;width:${len}px;height:${th}px;margin-top:${-th/2}px;z-index:8;border-radius:${th}px;transform-origin:0 50%;background:linear-gradient(90deg,rgba(${C},0),rgba(${C},.7) 60%,rgba(235,225,205,.85));`; top.appendChild(d);
-      const dist=R*(0.5+Math.random()*0.4), life=ms*(0.5+Math.random()*0.3), delay=Math.random()*110, deg=(ang*57.2958).toFixed(1);
-      const a=d.animate([{ transform:`rotate(${deg}deg) translateX(${W*0.04}px) scaleX(.3)`, opacity:0 },{ transform:`rotate(${deg}deg) translateX(${dist*0.2}px) scaleX(1)`, opacity:.9, offset:.25 },
-                         { transform:`rotate(${deg}deg) translateX(${dist}px) scaleX(2.4)`, opacity:0 }], { duration:life, delay, easing:'cubic-bezier(.5,0,.9,.6)', fill:'backwards' });
-      a.onfinish=()=>d.remove(); setTimeout(()=>d.remove(), life+delay+200); }
+    smoke.dustRush(top, ox, oy, f);   // 畫布（12-18）
     return; }
   /* 槍口火光（ver -2854，賞金獵人：片子沒畫火光，Ray 交代程式補）：`at`＝這一格畫面上槍口的比例座標，`r`＝半徑（框寬的比例）。
      樣子沿用空賊群戰那一顆（`.eg-muzzle`，鐵律 7：火光只有一份配方）。 */
@@ -3634,18 +3604,7 @@ function spawnSoundwave(o, n){
 /* 香爐煙（ver -2931）：疊在攻擊圈之上（z10），淡入→停留→慢慢擴散淡出；`fx.ms`＝總長（預設 5000）、`fx.n`＝幾團。 */
 function spawnCenserSmoke(fx){
   const dots=$('redDots'), host=dots && dots.parentNode; if(!host) return;
-  const T=(fx && fx.ms) || 5000, n=(fx && fx.n) || 9;
-  for(let i=0;i<n;i++){
-    const el=document.createElement('i'); el.className='censer-smoke';
-    const sz=34+Math.random()*30, x=Math.random()*100, y=10+Math.random()*75, d=Math.random()*180;
-    el.style.cssText=`position:absolute;left:${x}%;top:${y}%;width:${sz}%;aspect-ratio:1;margin:-${sz/2}% 0 0 -${sz/2}%;z-index:10;pointer-events:none;border-radius:50%;`
-      +`background:radial-gradient(circle, rgba(205,200,190,.92) 0%, rgba(180,175,165,.75) 35%, rgba(160,155,148,.35) 60%, transparent 72%);filter:blur(5px);`;
-    host.appendChild(el);
-    const dx=(Math.random()*40-20).toFixed(0), dy=(-20-Math.random()*30).toFixed(0);
-    try{ el.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)',offset:.08},{opacity:.95,transform:`translate(${dx*0.5}px,${dy*0.5}px) scale(1.1)`,offset:.7},{opacity:0,transform:`translate(${dx}px,${dy}px) scale(1.35)`}],
-      {duration:T, delay:d, easing:'ease-out', fill:'both'}); }catch(_){}
-    setTimeout(()=>el.remove(), T+d+30);
-  }
+  smoke.censer(host, fx);   // 畫布（12-18）
 }
 /* ══ 地面揚塵畫在一張畫布上（12-02，Ray：「負祭壇者的 A 跟夢二的鐵甲怪的巨錘都會大 lag 查」）══
    以前每一叢生 14 顆 `.dustpuff` DOM（徑向漸層＋blur 濾鏡＋位移縮放淡出）：背負祭壇者一次 A 有 10 叢＝**140 個帶模糊、在動的圖層**，
@@ -5477,7 +5436,7 @@ export function preloadBattleCard(en){
     const v = (typeof en.idle==='string') ? en.idle : ENEMY_IDLE[imgStem(en)];
     for(const d of [].concat(v||[])) if(d) need.push(loadClip(typeof d==='string' ? d : d.dir));   // 陣列（多版本待機）全收：開打那一刻才抽哪一版
   }
-  try{ preloadActionClips(en); preloadDodge(en); preloadSpawn(en); }catch(_){}
+  try{ if(!en.entryFilm) preloadActionClips(en); preloadDodge(en); preloadSpawn(en); }catch(_){}   // 有出場片的：動作片等片子播完才載（playEntryFilm 的 lateLoad，12-18）
   if(en.riseVines) for(const L of en.riseVines.layers) need.push(warmImg(L.src));   // 平台戰後方的樹蔓：門一開就要在（12-15 A.L.）
   if(en.suck && en.suck.r) need.push(loadClip(en.suck.r));   // 吸血的 R（12-12 吸根蚊）：清盤那一刻要接得上
   const ls=en.lastStand; if(ls) [ls.image, ls.ci].forEach(k=>{ const p=k && asset(k); if(p) warmImg(p); });

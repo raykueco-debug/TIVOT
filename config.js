@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.18-3828';
+export const VERSION = 'ver 2026.12.18-3829';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -7405,15 +7405,15 @@ export const ASSET_VER = {
   'forest_valley_day': '0568f4fc',
   'forest_valley_dusk': '5f1c4cf2',
   'forest_valley_night': '56ddc754',
-  'frame_100': 'a012e7b8',
-  'frame_101': 'e2f741fd',
-  'frame_102': '161fa9a5',
-  'frame_103': '86c1c0b8',
-  'frame_104': 'fd2ca611',
-  'frame_105': '40709ab3',
-  'frame_106': '40d9150e',
-  'frame_107': 'b6480c56',
-  'frame_108': '675fd143',
+  'frame_100': '1e513895',
+  'frame_101': 'b9094f0c',
+  'frame_102': 'a40f63b2',
+  'frame_103': '4f490479',
+  'frame_104': '4396da1c',
+  'frame_105': '9eadda24',
+  'frame_106': '1e59c655',
+  'frame_107': '77914363',
+  'frame_108': 'e33d2747',
   'grow_00': 'f19090a4',
   'grow_01': 'abfaa44e',
   'grow_02': '93e50c0b',

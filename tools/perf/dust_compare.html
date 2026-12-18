@@ -25,7 +25,7 @@
 </style></head>
 <body>
 <header>
-  <h1>王座徘徊者 M：煙塵風暴 舊／新 對照</h1>
+  <h1>煙塵 舊／新 對照（王座徘徊者 M、樹寄生龍）</h1>
   <p class="note">左＝現行（每團一個 DOM＋blur 濾鏡），右＝畫布版（一張畫布、模糊預烘）。兩邊用同一組亂數，同一刻應該長得一樣。</p>
 </header>
 <div class="ctl">
@@ -33,6 +33,8 @@
   <button id="bR">單發煙塵風暴（大）</button>
   <button id="bG">振翅揚塵</button>
   <button id="bT">上緣落煙</button>
+  <button id="bD">樹寄生龍擊敗（第 2 格＋第 16 格）</button>
+  <button id="bE">樹寄生龍出場落爪</button>
   <label><input type="checkbox" id="slow"> 慢放 ×4</label>
 </div>
 <div class="ctl">
@@ -78,10 +80,10 @@ const OLD={
       const dist=R*(0.5+Math.random()*0.4), life=ms*(0.5+Math.random()*0.3), delay=Math.random()*110, deg=(ang*57.2958).toFixed(1);
       domAnim(d,[{ transform:`rotate(${deg}deg) translateX(${W*0.04}px) scaleX(.3)`, opacity:0 },{ transform:`rotate(${deg}deg) translateX(${dist*0.2}px) scaleX(1)`, opacity:.9, offset:.25 },
                  { transform:`rotate(${deg}deg) translateX(${dist}px) scaleX(2.4)`, opacity:0 }], { duration:life, delay, easing:'cubic-bezier(.5,0,.9,.6)', fill:'backwards' }); } },
-  groundDust(top, ox, gy, f){ const W=top.clientWidth, H=top.clientHeight, C=(f.col||[176,160,138]).join(','), N=f.n||22, ms=f.ms||1100, sp=f.spread||0.55;
-    for(let k=0;k<N;k++){ const side=k%2?1:-1, d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.08+Math.random()*0.1);
+  groundDust(top, ox, gy, f){ const W=top.clientWidth, H=top.clientHeight, C=(f.col||[176,160,138]).join(','), N=f.n||22, ms=f.ms||1100, sp=f.spread||0.55, SZ=f.size||1, RI=f.rise!=null?f.rise:1;
+    for(let k=0;k<N;k++){ const side=k%2?1:-1, d=document.createElement('i'); d.className='fx-smoke'; const sz=W*(0.08+Math.random()*0.1)*SZ;
       d.style.cssText=`left:${ox-sz/2+side*W*0.03*Math.random()}px;top:${gy-sz*0.6}px;width:${sz}px;height:${sz*0.7}px;z-index:6;background:radial-gradient(ellipse,rgba(${C},.85) 0%,rgba(${C},.55) 45%,rgba(${C},0) 72%);`; top.appendChild(d);
-      const dist=W*sp*(0.45+Math.random()*0.55), rise=-H*(0.02+Math.random()*0.07), life=ms*(0.75+Math.random()*0.5), delay=Math.random()*90;
+      const dist=W*sp*(0.45+Math.random()*0.55), rise=-H*(0.02+Math.random()*0.07)*RI, life=ms*(0.75+Math.random()*0.5), delay=Math.random()*90;
       domAnim(d,[{ transform:'translate(0,0) scale(.4)', opacity:0 },{ transform:`translate(${side*dist*0.25}px,${rise*0.2}px) scale(1.1)`, opacity:.9, offset:.15 },
                  { transform:`translate(${side*dist}px,${rise}px) scale(2.2)`, opacity:0 }], { duration:life, delay, easing:'cubic-bezier(.15,.7,.35,1)', fill:'backwards' }); } },
   topSmoke(top, ox, f){ const W=top.clientWidth, H=top.clientHeight, C=(f.col||[150,140,128]).join(','), N=f.n||24, ms=f.ms||1600, sp=f.spread||0.7;
@@ -99,6 +101,7 @@ function both(kind, f){ const seed=seedN++;
     withSeed(seed, ()=>{
       if(kind==='dustRush') impl.dustRush(top, b.left+b.width*0.5, b.top+b.height*0.45, f);
       else if(kind==='groundDust') impl.groundDust(top, b.left+b.width/2, Math.min(top.clientHeight-4, b.top+b.height*0.97), f);
+      else if(kind==='at') impl.groundDust(top, top.clientWidth*f.at[0], top.clientHeight*f.at[1], f);   // 卡上直接寫落點（敵窗比例），同 enemy.js clipFx
       else impl.topSmoke(top, top.clientWidth/2, f);
     }); } }
 const at=(ms, fn)=>setTimeout(fn, ms/rate);
@@ -106,6 +109,15 @@ document.getElementById('bM').onclick=()=>{ frozen=null; clearAll(); const F=100
   at(8*F, ()=>both('dustRush',{})); at(18*F, ()=>both('dustRush',{})); at(22*F, ()=>both('dustRush',{ n:36, streaks:24 })); };
 document.getElementById('bR').onclick=()=>{ frozen=null; clearAll(); both('dustRush',{ n:36, streaks:24 }); };
 document.getElementById('bG').onclick=()=>{ frozen=null; clearAll(); both('groundDust',{}); };
+/* 樹寄生龍平台戰（12-18 A.L.「擊敗畫面似乎因為效能會卡」）：參數照抄 script/enemies.js 的 downClip／entryFilm.landFx */
+const TD_BG='../../resources/background/undercity/uc_lift_platform.webp', TD_EN='../../resources/enemy/mon_tree_dragon_lift_slim.webp';
+function treeScene(){ for(const t of [tL,tR]){ t.style.backgroundImage=`url(${TD_BG})`; const im=t.querySelector('img'); im.src=TD_EN; im.style.cssText='left:0;top:0;width:375px;height:406px;object-fit:cover'; } }
+document.getElementById('bD').onclick=()=>{ frozen=null; clearAll(); treeScene(); const F=1000/24;
+  both('at',{ at:[0.47,0.78], n:46, spread:0.6, size:0.72, rise:3.4, ms:1700, col:[152,140,120] }); both('at',{ at:[0.47,0.79], n:20, spread:0.2, size:0.6, rise:2.2, ms:1300, col:[168,155,134] });
+  both('at',{ at:[0.15,0.75], n:14, spread:0.22, size:0.5, rise:2.2, ms:1300, col:[152,140,120] }); both('at',{ at:[0.83,0.78], n:14, spread:0.22, size:0.5, rise:2.2, ms:1300, col:[152,140,120] });
+  at(14*F, ()=>{ both('at',{ at:[0.17,0.78], n:12, spread:0.16, size:0.38, rise:1.2, ms:900, col:[140,128,110] }); both('at',{ at:[0.82,0.79], n:12, spread:0.16, size:0.38, rise:1.2, ms:900, col:[140,128,110] }); }); };
+document.getElementById('bE').onclick=()=>{ frozen=null; clearAll(); treeScene();
+  both('at',{ at:[0.17,0.79], n:24, spread:0.34, size:0.5, rise:1.3, ms:1200, col:[128,118,104] }); at(500, ()=>both('at',{ at:[0.80,0.84], n:24, spread:0.34, size:0.5, rise:1.3, ms:1200, col:[128,118,104] })); };
 document.getElementById('bT').onclick=()=>{ frozen=null; clearAll(); both('topSmoke',{}); };
 const fz=document.getElementById('fz'), fzv=document.getElementById('fzv');
 fz.oninput=()=>{ fzv.textContent=fz.value; if(frozen!=null) doFreeze(); };
