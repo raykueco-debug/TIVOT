@@ -141,7 +141,7 @@ export function setup(){
                     「什麼時候該震」的判斷在 defense —— 經此轉交（defense 不 import enemy）。 */
                  slamEnemy: enemy.slamEnemy,
                  roarWipe: enemy.roarWipe,   // Boss 大招前震盤（12-18 A.L.；唯一那一支在 enemy）
-                 onAssaultLand: enemy.onAssaultLand, spawnStrike: enemy.spawnStrike, spawnBurst, breakCombo,
+                 onAssaultLand: enemy.onAssaultLand, spawnStrike: enemy.spawnStrike, spawnBurst: ultSpawn, breakCombo,
                  larvaCounter: enemy.larvaeCounter, orbWave: enemy.orbWave, orbThreat: enemy.orbThreat, orbBeam: enemy.orbBeam, orbGone: enemy.orbGone,   // 光點攻擊（12-03 王座徘徊者空戰覺醒態 A）   // breakCombo：圈沒擋下來落下那一刻就斷連擊（12-03）
                  groupRingSources: enemy.groupRingSources, enemyRingPoint: enemy.enemyRingPoint, ringOwnerAlive: enemy.ringOwnerAlive, setRingActor: enemy.setRingActor,   // 群戰一人一圈（ver -3015）
                  hasActionClips: enemy.hasActionClips,   // 有攻擊／延時動畫的怪（ver -2496）：攻擊落下就把延時倒數歸零   // 空戰怪主動攻擊的演出（ver -2445：收圈那一刻）：演出歸 enemy，「圈收了」歸 defense
@@ -3352,6 +3352,10 @@ function autoClearOverkill(){
    就發生」；這一支現在只剩 finishEnemyOrAdvance 在用。） */
 /* 點錯生怪（ver -2980，節制者）：分離怪出場、敵人總血量 +hp（同一條血條，先扣的那一份算分離怪的，見 enemy.spawnAbsorb） */
 /* 大招一次生 k 隻（defense ULT_ACTS.spawn，12-18）：照站位能生幾隻就生幾隻，回傳生出幾隻 */
+/* 大招生子機（12-18 A.L.「大招也要播生出子機動畫」）：先播本體的分離動畫（同點錯那一支 M），打到那一格才生出 k 隻；站位全滿回 0（defense 改出一般圈） */
+export function ultSpawn(k){ const ms=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).missSpawn; if(!ms || enemy.spawnCount()>=(ms.max||2)) return 0;
+  const go=()=>{ if(state.over || state.enemyHp<=0) return; spawnBurst(k); };
+  const w=enemy.playActionClip('miss', null, { onHit:go }); if(!(w>0)) go(); return k; }
 export function spawnBurst(k){ let n=0; for(let i=0;i<k;i++){ if(missSpawnNow(true)) n++; else break; } return n; }   // 12-18 A.L.「大招生的子機不要加血」：不加總血量（子機那一份從本體現有的血裡算）
 export function missSpawnNow(noHp){ const r=enemy.summonSpawn(); if(!r) return false; if(!noHp){ state.enemyHp+=r.hp; state.enemyMax+=r.hp; updateBars(); } spawnAssaultLoop(r.id, true); return true; }
 /* 分離怪自己的攻擊圈（ver -2983／-2990）：每一隻在場就照牠卡上的 assaultEvery 另外出圈（一隻一圈），跟本體的圈同時存在；牠倒了／換怪／打完就停。 */

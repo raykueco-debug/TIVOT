@@ -4009,7 +4009,7 @@ export const ENEMIES = {
       atype:'P',
       stageScale:1,
       stack:1,
-      missSpawn:{ card:['ruins_temperance_spawn','ruins_temperance_spawn2','ruins_temperance_spawn3'], hp:100, max:3, slots:[{ x:-0.161, y:-0.188, size:0.876 }, { x:0.058, y:-0.422, size:0.911, z:1 }, { x:0.493, y:-0.059, size:0.936 }] },   // 點錯＝分離出蠟化人形（ver -2980，Ray：「增加一個怪在畫面上 變群戰 HP+100 100打完以後先死SPAWN怪」）
+      missSpawn:{ card:['ruins_temperance_spawn','ruins_temperance_spawn2','ruins_temperance_spawn3'], hp:100, max:3, slots:[{ x:-0.161, y:-0.188, size:0.876 }, { x:0.058, y:-0.422, size:0.911 }, { x:0.493, y:-0.059, size:0.936 }] },   // 點錯＝分離出蠟化人形（ver -2980，Ray：「增加一個怪在畫面上 變群戰 HP+100 100打完以後先死SPAWN怪」）
       image:'enemy_ruins_saint_temperance',
       bg:'ruins_shinier_deepaltar',
       fit:{ mode:'contain', pos:'center bottom' },
@@ -4175,7 +4175,8 @@ export const ENEMIES = {
        ⚠ **不要以為它還在用**：改王座戰的數值請改 `bl_dragon_throne`。 */
     bl_dragon_throne2: {
       name:'王座徘徊者',
-      bigWipe:{ on:'ult', se:'se_enemy_dragonroar', ms:800, shake:0.045, lead:800, every:15 },   // Boss 大招前震盤（12-18 A.L.「Boss 級的大招發招前，一律先把盤面震掉，再放招」）：on:'ult'＝血量門檻那一波就是大招，先 enemy.roarWipe 震掉盤面、lead 毫秒後出圈；every＝兩次震盤至少隔幾秒（defense.bigWipeLead）
+      bigWipe:{ on:'atk', ms:600, shake:0.04 },   // 12-18 A.L.「光束發動時清盤」：A（光束橫掃）一開播就震盤，新盤等光束播完（取代血量門檻那一波才震）
+      /* 舊：bigWipe:{ on:'ult', se:'se_enemy_dragonroar', ms:800, shake:0.045, lead:800, every:15 } */   // Boss 大招前震盤（12-18 A.L.「Boss 級的大招發招前，一律先把盤面震掉，再放招」）：on:'ult'＝血量門檻那一波就是大招，先 enemy.roarWipe 震掉盤面、lead 毫秒後出圈；every＝兩次震盤至少隔幾秒（defense.bigWipeLead）
       story:1, counterStagger:1, boss:0,
       Ganymede:0,
       weaponMod:{ '重機槍':[0.2,0], '霰彈槍':[0.3,0], '萊福槍':[1,0] },
@@ -4200,7 +4201,7 @@ export const ENEMIES = {
       delayPenalty:{ seconds:5 },
       special:[],
       boardGrids:[9,9,9,16,16],   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
-      hitFx:{ delay:'blunt', wrong:'slash', assault:'claw' },
+      hitFx:{ delay:'blunt', wrong:'slash', assault:'none' },   // 12-18 A.L.「光束不要有爪痕」：A＝光束，打中不放爪痕（只留震動）；ult 圈也退回 assault＝none
       loot:[],
     },
     /* ③ 空中戰 —— 數值＝`sf_deer_nightmare`（變異樹靈鹿主）逐格照抄。
