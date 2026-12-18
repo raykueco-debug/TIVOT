@@ -41,6 +41,37 @@ import { sakuraBurst } from './sakura.js';   // 鹿主的櫻花狂亂（ver -899
 
 const $ = id => document.getElementById(id);
 
+/* ══ CI 凍結（12-18 A.L.「播完 ci 前 hp 都要是鎖定的 不能在 ci 期間被打死 敵人動作也要在 ci 期間暫停」）══
+   這支檔案裡的計時一律走「遊戲時鐘」：CI 期間時鐘停住 —— 計時器、影格、rAF、敵窗（#top）裡的 WAAPI 動畫全部停在當下，CI 撤下原樣接回。
+   ⚠ 做法是在本模組範圍內遮蔽 setTimeout／setInterval／requestAnimationFrame／performance.now（全檔幾百處一處都不必改，新寫的也自動吃到）。
+   ⚠ 開關只有 holdActs（combat.cutinFreeze／cutinThaw 叫，可疊層）；扣血那一行問 actsHeld()。 */
+const _RT={ st:globalThis.setTimeout.bind(globalThis), ct:globalThis.clearTimeout.bind(globalThis), si:globalThis.setInterval.bind(globalThis),
+  raf:globalThis.requestAnimationFrame.bind(globalThis), caf:globalThis.cancelAnimationFrame.bind(globalThis), now:()=>globalThis.performance.now() };
+let _holdN=0, _holdAt=0, _holdSum=0, _holdAnims=[], _tN=0;
+const _gNow=()=>(_holdN ? _holdAt : _RT.now())-_holdSum;
+const performance={ now:_gNow };
+const _tMap=new Map();
+function setTimeout(fn, ms, ...a){ const id=-(++_tN), due=_gNow()+(+ms||0);
+  const arm=()=>{ _tMap.set(id, _RT.st(()=>{ if(_holdN || _gNow()<due-1){ arm(); return; } _tMap.delete(id); fn(...a); }, _holdN ? 50 : Math.max(0, due-_gNow()))); };
+  arm(); return id; }
+function clearTimeout(id){ const h=_tMap.get(id); if(h!==undefined){ _RT.ct(h); _tMap.delete(id); } else _RT.ct(id); }
+function setInterval(fn, ms, ...a){ return _RT.si(()=>{ if(!_holdN) fn(...a); }, ms); }
+const _rMap=new Map();
+function requestAnimationFrame(cb){ const id=-(++_tN);
+  const arm=()=>{ _rMap.set(id, _RT.raf(()=>{ if(_holdN){ arm(); return; } _rMap.delete(id); cb(_gNow()); })); };
+  arm(); return id; }
+function cancelAnimationFrame(id){ const h=_rMap.get(id); if(h!==undefined){ _RT.caf(h); _rMap.delete(id); } else _RT.caf(id); }
+export function actsHeld(){ return _holdN>0; }
+export function holdActs(on){
+  if(on){ if(_holdN++) return; _holdAt=_RT.now();
+    const top=document.getElementById('top');
+    _holdAnims=top ? document.getAnimations().filter(a=>a.constructor===Animation && a.playState==='running' && a.effect && a.effect.target && top.contains(a.effect.target)) : [];
+    for(const a of _holdAnims){ try{ a.pause(); }catch(_){} }
+    return; }
+  if(!_holdN || --_holdN) return;
+  _holdSum+=_RT.now()-_holdAt;
+  for(const a of _holdAnims.splice(0)){ try{ if(a.playState==='paused') a.play(); }catch(_){} } }
+
 /* combat 於啟動時注入原語（維持依賴方向；enemy 不反向 import combat）。
  *   updateBars         — 換敵後刷新血條（enemyHp 顯示，combat 擁有）。 */
 let api = { updateBars(){} };

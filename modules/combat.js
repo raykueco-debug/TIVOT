@@ -1224,7 +1224,7 @@ function bulletTime(done){
   if(btLive){ done(); return; }
   btLive=true;
   state.cutinPlaying=true;
-  const frz=cutinFreeze(); clockPause();
+  const frz=cutinFreeze({ bt:1 }); clockPause();
   const app=$('app');
   const anims=document.getAnimations().filter(a=>{ const t=a.effect && a.effect.target; return t && app.contains(t) && !(t.classList && t.classList.contains('tracer')); });
   const rates=anims.map(a=>a.playbackRate); anims.forEach(a=>{ try{ a.playbackRate=a.playbackRate*rate; }catch(_){} });
@@ -1981,7 +1981,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   /* 酒「苦行者」（ver -3194）：受到的傷害 ×0.8。只在真的扣血這一行乘（聖徒化／惡夢化的槽不受影響）。 */
   if(dmg>0){ const _dm=prog.drinkMul('dmgTaken'); if(_dm!==1) dmg=Math.max(1, Math.round(dmg*_dm)); }
   if(dmg>0 && !_scriptedAtk){ const _v=enemy.seedSurge(); if(_v>0){ dmg+=_v; floatDmg('-'+_v,'14%','80%',false,'vinedmg'); } }   // 寄生中又被打中：藤跳兩格＋額外傷害（12-15）
-  if(!state.hpLock && !immune) state.playerHp=Math.max(0,state.playerHp-dmg);
+  if(!state.hpLock && !immune && !(enemy.actsHeld() && !_scriptedAtk)) state.playerHp=Math.max(0,state.playerHp-dmg);   // CI 期間 HP 鎖定（12-18 A.L.「不能在 ci 期間被打死」）
   /* 敵人卡的 hitVoice（ver -1920，尼莫）。⚠ 點錯（`wrong`）不出聲（ver -1926，Ray：「會跟我方的點錯音混在一起」）。 */
   if(dmg>0 && !immune && !state.hpLock && kind!=='wrong' && !_crashMute) enemy.playHitVoice();
   updateBars();
@@ -2073,7 +2073,7 @@ export function healPlayer(amount){
 function lifeSteal(n, lockFloor){
   if(state.over || !(state.enemyHp>0) || !(n>0)) return 0;
   const floor=state.hpLock ? Math.max(1, Math.ceil(state.playerMax*(lockFloor!=null ? lockFloor : 0.2))) : 1;
-  const cut=Math.max(0, Math.min(n, state.playerHp-floor));
+  const cut=enemy.actsHeld() ? 0 : Math.max(0, Math.min(n, state.playerHp-floor));   // CI 期間 HP 鎖定
   if(cut<=0) return 0;
   state.playerHp-=cut;
   state.enemyHp=Math.min(state.enemyMax, state.enemyHp+cut);
@@ -3171,14 +3171,16 @@ let _intPausedAt = 0;
    「cut-in 規則應該通用，只要 cut-in 就 freeze」）══ 縮圈、延時（間隔）倒數停在當下，撤下原樣接回。
    ⚠ 收在 `saint.playCutin`／`playSaintCutin` 這兩個 CI 的唯一入口（經 api 注入，鐵律 8）。
    ⚠ 疊層安全：只收**自己**凍的那一份（對話層已經凍著時 `pauseThreats` 回 false、_intPausedAt 已有值 → 這裡不解）。 */
-export function cutinFreeze(){
-  const tk = { th: defense.pauseThreats(), iv:false };
+export function cutinFreeze(opt){
+  const tk = { th: defense.pauseThreats(), iv:false, en:!(opt && opt.bt) };
+  if(tk.en) enemy.holdActs(true);   // 12-18 A.L.：CI 期間敵人動作暫停、HP 鎖定（子彈時間不算 CI，不停）
   if(!_intPausedAt){ _intPausedAt = Date.now(); tk.iv = true; }
   return tk;
 }
 export function cutinThaw(tk){
   if(!tk) return;
   if(tk.th) defense.resumeThreats();
+  if(tk.en) enemy.holdActs(false);
   if(tk.iv && _intPausedAt){ state.intervalDeadline += Date.now()-_intPausedAt; _intPausedAt = 0; }
 }
 export function pauseForDialog(){
