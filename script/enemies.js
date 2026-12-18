@@ -3941,7 +3941,7 @@ export const ENEMIES = {
       hitFx:{ delay:'blunt', wrong:'slash', assault:'claw' },
     },
     ruins_temperance_spawn2: {   // 節制者分離怪二・爬行型（ver -2985，Ray 11-24：「再畫兩個不同的分離怪」）⚠ 名字與數值暫定，沿用蠟化人形
-      spawnTone:'brightness(0.85)',   // 12-18 A.L.「中間那隻顏色稍深一點」：當分離怪出場時套在牠身上的濾鏡
+      spawnTone:'brightness(0.72)',   // 12-18 A.L.「中間那隻顏色稍深一點」→「再壓暗一點」0.85→0.72：當分離怪出場時套在牠身上的濾鏡
       name:'爬行蠟人',
       story:0, counterStagger:1, boss:0,
       Ganymede:0,
