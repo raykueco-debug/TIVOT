@@ -8,7 +8,8 @@
    ══════════════════════════════════════════════════════════════════════ */
 const D='resources/background/undercity/';
 const RISE={ uc_altar_platform_glow:{ w:1536, h:1024, back:766, tile:680, fgY:340, v:120, ramp:4200,
-  img:{ back:D+'uc_altar_rise_back.webp', tile:D+'uc_altar_rise_tile.webp', fg:D+'uc_altar_rise_fg.webp', glow:D+'uc_altar_rise_glow.webp' } } };
+  img:{ back:D+'uc_altar_rise_back.webp', tile:D+'uc_altar_rise_tile.webp', fg:D+'uc_altar_rise_fg.webp', glow:D+'uc_altar_rise_glow_v2.webp?v=6f909594' } } };
+/* glow_v2（12-18 A.L.「升梯的背景有樹蔓白色殘影」）：舊的 glow 圖連後面的樹蔓也帶著一層暗影 —— 它是靜止的 screen 疊層，後景往下捲時就留成白色殘影。v2 只留綠光（g 明顯大於 r、b 的部分），其餘全黑。 */
 let on=null;
 const frac=(v,free)=>{ const s=String(v||'50%'); return s.endsWith('%') ? parseFloat(s)/100 : (free ? -parseFloat(s)/free : 0.5); };
 export function riseAssets(stem){ const R=RISE[stem]; return R ? Object.values(R.img) : []; }
