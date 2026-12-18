@@ -168,7 +168,8 @@ function blinkAway(el, B){ const W=$('top').clientWidth, t=blinkTimes(B); if(B.s
    外圈疊 STARE_ZB 層越放越大的分身、中間挖空（CSS .zb 的徑向遮罩）＝一圈放射狀速度模糊；
    再改「外圈模糊是速度模糊 所以周圍要有一些不規則波動」—— 每層再乘一張每次重擲的不規則放射條紋（stareSpokes，conic 遮罩），
    各層條紋錯開、中心點微偏 ⇒ 外圈是長短濃淡不一的放射拖影，不是一圈均勻的糊。 */
-const STARE_MS=700, STARE_PEAK=STARE_MS*0.08, STARE_ZB=8, STARE_BEAT=450;
+const STARE_MS=840,   // 12-18 A.L.「威壓跑慢一點點 20%」：700→840
+      STARE_PEAK=STARE_MS*0.08, STARE_ZB=8, STARE_BEAT=450;
 let stareEl=null, stareAt=0;
 function stareSpokes(){ let a=Math.random()*360, out=[]; const end=a+360;   // 一圈不規則條紋：每段 3~13°、濃淡亂數，首尾同色接得起來
   const a0=(0.15+Math.random()*0.85).toFixed(2); out.push(`rgba(0,0,0,${a0}) ${a.toFixed(1)}deg`);
