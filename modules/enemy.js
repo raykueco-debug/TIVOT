@@ -160,15 +160,17 @@ function blinkAway(el, B){ const W=$('top').clientWidth, t=blinkTimes(B); if(B.s
     const a=g.animate([{transform:X(0),opacity:.95,filter:'brightness(1.25)'},{transform:X(1),opacity:.75,filter:'brightness(1.1)',offset:.22},{transform:X(.3),opacity:.2,filter:'brightness(1.3)',offset:.42},{transform:X(1.8),opacity:.55,filter:'brightness(1)',offset:.6},{transform:X(2.6)+' scaleX(.96)',opacity:0,filter:'brightness(1.4)'}],{duration:life,easing:'steps(7,end)',fill:'both'});
     a.onfinish=()=>g.remove(); setTimeout(()=>g.remove(), life+200); } }
 /* ══ 點錯＝米夏注視（12-18 夢魘米夏，卡上 `missStare:'<CI 鍵>'`）══ 同劇情 fx:'stare'（安雅感應到米夏那一拍）：半透明臉由小放大一閃＋心跳一聲。罩演出窗；還沒到峰值又點錯就不重來。
-   ⚠ 時間只有 STARE_MS 一個數字（鐵律 7）：CSS 讀 `--stare-ms`、峰值固定在 `mishaStare` 的 25% 那一格（改 25% 要改 STARE_PEAK）；
+   ⚠ 時間只有 STARE_MS 一個數字（鐵律 7）：CSS 讀 `--stare-ms`、峰值固定在 `mishaStare` 的 8% 那一格（改 8% 要改 STARE_PEAK）；
      心跳檔第一下在 STARE_BEAT，從 (BEAT−PEAK) 起播讓它落在峰值上；心跳收尾、拆元素都由 STARE_MS 推。
    12-18 A.L.：「改成放大，不要縮；發動跟持續時間都快一點」—— 1.8s／峰 450ms → 1.1s／峰 275ms；
-   再改「快一點 大一點 像心跳一拍的感覺」—— 0.7s／峰 175ms，臉一下撐大再鬆開（CSS 的 mishaStare）。 */
-const STARE_MS=700, STARE_PEAK=STARE_MS*0.25, STARE_BEAT=450;
+   再改「快一點 大一點 像心跳一拍的感覺」—— 0.7s；
+   再改「注視是展現壓迫感…只要張不要縮 張的同時淡出 並周圍給一圈速度模糊」—— 一出現就最亮（峰 8%≈56ms），之後一路放大、一路淡出；
+   外圈疊 STARE_ZB 層越放越大的分身、中間挖空（CSS .zb 的徑向遮罩）＝一圈放射狀速度模糊。 */
+const STARE_MS=700, STARE_PEAK=STARE_MS*0.08, STARE_ZB=8, STARE_BEAT=450;
 let stareEl=null, stareAt=0;
 export function missStare(){ const key=(curCard()||{}).missStare, src=key && asset(key), top=$('top'); if(!src || !top) return false;
   const now=performance.now(); if(stareEl && now-stareAt<STARE_PEAK) return true; if(stareEl) stareEl.remove(); stareAt=now;
-  const d=document.createElement('div'); d.className='fx-misha-stare'; d.style.setProperty('--stare-ms', STARE_MS+'ms'); d.innerHTML=`<img class="gh" alt=""><img alt="">`; for(const i of d.children) i.src=src; top.appendChild(d); stareEl=d;
+  const d=document.createElement('div'); d.className='fx-misha-stare'; d.style.setProperty('--stare-ms', STARE_MS+'ms'); d.innerHTML=Array.from({length:STARE_ZB},(_,k)=>`<img class="zb" alt="" style="--k:${k+1}">`).join('')+`<img class="face" alt="">`; for(const i of d.children) i.src=src; top.appendChild(d); stareEl=d;
   const p='resources/audio/se/se_flight_heartbeat.m4a', cue=SFX.playCue ? SFX.playCue(p, sfxGain(p), null, Math.max(0,(STARE_BEAT-STARE_PEAK)/1000)) : null; if(cue && cue.stop) setTimeout(()=>cue.stop(120), Math.round(STARE_MS*0.64));
   setTimeout(()=>{ d.remove(); if(stareEl===d) stareEl=null; }, STARE_MS+50); return true; }
 /* ══ 升斬全白（12-17 A.L. 夢魘米夏：「刃光由下往上掃過整個畫面 畫面全白」「刃光應該是銳三角 從演出窗下方往上掃」）══

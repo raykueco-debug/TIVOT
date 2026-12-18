@@ -5742,13 +5742,18 @@ body.battle-loading::after{ content:''; position:fixed; right:18px; bottom:calc(
     background:linear-gradient(90deg,rgba(30,32,36,0),rgba(38,40,45,.7) 40%,#2b2d32 78%,#6b7079 94%,#3a3d43);}   /* 黑鐵色（12-18） */
   .fx-tosshole{position:absolute;animation:bulletHole .5s ease-out forwards,tossHoleOut .3s .55s linear forwards;}
   @keyframes tossHoleOut{to{opacity:0}}
-  /* 夢魘米夏點錯（enemy.missStare）：同 #storyFx .fx-stare 的形狀；由小放大（12-18 A.L.）。
-     長度讀 JS 發佈的 --stare-ms（enemy.js 的 STARE_MS，唯一的數字）；峰值＝mishaStare 的 25% 那一格（改它要改 enemy.js 的 STARE_PEAK） */
+  /* 夢魘米夏點錯（enemy.missStare）：同 #storyFx .fx-stare 的形狀；只張不縮（12-18 A.L.）。
+     長度讀 JS 發佈的 --stare-ms（enemy.js 的 STARE_MS，唯一的數字）；峰值＝mishaStare 的 8% 那一格（改它要改 enemy.js 的 STARE_PEAK）。
+     12-18 A.L.「壓迫感：只要張不要縮 張的同時淡出 周圍一圈速度模糊」：臉一出現就最亮、之後只放大＋淡出；
+     .zb＝外圈速度模糊（第 k 層起點、終點都比臉大一截、中間挖空、微糊），疊起來是往外拉的放射狀殘影。 */
   .fx-misha-stare{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden;}
-  .fx-misha-stare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0;animation:mishaStare var(--stare-ms) ease-out forwards;}
-  .fx-misha-stare .gh{animation:mishaStareGh calc(var(--stare-ms)*0.61) cubic-bezier(.22,.62,.3,1) calc(var(--stare-ms)*0.21) forwards;}
-  @keyframes mishaStare{0%{opacity:0;transform:scale(.92)}25%{opacity:.85;transform:scale(1.22)}40%{opacity:.6;transform:scale(1.12)}100%{opacity:0;transform:scale(1.32)}}   /* 心跳一拍：25%（峰值，對 enemy.js STARE_PEAK）一下撐大、鬆一點再散開 */
-  @keyframes mishaStareGh{0%{opacity:0;transform:scale(1.15)}12%{opacity:.4}100%{opacity:0;transform:scale(1.55)}}
+  .fx-misha-stare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0;}
+  .fx-misha-stare .face{animation:mishaStare var(--stare-ms) cubic-bezier(.15,.7,.3,1) forwards;}
+  .fx-misha-stare .zb{filter:blur(2px);
+    -webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 42%,transparent 30%,#000 72%);mask-image:radial-gradient(ellipse 62% 58% at 50% 42%,transparent 30%,#000 72%);
+    animation:mishaStareZb var(--stare-ms) cubic-bezier(.15,.7,.3,1) forwards;}
+  @keyframes mishaStare{0%{opacity:0;transform:scale(1)}8%{opacity:.9;transform:scale(1.04)}100%{opacity:0;transform:scale(1.45)}}
+  @keyframes mishaStareZb{0%{opacity:0;transform:scale(calc(1 + var(--k)*.04))}8%{opacity:.3;transform:scale(calc(1.04 + var(--k)*.045))}100%{opacity:0;transform:scale(calc(1.45 + var(--k)*.09))}}
   /* 破防歸零大紅字（combat.breakZeroFloat）：壓在演出窗左下角的破防值上（left/top 由 JS 照 #energyClasp 現量，這裡的 8px/88% 只是量不到時的退路）；
      彈出放大→停一下→往上淡出；動畫結束就拆，長度只寫在這裡 */
   .breakzero{position:absolute;left:8px;top:88%;z-index:8;pointer-events:none;white-space:nowrap;
