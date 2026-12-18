@@ -90,6 +90,12 @@
 - 王座徘徊者陸戰覺醒態：I／E 振翅飛出／M 振翅暴風碎半盤／D 下砸格子全清／A 光束橫掃清破防值。
 - **守墓者：結案（2026-12-15 A.L.）** —— 聖印失效（寬版）、數不清、墓穴突襲、變身出場片、石棺系統、效能全部照現在遊戲裡的樣子定版；石棺點數與落棺時機照現值。**不要再列待辦、不要重盤。** 沒引用的舊件留在原處，沒有回收。
 - 敵影讀地面遮罩（-3236）；古墓 19 隻擊倒走淨化（-3237）；擊倒後背景不黑。
+- **夢魘米夏點錯＝注視威壓（12-18 -3826～-3834，A.L.「可以」定版）**：卡上 `missStare`（`ws_misha_ni`）；不扣血、破防值歸零（`combat.js` 點錯那一行）。
+  · 演出 `enemy.missStare`＋`style.css .fx-misha-stare`：臉一出現最亮、之後只張不縮（1.04→1.45）一路淡出；外圈 8 層殘影（`STARE_ZB`）＝放射狀速度模糊，每層乘一張每次重擲的不規則條紋（`stareSpokes`）。
+  · 時間只有 `STARE_MS`＝840ms 一個數字（CSS 讀 `--stare-ms`；峰值＝`mishaStare` 的 8%＝`STARE_PEAK`）；心跳 `se_flight_heartbeat` 從 (450−峰值)ms 起播對上峰值（`SFX.playCue` 第 4 參數 offset）。
+  · 破防歸零紅字 `combat.breakZeroFloat`＋`.breakzero`：壓在演出窗左下角破防值（`#energyClasp` 現量位置）上，彈出→停→上飄淡出。
+- **夢魘米夏劈落 cutL／cutR（12-18 -3826）**：獨立的夢魘米夏戰（`ws_misha_ni`）本來就有播；一般米夏戰 NI 換立繪後沒預載 NI 那套劈落／接彈 ⇒ 播不出來，`swapPortrait` 補 `preloadDodge`，兩種都驗過。
+  · ⚠ `ws_misha_ni` 戰鬥卡沒寫 `bg`（劇情裡吃城鎮那一格），首頁「對戰」開它是黑底；給 A.L. 測時在測試分頁裡臨時設 `GAME_CONFIG.battles.ws_misha_ni.bg='uc_crown_altar_misha'`，卡沒改。
 
 **⚠ 欠／等 Ray**
 - 交件了沒接：`mon_spiral_veil_atk_v1`（等螺旋紗特規）；`mon_beast_altar_delay_v1/_v2`（接或回收）。
