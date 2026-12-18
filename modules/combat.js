@@ -140,6 +140,7 @@ export function setup(){
                  /* 重擊那一震（ver -1659）：演出的擁有者是 enemy（`#enemyImg`），
                     「什麼時候該震」的判斷在 defense —— 經此轉交（defense 不 import enemy）。 */
                  slamEnemy: enemy.slamEnemy,
+                 roarWipe: enemy.roarWipe,   // Boss 大招前震盤（12-18 A.L.；唯一那一支在 enemy）
                  onAssaultLand: enemy.onAssaultLand, breakCombo,
                  larvaCounter: enemy.larvaeCounter, orbWave: enemy.orbWave, orbThreat: enemy.orbThreat, orbBeam: enemy.orbBeam, orbGone: enemy.orbGone,   // 光點攻擊（12-03 王座徘徊者空戰覺醒態 A）   // breakCombo：圈沒擋下來落下那一刻就斷連擊（12-03）
                  groupRingSources: enemy.groupRingSources, enemyRingPoint: enemy.enemyRingPoint, ringOwnerAlive: enemy.ringOwnerAlive, setRingActor: enemy.setRingActor,   // 群戰一人一圈（ver -3015）
@@ -1560,10 +1561,13 @@ function farHit(dmg, kind){ setFarPhase(false); _farLand=true; try{ enemyAttack(
 function setFarPhase(on){ state.farPhase=!!on; const c=$('energyClasp'); if(c) c.classList.toggle('far-lock', !!on); }
 function farDone(){ setFarPhase(false); state.farBeaming=false; resetIntervalDeadline(); }
 /* `untilAtk`（動作片 fx 寫 `wipe:'hold'`）：數字一口氣全震掉（不逐格等），RELOADING 撐到這支 A 播完、敵人回到站姿才出新盤。 */
-function wipeBoard(untilAtk){
-  const gap=untilAtk ? 12 : 40;
-  if(state.over || state.transitioning || state.saintMode || state.niMode) return;
+/* `untilAtk`：true＝新盤等 A 片播完（enemy.atkPlaying）；也可以直接給一支「還要撐著嗎」的函式（12-18 Boss 大招震盤：撐到大招那一波的圈收完）。
+   `opts.pause`：碎裂那一段也停碼表（12-18 A.L.「盤面震掉後計時、combo 不能被扣」；goNextBoard 起本來就停）。回傳 true＝真的震掉了。 */
+function wipeBoard(untilAtk, opts){
+  const gap=untilAtk ? 12 : 40, holdFn=(typeof untilAtk==='function') ? untilAtk : (untilAtk ? enemy.atkPlaying : null);
+  if(state.over || state.transitioning || state.saintMode || state.niMode) return false;
   state.transitioning=true; stopIntervalTimer();   // 碎裂期間鎖點擊（goNextBoard 會再接手）
+  if(opts && opts.pause) clockPause();
   /* 碎掉特效（Ray：「全清格要有碎掉特效」）：同 overkill 的連環爆 —— 殘留格 40ms 錯開逐一碎裂＋玻璃碎片 */
   let k=0;
   state.cells.forEach(c=>{
@@ -1571,7 +1575,8 @@ function wipeBoard(untilAtk){
     setTimeout(()=>{ c.classList.add('done'); c.classList.remove('next'); enemy.shatterCell(c); glassShards(c); }, (k++)*gap);
   });
   SFX.heavyHit();
-  setTimeout(()=>{ state.transitioning=false; goNextBoard(untilAtk ? enemy.atkPlaying : null); }, k*gap+450);
+  setTimeout(()=>{ state.transitioning=false; goNextBoard(holdFn); }, k*gap+450);
+  return true;
 }
 /* 點錯回血（卡上 missHeal＝每點錯一下敵回最大 HP 的比例，12-05 聖印失效 Ray「m就放R 效果是回血」「10%」）：
    M 打到那一格一次結算，欠著的幾下累加（n 下＝n 倍）。 */

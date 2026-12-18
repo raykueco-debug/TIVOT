@@ -386,11 +386,8 @@ function playEntryFilm(en){
           const J=topEl.clientWidth*0.045, kf=[{ translate:'0 0' }];
           for(let k=0;k<10;k++){ const d=1-k/10; kf.push({ translate:`${((k%2?1:-1)*J*0.5*d*Math.random()).toFixed(1)}px ${((k%2?-1:1)*J*d).toFixed(1)}px` }); } kf.push({ translate:'0 0' });
           topEl.animate(kf,{ duration:380, easing:'linear' }); }
-        if(EF.hold && seq[q]===EF.hold.frame && !shook){ shook=true; if(EF.hold.se) SFX.play(asset(EF.hold.se), sfxGain(EF.hold.se));   // 大吼（12-15）
-          if(EF.hold.wipe && api.wipeBoard) api.wipeBoard();   // 吼聲把盤面震掉、換新盤（combat 的 wipeBoard，同咆哮音波那一支，鐵律 8；12-18 A.L.）
-          const ms=EF.hold.ms||(EF.hold.n||1)*1000/fps, A=topEl.clientWidth*(EF.shake||0.05), kf=[];   // 劇烈：整段等幅，不衰減
-          for(let k=0;k<Math.round(ms/35);k++) kf.push({ translate:`${((Math.random()*2-1)*A).toFixed(1)}px ${((Math.random()*2-1)*A).toFixed(1)}px` }); kf.push({ translate:'0 0' });
-          topEl.animate(kf,{ duration:ms, easing:'linear' }); }
+        if(EF.hold && seq[q]===EF.hold.frame && !shook){ shook=true;   // 大吼（12-15）：吼聲＋劇烈震＋（hold.wipe）盤面震掉換新盤 —— 走 roarWipe（12-18 抽成 Boss 大招共用那一支）
+          roarWipe({ se:EF.hold.se, wipe:!!EF.hold.wipe, ms:EF.hold.ms||(EF.hold.n||1)*1000/fps, shake:EF.shake||0.05 }); }
         requestAnimationFrame(step); };
       el.src=fr[seq[0]].src; if(padOK) framePad(el, j, seq[0], { width:el.offsetWidth, height:el.offsetHeight }); el.animate([{opacity:0},{opacity:1}],{duration:200}); requestAnimationFrame(step);
       if(EF.reload && api.goNextBoard) api.goNextBoard(); });   // reload：片子一開播先跑一次 RELOADING（goNextBoard 同一支，秒數照正常的轉場；12-18 A.L.）
@@ -2357,6 +2354,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   const T=tAt(N)-skMs-tAt(F0), tHit=ED ? T+(ED.ramMs||250) : BK ? T+blinkTimes(BK).hit : Math.max(0, tAt(hitF)-tAt(F0));   // from>0：打到的時間從開播那一格算（12-06）
   clipKind=kind; clipEndAt=performance.now()+T+(BK ? blinkTimes(BK).all : ED ? (ED.ramMs||250)+(ED.gapMs||200)+(ED.backMs||1100) : (c.flyBack && !(opts && opts.hold)) ? (c.flyBack.ms||1100) : (c.topBurst && !(opts && opts.hold)) ? (Math.max(c.topBurst.growMs||HOLY_GROW_MS, c.topBurst.totalMs||0)+(c.topBurst.fadeMs||(HOLY_LIFE_MS-HOLY_GROW_MS))+(c.topBurst.emptyMs!=null?c.topBurst.emptyMs:300)+(c.topBurst.backMs||1100)) : 0);
   if(window.__actDbg) window.__actDbg('開播', kind, actQ.length, c.dir, c.from||0);   // 除錯掛鉤（測 ADM 排隊用；沒掛就不做事）
+  if(kind==='atk' && !(opts && opts.clip)){ const BW=(curCard()||{}).bigWipe; if(BW && BW.on==='atk') roarWipe({ ...BW, hold:true }); }   // 卡上 bigWipe.on:'atk'＝這隻的 A 就是大招：一開播先震盤，新盤等 A 播完（12-18 A.L. 夢魘米夏衝臉斬）
   if(opts && opts.onHit) setTimeout(opts.onHit, tHit);
   { const LV=(curCard()||{}).larvae; if(LV && (kind==='atk'||kind==='delay'||kind==='miss') && !(opts && opts.clip)){ const tStart=performance.now(); setTimeout(()=>larvaeBurstAll(LV, tStart), tHit); } }   // 12-13 Ray「幼體被噴以後自爆增傷怎麼沒有」：任何一口 A／D／M 噴血都炸場上幼體 —— 但只炸這一口開噴之前就在場的（反擊引發的那口 M 不會炸到它自己放出來的幼體）   // 12-13 Ray「這一段你是當屁嗎」：只有幼體圈縮完引發的那一口噴血才炸全場幼體 —— 原本 A／D／M 每一口都炸，反擊引發的 M 一噴就把剛飄進來（圈還沒出）的幼體全炸掉
   { const FQ=(curCard()||{}).fqGlow; if(FQ && !(opts && opts.clip)){   // 螢光蟲后（12-13 Ray）：M/A＝尾部閃光致盲；D＝無數光點高速襲擊（全程式）
@@ -2496,6 +2494,21 @@ export function warmCardIdle(key){ const d=idleDirFor((GAME_CONFIG.enemies||{})[
 export function playClipDir(dir, kind){ if(!dir) return 0; const clip=(typeof dir==='object') ? dir : { dir }; const L=clipCache[clip.dir]; if(!L || !L.fr){ loadClip(clip.dir); return 0; } return playActionClip(kind||'retract', null, { clip }); }   // dir 可以是 {dir, from}（12-06 數不清：玩家擊破上棺接光束片第 53 格起的 R）
 /* D（延時）片上的兩格旗標（12-17 A.L. 米夏）：`invuln`＝這支 D 從開播到播完敵人不吃傷害（combat.enemyDamage 問這裡）；`wipe`＝打到那一格碎掉整盤（combat 的 hitNow 問）。點錯借 D 片播的不算。 */
 export function delayInvuln(){ if(!clipT || clipKind!=='delay') return false; const c=clipFor('delay'); return !!(c && c.invuln); }
+/* ══ 震盤：Boss 大招發招前把盤面震掉（12-18 A.L.「Boss 級的大招發招前，一律先把盤面震掉，再放招」）══
+   **唯一的一支**（鐵律 8）：樹寄生龍出場吼（entryFilm.hold）、卡上 `bigWipe` 的大招（defense 的血量門檻波／上面 playActionClip 的 A）都走這裡。
+   做三件事：吼聲（se，可省）＋敵窗劇烈等幅震（ms、shake＝振幅佔敵窗寬）＋盤面震掉換新盤（combat.wipeBoard，碎裂那段也停碼表）。
+   `hold`：true＝新盤等 A 片播完；函式＝撐到它回 false（defense 的大招波）；不給＝照常 RELOADING。`wipe:false`＝只吼只震。
+   ⚠ 震掉不扣東西：combo 不斷、碼表與延時倒數停著（goNextBoard 的轉場本來就停）、被跳過的那一盤不算失誤。
+   回傳 true＝盤面真的震掉了（聖徒化／惡夢化／轉場中 combat 會拒絕 ⇒ false，呼叫端照常放招）。 */
+export function roarWipe(o){
+  o=o||{}; const topEl=$('top');
+  if(o.se) SFX.play(asset(o.se), sfxGain(o.se));
+  const wiped = (o.wipe!==false && api.wipeBoard) ? !!api.wipeBoard(o.hold, { pause:true }) : false;
+  if(topEl){ const ms=o.ms||700, A=topEl.clientWidth*(o.shake||0.04), kf=[];   // 劇烈：整段等幅，不衰減（同樹寄生龍那一吼）
+    for(let k=0;k<Math.round(ms/35);k++) kf.push({ translate:`${((Math.random()*2-1)*A).toFixed(1)}px ${((Math.random()*2-1)*A).toFixed(1)}px` }); kf.push({ translate:'0 0' });
+    topEl.animate(kf,{ duration:ms, easing:'linear' }); }
+  return wiped;
+}
 export function atkPlaying(){ return !!clipT && clipKind==='atk'; }   // A 片還在播（12-17 米夏威壓：新盤等他斬完復位）
 export function delayWipes(){ const c=clipFor('delay'); return !!(c && c.wipe); }
 export function playHurt(){ if(clipT || state.enemyHp<=0 || hasEvade() || !clipFor('hurt')) return; playActionClip('hurt'); }

@@ -134,8 +134,11 @@ export function scheduleAssault(firstDelayMs, spanMs){
     const ua=state.enemyUltAct;
     const belowHp = ua && state.enemyHp <= state.enemyMax*(ua.hp/100);
     if(belowHp){
-      if(ua.act && ULT_ACTS[ua.act]) ULT_ACTS[ua.act]();   // 具名波（ring4＝4 同時）
-      else spawnWave(ua.count, ua.gapMs, true);             // 依次波：count 顆、每顆隔 gapMs
+      const fire=force=>{ if(ua.act && ULT_ACTS[ua.act]) ULT_ACTS[ua.act](force);   // 具名波（ring4＝4 同時）
+                          else spawnWave(ua.count, ua.gapMs, true, force); };       // 依次波：count 顆、每顆隔 gapMs
+      const lead=bigWipeLead(ua);
+      if(lead>0) waveTimers.push(setTimeout(()=>{ if(state.over||state.enemyHp<=0||state.cutinPlaying) return; fire(true); }, lead));
+      else fire(false);
     }else startCharge();
     /* 下一波的排程（ver -798）：門檻行為可自訂 CD（整波之間的冷卻，自這一波起算）；
        沒寫＝照常規頻率（ASSAULT_MIN~MAX）。⚠ 不疊圈仍在排程層擋著：場上有圈就重排，
@@ -164,7 +167,25 @@ export function scheduleAssault(firstDelayMs, spanMs){
      全部一起爆出來 —— 那比照樣掉圈更糟。 */
 let waveTimers = [];
 function clearWaveTimers(){ waveTimers.forEach(clearTimeout); waveTimers = []; }
-function spawnWave(count, gapMs, isUlt){
+/* ══ Boss 大招前震盤（12-18 A.L.「Boss 級的大招發招前，一律先把盤面震掉，再放招」「讓玩家在大招前被迫離開盤面，抬頭看敵人演出」）══
+   卡上 `bigWipe:{ on:'ult', se?, ms?, shake?, lead?, every? }` ＝血量門檻那一波（`ult`）就是大招：
+   先走 enemy.roarWipe（唯一那一支）把盤面震掉，`lead` 毫秒後才出圈；新盤撐到這一波的圈全部收完才出（最多 goNextBoard 的 6 秒）。
+   ⚠ `every`（秒，預設 15）＝兩次震盤至少隔多久：門檻以下每一波都是大招（cd 4 秒），每波都震的話盤面一直沒了、打不到敵人 ⇒ 沒到間隔的那幾波照常出圈、不震。
+   回傳 lead（0＝這一波不震，照常放）。 */
+let bigWipeAt = { key:null, t:0 }, ultHoldUntil = 0;
+function bigWipeLead(ua){
+  const BW = ((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).bigWipe;
+  if(!(BW && BW.on==='ult' && api.roarWipe)) return 0;
+  const now = Date.now();
+  if(bigWipeAt.key===state.currentEnemyKey && now-bigWipeAt.t < (BW.every!=null ? BW.every : 15)*1000) return 0;
+  const lead = BW.lead!=null ? BW.lead : 700;
+  ultHoldUntil = now + lead + Math.max(0,(ua.count||1)-1)*(ua.gapMs||0) + 200;   // 這一波最後一顆出來之前，新盤都撐著
+  if(!api.roarWipe({ ...BW, hold:()=>Date.now()<ultHoldUntil || (state.threats||[]).some(t=>t.ult) })) return 0;
+  bigWipeAt = { key:state.currentEnemyKey, t:now };
+  return lead;
+}
+/* `force`：震盤撐著的轉場期間照樣出（大招震盤那一波，見 bigWipeLead）；平常轉場中不出。 */
+function spawnWave(count, gapMs, isUlt, force){
   const n=Math.max(1, count||1), g=Math.max(0, gapMs||0);
   waveIsUlt = !!isUlt;
   spawnThreat();
@@ -172,7 +193,7 @@ function spawnWave(count, gapMs, isUlt){
   if(!state.threatTick){ state.threatTick=setInterval(updateThreats,50); }
   for(let s=1;s<n;s++){
     waveTimers.push(setTimeout(()=>{
-      if(state.over||state.enemyHp<=0||state.cutinPlaying||state.transitioning) return;
+      if(state.over||state.enemyHp<=0||state.cutinPlaying||(state.transitioning && !force)) return;
       if(api.assaultSuppressed && api.assaultSuppressed()) return;   // ver -1019：破防／教學暫緩
       waveIsUlt = !!isUlt;
       spawnThreat();
@@ -186,7 +207,7 @@ function spawnWave(count, gapMs, isUlt){
 const ULT_ACTS = {
   /* 同時四圈（索菈娜的實驗卡，Ray：「她 hp30% 以下時會同時出現四個攻擊圈」）
      ＝ spawnWave(4, 0)（gap=0＝同一瞬間全上）。 */
-  ring4(){ spawnWave(4, 0); },
+  ring4(force){ spawnWave(4, 0, false, force); },
 };
 // 生成一次大絕。Boss 可一次先後出多個點（ASSAULT_SHOTS），每發間隔 ASSAULT_GAP_MS
 //   —— ＝ spawnWave 的特例（鐵律 8）。
