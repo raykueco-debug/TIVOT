@@ -95,7 +95,7 @@
   · 時間只有 `STARE_MS`＝840ms 一個數字（CSS 讀 `--stare-ms`；峰值＝`mishaStare` 的 8%＝`STARE_PEAK`）；心跳 `se_flight_heartbeat` 從 (450−峰值)ms 起播對上峰值（`SFX.playCue` 第 4 參數 offset）。
   · 破防歸零紅字 `combat.breakZeroFloat`＋`.breakzero`：壓在演出窗左下角破防值（`#energyClasp` 現量位置）上，彈出→停→上飄淡出。
 - **夢魘米夏劈落 cutL／cutR（12-18 -3826）**：獨立的夢魘米夏戰（`ws_misha_ni`）本來就有播；一般米夏戰 NI 換立繪後沒預載 NI 那套劈落／接彈 ⇒ 播不出來，`swapPortrait` 補 `preloadDodge`，兩種都驗過。
-  · ⚠ `ws_misha_ni` 戰鬥卡沒寫 `bg`（劇情裡吃城鎮那一格），首頁「對戰」開它是黑底；給 A.L. 測時在測試分頁裡臨時設 `GAME_CONFIG.battles.ws_misha_ni.bg='uc_crown_altar_misha'`，卡沒改。
+  · ✔ `ws_misha_ni` 戰鬥卡加 `bg:'uc_crown_altar_misha'`（-3835，A.L.「夢魘米夏戰加背景」）：對戰模式不再黑底；卡上 bg 優先於城鎮那一格，劇情那一場也吃這張。
 
 **⚠ 欠／等 Ray**
 - 交件了沒接：`mon_spiral_veil_atk_v1`（等螺旋紗特規）；`mon_beast_altar_delay_v1/_v2`（接或回收）。
