@@ -27,10 +27,10 @@ export function curveLayer(url, n, w){
   return (g, W, H, off, bw, cv, dir, far=1)=>{ off*=far; bw*=far;   // 退遠＝整片縮小、頂緣不動，岸線跟著往上、底下露出更多水
     const R=W/2, k=Math.max(0.01,cv), ss=w/bw, at=x=>off+R+R*Math.atan(k*(x/R-1))/k, seg=s=>Math.floor((s*ss)*n/w), used=new Set();
     let s0=at(0);
-    for(let x=0;x<W;x+=2){ const s1=at(x+2), q=((s0*ss)%w+w)%w; let i=Math.floor(q*n/w); if(q<Math.floor(i*w/n)) i--;
+    for(let x=0;x<W;x+=3){ const s1=at(x+3), q=((s0*ss)%w+w)%w; let i=Math.floor(q*n/w); if(q<Math.floor(i*w/n)) i--;
       const m=get(i); used.add(i);
       if(m.complete && m.naturalWidth){ const u=k*((x+1)/R-1), z=Math.sqrt(1+u*u), sx=q-Math.floor(i*w/n), sw=Math.min((s1-s0)*ss, m.naturalWidth-sx);
-        if(sw>0) g.drawImage(m, sx, 0, sw, m.naturalHeight, x, H*EYE*(1-z), 2.5, H*far*z); }
+        if(sw>0) g.drawImage(m, sx, 0, sw, m.naturalHeight, x, H*EYE*(1-z), 3.5, H*far*z); }   // 一欄 3px（12-18 效能：原 2px）
       s0=s1; }
     used.add(((seg(at(dir<0 ? 0 : W))+(dir<0 ? -1 : 1))%n+n)%n);   // 捲動方向的下一段先載
     for(const i of used) get(i);
@@ -107,8 +107,8 @@ export function fallLayer(){
     for(const [col,kr,ph] of [['rgba(190,214,230,0.9)',1.3,0],['#ffffff',0.85,9]]){ g.fillStyle=col; g.beginPath(); g.moveTo(cx-w*0.74,y1+H*0.012); const N=34;   // 尖碎的水花：一排高低跳動的尖瓣，中間高兩側低
       for(let i=0;i<=N;i++){ const u=(i/N)*2-1, j=0.5+0.5*Math.sin(t*(6+(i*7)%5)+i*2.7+ph), a=H*0.062*kr*(1-0.72*u*u)*(i%2 ? 0.45+0.75*j : 0.22+0.12*j); g.lineTo(cx+u*w*0.72, y1+H*0.012-a); }
       g.lineTo(cx+w*0.74,y1+H*0.012); g.ellipse(cx,y1+H*0.012,w*0.74,H*0.014,0,0,Math.PI); g.fill(); }
-    g.fillStyle='#ffffff'; for(const p of sp){ p.t+=dt*F.v*1.2*p.k; if(p.t>1){ p.t-=1; p.x=rnd(-1,1); p.v=rnd(0.3,1); }
-      const x=cx+p.x*w*(0.5+p.t*0.4), y=y1-H*0.13*p.v*4*p.t*(1-p.t), r=H*0.0042*p.r*(1-p.t*0.5); g.beginPath(); g.ellipse(x,y,r*0.7,r*1.5,0,0,6.283); g.fill(); }
+    g.fillStyle='#ffffff'; g.beginPath(); for(const p of sp){ p.t+=dt*F.v*1.2*p.k; if(p.t>1){ p.t-=1; p.x=rnd(-1,1); p.v=rnd(0.3,1); }   // 水珠合成一筆 fill（12-18 效能）
+      const x=cx+p.x*w*(0.5+p.t*0.4), y=y1-H*0.13*p.v*4*p.t*(1-p.t), r=H*0.0042*p.r*(1-p.t*0.5); g.moveTo(x+r*0.7,y); g.ellipse(x,y,r*0.7,r*1.5,0,0,6.283); } g.fill();
     if(bright<1){ g.globalCompositeOperation='source-atop'; g.fillStyle=`rgba(0,0,0,${1-bright})`; g.fillRect(0,0,W,H); g.globalCompositeOperation='source-over'; }
   };
 }

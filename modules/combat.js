@@ -337,7 +337,7 @@ export function setup(){
   // 敵人：換敵刷血條（updateBars）等注入（Boss 亂入的 startIntruderFight 已隨挑戰撤，ver -3133）。
   /* ⚠ `screenShake` 給「降臨」的著地那一拍用（ver -640）——
      震動的實作只有 combat 這一支（鐵律 8），enemy 不自己加 class。 */
-  enemy.init({ lifeSteal, floatDmg, clearThreat: defense.clearThreat, extRing: defense.resolveExtRing, extBand: defense.extBand, larvaHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); }, tossHit:d=>{ if(state.over) return; enemy.setActFx('tossed'); floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); },   /* 夢魘米夏甩回來的彈片打到（12-18）：扣一點血，受擊特效由彈孔自己演 */ clawHit:d=>{ if(state.over) return; enemy.setActFx('claw1'); floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); },   /* 骨蕨懸刺者左右爪循環的每一爪（12-14）：單爪受擊＋扣血 */   /* 12-13 Ray「幼體被噴以後自爆增傷怎麼沒有」：爆幾隻扣幾倍，浮出扣血數字（鎖血測試也看得到） */   /* 囊冠飛魘幼體爆開扣血（12-13） */ stealFloat:n=>floatDmg('+'+n, '50%', '22%', false, 'heal'),   /* 吸血（12-12 吸根蚊） */ admBeam: ()=>coffin.veilBeamNow(), updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
+  enemy.init({ lifeSteal, floatDmg, clearThreat: defense.clearThreat, extRing: defense.resolveExtRing, extBand: defense.extBand, larvaHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); }, tossHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); _tossMute=true; try{ enemyAttack(d, 'assault', undefined, true); } finally { _tossMute=false; } },   /* 夢魘米夏甩回來的彈片打到（12-18）：扣一點血；受擊只有子彈飛行音＋彈孔（enemy.tossTracers 自己演），不出卡上的受擊特效與受擊音 */ clawHit:d=>{ if(state.over) return; enemy.setActFx('claw1'); floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); },   /* 骨蕨懸刺者左右爪循環的每一爪（12-14）：單爪受擊＋扣血 */   /* 12-13 Ray「幼體被噴以後自爆增傷怎麼沒有」：爆幾隻扣幾倍，浮出扣血數字（鎖血測試也看得到） */   /* 囊冠飛魘幼體爆開扣血（12-13） */ stealFloat:n=>floatDmg('+'+n, '50%', '22%', false, 'heal'),   /* 吸血（12-12 吸根蚊） */ admBeam: ()=>coffin.veilBeamNow(), updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
     /* ══ 放光（光砲）那一段的整套處理（ver -1449 清圈；-1666 補齊）══
        清畫面上的圈 ＋ 取消這一波還沒出的 ＋ 光退了才從頭算下一次攻擊 ——
        **三件事在 defense 那一支裡**（它才擁有 threats 與排程，鐵律 7/8），
@@ -1716,6 +1716,7 @@ function breakCombo(){
   if(!state.coopMode && !state.niMode){ state.critCombo=0; state.boardClean=false; }
 }
 let owedMiss=null;   // 欠著的 M（見 enemyAttack 的延時／點錯動畫那一段）；stopAll 清，另有 8 秒過期保險
+let _tossMute=false;
 function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   /* ADM 輪換（12-07 Ray 守墓者墓穴突襲型：「已中m的話 如果再m就d」）：血手印還在畫面上（M 已打到、還沒清）⇒ 這一下點錯當延時 D 演、照 D 的傷害 */
   if(kind==='wrong' && !_rainLanded && !_cryptHit && enemy.handsOn()){ kind='delay'; dmg=delayDamage(); }
@@ -1748,6 +1749,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
     || ((kind==='assault'||kind==='block') && enemy.takeIssenHit());   // 一閃那一刀（-2643，Ray：「不要有其他的受擊特效」）：同 hitPlain，只留震動
   let _crashMute=(_crashHit && !!(((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).coffinVeil||{}).beamSe) || !!((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).noHitFx;   // 卡上 noHitFx（12-06 Ray「為什麼還是有齒痕受擊特效」）：這隻怪任何一擊都不出舊受擊音／受擊圖／紅閃（震動、煙塵、片子自己的音照舊）   // 12-06 Ray「光束音效要上啊 原本的受擊特效跟受擊音都拿掉」：光束破棺那一下不出受擊音、受擊特效、紅閃（光束音在開播時已響）
   if(_cryptHit) _crashMute=true;
+  if(_tossMute) _crashMute=true;   // 夢魘米夏甩回彈片（12-18）：音效與彈孔由 enemy.tossTracers 演
   if((kind==='assault' || kind==='block') && !_cryptHit && cryptCfg()) _crashMute=true;   // 12-07 Ray「A不要再有受擊音跟受擊特效」：墓穴突襲型的 A 命中只留震動，緊接著就是突襲片
   if(kind==='assault' && !_cryptHit && !_crashHit && cryptCfg() && !state.cryptRush) dmg=0;   // 12-08 Ray「墓襲命中不應該扣血」：A 命中只發動墓穴突襲，血只在破碎那一刻照殘格扣
   if(kind==='wrong' && !_cryptHit && enemy.missNoDmg()){ dmg=0; _crashMute=true; }   // 12-07 Ray「鬼魂撲擊沒有傷害」：守墓者墓穴突襲型的 M 不扣血、不出受擊特效（懲罰＝血手印擋反擊）

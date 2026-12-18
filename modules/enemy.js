@@ -1696,7 +1696,9 @@ function nearTick(){ const b=clipFor('down'); if(!(b && b.pinFrame && b.nearAt>0
   a._el=el; a._og=og; nearAnim=a; a.onfinish=()=>{ if(nearAnim===a) nearCommit(); }; }
 /* 推近補間收尾：拔掉 transform、框換成新的（placeIdle 讀 downNear）。動作片開播前也先叫它（不然片子會疊在補間的 transform 上）。 */
 function nearCommit(){ const a=nearAnim; if(!a) return; nearAnim=null; try{ a.cancel(); }catch(_){} if(a._el) a._el.style.transformOrigin=a._og||''; placeIdle(); }
-function placeIdle(){ if(!idleEl || !idleJ) return; let r=canvasBoxInTop($('enemyImg'), idleJ); if(!r) return; { const z=idleZoom(); if(z) r=zoomBox(r, z); } r=nearMap(r);
+/* 跟待機同一個框（縮放＋低血貼近）：待機與站在原地接著播的片（劈落／接彈／閃避）都問它，換片時才不會大小位置跳一下（12-18 A.L.「看起來有跳動」）。 */
+function idleBox(j){ let r=canvasBoxInTop($('enemyImg'), j); if(!r) return null; { const z=idleZoom(); if(z) r=zoomBox(r, z); } return nearMap(r); }
+function placeIdle(){ if(!idleEl || !idleJ) return; const r=idleBox(idleJ); if(!r) return;
   idleEl.style.left=r.left+'px'; idleEl.style.top=r.top+'px'; idleEl.style.width=r.width+'px'; idleEl.style.height=r.height+'px'; }
 try{ window.addEventListener('resize', ()=>placeIdle()); }catch(_){}
 /* 這張卡的待機動檔資料夾：卡上 `idle` 明寫優先（false＝關），否則照立繪檔名查 config 的 ENEMY_IDLE（ver -2075）。群體敵人不吃。 */
@@ -2449,7 +2451,7 @@ function dodgeSpec(en){ en=en||curCard(); return (en && !en.group) ? (ENEMY_DODG
 let dodgeHold=null;   // 雙手硬擋的架刀區間 {a,b,until,i}（guardHeavy）
 function playDodgeDir(dir, from, hold, onDone, shift){   // shift：這一段播完時人要在的橫向位移（#top 寬的比例；左負右正，0＝回原位）
   const L=clipCache[dir]; if(!L || !L.fr) return false;
-  const eImg=$('enemyImg'), r=canvasBoxInTop(eImg, L.j); if(!r) return false;
+  const eImg=$('enemyImg'), r=idleBox(L.j); if(!r) return false;
   clearTimeout(clipT); clearInterval(idleT); idleT=0;
   let el=idleEl; if(!el){ if(!clipEl){ clipEl=document.createElement('img'); clipEl.className='en-idle'; clipEl.alt=''; eImg.after(clipEl); } el=clipEl; }
   eImg.style.visibility='hidden';
@@ -2543,7 +2545,7 @@ function catchGun(c, ms){
 }
 function catchClear(){ catchBox=null; }
 /* 片子像素座標 → 視窗座標 */
-function catchSpot(p){ const S=dodgeSpec(), c=S && S.catchGun, L=c && clipCache[c.dir], r=L && L.j && canvasBoxInTop($('enemyImg'), L.j), top=$('top'); if(!r || !top) return null;
+function catchSpot(p){ const S=dodgeSpec(), c=S && S.catchGun, L=c && clipCache[c.dir], r=L && L.j && idleBox(L.j), top=$('top'); if(!r || !top) return null;
   const t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1, k=r.width/L.j.px[0]; return { x:t.left+(r.left+p[0]*k)*z, y:t.top+(r.top+p[1]*k)*z, r:26*k*z }; }
 /* 反擊的彈著點（weapon 問）：「反擊子彈會全往他手上打 有火花就好」—— 火線與槍火一律打在掌心。出招中沒在接就回 null，照舊打在玩家點的圈裡。 */
 export function counterAim(){ const S=dodgeSpec(); if(!S || !S.catchGun || (clipT && !dodgeBusy)) return null; return catchSpot(S.catchGun.palm); }
@@ -2565,7 +2567,7 @@ function tossTracers(h, n, burst){
     const a=e.animate(Array.from({length:11},(_,m)=>{ const t=m/10, p=P(t), L=Math.max(5, D*(p-P(t-tail))); return { transform:`translate(${x0+dx*p-100}px,${y0+dy*p}px) rotate(${g}deg) scale(${L/100},${(1.6+fat*p)/10})`, opacity:t<.05?.5:1 }; }), { duration:dur, delay, fill:'backwards' });
     a.onfinish=()=>{ e.remove(); if(out) return;
       const px=Math.round(R(n===1?150:78, n===1?170:150)), b=document.createElement('div'); b.className='fx-bullet fx-tosshole'; b.style.cssText=`left:${x1}px;top:${y1}px;width:${px}px;height:${px}px;margin:${-px/2}px 0 0 ${-px/2}px;rotate:${R(0,360)|0}deg`; b.innerHTML=bulletSVG(px); box.appendChild(b); topShake(.006, 110);
-      if(a===last && api.tossHit) api.tossHit(dmg); };
+      if(a===last){ bfLast=0; bulletsFlySe(); if(api.tossHit) api.tossHit(dmg); } };
     e.style.opacity=0; if(!out && delay+dur>=end){ end=delay+dur; last=a; } }
   bulletsFlySe(); const se=asset('se_sword_swing'); if(se) SFX.play(se, sfxGain('se_sword_swing')*.6);
   setTimeout(()=>box.remove(), end+900);
@@ -2915,6 +2917,22 @@ function larvaFrames(kind, k){ const key=kind+k; if(larvaImgs[key]) return larva
   const n=kind==='idle' ? 25 : 9, base=LARVA_DIR(k)+(kind==='idle' ? 'idle_v1/' : 'pop_v1/');
   return (larvaImgs[key]=[...Array(n).keys()].map(i=>{ const im=new Image(); im.src=base+'frame_'+String(i).padStart(2,'0')+'.webp'; return im; })); }
 let larvae=[], larvaRaf=0, larvaMo=null;
+/* 一團血污：潑上去＋慢慢往下流（larvaSmear／boardSmear 共用）。12-18 效能：流痕原本是 clip-path 動畫（每一幀重畫），改成 transform 由上往下拉長；
+   畫面上最多留 SMEAR_MAX 團，再潑就把最舊的淡掉移除（原本清盤前一直累加）。 */
+const SMEAR_MAX=8;
+function smearDrop(wrap, cx, cy, sw, fall, T, d, ki, kr){
+  const sh=sw*1.35, old=wrap.querySelectorAll(':scope > .smear-drop');
+  for(let i=0;i<=old.length-SMEAR_MAX;i++){ const o=old[i]; o.classList.remove('smear-drop'); try{ o.animate([{opacity:1},{opacity:0}],{duration:400,fill:'forwards'}).onfinish=()=>o.remove(); }catch(_){ o.remove(); } }
+  const g=document.createElement('div'); g.className='smear-drop'; g.style.cssText='position:absolute;inset:0;';
+  const sp=document.createElement('img'); sp.src=asset('vfx_bsplat_'+ki); sp.alt='';
+  sp.style.cssText=`position:absolute;left:${cx-sw/2}px;top:${cy-sh/2}px;width:${sw}px;height:${sh}px;transform-origin:50% 100%;`;
+  const tw=sw*0.32, tr=document.createElement('img'); tr.src=asset('vfx_brun_'+kr); tr.alt='';
+  tr.style.cssText=`position:absolute;left:${cx-tw/2}px;top:${cy}px;width:${tw}px;height:${fall+sh*0.2}px;transform-origin:50% 0;transform:scaleY(0);`;
+  g.appendChild(tr); g.appendChild(sp); wrap.appendChild(g);
+  try{ sp.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:150,delay:d,easing:'ease-out',fill:'backwards'});
+    sp.animate([{translate:'0 0',scale:'1 1'},{translate:`0 ${fall}px`,scale:'.7 1.6'}],{duration:T,delay:d+250,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'});
+    tr.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:T,delay:d+250,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'}); }catch(_){}
+}
 function larvaSmear(x, y, w, area){   // area＝'board'：只潑在數字盤（12-13 Ray「血濺數字窗」）
   if(area==='board') return boardSmear(x);   // 12-13 Ray「噴血要全頻」：整個畫面（敵窗＋數字盤）潑上血、慢慢往下流；換盤才拿掉。只擋視線，點擊照樣穿過
   const app=$('app') || document.body, ar=app.getBoundingClientRect(); if(!ar.width) return;
@@ -2926,15 +2944,7 @@ function larvaSmear(x, y, w, area){   // area＝'board'：只潑在數字盤（1
   for(let k=0;k<4;k++){
     const sw=ar.width*(k ? 0.4+Math.random()*0.3 : 0.75+Math.random()*0.2), sh=sw*1.35;
     const cx=k ? ar.width*(0.1+Math.random()*0.8) : ox, cy=k ? ar.height*(0.08+Math.random()*0.8) : oy;
-    const fall=ar.height*(0.12+Math.random()*0.2), T=9000+Math.random()*6000, d=k*40;
-    const sp=document.createElement('img'); sp.src=asset('vfx_bsplat_'+pick[k]); sp.alt='';
-    sp.style.cssText=`position:absolute;left:${cx-sw/2}px;top:${cy-sh/2}px;width:${sw}px;height:${sh}px;transform-origin:50% 100%;`;
-    const tw=sw*0.32, tr=document.createElement('img'); tr.src=asset('vfx_brun_'+pick[k+4]); tr.alt='';
-    tr.style.cssText=`position:absolute;left:${cx-tw/2}px;top:${cy}px;width:${tw}px;height:${fall+sh*0.2}px;clip-path:inset(0 0 100% 0);`;
-    wrap.appendChild(tr); wrap.appendChild(sp);
-    try{ sp.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:150,delay:d,easing:'ease-out',fill:'backwards'});
-      sp.animate([{translate:'0 0',scale:'1 1'},{translate:`0 ${fall}px`,scale:'.7 1.6'}],{duration:T,delay:d+250,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'});
-      tr.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)'}],{duration:T,delay:d+250,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'}); }catch(_){}
+    smearDrop(wrap, cx, cy, sw, ar.height*(0.12+Math.random()*0.2), 9000+Math.random()*6000, k*40, pick[k], pick[k+4]);
   }
 }
 /* 幼體的點擊判定（12-13 Ray「幼體hitbox精確一點」）：只算這一格圖不透明的地方（alpha>60），點到透明處＝沒點到 */
@@ -3030,21 +3040,22 @@ function larvaMist(x, y, w){
   const mk=(sz, css)=>{ const e=document.createElement('i'); e.style.cssText=`position:absolute;left:${ox-sz/2}px;top:${oy-sz/2}px;width:${sz}px;height:${sz}px;border-radius:50%;`+css; host.appendChild(e); return e; };
   const go=(e, kf, o)=>{ try{ e.animate(kf, { fill:'both', ...o }); }catch(_){} };
   /* ① 中心一閃：最先散掉 */
-  go(mk(w*1.1, `filter:blur(${(w*0.05).toFixed(1)}px);background:radial-gradient(circle,rgba(255,90,90,.95) 0%,rgba(200,10,30,.8) 35%,rgba(150,0,15,0) 70%);`),
+  /* ⚠ 12-18 效能（A.L.「小水母跟噴血一起出現時太吃效能 我懷疑是血霧在吃」）：拿掉每一團的 filter:blur（一次爆四五隻＝八十個模糊層同時動畫），柔邊改由漸層自己收；霧團 14→9、血點 16→10 */
+  go(mk(w*1.1, `background:radial-gradient(circle,rgba(255,90,90,.95) 0%,rgba(200,10,30,.75) 30%,rgba(170,5,22,.3) 52%,rgba(150,0,15,0) 72%);`),
      [{transform:'scale(.2)',opacity:1},{transform:'scale(1.2)',opacity:.9,offset:.35},{transform:'scale(1.4)',opacity:0}], { duration:260, easing:'ease-out' });
   /* ③ 中空的霧環：一開始幾乎實心，往外擴時中空跟著變大 */
-  go(mk(w*1.2, `filter:blur(${(w*0.06).toFixed(1)}px);background:radial-gradient(circle,rgba(170,0,20,0) 30%,rgba(190,10,30,.75) 48%,rgba(150,0,15,.45) 60%,rgba(120,0,10,0) 72%);`),
+  go(mk(w*1.2, `background:radial-gradient(circle,rgba(170,0,20,0) 26%,rgba(185,10,30,.35) 38%,rgba(190,10,30,.7) 48%,rgba(150,0,15,.4) 60%,rgba(120,0,10,0) 74%);`),
      [{transform:'scale(.25)',opacity:.9},{transform:'scale(1.6)',opacity:.85,offset:.3},{transform:`translate(0,${w*0.2}px) scale(2.6)`,opacity:0}], { duration:950, easing:'cubic-bezier(.1,.8,.3,1)' });
   /* ② 一圈霧團從中心炸出去：先快衝到圈上，停一下再淡（外圈比中心晚散） */
-  const N=14;
+  const N=9;
   for(let k=0;k<N;k++){ const a=k/N*Math.PI*2+Math.random()*0.3, r=w*(0.75+Math.random()*0.35), sz=w*(0.45+Math.random()*0.3);
     const dx=Math.cos(a)*r, dy=Math.sin(a)*r*0.85;
-    go(mk(sz, `filter:blur(${(sz*0.09).toFixed(1)}px);background:radial-gradient(circle,rgba(${Math.random()<0.5?'200,15,30':'225,40,50'},.8) 0%,rgba(150,0,15,.5) 40%,rgba(110,0,10,0) 70%);`),
+    go(mk(sz, `background:radial-gradient(circle,rgba(${Math.random()<0.5?'200,15,30':'225,40,50'},.8) 0%,rgba(165,4,20,.5) 34%,rgba(130,0,12,.2) 54%,rgba(110,0,10,0) 72%);`),
        [{transform:'translate(0,0) scale(.3)',opacity:0},{transform:`translate(${dx*0.85}px,${dy*0.85}px) scale(1)`,opacity:.95,offset:.22},
         {transform:`translate(${dx}px,${dy}px) scale(1.25)`,opacity:.7,offset:.5},{transform:`translate(${dx*1.15}px,${dy*1.15+w*0.3}px) scale(1.6)`,opacity:0}],
        { duration:1000+Math.random()*350, easing:'cubic-bezier(.15,.8,.35,1)' }); }
   /* ④ 細血點：往外噴、受重力往下掉 */
-  for(let k=0;k<16;k++){ const a=Math.random()*Math.PI*2, r=w*(0.7+Math.random()*0.9), sz=2+Math.random()*4;
+  for(let k=0;k<10;k++){ const a=Math.random()*Math.PI*2, r=w*(0.7+Math.random()*0.9), sz=2+Math.random()*4;
     go(mk(sz, 'background:rgba(170,0,20,.9);'), [{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r*0.7+w*0.6}px)`,opacity:0}],
        { duration:500+Math.random()*400, easing:'cubic-bezier(.2,.6,.6,1)' }); }
   setTimeout(()=>host.remove(), 1600);
@@ -3285,7 +3296,7 @@ function bwDash(el, BN, tHit, T){
 function larvaRing(L, layer){
   const D=Math.max(L.w, L.h)*1.15, r=document.createElement('div'); r.className='larva-ring';
   r.style.cssText=`position:absolute;left:0;top:0;width:${D}px;height:${D}px;border-radius:50%;pointer-events:auto;cursor:pointer;touch-action:none;z-index:8;`;
-  const v=document.createElement('i'); v.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;border-radius:50%;pointer-events:none;';
+  const v=document.createElement('i'); v.style.cssText=`position:absolute;left:0;top:0;width:${D}px;height:${D}px;display:block;border-radius:50%;pointer-events:none;will-change:transform;`;   // 縮圈用 transform（12-18 效能：原本每一幀改寬高＋陰影）
   r.appendChild(v); layer.appendChild(r);
   r.addEventListener('pointerdown', e=>{ e.preventDefault(); e.stopPropagation(); larvaPop(L, 0, false); });
   L.ring=r; L.ringV=v; L.ringD=D; L.ringT0=0;
@@ -3295,8 +3306,9 @@ function larvaRingTick(L, now, x, y){
   const k=Math.min(1,(now-L.ringT0)/L.ringMs), d=L.ringD*(1-0.55*k);
   L.ring.style.transform=`translate(${x-L.ringD/2}px,${y-L.ringD/2}px)`;
   const c=k<0.5 ? [255,215,60] : k<0.8 ? [240,140,40] : [255,60,60];   // 黃 → 橘 → 紅（同攻擊圈的三帶）
-  const v=L.ringV.style; v.width=v.height=d+'px';
-  v.background=`radial-gradient(circle,rgba(${c},.45),rgba(${c},.18) 60%,rgba(${c},0) 72%)`; v.border=`2px solid rgba(${c},.9)`; v.boxShadow=`0 0 18px rgba(${c},.8),inset 0 0 10px rgba(${c},.5)`;
+  const v=L.ringV.style; v.transform=`scale(${(d/L.ringD).toFixed(4)})`;
+  if(L.ringC!==c){ L.ringC=c;   // 顏色只在換段（黃→橘→紅）時改
+    v.background=`radial-gradient(circle,rgba(${c},.45),rgba(${c},.18) 60%,rgba(${c},0) 72%)`; v.border=`2px solid rgba(${c},.9)`; v.boxShadow=`0 0 18px rgba(${c},.8),inset 0 0 10px rgba(${c},.5)`; }
   if(k>=1 && !larvaSpitting){ larvaSpitting=true; const LV=(curCard()||{}).larvae;   // 沒點掉 ⇒ 轉頭噴血
     for(const o of larvae) if(o.ring){ o.ring.remove(); o.ring=null; }
     if(!playActionClip('atk', ()=>{ larvaSpitting=false; })){ larvaSpitting=false; larvaeBurstAll(LV); } }
@@ -3315,15 +3327,7 @@ function boardSmear(){
   let wrap=app.querySelector(':scope > .larva-smear');
   if(!wrap){ wrap=document.createElement('div'); wrap.className='larva-smear'; wrap.style.cssText='position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden;opacity:.85;'; app.appendChild(wrap); }
   const sw=gr.width*(0.45+Math.random()*0.35), sh=sw*1.35, cx=gr.left-ar.left+gr.width*(0.12+Math.random()*0.76), cy=gr.top-ar.top+gr.height*(0.1+Math.random()*0.7);
-  const fall=gr.height*(0.15+Math.random()*0.25), T=9000+Math.random()*6000;
-  const sp=document.createElement('img'); sp.src=asset('vfx_bsplat_'+((Math.random()*8)|0)); sp.alt='';
-  sp.style.cssText=`position:absolute;left:${cx-sw/2}px;top:${cy-sh/2}px;width:${sw}px;height:${sh}px;transform-origin:50% 100%;`;
-  const tw=sw*0.32, tr=document.createElement('img'); tr.src=asset('vfx_brun_'+((Math.random()*8)|0)); tr.alt='';
-  tr.style.cssText=`position:absolute;left:${cx-tw/2}px;top:${cy}px;width:${tw}px;height:${fall+sh*0.2}px;clip-path:inset(0 0 100% 0);`;
-  wrap.appendChild(tr); wrap.appendChild(sp);
-  try{ sp.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:150,easing:'ease-out'});
-    sp.animate([{translate:'0 0',scale:'1 1'},{translate:`0 ${fall}px`,scale:'.7 1.6'}],{duration:T,delay:250,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'});
-    tr.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)'}],{duration:T,delay:250,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'}); }catch(_){}
+  smearDrop(wrap, cx, cy, sw, gr.height*(0.15+Math.random()*0.25), 9000+Math.random()*6000, 0, (Math.random()*8)|0, (Math.random()*8)|0);
 }
 /* 反擊打到（defense.resolveOne）：從背後往右噴卵，接著幼體從右邊飄進來（場上滿了就不再放） */
 export function larvaeDebug(){ return larvae.map(L=>({dead:!!L.dead, popping:!!L.popping, inDom:L.el.isConnected})); }   // 除錯：場上幼體清單
@@ -3882,7 +3886,7 @@ function setSkyBattle(key){
   let strip=null;
   if(C.strip && C.curve){ const cv=document.createElement('canvas'); cv.style.cssText='position:absolute;inset:0;width:100%;height:100%'; base.appendChild(cv);   // 有弧度的底圖（12）
     const draw=curveLayer(i=>stripTile(C.strip,i).src, C.strip.tiles.n, C.strip.tiles.w);
-    strip=(off,bw,H,W)=>{ const D=Math.min(2,window.devicePixelRatio||1), w=Math.round(W*D), h=Math.round(H*D); if(cv.width!==w || cv.height!==h){ cv.width=w; cv.height=h; }
+    let half=0; strip=(off,bw,H,W)=>{ const D=Math.min(1.5,window.devicePixelRatio||1), w=Math.round(W*D), h=Math.round(H*D), re=cv.width!==w || cv.height!==h; if(re){ cv.width=w; cv.height=h; } else if((half^=1)) return;   // 12-18 效能（A.L.「瀑布戰鬥背景太吃效能」）：弧面底圖 30fps、解析度上限 1.5 倍
       const g=cv.getContext('2d'); g.setTransform(D,0,0,D,0,0); g.clearRect(0,0,W,H); draw(g,W,H,off,bw,C.curve,DIR,C.far); }; }
   else if(C.strip) strip=stripLayer(base, C.strip, DIR);
   if(strip) top.style.backgroundImage='';   // 上一次收掉時留的那一段（stopSkyBattle）：捲動層接手就放掉
@@ -3932,7 +3936,8 @@ function setSkyBattle(key){
       const g=pcv.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H);
       const v=bw/C.baseSec;   // 底圖每秒幾像素
       for(const k of ['back','mid']) if(U[k].on && pill[k]) pill[k](g, W, H, DPR, U[k], v, dt/1000, DIR);
-      if(fall){ fcv.width=pcv.width; fcv.height=pcv.height; const f=fcv.getContext('2d'); f.setTransform(DPR,0,0,DPR,0,0); fall(f, W, H, dt/1000, U.fall.b, U.fall); } }
+      if(fall){ sky.fallDt=(sky.fallDt||0)+dt; const FD=Math.min(1.5,DPR), fw=Math.round(W*FD), fh=Math.round(H*FD), re=fcv.width!==fw || fcv.height!==fh;   // 12-18 效能：瀑布 30fps、上限 1.5 倍、畫布只在尺寸變時重配（原本每一幀 width= 重配一次）
+        if(re){ fcv.width=fw; fcv.height=fh; } if(re || (sky.fallTick^=1)){ const f=fcv.getContext('2d'); f.setTransform(FD,0,0,FD,0,0); f.clearRect(0,0,W,H); fall(f, W, H, sky.fallDt/1000, U.fall.b, U.fall); sky.fallDt=0; } } }
     if(qcv){ const DPR=Math.min(2, window.devicePixelRatio||1);   // 怪前面那一層石柱
       if(qcv.width!==Math.round(W*DPR) || qcv.height!==Math.round(H*DPR)){ qcv.width=Math.round(W*DPR); qcv.height=Math.round(H*DPR); }
       const g=qcv.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H); pill.front(g, W, H, DPR, U.front, bw/C.baseSec, dt/1000, DIR); }
