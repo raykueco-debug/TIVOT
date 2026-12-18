@@ -5742,9 +5742,10 @@ body.battle-loading::after{ content:''; position:fixed; right:18px; bottom:calc(
     background:linear-gradient(90deg,rgba(30,32,36,0),rgba(38,40,45,.7) 40%,#2b2d32 78%,#6b7079 94%,#3a3d43);}   /* 黑鐵色（12-18） */
   .fx-tosshole{position:absolute;animation:bulletHole .5s ease-out forwards,tossHoleOut .3s .55s linear forwards;}
   @keyframes tossHoleOut{to{opacity:0}}
-  /* 夢魘米夏點錯（enemy.missStare）：同 #storyFx .fx-stare 的形狀，戰鬥版收在 1.8 秒、峰值照樣釘在心跳第一下 450ms */
+  /* 夢魘米夏點錯（enemy.missStare）：同 #storyFx .fx-stare 的形狀；由小放大（12-18 A.L.）。
+     長度讀 JS 發佈的 --stare-ms（enemy.js 的 STARE_MS，唯一的數字）；峰值＝mishaStare 的 25% 那一格（改它要改 enemy.js 的 STARE_PEAK） */
   .fx-misha-stare{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden;}
-  .fx-misha-stare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0;animation:mishaStare 1.8s ease-out forwards;}
-  .fx-misha-stare .gh{animation:mishaStareGh 1.1s cubic-bezier(.22,.62,.3,1) .38s forwards;}
-  @keyframes mishaStare{0%{opacity:0;transform:scale(1.10)}14%{opacity:.26;transform:scale(1.045)}25%{opacity:.72;transform:scale(1)}45%{opacity:.42;transform:scale(1.015)}100%{opacity:0;transform:scale(1.05)}}
+  .fx-misha-stare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0;animation:mishaStare var(--stare-ms) ease-out forwards;}
+  .fx-misha-stare .gh{animation:mishaStareGh calc(var(--stare-ms)*0.61) cubic-bezier(.22,.62,.3,1) calc(var(--stare-ms)*0.21) forwards;}
+  @keyframes mishaStare{0%{opacity:0;transform:scale(.84)}14%{opacity:.26;transform:scale(.93)}25%{opacity:.72;transform:scale(1)}45%{opacity:.42;transform:scale(1.03)}100%{opacity:0;transform:scale(1.08)}}
   @keyframes mishaStareGh{0%{opacity:0;transform:scale(1)}12%{opacity:.34}100%{opacity:0;transform:scale(1.24)}}

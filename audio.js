@@ -831,8 +831,8 @@ export const SFX = {
     }catch(_){} }
     return h;
   },
-  playCue(src, vol, swell){
-    const h = { node:null, gain:null, ctx:null, stopAt:null, swell:swell||null,
+  playCue(src, vol, swell, offset){   // offset：從第幾秒起播（12-18 米夏注視：心跳第一下提早對上峰值）
+    const h = { node:null, gain:null, ctx:null, stopAt:null, swell:swell||null, offset:offset||0,
       fade(ms){
         const c=this.ctx, g=this.gain, n=this.node;
         if(!c||!g||!n) return;

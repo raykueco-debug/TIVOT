@@ -158,13 +158,17 @@ function blinkAway(el, B){ const W=$('top').clientWidth, t=blinkTimes(B); if(B.s
   for(const [dir,off,dx] of [[-1,0,.022],[1,6,.022]]){ const g=el.cloneNode(); g.removeAttribute('id'); g.style.maskImage=g.style.webkitMaskImage=cut(off,6); el.after(g); const X=k=>`translateX(${(dir*W*dx*k).toFixed(1)}px)`;
     const a=g.animate([{transform:X(0),opacity:.95,filter:'brightness(1.25)'},{transform:X(1),opacity:.75,filter:'brightness(1.1)',offset:.22},{transform:X(.3),opacity:.2,filter:'brightness(1.3)',offset:.42},{transform:X(1.8),opacity:.55,filter:'brightness(1)',offset:.6},{transform:X(2.6)+' scaleX(.96)',opacity:0,filter:'brightness(1.4)'}],{duration:life,easing:'steps(7,end)',fill:'both'});
     a.onfinish=()=>g.remove(); setTimeout(()=>g.remove(), life+200); } }
-/* ══ 點錯＝米夏注視（12-18 夢魘米夏，卡上 `missStare:'<CI 鍵>'`）══ 同劇情 fx:'stare'（安雅感應到米夏那一拍）：半透明臉一閃＋心跳一聲，峰值對在心跳第一下（450ms）。罩演出窗；還沒到峰值又點錯就不重來。 */
+/* ══ 點錯＝米夏注視（12-18 夢魘米夏，卡上 `missStare:'<CI 鍵>'`）══ 同劇情 fx:'stare'（安雅感應到米夏那一拍）：半透明臉由小放大一閃＋心跳一聲。罩演出窗；還沒到峰值又點錯就不重來。
+   ⚠ 時間只有 STARE_MS 一個數字（鐵律 7）：CSS 讀 `--stare-ms`、峰值固定在 `mishaStare` 的 25% 那一格（改 25% 要改 STARE_PEAK）；
+     心跳檔第一下在 STARE_BEAT，從 (BEAT−PEAK) 起播讓它落在峰值上；心跳收尾、拆元素都由 STARE_MS 推。
+   12-18 A.L.：「改成放大，不要縮；發動跟持續時間都快一點」—— 1.8s／峰 450ms → 1.1s／峰 275ms。 */
+const STARE_MS=1100, STARE_PEAK=STARE_MS*0.25, STARE_BEAT=450;
 let stareEl=null, stareAt=0;
 export function missStare(){ const key=(curCard()||{}).missStare, src=key && asset(key), top=$('top'); if(!src || !top) return false;
-  const now=performance.now(); if(stareEl && now-stareAt<600) return true; if(stareEl) stareEl.remove(); stareAt=now;
-  const d=document.createElement('div'); d.className='fx-misha-stare'; d.innerHTML=`<img class="gh" alt=""><img alt="">`; for(const i of d.children) i.src=src; top.appendChild(d); stareEl=d;
-  const p='resources/audio/se/se_flight_heartbeat.m4a', cue=SFX.playCue ? SFX.playCue(p, sfxGain(p)) : null; if(cue && cue.stop) setTimeout(()=>cue.stop(120), 1150);
-  setTimeout(()=>{ d.remove(); if(stareEl===d) stareEl=null; }, 1850); return true; }
+  const now=performance.now(); if(stareEl && now-stareAt<STARE_PEAK) return true; if(stareEl) stareEl.remove(); stareAt=now;
+  const d=document.createElement('div'); d.className='fx-misha-stare'; d.style.setProperty('--stare-ms', STARE_MS+'ms'); d.innerHTML=`<img class="gh" alt=""><img alt="">`; for(const i of d.children) i.src=src; top.appendChild(d); stareEl=d;
+  const p='resources/audio/se/se_flight_heartbeat.m4a', cue=SFX.playCue ? SFX.playCue(p, sfxGain(p), null, Math.max(0,(STARE_BEAT-STARE_PEAK)/1000)) : null; if(cue && cue.stop) setTimeout(()=>cue.stop(120), Math.round(STARE_MS*0.64));
+  setTimeout(()=>{ d.remove(); if(stareEl===d) stareEl=null; }, STARE_MS+50); return true; }
 /* ══ 升斬全白（12-17 A.L. 夢魘米夏：「刃光由下往上掃過整個畫面 畫面全白」「刃光應該是銳三角 從演出窗下方往上掃」）══
    動作片的 fx `{ frame, type:'riseSlash', ms, hold, fade, from:[u,u2] }`：從演出窗（#top）下緣刺出一道銳三角刃光，尖端衝到上緣外（from＝底／頂的橫向位置比例），
    最後三成時間往兩側張開把演出窗填白，停 hold 再淡出 fade。「a的刃光跟全屏效果都限演出窗內」⇒ 整層掛在 #top 裡、被它裁掉，數字盤不蓋。片尾回待機就藏在全白底下。自己拆，不看片子有沒有被打斷。 */
@@ -1630,7 +1634,7 @@ export function swapPortrait(assetKey, opts){
   const im=new Image(); im.src=u;
   /* 換上的那張可以有**自己的取景**與**待機循環**（ver -2068，米夏 NI 重畫：人縮小、四周留白給光效）——
      卡上 `lastStand.fit`／`lastStand.idle`。沒寫＝照舊沿用卡的取景、靜態圖。 */
-  const go=()=>{ stopIdleLoop(); el.src=u; if(opts.fit) applyEnemyFit(opts.fit); if(opts.idle) startIdleLoop(opts.idle); preloadActionClips(curCard()); };
+  const go=()=>{ stopIdleLoop(); el.src=u; if(opts.fit) applyEnemyFit(opts.fit); if(opts.idle) startIdleLoop(opts.idle); preloadActionClips(curCard()); preloadDodge(curCard()); };   // 劈落／接彈也要換成 NI 那一套（12-18：dodgeSpec 跟著換上的立繪走，沒預載＝cutL/R 播不出來）
   (im.decode ? im.decode() : Promise.resolve()).then(go, go);
 }
 /* 立繪畫布上的一塊（anim.json 的 canvas／box）→ `#top` 座標：照 #enemyImg 現在的框與 object-fit／object-position。
