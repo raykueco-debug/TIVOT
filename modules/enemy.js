@@ -2505,6 +2505,7 @@ export function roarWipe(o){
   o=o||{}; const topEl=$('top');
   if(o.se) SFX.play(asset(o.se), sfxGain(o.se));
   const wiped = (o.wipe!==false && api.wipeBoard) ? !!api.wipeBoard(o.hold, { pause:true }) : false;
+  if(wiped){ const ws=o.wipeSe||'se_crypt_glassbreak'; SFX.play(asset(ws), sfxGain(ws)); }   // 12-18 A.L.「清盤音效要用破碎音」：盤面真的震掉才響（卡上 bigWipe.wipeSe 可換）
   if(topEl){ const ms=o.ms||700, A=topEl.clientWidth*(o.shake||0.04), kf=[];   // 劇烈：整段等幅，不衰減（同樹寄生龍那一吼）
     for(let k=0;k<Math.round(ms/35);k++) kf.push({ translate:`${((Math.random()*2-1)*A).toFixed(1)}px ${((Math.random()*2-1)*A).toFixed(1)}px` }); kf.push({ translate:'0 0' });
     topEl.animate(kf,{ duration:ms, easing:'linear' }); }
