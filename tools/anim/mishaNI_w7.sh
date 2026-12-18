@@ -1,0 +1,11 @@
+cd "/c/Users/Ray Ku/Desktop/ComfyUI-master/tivot_wan"
+T="silver-haired young male fighter with short hair and red eyes in a white and black military uniform with gold trim and a long black cape, cold expression with closed lips, plain solid cyan background, static camera, anime cel shading, clean lineart"
+G(){ [ -f "out/enemy_atk/mishaNI_$1_$2/frame_08.webp" ] && { echo "SKIP $1_$2"; return; }; env TIVOT_BG=cyan TIVOT_GEN=832x896 TIVOT_FIT=1 TIVOT_LX2V=motionfix PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --files in_mishaNI/mishaNI_$1.png --end in_mishaNI/mishaNI_$2.png --mode idle --fps 16 --width 832 --length $4 --seed $3 --suffix _$2 --out out/enemy_atk --prompt "$5, $T"; echo "DONE $1_$2"; }
+until tail -1 mishaNI_w6.log | grep -q ALLDONE; do sleep 4; done
+C="A strong steady wind keeps blowing from the right to the left the whole time: the long cape with white lining rolls in big continuous waves that travel outward to the left, his silver hair and the gold cords flutter to the left, the coat tails flap. Both boots stay planted on the same spot, his right hand holds the long saber lowered at his side and it keeps its exact shape and length, bright even cyan background"
+for k in 1 2 3; do cp in_mishaNI/mishaNI_C$k.png in_mishaNI/mishaNI_H$k.png; cp in_mishaNI/C${k}_a.png in_mishaNI/H${k}_a.png; done
+G H1 H1 9841 49 "He holds his open left palm steady in front of his face facing the viewer, fingers spread, one red eye looks out between the fingers, the raised arm stays still and firm, chest rises and falls with slow breaths. $C"
+G V0 H1 9842 25 "In the first instant he snaps his left arm up, elbow raised outward, forearm across in front of his face, open left palm facing the viewer, then holds it there steadily, one red eye looks out between the spread fingers. $C"
+G H1 H2 9843 25 "His open left hand in front of his face clenches quickly into a tight fist in the first instant, then he holds the fist steadily across his face. $C"
+G H2 H3 9844 25 "He holds the fist in front of his face for a moment, then whips his left arm diagonally down to the lower right in one lightning fast backhand knife hand chop, fingers straight and pressed together, arm fully extended, motion blur arc. $C"
+echo ALLDONE

@@ -1,0 +1,9 @@
+cd "/c/Users/Ray Ku/Desktop/ComfyUI-master/tivot_wan"
+T="silver-haired young male fighter with short hair and red eyes in a white and black military uniform with gold trim and a long black cape, cold expression with closed lips, plain solid cyan background, static camera, anime cel shading, clean lineart"
+G(){ [ -f "out/enemy_atk/mishaNI_$1_$2/frame_08.webp" ] && { echo "SKIP $1_$2"; return; }; env TIVOT_BG=cyan TIVOT_GEN=832x896 TIVOT_FIT=1 TIVOT_LX2V=motionfix PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --files in_mishaNI/mishaNI_$1.png --end in_mishaNI/mishaNI_$2.png --mode idle --fps 16 --width 832 --length $4 --seed $3 --suffix _$2 --out out/enemy_atk --prompt "$5, $T"; echo "DONE $1_$2"; }
+for k in A T F F2; do cp in_mishaNI/$k.png in_mishaNI/mishaNI_$k.png; done
+G A T 9951 13 "The golden ring above his head bursts into flowing golden ribbons of light as he leans forward and explodes into a charge at the viewer, thrusting his open left hand toward the camera, his saber swept behind him, cape, hair and golden ribbons whipping in the wind"
+G T F 9952 13 "He lunges into the camera at explosive speed, his reaching hand sweeps past the lens and out of the frame, his face rushes up until it fills the whole view with extreme fisheye distortion, one wide red eye right in front of the lens, strong forward motion blur, hair streaming backward"
+G F F2 9953 13 "Extreme fisheye close up of his face pressing even closer to the lens, his wide red eye glaring at the viewer, pupil trembling, his hair and gold cords streaming in the wind, breathing"
+G F2 A 9954 17 "He leaps far backward away from the camera at high speed, his whole body coming into view, golden ribbons of light gather into a ring above his head, he lands and settles into a calm standing pose with the saber lowered at his side, cape and hair fluttering"
+echo ALLDONE

@@ -1,0 +1,8 @@
+cd "/c/Users/Ray Ku/Desktop/ComfyUI-master/tivot_wan"
+T="silver-haired young male fighter with short hair and red eyes in a white and black military uniform with gold trim and a long black cape, cold expression with closed lips, plain solid cyan background, static camera, anime cel shading, clean lineart"
+G(){ [ -f "out/enemy_atk/mishaNI_$1_$2/frame_08.webp" ] && { echo "SKIP $1_$2"; return; }; env TIVOT_BG=cyan TIVOT_GEN=832x896 TIVOT_FIT=1 TIVOT_LX2V=motionfix PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --files in_mishaNI/mishaNI_$1.png --end in_mishaNI/mishaNI_$2.png --mode idle --fps 16 --width 832 --length $4 --seed $3 --suffix _$2 --out out/enemy_atk --prompt "$5, $T"; echo "DONE $1_$2"; }
+for k in T; do cp in_mishaNI/$k.png in_mishaNI/mishaNI_$k.png; done
+C="both boots stay planted on the same spot, the same single edged military saber keeps its exact shape and length, golden ribbons of light flow upward, cape, hair and gold cords stream in the wind, the golden ring floats steadily above his head"
+G P1 P2 9974 13 "He first draws the bloodied saber a little closer across his chest, coiling his right arm and shoulder, the red stain stays stuck on the steel, then at the very end he whips his right arm outward to the left with strong motion blur on arm, blade and cape, $C"
+G P2 P3 9975 17 "His right arm whips outward and down to the left in one fast flick and stops sharply and straight at the lower left, the red liquid slides off the blade tip and flies away in a wide arc of round droplets, leaving the blade clean and shining, bright even cyan background, $C"
+echo ALLDONE

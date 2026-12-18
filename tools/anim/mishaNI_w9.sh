@@ -1,0 +1,9 @@
+cd "/c/Users/Ray Ku/Desktop/ComfyUI-master/tivot_wan"
+T="silver-haired young male fighter with short hair and red eyes in a white and black military uniform with gold trim and a long black cape, cold expression with closed lips, plain solid cyan background, static camera, anime cel shading, clean lineart"
+G(){ [ -f "out/enemy_atk/mishaNI_$1_$2/frame_08.webp" ] && { echo "SKIP $1_$2"; return; }; env TIVOT_BG=cyan TIVOT_GEN=832x896 TIVOT_FIT=1 TIVOT_LX2V=motionfix PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --files in_mishaNI/mishaNI_$1.png --end in_mishaNI/mishaNI_$2.png --mode idle --fps 16 --width 832 --length $4 --seed $3 --suffix _$2 --out out/enemy_atk --prompt "$5, $T"; echo "DONE $1_$2"; }
+C="The long cape with white lining keeps billowing to the left in a steady wind, his silver hair and gold cords flutter. Both boots stay planted on the same spot, his left arm rests at his side beside the scabbard, calm cold face with red eyes, bright even cyan background"
+G V0 W1 9861 13 "In one lightning fast motion he whips the long saber up and across from the lower left in a wide horizontal slash, the silver blade ends extended to the upper left at shoulder height, a crisp white arc trails behind the blade. $C"
+G W1 V0 9862 17 "The white arc fades, his right arm lowers smoothly and the long saber swings down to rest pointing to the lower left, he returns to his calm standing pose. $C"
+G V0 W2 9863 13 "In one lightning fast motion he whips the long saber from the lower left across his chest in a wide backhand slash, the silver blade ends extended to the upper right, a crisp white arc trails behind the blade. $C"
+G W2 V0 9864 17 "The white arc fades, his right arm swings back across his body and the long saber lowers to rest pointing to the lower left, he returns to his calm standing pose. $C"
+echo ALLDONE

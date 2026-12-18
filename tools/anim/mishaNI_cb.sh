@@ -1,0 +1,7 @@
+cd "/c/Users/Ray Ku/Desktop/ComfyUI-master/tivot_wan"
+T="silver-haired young male fighter with short hair and red eyes in a white and black military uniform with gold trim and a long black cape, cold expression with closed lips, plain solid cyan background, static camera, anime cel shading, clean lineart"
+G(){ [ -f "out/enemy_atk/mishaNI_$1_$2/frame_08.webp" ] && { echo "SKIP $1_$2"; return; }; env TIVOT_BG=cyan TIVOT_GEN=832x896 TIVOT_FIT=1 TIVOT_LX2V=motionfix PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --files in_mishaNI/mishaNI_$1.png --end in_mishaNI/mishaNI_$2.png --mode idle --fps 16 --width 832 --length $4 --seed $3 --suffix _$2 --out out/enemy_atk --prompt "$5, $T"; echo "DONE $1_$2"; }
+C="both boots stay planted on the same spot, golden ribbons of light flow upward around him, cape, hair and gold cords stream in the wind, the golden ring floats steadily above his head"
+G BL K 9971 13 "Chiburi: he lifts the bloodied saber slightly inward across his body, then snaps his right arm out and down to the lower left in one lightning fast flick, strong motion blur on the arm and blade, the red liquid flies off the blade tip in a wide arc of round droplets, $C"
+G K A2 9972 17 "Chiburi follow through: the last red droplets scatter away and fall out of view, the blade is now clean and shining, his arm stops sharply, then he calmly lowers the saber back to his side and settles into his standing pose, breathing out slowly, $C"
+echo ALLDONE

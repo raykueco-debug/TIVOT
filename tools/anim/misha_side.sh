@@ -1,0 +1,9 @@
+# 米夏 左右側閃 A→B→C（12-16）：待機→側閃 17 格、側閃→衝出畫面 17 格
+cd "/c/Users/Ray Ku/Desktop/ComfyUI-master/tivot_wan"
+T="silver-haired young male fighter in a white and black military uniform with gold trim, holding one very long curved saber of constant length in his right hand, his long cape and hair stream in the wind the whole time, sharp eyes on the viewer, plain green background, static camera, full body, anime cel shading, clean lineart"
+G(){ [ -f "out/enemy_atk/mishaSD_$1/frame_08.webp" ] && { echo "SKIP $1"; return; }; env TIVOT_GEN=1344x832 TIVOT_FIT=1 TIVOT_LX2V=motionfix PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --files in_misha/mishaSD_$2.png --end in_misha/mishaSD_$3.png --mode idle --fps 16 --width 1344 --length 17 --seed $4 --suffix _$5 --out out/enemy_atk --prompt "$6, $T"; echo "DONE $1"; }
+G A_AL A LB 9601 AL "He drops his weight low and bursts into a lightning fast sidestep dodge toward the left of the screen, his body leaning and gliding sideways to the left, strong horizontal motion blur, cape and hair trailing to the right"
+G LB_LC LB LC 9602 LC "Continuing the dodge at extreme speed he dashes sideways to the left and rushes completely out of the left edge of the screen, strong horizontal motion blur, the cape tail is the last thing to leave the screen"
+G A_AR A RB 9603 AR "He drops his weight low and bursts into a lightning fast sidestep dodge toward the right of the screen, his body leaning and gliding sideways to the right, strong horizontal motion blur, cape and hair trailing to the left"
+G RB_RC RB RC 9604 RC "Continuing the dodge at extreme speed he dashes sideways to the right and rushes completely out of the right edge of the screen, strong horizontal motion blur, the cape tail is the last thing to leave the screen"
+echo ALLDONE

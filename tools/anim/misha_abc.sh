@@ -1,0 +1,7 @@
+# 米夏 攻擊 A→B→C（12-16）：待機→前踏劈到底 33 格、反手上揮 17 格
+cd "/c/Users/Ray Ku/Desktop/ComfyUI-master/tivot_wan"
+T="silver-haired young male fighter in a white and black military uniform with gold trim, holding one very long curved saber of constant length in his right hand, his long cape and hair flutter in the wind the whole time, fierce expression, plain green background, static camera, full body, anime cel shading, clean lineart"
+G(){ [ -f "out/enemy_atk/mishaABC_$1/frame_08.webp" ] && { echo "SKIP $1"; return; }; env TIVOT_GEN=1120x1008 TIVOT_FIT=1 TIVOT_LX2V=motionfix PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --files in_misha/mishaABC_$2.png --end in_misha/mishaABC_$3.png --mode idle --fps 16 --width 1120 --length $4 --seed $5 --suffix _$6 --out out/enemy_atk --prompt "$7, $T"; echo "DONE $1"; }
+G A_AB A B 33 9501 AB "He raises the saber high over his right shoulder, then lunges explosively toward the viewer with a huge stomping step and slashes the long saber diagonally all the way down, the blade sweeping from upper left to lower right, the cape bursts out behind him, shouting"
+G Br_BC Br Cr 17 9502 BC "Staying low in the deep lunge he whips the saber in one single fast backhand slash, the blade sweeping from lower right around to the far left and up until his sword arm is stretched out high behind him at the upper left, then he holds the long saber firmly at the upper left, the cape swirls with the swing, shouting"
+echo ALLDONE

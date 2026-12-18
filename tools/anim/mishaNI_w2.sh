@@ -1,0 +1,9 @@
+cd "/c/Users/Ray Ku/Desktop/ComfyUI-master/tivot_wan"
+T="silver-haired young male fighter with short hair and red eyes in a white and black military uniform with gold trim and a long black cape, cold expression with closed lips, plain solid cyan background, static camera, anime cel shading, clean lineart"
+G(){ [ -f "out/enemy_atk/mishaNI_$1_$2/frame_08.webp" ] && { echo "SKIP $1_$2"; return; }; env TIVOT_BG=cyan TIVOT_GEN=832x896 TIVOT_FIT=1 TIVOT_LX2V=motionfix PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --files in_mishaNI/mishaNI_$1.png --end in_mishaNI/mishaNI_$2.png --mode idle --fps 16 --width 832 --length $4 --seed $3 --suffix _$2 --out out/enemy_atk --prompt "$5, $T"; echo "DONE $1_$2"; }
+C="both boots stay planted on the same spot, his right hand holds the long saber lowered at his side and it keeps its exact shape and length, the long cape with white lining billows to the left, hair and gold cords stream in the wind, bright even cyan background"
+G V0 C1 9811 13 "He snaps his left arm up in one fast motion, elbow raised outward, forearm across in front of his face, open left palm facing the viewer, one red eye looks out between the spread fingers, $C"
+G C1 C2 9812 13 "His open left hand in front of his face clenches quickly and firmly into a tight fist, catching something in the air, the arm stays raised across his face, $C"
+G C2 C3 9813 13 "He whips his left arm from in front of his face diagonally down to the lower right in one lightning fast backhand knife hand chop, fingers straight and pressed together, arm fully extended, strong motion blur arc, $C"
+G C3 V0 9814 25 "The motion blur vanishes, his extended left arm slowly and smoothly lowers to his side beside the scabbard and he settles into his calm standing pose, $C"
+echo ALLDONE

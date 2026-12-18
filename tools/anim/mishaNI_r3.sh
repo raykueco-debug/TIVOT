@@ -1,0 +1,10 @@
+cd "/c/Users/Ray Ku/Desktop/ComfyUI-master/tivot_wan"
+T="silver-haired young male fighter with short hair and red eyes in a white and black military uniform with gold trim and a long black cape, cold expression with closed lips, plain solid cyan background, static camera, anime cel shading, clean lineart"
+G(){ [ -f "out/enemy_atk/mishaNI_$1_$2/frame_08.webp" ] && { echo "SKIP $1_$2"; return; }; env TIVOT_BG=cyan TIVOT_GEN=832x896 TIVOT_FIT=1 TIVOT_LX2V=motionfix PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --files in_mishaNI/mishaNI_$1.png --end in_mishaNI/mishaNI_$2.png --mode idle --fps 16 --width 832 --length $4 --seed $3 --suffix _$2 --out out/enemy_atk --prompt "$5, $T"; echo "DONE $1_$2"; }
+for k in T; do cp in_mishaNI/$k.png in_mishaNI/mishaNI_$k.png; done
+C="both boots stay planted on the same spot, the same single edged military saber keeps its exact shape and length, golden ribbons of light flow upward, cape, hair and gold cords stream in the wind, the golden ring floats steadily above his head"
+G P1 P2 9971 13 "Chiburi: holding the bloodied saber across his body he snaps his right arm outward to the left in one lightning fast flick, strong motion blur on arm, blade and cape, the red liquid flies off the blade in an arc, $C"
+G P2 P3 9972 9 "Chiburi: the fast outward flick ends, his right arm stops sharply and straight at the lower left, the red liquid leaves the clean shining blade in a wide arc of round droplets, $C"
+G P3 A3 9973 25 "Chiburi follow through: the red droplets scatter away and fall out of view, the blade is clean and shining, he calmly lowers the saber to his side, then golden flames of power burst outward from his feet and spread wide to both sides and upward, his long cape billows far out behind him to the left, $C"
+G A3 T 9951 13 "The golden flames around him are sucked backward as he leans forward and explodes into a charge at the viewer, thrusting his open left hand toward the camera, his saber swept behind him, cape, hair and golden ribbons whipping in the wind"
+echo ALLDONE
