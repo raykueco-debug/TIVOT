@@ -1494,9 +1494,13 @@ function hitDamage(){
   /* 明晰之夢：基本攻擊 +25%（ver -1700）—— **只乘在 DMG_BASE 上，不疊 combo**。 */
   return (DMG_BASE*(1+partner.lucidBaseAtk()) + c*DMG_PER_COMBO) * mainGunDmgMul();
 }
-/* 破防值被清零的大紅字（12-18 A.L.「破防歸零要跳顯眼紅字」，夢魘米夏注視）：掛在 #top、蓋在注視那層之上；動畫跑完自己拆（長度只在 CSS 的 .breakzero）。 */
+/* 破防值被清零的大紅字（12-18 A.L.「破防歸零要跳顯眼紅字」「紅字壓在演出窗左下角破防值才對」，夢魘米夏注視）：
+   掛在 #top、蓋在注視那層之上；位置照破防值（#energyClasp）現量：左緣對齊它、垂直置中在它身上。動畫跑完自己拆（長度只在 CSS 的 .breakzero）。 */
 function breakZeroFloat(){ const top=$('top'); if(!top) return; const o=top.querySelector('.breakzero'); if(o) o.remove();
-  const d=document.createElement('div'); d.className='breakzero'; d.textContent=i18nT('破防歸零'); d.addEventListener('animationend', ()=>d.remove()); top.appendChild(d); }
+  const d=document.createElement('div'); d.className='breakzero'; d.textContent=i18nT('破防歸零'); d.addEventListener('animationend', ()=>d.remove());
+  const c=$('energyClasp'), tr=top.getBoundingClientRect(), cr=c && c.getBoundingClientRect();
+  if(cr && cr.width){ d.style.left=Math.max(4, cr.left-tr.left)+'px'; d.style.top=(cr.top+cr.height/2-tr.top)+'px'; }
+  top.appendChild(d); }
 function floatDmg(txt,left,top,crit,extraClass){
   const d=document.createElement('div');
   d.className='dmgnum'+(crit?' critnum':'')+(extraClass?' '+extraClass:''); d.textContent=txt;
