@@ -1630,11 +1630,16 @@ export function swapPortrait(assetKey, opts){
   const el=$('enemyImg'); const u=asset(assetKey);
   if(!el || !u) return;
   opts=opts||{};
+  /* 換上之前先記下舊立繪用的動檔（12-18 效能副理，米夏戰負載評估：NI 後一般態再也不出場，以前整套 ≈165 MB 解碼點陣一路留到戰鬥結束，
+     疊上夢魘態 ≈155 MB ⇒ 峰值 ≈330 MB）。imgStem 跟著 portraitOverride 走，所以一定要在下一行之前算。 */
+  const en0=curCard(), was=en0 ? [...actionClipDirs(en0), ...dodgeDirs(en0), ...idleDirsOf(en0)] : [];
   portraitOverride={ key:state.currentEnemyKey, src:u };
   const im=new Image(); im.src=u;
   /* 換上的那張可以有**自己的取景**與**待機循環**（ver -2068，米夏 NI 重畫：人縮小、四周留白給光效）——
      卡上 `lastStand.fit`／`lastStand.idle`。沒寫＝照舊沿用卡的取景、靜態圖。 */
-  const go=()=>{ stopIdleLoop(); el.src=u; if(opts.fit) applyEnemyFit(opts.fit); if(opts.idle) startIdleLoop(opts.idle); preloadActionClips(curCard()); preloadDodge(curCard()); };   // 劈落／接彈也要換成 NI 那一套（12-18：dodgeSpec 跟著換上的立繪走，沒預載＝cutL/R 播不出來）
+  const go=()=>{ stopIdleLoop(); el.src=u; if(opts.fit) applyEnemyFit(opts.fit); if(opts.idle) startIdleLoop(opts.idle); preloadActionClips(curCard()); preloadDodge(curCard());
+    { const en1=curCard(), keep=new Set([...actionClipDirs(en1), ...dodgeDirs(en1), ...idleDirsOf(en1), opts.idle, state.enterClipOverride]);
+      for(const d of was) if(!keep.has(d)) delete clipCache[d]; } };   // 舊立繪的動檔放掉（只拿掉快取參照；正在播的那一支自己握著參照播完才被回收。blob 不在這裡 revoke —— 播到一半的格會變空白 —— 照舊閉棺 releaseBattleMemory 整批清）   // 劈落／接彈也要換成 NI 那一套（12-18：dodgeSpec 跟著換上的立繪走，沒預載＝cutL/R 播不出來）
   (im.decode ? im.decode() : Promise.resolve()).then(go, go);
 }
 /* 立繪畫布上的一塊（anim.json 的 canvas／box）→ `#top` 座標：照 #enemyImg 現在的框與 object-fit／object-position。

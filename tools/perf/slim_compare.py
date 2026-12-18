@@ -14,8 +14,17 @@ for n in sys.argv[2:]:
     j = json.load(open(os.path.join(A, n, 'anim.json'), encoding='utf8'))
     if j.get('res'): print(n, '已瘦過，略過'); continue
     W, H = j['px']; N = j['frames']; rects = []; qs = []; now = 0.7 if W * H > 600000 else 1; org = new = area = 0; d = os.path.join(A, '_review', 'slim_cmp', n, 'q88'); os.makedirs(d, exist_ok=True)
+    pre = j.get('rects')   # 12-18：動畫端已經逐格裁過邊的片（anim.json 有 rects，格圖＝那一塊）⇒ 只縮不重裁，rects 照抄；手機解碼現況照格圖實際大小算
+    nowA = 0
     for i in range(N):
         f = os.path.join(A, n, 'frame_%02d.webp' % i); org += os.path.getsize(f); im = Image.open(f).convert('RGBA')
+        if pre:
+            t = im.convert('RGBa').resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS).convert('RGBA'); p = os.path.join(d, 'frame_%02d.webp' % i)
+            for q in (88, 84, 80, 75, 70, 65, 60):
+                b = io.BytesIO(); t.save(b, 'WEBP', quality=q, method=4)
+                if b.tell() <= os.path.getsize(f): break
+            qs.append(q); open(p, 'wb').write(b.getvalue()); new += os.path.getsize(p)
+            rects.append(pre[i]); area += t.width * t.height; nowA += round(im.width * now) * round(im.height * now); continue
         ys, xs = np.nonzero(np.asarray(im)[..., 3] > 0)
         if not len(xs): xs = ys = np.array([0])   # 整格透明（倒地片尾）
         x0, y0 = max(0, int(xs.min()) - 1), max(0, int(ys.min()) - 1); w, h = min(W, int(xs.max()) + 2) - x0, min(H, int(ys.max()) + 2) - y0
@@ -27,6 +36,6 @@ for n in sys.argv[2:]:
             if b.tell() <= os.path.getsize(f): break
         qs.append(q); open(p, 'wb').write(b.getvalue()); new += os.path.getsize(p)
         rects.append([x0, y0, w, h]); area += t.width * t.height
-    meta[n] = dict(scale=scale, frames=N, fps=j['fps'], px=[W, H], seq=j.get('seq'), holds=j.get('holds'), rects=rects, size=[org, new], dec=[N * round(W * now) * round(H * now) * 4, area * 4])
-    print(n, 'x%.2f' % scale, '檔案 %.2f → %.2f MB' % (org / 1e6, new / 1e6), '解碼（手機現況→新）%.0f → %.0f MB' % (N * W * H * now * now * 4 / 1048576, area * 4 / 1048576), 'q', min(qs), sum(qs) // N, flush=True)
+    meta[n] = dict(scale=scale, frames=N, fps=j['fps'], px=[W, H], seq=j.get('seq'), holds=j.get('holds'), rects=rects, orig=bool(pre), size=[org, new], dec=[(nowA if pre else N * round(W * now) * round(H * now)) * 4, area * 4])
+    print(n, 'x%.2f' % scale, '檔案 %.2f → %.2f MB' % (org / 1e6, new / 1e6), '解碼（手機現況→新）%.0f → %.0f MB' % ((nowA if pre else N * W * H * now * now) * 4 / 1048576, area * 4 / 1048576), 'q', min(qs), sum(qs) // N, flush=True)
 json.dump(meta, open(out, 'w', encoding='utf8'))

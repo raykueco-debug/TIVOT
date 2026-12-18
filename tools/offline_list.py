@@ -43,7 +43,17 @@ DEAD_RE = re.compile(r'resources/background/undercity_skybattle/uc_room_\d+\.web
 DEAD_CLIPS = ('mon_tree_dragon_lift_idle_v1', 'mon_tree_dragon_lift_A_idle_v1', 'tree_dragon_lift_entry_v1', 'tree_dragon_lift_entry_v2',
               'tree_dragon_lift_entry_v3', 'tree_dragon_lift_A_entry_v1', 'mon_uglake_saccrown_side_spit_v2', 'mon_uglake_saccrown_side_miss_v1',
               'mon_uglake_rootgnat_suck_i_v1', 'mon_uglake_rootgnat_idle_sq_v1', 'mon_uglake_rootgnat_side_idle_v1',
-              'mon_uglake_spider_front_silk_v1', 'mon_uglake_spider_front_silk_r_v1')
+              'mon_uglake_spider_front_silk_v1', 'mon_uglake_spider_front_silk_r_v1',
+              # 12-18 米夏戰負載評估：米夏／夢魘米夏換掉的舊版（重剪前的衝臉斬 v1～v10、待機 v1～v4／s60、刺擊 v1、劈落／架刀舊批）
+              'man_misha_cut8_dl_v1', 'man_misha_cut8_dr_v1', 'man_misha_cut8_ul_v1', 'man_misha_cut8_ur_v1', 'man_misha_cut8_ur_v2',
+              'man_misha_guard_A2f_v1', 'man_misha_guard_A2f_v2', 'man_misha_guard_A2s_v1', 'man_misha_guard_A2s_v2', 'man_misha_guard_A3_v1',
+              'man_misha_guard_A3_v2', 'man_misha_guard_A3s_v1', 'man_misha_guard_A3s_v2', 'man_misha_guard_B1_v1', 'man_misha_guard_B1_v2',
+              'man_misha_guard_B2w_v1', 'man_misha_guard_B2w_v2', 'man_misha_guard_B3_v1', 'man_misha_ni_idle_s60', 'man_misha_ni_idle_v1',
+              'man_misha_ni_idle_v2', 'man_misha_ni_idle_v3', 'man_misha_ni_idle_v4', 'man_misha_ni_rush_v1', 'man_misha_ni_rush_v2',
+              'man_misha_ni_rush_v3', 'man_misha_ni_rush_v4', 'man_misha_ni_rush_v5', 'man_misha_ni_rush_v6', 'man_misha_ni_rush_v7',
+              'man_misha_ni_rush_v8', 'man_misha_ni_rush_v9', 'man_misha_ni_rush_v10', 'man_misha_parry_dl_v1', 'man_misha_parry_dr_v1',
+              'man_misha_parry_ul_v1', 'man_misha_parry_ur_v1', 'man_misha_parryw_dl_v1', 'man_misha_parryw_dr_v1', 'man_misha_parryw_ul_v1',
+              'man_misha_parryw_ur_v1', 'man_misha_stab_v1')
 def _dead(f, code):
     if DEAD_RE.search(f): return True
     m = re.match(r'resources/enemy/anim/([^/]+)/', f)

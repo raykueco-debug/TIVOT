@@ -6,10 +6,11 @@ button{font:inherit;padding:6px 14px;border:1px solid #665;background:#2c2738;co
 .v{position:relative;overflow:hidden;background:#000 linear-gradient(#27313a,#12161b);cursor:crosshair}
 .v img{position:absolute;max-width:none}</style>
 <div id="bar"></div><div id="cols"></div><script>
-const A='../../resources/enemy/anim/',P='mon_uglake_',N={[P+'rootgnat_suck_a_v1']:'吸根蚊・俯衝吸血',[P+'rootgnat_burst_e_v1']:'吸根蚊・爆開',[P+'rootgnat_suck_r_v1']:'吸根蚊・擊退',[P+'spider_front_jumpdown_v1']:'懸刺者・下跳',[P+'spider_front_pounce_v1']:'懸刺者・爪擊',[P+'spider_front_death_v1']:'懸刺者・墜落',[P+'saccrown_side_spit_v3']:'囊冠・吐液',[P+'sewnwing_side_atk_v1']:'縫翅・刺擊',[P+'sicklearm_side_atk_v1']:'鐮臂・斬擊',[P+'fireflyqueen_side_summon_v1']:'蟲后・展翅'};
+const A='../../resources/enemy/anim/',P='mon_uglake_',N={[P+'rootgnat_suck_a_v1']:'吸根蚊・俯衝吸血',[P+'rootgnat_burst_e_v1']:'吸根蚊・爆開',[P+'rootgnat_suck_r_v1']:'吸根蚊・擊退',[P+'spider_front_jumpdown_v1']:'懸刺者・下跳',[P+'spider_front_pounce_v1']:'懸刺者・爪擊',[P+'spider_front_death_v1']:'懸刺者・墜落',[P+'saccrown_side_spit_v3']:'囊冠・吐液',[P+'sewnwing_side_atk_v1']:'縫翅・刺擊',[P+'sicklearm_side_atk_v1']:'鐮臂・斬擊',[P+'fireflyqueen_side_summon_v1']:'蟲后・展翅',
+ man_misha_kesa_v1:'米夏・袈裟斬',man_misha_stab_v2:'米夏・刺擊',man_misha_ni_idle_v5:'夢魘米夏・待機',man_misha_ni_rush_v11:'夢魘米夏・衝臉斬',man_misha_ni_catch_v1:'夢魘米夏・接彈',man_misha_ni_cutL_v1:'夢魘米夏・左劈落',man_misha_ni_cutR_v1:'夢魘米夏・右劈落',man_misha_ni_dash_v1:'夢魘米夏・左閃'};
 let D,cur,seq,i=0,play=true,z=1,fx=.6,fy=.2,vs=[],im={};const bar=document.getElementById('bar'),cols=document.getElementById('cols');
 const pad=n=>String(n).padStart(2,'0'),mb=b=>(b/1e6).toFixed(1)+' MB',dm=b=>Math.round(b/1048576)+' MB';
-function draw(){const f=seq[i%seq.length],[W,H]=cur.px,q=cur.rects[f];vs.forEach((v,n)=>{const w=v.clientWidth,h=v.clientHeight,s=w/W*z,ox=-(W*s-w)*fx,oy=-(H*s-h)*fy,r=n?q:[0,0,W,H],e=v.firstChild;
+function draw(){const f=seq[i%seq.length],[W,H]=cur.px,q=cur.rects[f];vs.forEach((v,n)=>{const w=v.clientWidth,h=v.clientHeight,s=w/W*z,ox=-(W*s-w)*fx,oy=-(H*s-h)*fy,r=(n||cur.orig)?q:[0,0,W,H],e=v.firstChild;
  e.src=im[n][f].src;e.style.left=ox+r[0]*s+'px';e.style.top=oy+r[1]*s+'px';e.style.width=r[2]*s+'px';e.style.height=r[3]*s+'px';});k.value=i;kn.textContent=(i+1)+'/'+seq.length;}
 async function pick(n){cur=D[n];seq=cur.seq||[...Array(cur.frames).keys()].flatMap(a=>Array(Math.max(1,(cur.holds||[])[a]||1)).fill(a));i=0;vs=[];
  [...bar.querySelectorAll('[data-n]')].forEach(b=>b.classList.toggle('on',b.dataset.n===n));cols.innerHTML='';
@@ -18,8 +19,8 @@ async function pick(n){cur=D[n];seq=cur.seq||[...Array(cur.frames).keys()].flatM
   v.onclick=e=>{const r=v.getBoundingClientRect();if(z>1){z=1}else{fx=(e.clientX-r.left)/r.width;fy=(e.clientY-r.top)/r.height;z=3}draw()};
   im[c]=[...Array(cur.frames).keys()].map(a=>{const m=new Image();m.src=d+'frame_'+pad(a)+'.webp';return m})});
  k.max=seq.length-1;draw();}
-fetch(A+'_review/slim_cmp/data.json').then(r=>r.json()).then(d=>{D=d;for(const n in N){const b=document.createElement('button');b.textContent=N[n];b.dataset.n=n;b.onclick=()=>pick(n);bar.append(b)}
+fetch(A+'_review/slim_cmp/data.json').then(r=>r.json()).then(d=>{D=d;for(const n in N){if(!D[n])continue;const b=document.createElement('button');b.textContent=N[n];b.dataset.n=n;b.onclick=()=>pick(n);bar.append(b)}
  bar.insertAdjacentHTML('beforeend','<button id="pl">暫停</button><button id="pv">上一格</button><button id="nx">下一格</button><input type="range" id="k" min="0" value="0"><span id="kn"></span><span>點畫面＝放大 3 倍</span>');
  const st=o=>{play=false;pl.textContent='播放';i=(i+o+seq.length)%seq.length;draw()};pl.onclick=()=>{play=!play;pl.textContent=play?'暫停':'播放'};pv.onclick=()=>st(-1);nx.onclick=()=>st(1);k.oninput=()=>{i=+k.value;st(0)};
- pick(Object.keys(N)[0]);setInterval(()=>{if(play){i=(i+1)%seq.length;draw()}},1000/24)});onresize=()=>draw();
+ pick(Object.keys(N).find(n=>D[n]));setInterval(()=>{if(play){i=(i+1)%seq.length;draw()}},1000/24)});onresize=()=>draw();
 </script></html>
