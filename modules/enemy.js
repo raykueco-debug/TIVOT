@@ -2159,6 +2159,11 @@ function playShipCrash(){ const now=performance.now(); if(now-crashAt<350) retur
 function flyBackIn(el, base){ if(!el) return 0; const host=$('top'), hr=host && host.getBoundingClientRect(), er=el.getBoundingClientRect(); if(!hr) return 0;
   const ms=Math.round((base||1100)*(0.9+Math.random()*0.7)), s0=1.5+Math.random()*0.7, a=Math.random()*Math.PI*2;
   const ecx=er.left+er.width/2-hr.left, ecy=er.top+er.height/2-hr.top;
+  { const en=curCard(); if(en && (en.reenter==='crawl' || (en.drift && en.drift.wall))){   // 爬牆的怪重新進場一律用爬的、不縮放（12-18 A.L.「spider 重新進入都用爬行的 不要縮放」）：從左／右／下其中一邊畫面外，原尺寸爬回定位（I 本身就是原地爬）
+    const side=[0,1,2][Math.random()*3|0], tx=side===0 ? -(ecx+er.width/2+20) : side===1 ? (hr.width-ecx+er.width/2+20) : 0, ty=side===2 ? (hr.height-ecy+er.height/2+20) : 0;
+    el.style.transformOrigin='50% 50%';
+    el.animate([{transform:`translate(${tx.toFixed(0)}px, ${ty.toFixed(0)}px)`},{transform:'none'}],{duration:ms, easing:'linear'});
+    return ms; } }
   const ux=Math.cos(a), uy=Math.sin(a), hw=hr.width/2, hh=hr.height/2;
   const dist=Math.hypot(hw,hh)+Math.max(er.width,er.height)*s0/2+20;      // 夠遠：放大後的整隻也在敵窗外
   const tx=hw+ux*dist-ecx, ty=hh+uy*dist-ecy;
