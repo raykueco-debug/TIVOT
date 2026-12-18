@@ -1574,7 +1574,7 @@ function wipeBoard(untilAtk, opts){
     if(c.classList.contains('done')) return;
     setTimeout(()=>{ c.classList.add('done'); c.classList.remove('next'); enemy.shatterCell(c); glassShards(c); }, (k++)*gap);
   });
-  SFX.heavyHit();
+  SFX.heavyHit(); { const ws=(opts&&opts.se)||'se_crypt_glassbreak'; SFX.play(asset(ws), sfxGain(ws)); }   // 12-18 A.L.「大招清盤都是破碎音」：清盤唯一這一支，所有震盤／吼盤／光束清盤一起響破碎音
   setTimeout(()=>{ state.transitioning=false; goNextBoard(holdFn); }, k*gap+450);
   return true;
 }
