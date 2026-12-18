@@ -1489,7 +1489,8 @@ function battleBgNameOf(en, bb){
   const bandBg = en.bgBand ? en.bgBand+'_'+(bb || SKY_BAND[battleBand()] || 'day') : '';
   /* 戰鬥卡的 `bg`（ver -2851，夢境戰 cap_dream 的專用背景）：**這一場**一定用它，蓋過敵人卡與城鎮那一格 ——
      寫在戰鬥卡不寫在敵人卡，因為同一張敵人卡（faceless）也是挑戰模式的第一隻，那邊不該跟著換。 */
-  const sbBg = (state.scriptRun && state.scriptBattleId && ((GAME_CONFIG.battles||{})[state.scriptBattleId]||{}).bg) || '';
+  const sbC = (state.scriptRun && state.scriptBattleId && (GAME_CONFIG.battles||{})[state.scriptBattleId]) || {};
+  const sbBg = (sbC.bgBy && sbC.bgBy[state.currentEnemyKey]) || sbC.bg || '';   // `bgBy:{敵人卡:背景}`＝車輪戰逐隻指定（12-18 Boss 震盤車輪；沒寫的那隻吃自己卡上的 bg）
   return sbBg || (en.bgLock && en.bg) || state.battleBg || bandBg || skyForBand(en.bg) || '';   // 天空背景鎖交棒時段（ver -2951）；卡上 bgLock：這一場一定用自己的背景（ver -2524）
 }
 export function enemyImage(en){
