@@ -2467,7 +2467,7 @@ export const ENEMIES = {
     },
     tree_dragon_lift: {   // 12-14 A.L.：樹寄生龍二番戰（升降梯平台戰）——攀在平台邊緣，只露上半身；12-15 換成 A 造型（細手版），出場與待機照 A.L. 剪的
       name:'樹寄生石龍',
-      bigWipe:{ on:'ult', se:'se_enemy_dragonroar', ms:875, shake:0.05, lead:800, every:15 },   // Boss 大招前震盤（12-18 A.L.「Boss 級的大招發招前，一律先把盤面震掉，再放招」）：on:'ult'＝血量門檻那一波就是大招，先 enemy.roarWipe 震掉盤面、lead 毫秒後出圈；every＝兩次震盤至少隔幾秒（defense.bigWipeLead）（吼聲同出場那一吼）
+      bigWipe:{ on:'ult', wipeSe:'se_crypt_glassbreak', se:'se_enemy_dragonroar', ms:875, shake:0.05, lead:800, every:15 },   // Boss 大招前震盤（12-18 A.L.「Boss 級的大招發招前，一律先把盤面震掉，再放招」）：on:'ult'＝血量門檻那一波就是大招，先 enemy.roarWipe 震掉盤面、lead 毫秒後出圈；every＝兩次震盤至少隔幾秒（defense.bigWipeLead）（吼聲同出場那一吼）
       story:1, counterStagger:1, boss:0,
       Ganymede:-0.2,
       weaponMod:{ '重機槍':[1,0.3], '霰彈槍':[1.5,-0.5], '萊福槍':[1,0] },
@@ -3444,7 +3444,7 @@ export const ENEMIES = {
     gk_crypt: {
       formPurge:1,   // 12-08 Ray「手機越跑越慢」「三態只要其中一態出了 前一態就全清掉」：這張卡上場 ⇒ 快取裡別張卡的動畫格全放（enemy.purgeOtherForms）
       name:'守墓者',
-      bigWipe:{ on:'ult', ms:700, shake:0.04, lead:700, every:15 },   // Boss 大招前震盤（12-18 A.L.「Boss 級的大招發招前，一律先把盤面震掉，再放招」）：on:'ult'＝血量門檻那一波就是大招，先 enemy.roarWipe 震掉盤面、lead 毫秒後出圈；every＝兩次震盤至少隔幾秒（defense.bigWipeLead）
+      bigWipe:{ on:'ult', wipeSe:'se_crypt_glassbreak', ms:700, shake:0.04, lead:700, every:15 },   // Boss 大招前震盤（12-18 A.L.「Boss 級的大招發招前，一律先把盤面震掉，再放招」）：on:'ult'＝血量門檻那一波就是大招，先 enemy.roarWipe 震掉盤面、lead 毫秒後出圈；every＝兩次震盤至少隔幾秒（defense.bigWipeLead）
       story:1, counterStagger:1, boss:0,
       Ganymede:0,
       weaponMod:{ '重機槍':[0,0.3], '霰彈槍':[0.3,0], '萊福槍':[1,0] },
@@ -4175,8 +4175,8 @@ export const ENEMIES = {
        ⚠ **不要以為它還在用**：改王座戰的數值請改 `bl_dragon_throne`。 */
     bl_dragon_throne2: {
       name:'王座徘徊者',
-      bigWipe:{ on:'atk', ms:600, shake:0.04 },   // 12-18 A.L.「光束發動時清盤」：A（光束橫掃）一開播就震盤，新盤等光束播完（取代血量門檻那一波才震）
-      /* 舊：bigWipe:{ on:'ult', se:'se_enemy_dragonroar', ms:800, shake:0.045, lead:800, every:15 } */   // Boss 大招前震盤（12-18 A.L.「Boss 級的大招發招前，一律先把盤面震掉，再放招」）：on:'ult'＝血量門檻那一波就是大招，先 enemy.roarWipe 震掉盤面、lead 毫秒後出圈；every＝兩次震盤至少隔幾秒（defense.bigWipeLead）
+      bigWipe:{ on:'atk', wipeSe:'se_crypt_glassbreak', ms:600, shake:0.04 },   // 12-18 A.L.「光束發動時清盤」：A（光束橫掃）一開播就震盤，新盤等光束播完（取代血量門檻那一波才震）
+      /* 舊：bigWipe:{ on:'ult', wipeSe:'se_crypt_glassbreak', se:'se_enemy_dragonroar', ms:800, shake:0.045, lead:800, every:15 } */   // Boss 大招前震盤（12-18 A.L.「Boss 級的大招發招前，一律先把盤面震掉，再放招」）：on:'ult'＝血量門檻那一波就是大招，先 enemy.roarWipe 震掉盤面、lead 毫秒後出圈；every＝兩次震盤至少隔幾秒（defense.bigWipeLead）
       story:1, counterStagger:1, boss:0,
       Ganymede:0,
       weaponMod:{ '重機槍':[0.2,0], '霰彈槍':[0.3,0], '萊福槍':[1,0] },
@@ -6255,7 +6255,7 @@ ENEMIES.ws_misha_ni = Object.assign({}, ENEMIES.misha, {
   name:'米夏', lastStand:undefined,
   image: ENEMIES.misha.lastStand.image,
   fit: ENEMIES.misha.lastStand.fit,
-  bigWipe:{ on:'atk', ms:500, shake:0.035 },   // 大招前震盤（12-18 A.L.「衝臉斬 A 一開播就震」）：A 一開播走 enemy.roarWipe 震掉盤面，新盤等 A 播完才出；打到那一格只剩重震（config ENEMY_ATK 的 man_misha_ni_body 拿掉 wipe）
+  bigWipe:{ on:'atk', wipeSe:'se_crypt_glassbreak', ms:500, shake:0.035 },   // 大招前震盤（12-18 A.L.「衝臉斬 A 一開播就震」）：A 一開播走 enemy.roarWipe 震掉盤面，新盤等 A 播完才出；打到那一格只剩重震（config ENEMY_ATK 的 man_misha_ni_body 拿掉 wipe）
   missStare:'ci_mishastare_red',   // 點錯＝米夏注視一閃（12-18 A.L.「miss用安雅感應到米夏時的特效 眼精改成紅色 不扣血但破防值清零」）；沒有 M 動作
   idle: ENEMIES.misha.lastStand.idle,   // 待機片也要接（12-17 A.L.「夢魘米夏的i呢?」：lastStand 拿掉時一起掉了，人是靜止的）
 });
