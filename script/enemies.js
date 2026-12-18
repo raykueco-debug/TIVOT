@@ -2487,7 +2487,7 @@ export const ENEMIES = {
       enrage:{ hp:50, chargeMul:0.5 },
       keepRingsOnMiss:true,
       resetRingsOnAssault:true,
-      fit:{},   // 立繪／待機／出場片都是整個敵窗 768×832（對位烘在圖裡，tools/anim/treelift_film.py）
+      fit:{ bg:[1536,1024] },   // 立繪／待機／出場片都是整個敵窗 768×832，從背景 uc_lift_platform（1536×1024）依高度縮放、置中切出（tools/anim/treelift_film.py）⇒ 縮放位置跟背景走（12-18 修手機寬度錯位）
       noShadow:1,   // 身體在平台後面，爪影固定烘在圖裡（每格重算的投影會抖，12-15 A.L.「影子不要抖」）
       entryFilm:{ dir:'resources/enemy/anim/tree_dragon_lift_slim_entry_v2/', hold:{ frame:88, ms:875, se:'se_enemy_dragonroar' }, shake:0.05, jolts:[8,46],
         landFx:{ at:[[0.17,0.79],[0.80,0.84]], se:'se_rockimpact', dust:{ n:24, spread:0.34, size:0.5, rise:1.3, ms:1200, col:[128,118,104] } } },   // 左爪／右爪落點（敵窗比例）：煙塵＋重擊聲

@@ -314,6 +314,8 @@ function playEntryFilm(en){
     const fr=Array.from({length:N},(_,i)=>{ const f=new Image(); f.src=EF.dir+'frame_'+String(i).padStart(2,'0')+'.webp'+qv; return f; });
     const el=document.createElement('img'); el.id='enEntryFilm'; el.alt='';
     el.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;pointer-events:none;';
+    { const fb=en.fit && en.fit.bg, cv=j.canvas||j.px; if(fb && cv){ const place=()=>{ const W=topEl.clientWidth, H=topEl.clientHeight, k=fb[1]*Math.max(W/fb[0], H/fb[1])/cv[1], w=cv[0]*k, h=cv[1]*k;   // 片子從背景切出來：跟背景同一套 cover（同 canvasBoxInTop 的 fit.bg，12-18 手機寬度錯位）
+        el.style.inset='auto'; el.style.left=((W-w)/2)+'px'; el.style.top=((H-h)/2)+'px'; el.style.width=w+'px'; el.style.height=h+'px'; el.style.objectFit='fill'; }; place(); el._place=place; } }
     const T=seq.length*1000/fps; state.enemyAtkSuppressUntil=Math.max(state.enemyAtkSuppressUntil||0, Date.now()+T+600);
     /* 背景先出（12-14 A.L.）：龍先藏起來，背景（含往下捲的樹蔓）亮著 bgFirst 毫秒，片子才開始 */
     const hideLive=on=>{ topEl.classList.toggle('entry-wait', on); if(!on && idleT && !clipT) runIdle(); };   // 掛 class 不逐個改：待機層是後來才生出來的；放出來那一刻待機從第 0 格起（＝出場片的最後姿勢）
@@ -1636,6 +1638,11 @@ export function swapPortrait(assetKey, opts){
 function canvasBoxInTop(eImg, j){
   const top=$('top'); if(!eImg || !top) return null;
   const cw=(j.canvas||[eImg.naturalWidth||1024, eImg.naturalHeight||1536])[0], ch=(j.canvas||[eImg.naturalWidth||1024, eImg.naturalHeight||1536])[1], b=j.box||[0,0,cw,ch];
+  /* 片子是從背景切出來的（卡上 `fit.bg:[背景寬,背景高]`，12-18 A.L.「手機上看是錯的 遮身體那一塊因為手機寬度縮放變了」）：
+     背景照 center/cover 鋪在 #top，片子＝背景依高度縮成片高、置中裁出來的那一段 ⇒ 片子的縮放與位置一律跟背景走，
+     不照片子自己的比例鋪（那樣只有敵窗比例剛好等於片子時才對得上，手機一變就跟背景、前景切塊錯開）。 */
+  { const en=curCard(), fb=en && en.fit && en.fit.bg; if(fb){ const W=top.clientWidth, H=top.clientHeight, s=Math.max(W/fb[0], H/fb[1]), k=fb[1]*s/ch, ox=(W-cw*k)/2, oy=(H-ch*k)/2;
+    return { left:ox+b[0]*k, top:oy+b[1]*k, width:b[2]*k, height:b[3]*k }; } }
   const cs=getComputedStyle(eImg);
   /* 底圖的框要用「沒變形」的版面框（12-04，Ray：「放完光球以後大小會跳一下」）：以前量 getBoundingClientRect，
      空戰漂移（startAirDrift）把 scale／translate 一直寫在底圖上 ⇒ 每次換片（攻擊片→待機）量到的是那一刻漂到的大小，再被漂移縮放一次 —— 換片那一下就跳。

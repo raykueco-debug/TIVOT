@@ -12,13 +12,13 @@ const RISE={ uc_altar_platform_glow:{ w:1536, h:1024, back:766, tile:680, fgY:34
 let on=null;
 const frac=(v,free)=>{ const s=String(v||'50%'); return s.endsWith('%') ? parseFloat(s)/100 : (free ? -parseFloat(s)/free : 0.5); };
 export function riseAssets(stem){ const R=RISE[stem]; return R ? Object.values(R.img) : []; }
-export function stopRise(){ if(!on) return; cancelAnimationFrame(on.raf); on.box.remove(); on=null; }
+export function stopRise(){ if(!on) return; cancelAnimationFrame(on.raf); on.box.remove(); for(const e of on.hid||[]) e.style.visibility=''; on=null; }
 /* run＝true：一開始就全速（打完那一場回來，平台早就在升了）。 */
 export function startRise(img, stem, live, run){
   const R=RISE[stem]; if(!img || !R) return false;
   if(on && on.stem===stem) return true;
   stopRise();
-  const box=document.createElement('div'); box.id='storyRise'; box.style.cssText='position:absolute;overflow:hidden;pointer-events:none;z-index:0;visibility:hidden;';
+  const box=document.createElement('div'); box.id='storyRise'; box.style.cssText='position:absolute;overflow:hidden;pointer-events:none;z-index:0;visibility:hidden;background:#000;';
   const sc=document.createElement('div'); sc.style.cssText='position:absolute;left:0;top:0;width:'+R.w+'px;height:'+R.h+'px;transform-origin:0 0;'; box.appendChild(sc);
   const mk=(css,p)=>{ const d=document.createElement('div'); d.style.cssText='position:absolute;left:0;width:100%;'+css; (p||sc).appendChild(d); return d; };
   const rear=mk('top:0;height:'+R.back+'px;overflow:hidden;');
@@ -40,7 +40,10 @@ export function startRise(img, stem, live, run){
     S.t+=dt; const u=Math.min(1,S.t/R.ramp), v=R.v*u*u*(3-2*u); S.d+=v*dt/1000;
     if(S.d<R.back+4) back.style.transform='translateY('+S.d.toFixed(1)+'px)'; else if(!S.gone){ S.gone=true; back.style.display='none'; }
     tile.style.transform='translateY('+(S.d%R.tile).toFixed(1)+'px)';
-    if(box.style.visibility) box.style.visibility=''; };
+    if(box.style.visibility){ box.style.visibility='';
+      /* 上升層接手之後底下的原圖（＋背景動畫層）一律藏起來（12-18 A.L.「升降梯上升時 背景舊樹蔓沒清乾淨」）：
+         手機上縮放／微震只要差一點，原圖那一圈靜止的樹蔓就會從邊上露出來；藏掉就不可能露。stopRise 還原。 */
+      S.hid=[img, ...img.parentNode.querySelectorAll('.bg-anim')]; for(const e of S.hid) e.style.visibility='hidden'; } };
   S.raf=requestAnimationFrame(tick);
   return true;
 }
