@@ -2175,7 +2175,7 @@ function flyBackIn(el, base){ if(!el) return 0; const host=$('top'), hr=host && 
    ⚠ 所有計時器／循環音收在 suckStop 一支（stopAll／換怪都叫它，鐵律 8）。 */
 let suckOn=false, suckCfg=null, suckTimers=[], suckSnd=null, suckIdleSnd=null, suckDrainT=0, suckPushFn=null;
 /* D 爪擊循環（suck.on==='delay'，骨蕨懸刺者）正在跑：期間延時不另外跑 D（combat 延時計時器問它，12-14 A.L.） */
-export function suckLooping(){ return !!(suckOn && suckCfg && suckCfg.on==='delay' && clipT && clipKind==='delay'); }
+export function suckLooping(){ return !!(suckOn && suckCfg && clipT && clipKind===(suckCfg.on||'atk')); }   // 12-18 骨蕨懸刺者 A／D 對調後循環在 A：一樣擋住延時另跑一支
 export function suckPush(){ return suckLooping() && suckPushFn ? suckPushFn() : false; }
 function suckSe(k){ return (suckCfg && suckCfg.se && suckCfg.se[k]) || null; }
 function suckPlay(k){ const key=suckSe(k); if(key) SFX.play(asset(key), sfxGain(key)); }

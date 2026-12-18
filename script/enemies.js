@@ -2202,7 +2202,7 @@ export const ENEMIES = {
       delayPenalty:{ seconds:5 },
       special:[],
       boardGrids:[9,9,9,16,16],
-      hitFx:{ delay:'claw1', wrong:'bite', assault:'gas_hit' },   // A＝毒氣不出爪痕（12-14）；每一爪的單爪受擊由 clawHit 指定 claw1
+      hitFx:{ delay:'gas_hit', wrong:'bite', assault:'claw1' },   // 12-18 A.L.「spider ad對調」：A＝撲襲爪擊循環、D＝噴毒氣   // A＝毒氣不出爪痕（12-14）；每一爪的單爪受擊由 clawHit 指定 claw1
       loot:[],
       /* 12-14 Ray：「讓左右攻擊loop直到清盤才接踉蹌」「每一爪都要配單爪受擊與演出窗震動」
          借吸根蚊的循環機制（suck）：A＝海螺撲襲，播完在 12~38 循環；每一爪（claws 那幾格）＝單爪受擊（hitFx.assault）＋敵窗震動，
@@ -2211,7 +2211,7 @@ export const ENEMIES = {
       deathSe:'se_spider_death',   // 擊敗哀號（enemy.purgeEnemy）
       deathFx:'drop',   // 12-14 A.L.：「打死直接墜落 背景不要動」—— 停在當下姿勢往下掉出敵窗、背景凍住（死亡動畫剪好後換成那一支）
       // A 毒氣（12-14 Ray）：圈縮完才噴毒起霧，霧罩著時圈點不到，清盤吼散（enemy.gasLand／gasClear）
-    suck:{ on:'delay', loop:[12,38], from:12, perSec:0, claws:[12,27], clawDmg:7, shake:0.012,
+    suck:{ on:'atk', loop:[12,38], from:12, perSec:0, claws:[12,27], clawDmg:7, shake:0.012,
              r:'resources/enemy/anim/mon_uglake_spider_front_stagger_v1/', rStay:true, se:{ hit:'se_rootgnat_hit', fall:'se_spider_knock', fallAt:2 },   // 被擊落：暫用吸根蚊的被打／墜落（12-14 配音）
              rSpin:{ at:[0.41,0.66], deg:-45, ms:500, dir:[-0.7,1] }, rBack:{ ms:1100, waitMs:500, se:'se_spider_crawl' } },   // 12-14 Ray：「播放同時以左胸那朵花為圓心 逆時針轉 並向左下移出」；轉出後空一下，待機從畫面外飛回
     },
