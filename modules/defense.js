@@ -134,7 +134,7 @@ export function scheduleAssault(firstDelayMs, spanMs){
     const ua=state.enemyUltAct;
     const belowHp = ua && state.enemyHp <= state.enemyMax*(ua.hp/100);
     if(belowHp){
-      const fire=force=>{ if(ua.act && ULT_ACTS[ua.act]) ULT_ACTS[ua.act](force);   // 具名波（ring4＝4 同時）
+      const fire=force=>{ if(ua.act && ULT_ACTS[ua.act]) ULT_ACTS[ua.act](force, ua);   // 具名波（ring4＝4 同時）
                           else spawnWave(ua.count, ua.gapMs, true, force); };       // 依次波：count 顆、每顆隔 gapMs
       const lead=bigWipeLead(ua);
       if(lead>0) waveTimers.push(setTimeout(()=>{ if(state.over||state.enemyHp<=0||state.cutinPlaying) return; fire(true); }, lead));
@@ -208,6 +208,9 @@ const ULT_ACTS = {
   /* 同時四圈（索菈娜的實驗卡，Ray：「她 hp30% 以下時會同時出現四個攻擊圈」）
      ＝ spawnWave(4, 0)（gap=0＝同一瞬間全上）。 */
   ring4(force){ spawnWave(4, 0, false, force); },
+  /* 一次生出 count 隻分離怪（12-18 A.L.「節制者大招不要放四圈 而是一次生出三個子機」）：走點錯生怪同一支（combat.missSpawnNow，鐵律 8），
+     站位滿了生不出來 ⇒ 這一發照常出一般圈（不讓大招變成空檔）。 */
+  spawn(force, ua){ const n=api.spawnBurst ? api.spawnBurst((ua && ua.count)||3) : 0; if(!n) startCharge(); },
 };
 // 生成一次大絕。Boss 可一次先後出多個點（ASSAULT_SHOTS），每發間隔 ASSAULT_GAP_MS
 //   —— ＝ spawnWave 的特例（鐵律 8）。

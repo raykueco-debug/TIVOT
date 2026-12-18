@@ -3998,7 +3998,7 @@ export const ENEMIES = {
       Ganymede:0,   // 主武器（普攻）的增傷／減傷：正=增傷、負=抗性減傷（加法，同副武器那三把）
       weaponMod:{ '重機槍':[0.2,0], '霰彈槍':[0.3,0], '萊福槍':[1,0] },
       openAssault:[1,2],
-      ult:{ on:0, hp:40, count:4, atk:20, gap:0.4, cd:4 },
+      ult:{ on:1, hp:40, act:'spawn', count:3, cd:12 },   // 12-18 A.L.「節制者大招不要放四圈 而是一次生出三個子機」：HP≤40% 起，大招＝一次生三隻分離怪（站位滿了就照常出一般圈）；cd 12 秒
       assaultEvery:[3,5],   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       assault:{ count:1, gap:0.35 },   // ver -2990 Ray：「節制者的攻擊圈改成一個，每多一隻分離怪多一圈」
       kind:'slay',
