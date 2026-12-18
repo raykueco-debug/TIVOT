@@ -2163,6 +2163,7 @@ function flyBackIn(el, base){ if(!el) return 0; const host=$('top'), hr=host && 
     const side=[0,1,2][Math.random()*3|0], tx=side===0 ? -(ecx+er.width/2+20) : side===1 ? (hr.width-ecx+er.width/2+20) : 0, ty=side===2 ? (hr.height-ecy+er.height/2+20) : 0;
     el.style.transformOrigin='50% 50%';
     el.animate([{transform:`translate(${tx.toFixed(0)}px, ${ty.toFixed(0)}px)`},{transform:'none'}],{duration:ms, easing:'linear'});
+    crawlInUntil=performance.now()+ms;   // 爬牆的停腳凍格（idleFreeze）在爬回期間不算數：I 一路爬
     return ms; } }
   const ux=Math.cos(a), uy=Math.sin(a), hw=hr.width/2, hh=hr.height/2;
   const dist=Math.hypot(hw,hh)+Math.max(er.width,er.height)*s0/2+20;      // 夠遠：放大後的整隻也在敵窗外
@@ -3732,13 +3733,14 @@ function spawnRubble(o, n, speed){
   requestAnimationFrame(tick);
 }
 let idleFr=null;
-let idleRate=1, idleI=0, idleFreeze=false, idleMul=1;   // idleFreeze／idleMul：爬牆的（startWallCrawl）停著凍在第 0 格、爬的時候照爬速加快   // idleRate：子彈時間放慢待機影格（ver -3048，combat.bulletTime 叫 setIdleRate）
+let idleRate=1, idleI=0, idleFreeze=false, idleMul=1, crawlInUntil=0;   // crawlInUntil：爬回進場期間 I 照樣播（12-18 A.L.「爬回要用idle動畫啊」）
+   // idleFreeze／idleMul：爬牆的（startWallCrawl）停著凍在第 0 格、爬的時候照爬速加快   // idleRate：子彈時間放慢待機影格（ver -3048，combat.bulletTime 叫 setIdleRate）
 /* 待機也可以逐格裁邊（12-16 樹寄生龍；tools/perf/slim_clip.py --crop）：第 idleI 拍＝anim.json 的第 seq[idleI] 格。
    ⚠ 會把待機那一格的 src 抄到別的元素上的怪（編隊 flock、遠影、程式投影）不要裁待機 —— 那幾處只抄圖、不抄 padding。 */
 function idlePad(){ if(!idleEl || !idleFr) return; const j=idleJ, i=idleI%idleFr.length;
   framePad(idleEl, j, j && j.seq ? j.seq[i] : i, { width:parseFloat(idleEl.style.width)||0, height:parseFloat(idleEl.style.height)||0 }); }
 function runIdle(keep){ clearInterval(idleT); if(!idleEl || !idleFr) return; if(!keep) idleI=0; idleEl.src=idleFr[idleI%idleFr.length].src; idlePad();   // 動作片的裁邊 padding 收掉／換成待機這一格自己的
-  idleT=setInterval(()=>{ if(idleFreeze) return; idleI=(idleI+1)%idleFr.length; idleEl.src=idleFr[idleI].src; idlePad(); nearTick(); }, 1000/(((idleJ&&idleJ.fps)||8)*idleRate*idleMul)); }
+  idleT=setInterval(()=>{ if(idleFreeze && performance.now()>=crawlInUntil) return; idleI=(idleI+1)%idleFr.length; idleEl.src=idleFr[idleI].src; idlePad(); nearTick(); }, 1000/(((idleJ&&idleJ.fps)||8)*idleRate*idleMul)); }
 export function setIdleRate(r){ idleRate=r>0 ? r : 1; if(idleT && !clipT) runIdle(true); }
 /* 給 niaura.js：待機片框現在在演出窗的哪裡（含受擊晃動、貼近的縮放）＋這一格的頭。正在播別的片（還是自帶氣浪的舊片）回 null ⇒ 程式那一層淡掉 */
 let niOn=false, niLast=null, niBlind=false;   // niBlind＝手擋著臉（接彈），眼光先收   // 動作片登記表寫 `niFrom`＝從第幾拍起法環／氣浪回來（收刀段已站在待機位）；位置用最後一次待機的
