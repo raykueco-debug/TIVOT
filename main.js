@@ -735,6 +735,7 @@ function passGate(dest){
 }
 story.setGateHook(passGate);
 function killAllPages(){
+  if(vsLive){ vsLive=false; vsClearBtn(false); }   // 對戰中按暫停回主選單（12-18）：清盤鈕還原
   /* ⚠⚠⚠ **殺畫面就要把音訊一起還**（ver -1354，Ray：「每一次切換就把前面載的 Kill 掉」）。
      `killAllPages` 從 -494 起就把每一層畫面收乾淨了，**但音訊的 buffer 照樣留著** ——
      那是鐵律 10 只做了一半：畫面死了，它載進來的資源沒死。
@@ -1426,7 +1427,7 @@ function showExitConfirm(){
      會憑空續播它 —— 而且戰敗那一頁的鈕是看 `storyResume` 決定要不要給「再戰」的。 */
   bind('.ec-yes',()=>{ close(); flightBack=false; storyResume=null; combat.goHome(); });
 }
-bindBtn('testClearBtn', combat.testClearBoard); // 左上（測試用）：一鍵清盤
+bindBtn('testClearBtn', ()=>{ if(vsLive){ state.hpLock=!state.hpLock; vsClearBtn(true); return; } combat.testClearBoard(); }); // 左上（測試用）：一鍵清盤；對戰模式＝鎖血開關（12-18）
 /* ══ 敵立繪編輯（管理人，ver -1883，Ray：「戰鬥中鎖血鈕取消，改成編輯敵立繪」）══
    取代鎖血鈕（同一個位置）。按下去＝真暫停（同右上暫停鈕那一支）＋開面板；
    每改一格就用 `enemy.applyEnemyFit` 即時預覽（setEnemy 也走它，鐵律 8），
@@ -1802,6 +1803,43 @@ bindBtn('flightBtn', ()=>flightHub());
    底下的 `#app` ＝ 上一場的殘盤 —— §6.10 -576 那條「在新的一頁真的蓋上去之前，
    不可以先把舊的那一層收掉」，守望本來就每次都印一行 warn 在講這件事。 */
 bindBtn('rushBtn', ()=>{ startRush(); });
+/* ══ 對戰（12-18 A.L.「首頁加上對戰 可以選擇特定怪進行鎖血或不鎖血對戰 該模式把清盤鈕換成鎖血」）══
+   選一隻怪 → 沿用那隻怪既有的那一場戰鬥卡（背景、船戰、腔室一起帶過來；找不到就只帶怪）→ 照 RUSH 那一道門開打（讀取頁＝story.loadScene）。
+   對戰期間左上的清盤鈕變成「鎖血／不鎖」開關（state.hpLock）；打完不論勝負一律回首頁（setStoryReturn 最前面那一支）。 */
+let vsLive=false;
+function vsBattleFor(key){
+  const B=GAME_CONFIG.battles||{}, hit=Object.keys(B).filter(id=>{ const e=B[id].enemy; return e===key || (Array.isArray(e) && e.length===1 && e[0]===key); });
+  const best=hit.find(id=>!/^test_|^rush_|^vs_/.test(id)) || hit[0];
+  return best ? B[best] : null;
+}
+function vsClearBtn(on){ const b=$('testClearBtn'); if(!b) return; b.textContent = on ? (state.hpLock ? '鎖血' : '不鎖') : '清盤'; }
+function startVs(key, lock){
+  const B=GAME_CONFIG.battles, base=vsBattleFor(key)||{};
+  B.vs_battle=Object.assign({}, base, { enemy:key, hpLock:lock?1:0, story:false, sessionEnd:true, wheelSeq:0 });
+  const spec={ dest:'battle', ses:battleAudioSet('vs_battle'), bgms:[battleBgmOf('vs_battle')] };
+  story.loadScene(spec, ()=>{ story.close({ keepBgm:true }); combat.setBattleBg(null); vsLive=true; combat.startScriptBattle('vs_battle', { story:false, ship:!!base.ship });
+      state.hpLock=!!lock; vsClearBtn(true); },
+    ()=>{ hideHome('vs/loader'); });
+}
+function openVsPicker(){
+  const old=$('vsPicker'); if(old) old.remove();
+  const E=GAME_CONFIG.enemies||{}, keys=Object.keys(E).filter(k=>E[k] && E[k].name && !E[k].group).sort((a,b)=>String(E[a].name).localeCompare(String(E[b].name),'zh-Hant'));
+  const ov=document.createElement('div'); ov.id='vsPicker';
+  ov.style.cssText='position:fixed;inset:0;z-index:20000;background:rgba(6,5,12,.96);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px);gap:8px;color:#e8dcc0;font-size:14px;';
+  ov.innerHTML=`<div style="display:flex;gap:8px;align-items:center"><b style="flex:none;color:var(--gold,#d8b66a);letter-spacing:2px">對戰</b>
+      <input id="vsQ" placeholder="搜尋怪名或代號" style="flex:1;min-width:0;padding:8px;background:#151222;border:1px solid #5a4a2a;color:#eee;border-radius:6px;font-size:14px">
+      <label style="flex:none;display:flex;gap:4px;align-items:center"><input type="checkbox" id="vsLock" checked>鎖血</label>
+      <button id="vsX" style="flex:none;padding:6px 10px">✕</button></div>
+    <div id="vsList" style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px"></div>`;
+  document.body.appendChild(ov);
+  const list=ov.querySelector('#vsList'), draw=()=>{ const q=ov.querySelector('#vsQ').value.trim().toLowerCase();
+    list.innerHTML=''; for(const k of keys){ const n=String(E[k].name); if(q && !n.toLowerCase().includes(q) && !k.toLowerCase().includes(q)) continue;
+      const b=document.createElement('button'); b.style.cssText='text-align:left;padding:9px 10px;background:#151222;border:1px solid #3a3020;color:#eee;border-radius:6px;font-size:14px';
+      const sb=vsBattleFor(k); b.innerHTML=`${n}<span style="opacity:.5;font-size:11px;margin-left:8px">${k}${sb && sb.ship ? '・空戰' : ''}</span>`;
+      b.onclick=()=>{ const lock=ov.querySelector('#vsLock').checked; ov.remove(); startVs(k, lock); }; list.appendChild(b); } };
+  ov.querySelector('#vsQ').oninput=draw; ov.querySelector('#vsX').onclick=()=>ov.remove(); draw();
+}
+bindBtn('vsBtn', openVsPicker);
 /* ══ 立繪調整區（ver -1819，Ray：「出個立繪調整區，進去先選飛行或一般，然後選左右角色」「鈕放首頁」）══
    一般 → `story.tuneStudio`（面板上直接選左右角色與差分，選了就上台；「離開」回這一頁）。
    飛行 → 插 `tivot_tune_v1`（sessionStorage，飛行頁開機讀了就清）→ `openFlight()`；
@@ -2345,6 +2383,7 @@ combat.setStoryReturn((res)=>{
   /* ══ 連敗歸零（ver -697（-893 前用詞））══ 任何一場打贏都算「沒卡住」，所以歸零收在**入口**
      這唯一的一處（鐵律 8）—— 掛在各條回程分支上必然漏掉其中一條。 */
   if(res && !res.lost) prog.setLossStreak(0);
+  if(vsLive){ vsLive=false; vsClearBtn(false); delete (GAME_CONFIG.battles||{}).vs_battle; story.leaveToHome(); return; }   // 對戰（12-18）：不論勝負一律回首頁
   /* ══ RUSH 的接力（ver -1584）══ 打贏就換下一個等級；輸了或棄權就整串收掉。
      ⚠ 排在**最前面**：rush 不經過城鎮／飛行／劇情，下面那幾條分支對它都不適用。
      ⚠ 最後一場（`sessionEnd`）打贏時**不接**——那一場會自己閉棺結算，

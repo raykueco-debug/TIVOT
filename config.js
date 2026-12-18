@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.18-3821';
+export const VERSION = 'ver 2026.12.18-3822';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2924,7 +2924,7 @@ export const GAME_CONFIG = {
     test_misha_guard: { enemy:'ws_misha', story:1, hpLock:1, bg:'uc_crown_altar_misha' },   // 米夏劈落測試戰（12-16 A.L.「接進去試一次 鎖血」）
     test_treeseed: { enemy:'tree_dragon_lift', story:1, hpLock:1 },   // 樹寄生龍平台戰測試（12-15；寄生整套已併進母卡，與正式戰同一隻，只多鎖血）
     test_treelift: { enemy:'tree_dragon_lift', story:1, hpLock:1 },   // 樹寄生龍平台戰測試（12-15）：跟正式的 uc_lift_dragon 同一隻，只多鎖血
-    test_spider: { enemy:'uglake_spider', hpLock:1, ucRoom:6 },   // 骨蕨懸刺者噴絲測試戰（12-13 Ray：「先做噴絲程式」「背景是瘴氣森林的捲動地圖」＝6 瘴氣間長捲軸）；不進任何怪池
+    test_spider: { enemy:'uglake_spider', hpLock:1, ucRoom:6, ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 12-18 A.L.「蜘蛛要算空戰」   // 骨蕨懸刺者噴絲測試戰（12-13 Ray：「先做噴絲程式」「背景是瘴氣森林的捲動地圖」＝6 瘴氣間長捲軸）；不進任何怪池
     /* ══ 地下古城遭遇（12-14 Ray：「怪的部署除了蜘蛛固定在瘴氣間 蟲后在星孔間 其他隨機 3d飛行怪也放入」）══
        飛行頁 battleIdFor('uglake_<名>') → 'flight_uglake_<名>'；腔室編號由飛行交棒帶（ucRoom）。蜘蛛貼牆＝不走船戰。 */
     flight_uglake_rootgnat: { enemy:'uglake_rootgnat', ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },
@@ -2937,7 +2937,7 @@ export const GAME_CONFIG = {
     flight_uglake_budlantern: { enemy:'uglake_budlantern', ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },
     flight_uglake_sicklearm: { enemy:'uglake_sicklearm', ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },
     flight_uglake_swarmling: { enemy:'uglake_swarmling', ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },
-    flight_uglake_spider: { enemy:'uglake_spider' },
+    flight_uglake_spider: { enemy:'uglake_spider', ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 12-18 A.L.「蜘蛛要算空戰」
     uglake_test_wheel: { wheelSeq:1, hpLock:1, enemy:['uglake_spider','uglake_fireflyqueen','uglake_sewnwing','uglake_saccrown','uglake_sicklearm','uglake_swarmling','uglake_rootgnat','uglake_barkwasp'] },   // 地下湖車輪戰（12-14 Ray「開車輪測」）：洞裡會出的 11 隻（蜘蛛、蟲后＋隨機池 9 隻），鎖血   // 12-14 A.L.「翅甲移出地下都市」：根角鞘翅甲、長軀蜓、燈籠蠟蟬拿掉
     gk_test_wheel: { wheelSeq:1, hpLock:1, enemy:['gk_seal','gk_many','gk_crypt'], partner:'anya', partners:['anya','sorana'] },   // 守墓者三態車輪戰（12-07 Ray：「開三態車輪給我測」）
     tomb_test_pallid_stag: { enemy:'pallid_stag' },
