@@ -5749,11 +5749,13 @@ body.battle-loading::after{ content:''; position:fixed; right:18px; bottom:calc(
   .fx-misha-stare{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden;}
   .fx-misha-stare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0;}
   .fx-misha-stare .face{animation:mishaStare var(--stare-ms) cubic-bezier(.15,.7,.3,1) forwards;}
-  .fx-misha-stare .zb{filter:blur(2px);
-    -webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 42%,transparent 30%,#000 72%);mask-image:radial-gradient(ellipse 62% 58% at 50% 42%,transparent 30%,#000 72%);
+  .fx-misha-stare .zb{filter:blur(2.5px);   /* 遮罩＝外圈（radial）× 不規則放射條紋（--spokes，enemy.js stareSpokes 每次重擲）取交集 */
+    -webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 42%,transparent 26%,#000 70%),var(--spokes,linear-gradient(#000,#000));
+    mask-image:radial-gradient(ellipse 62% 58% at 50% 42%,transparent 26%,#000 70%),var(--spokes,linear-gradient(#000,#000));
+    -webkit-mask-composite:source-in;mask-composite:intersect;
     animation:mishaStareZb var(--stare-ms) cubic-bezier(.15,.7,.3,1) forwards;}
   @keyframes mishaStare{0%{opacity:0;transform:scale(1)}8%{opacity:.9;transform:scale(1.04)}100%{opacity:0;transform:scale(1.45)}}
-  @keyframes mishaStareZb{0%{opacity:0;transform:scale(calc(1 + var(--k)*.04))}8%{opacity:.3;transform:scale(calc(1.04 + var(--k)*.045))}100%{opacity:0;transform:scale(calc(1.45 + var(--k)*.09))}}
+  @keyframes mishaStareZb{0%{opacity:0;transform:scale(calc(1 + var(--k)*.04))}8%{opacity:.5;transform:scale(calc(1.04 + var(--k)*.045))}100%{opacity:0;transform:scale(calc(1.45 + var(--k)*.09))}}
   /* 破防歸零大紅字（combat.breakZeroFloat）：壓在演出窗左下角的破防值上（left/top 由 JS 照 #energyClasp 現量，這裡的 8px/88% 只是量不到時的退路）；
      彈出放大→停一下→往上淡出；動畫結束就拆，長度只寫在這裡 */
   .breakzero{position:absolute;left:8px;top:88%;z-index:8;pointer-events:none;white-space:nowrap;

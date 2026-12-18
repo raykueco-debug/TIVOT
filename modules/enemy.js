@@ -165,12 +165,18 @@ function blinkAway(el, B){ const W=$('top').clientWidth, t=blinkTimes(B); if(B.s
    12-18 A.L.：「改成放大，不要縮；發動跟持續時間都快一點」—— 1.8s／峰 450ms → 1.1s／峰 275ms；
    再改「快一點 大一點 像心跳一拍的感覺」—— 0.7s；
    再改「注視是展現壓迫感…只要張不要縮 張的同時淡出 並周圍給一圈速度模糊」—— 一出現就最亮（峰 8%≈56ms），之後一路放大、一路淡出；
-   外圈疊 STARE_ZB 層越放越大的分身、中間挖空（CSS .zb 的徑向遮罩）＝一圈放射狀速度模糊。 */
+   外圈疊 STARE_ZB 層越放越大的分身、中間挖空（CSS .zb 的徑向遮罩）＝一圈放射狀速度模糊；
+   再改「外圈模糊是速度模糊 所以周圍要有一些不規則波動」—— 每層再乘一張每次重擲的不規則放射條紋（stareSpokes，conic 遮罩），
+   各層條紋錯開、中心點微偏 ⇒ 外圈是長短濃淡不一的放射拖影，不是一圈均勻的糊。 */
 const STARE_MS=700, STARE_PEAK=STARE_MS*0.08, STARE_ZB=8, STARE_BEAT=450;
 let stareEl=null, stareAt=0;
+function stareSpokes(){ let a=Math.random()*360, out=[]; const end=a+360;   // 一圈不規則條紋：每段 3~13°、濃淡亂數，首尾同色接得起來
+  const a0=(0.15+Math.random()*0.85).toFixed(2); out.push(`rgba(0,0,0,${a0}) ${a.toFixed(1)}deg`);
+  while((a+=3+Math.random()*10) < end-3) out.push(`rgba(0,0,0,${(Math.random()<0.35 ? Math.random()*0.15 : 0.35+Math.random()*0.65).toFixed(2)}) ${a.toFixed(1)}deg`);
+  out.push(`rgba(0,0,0,${a0}) ${end.toFixed(1)}deg`); return `conic-gradient(from 0deg at 50% 42%, ${out.join(',')})`; }
 export function missStare(){ const key=(curCard()||{}).missStare, src=key && asset(key), top=$('top'); if(!src || !top) return false;
   const now=performance.now(); if(stareEl && now-stareAt<STARE_PEAK) return true; if(stareEl) stareEl.remove(); stareAt=now;
-  const d=document.createElement('div'); d.className='fx-misha-stare'; d.style.setProperty('--stare-ms', STARE_MS+'ms'); d.innerHTML=Array.from({length:STARE_ZB},(_,k)=>`<img class="zb" alt="" style="--k:${k+1}">`).join('')+`<img class="face" alt="">`; for(const i of d.children) i.src=src; top.appendChild(d); stareEl=d;
+  const d=document.createElement('div'); d.className='fx-misha-stare'; d.style.setProperty('--stare-ms', STARE_MS+'ms'); d.innerHTML=Array.from({length:STARE_ZB},(_,k)=>`<img class="zb" alt="" style="--k:${k+1};transform-origin:${(50+(Math.random()-0.5)*6).toFixed(1)}% ${(42+(Math.random()-0.5)*6).toFixed(1)}%">`).join('')+`<img class="face" alt="">`; for(const i of d.children){ i.src=src; if(i.classList.contains('zb')) i.style.setProperty('--spokes', stareSpokes()); } top.appendChild(d); stareEl=d;
   const p='resources/audio/se/se_flight_heartbeat.m4a', cue=SFX.playCue ? SFX.playCue(p, sfxGain(p), null, Math.max(0,(STARE_BEAT-STARE_PEAK)/1000)) : null; if(cue && cue.stop) setTimeout(()=>cue.stop(120), Math.round(STARE_MS*0.64));
   setTimeout(()=>{ d.remove(); if(stareEl===d) stareEl=null; }, STARE_MS+50); return true; }
 /* ══ 升斬全白（12-17 A.L. 夢魘米夏：「刃光由下往上掃過整個畫面 畫面全白」「刃光應該是銳三角 從演出窗下方往上掃」）══
