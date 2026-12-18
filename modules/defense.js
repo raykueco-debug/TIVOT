@@ -446,7 +446,7 @@ export function spawnThreat(){
 /* 額外的一顆圈（ver -2983，Ray 節制者：「分離怪出來以後就會同時多一個攻擊圈，一個是節制的，一個是分離的」）：
    不走本體的排程（不吃 stack／maxRings），由 combat 的分離怪計時器叫；`atk`＝這一顆打中扣多少。 */
 export function spawnExtraThreat(atk){ if(state.over||state.enemyHp<=0||state.cutinPlaying||state.transitioning) return;
-  const n0=state.threats.length; spawnThreat(); const th=state.threats[state.threats.length-1]; if(state.threats.length>n0 && th){ th.atk=atk; th.el.classList.add('rd-spawn'); } }
+  const n0=state.threats.length; spawnThreat(); const th=state.threats[state.threats.length-1]; if(state.threats.length>n0 && th){ th.atk=atk; th.el.classList.add('rd-spawn'); $('chargeWarn').classList.add('on'); if(!state.threatTick && !_threatPausedAt){ state.threatTick=setInterval(updateThreats,50); } } }   // 12-18 A.L.「節制者的子機怎麼不會攻了」「紅圈出了卡著不動」：場上沒有別的圈時縮圈計時器是停的，分離怪的圈要自己把它開起來（同 spawnWave）；暫停中（對話／NI 發動）由 resumeThreats 接
 export function removeThreat(th){
   if(th.el && th.el.parentNode) th.el.remove();
   if(th.orb){ if(api.orbGone) api.orbGone(th.orb); th.orb=null; }   // 圈被點掉／收掉 ⇒ 光點一起消失
