@@ -37,7 +37,7 @@ const RELOADS = [{ n:'se_weapon_reload' }, { n:'se_weapon_reload', delay:180 }, 
 /* 深淵樹海上空（UC_CROWN_XY ＝ flight 的 `UC_CROWN_SITE`，地圖格）。⚠ 那一邊被「⌖ 移城」拖了的話這裡要跟著改（兩邊互指）。 */
 return [
   /* ── 祭壇平台 ── 背景：沒發光的 `uc_altar_platform`；安雅感知之後圖騰亮起＝`uc_altar_platform_glow`（bg_anim 自動播微亮循環，12-15） */
-  Object.assign(beat({ bg:'uc_altar_platform', bgNoTime:true, bgm:'misty', auto:900 }), { stage:16, checkpoint:true }),
+  Object.assign(beat({ bg:'uc_altar_platform', bgNoTime:true, bgm:'foreboding', auto:900 }), { stage:16, checkpoint:true }),   // 深淵樹海的曲子＝Foreboding（12-18 A.L.；原 misty）
   sor('confuse','怎麼這些裝置隔了幾千里都長得差不多？'),
   ren('lookaway','誰知道呢。考古學家認為他們是同一文明的產物。'),
   nou('scare','好詭異喔。'),

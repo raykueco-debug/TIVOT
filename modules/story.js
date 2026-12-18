@@ -1290,6 +1290,7 @@ const BGM_FILES=[
   /* 湖上甲板那一段（ver -744，Ray 的 stage5 稿；Credit 已加）。
      Whirlwind（-747）：索菈娜插畫登場那一拍就起，戰鬥卡同一首＝開打不換曲。 */
   'peritune_misty_hollow_loop.m4a', 'peritune_whistling_winds_loop.m4a',
+  'peritunematerial_foreboding_loop.m4a?v=cf4c4fe0',   // 12-18 A.L.：深淵樹海（script/uc_story.js 祭壇平台；短名 foreboding 見 BGM_ALIAS）
   'peritune_whirlwind.m4a',
   'peritune_harbor_morning_loop.m4a',   // ver -753：stage5 起的北泊（rebuild.bgm；Credit 已加）
   'bgm_warhorn.m4a',   // ver -772：夏爾村魔獸來襲（警鐘後緊接，loop）
@@ -1357,7 +1358,8 @@ const BGM_ALIAS={ crisis:'peritunematerial_crisis_loop', lunaria:'bgm_lunaria',
                      不寫在這裡，腳本上的 `bgm:'glasscradle'` 會被 lint 判成
                      「沒有這首 BGM」（ver -1520）。 */
                   glasscradle:'peritune_glass_cradle_loop',   // ver -1520：安雅與米夏
-                  echoedart:'peritune_echoed_art' };          // ver -1520：守夜
+                  echoedart:'peritune_echoed_art',            // ver -1520：守夜
+                  foreboding:'peritunematerial_foreboding_loop' };   // 12-18 A.L.：深淵樹海
 const BGM_SRC=(()=>{ const m={};
   for(const f of BGM_FILES) m[f.replace(/\.[^.]+$/,'').toLowerCase()]='resources/audio/bgm/'+f;
   return m; })();

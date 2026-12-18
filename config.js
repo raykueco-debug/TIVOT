@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.18-3836';
+export const VERSION = 'ver 2026.12.18-3839';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -214,8 +214,9 @@ export const GAME_CONFIG = {
                /* ver -837（-893 前用詞）（Ray：「索拉娜為夥伴時戰鬥音樂換成 Peritune_Whirlwind」）——
                   這一場的搭檔（卡上的 partner，否則整備頁選的人）在這張表裡就換曲；
                   卡上明寫的 bgm 仍最優先（main.battleBgmOf，鐵律 7）。 */
-               /* ver -873（Ray 指定，混亂 session 遺失件補回）：安雅＝BattleField4。 */
-               partner:{ sorana:'bgm_whirlwind', anya:'bgm_battlefield4',
+               /* ver -873（Ray 指定，混亂 session 遺失件補回）：安雅＝BattleField4。
+                  12-18 A.L.「安雅為伙伴時的戰鬥 bgm」→ Puppeteer（BattleField4 留著鑰匙，沒人叫）。 */
+               partner:{ sorana:'bgm_whirlwind', anya:'bgm_puppeteer',
                         cecilie:'bgm_retroroman' } },   // ver -2141（Ray：「賽西莉有固定 BGM」）：碎片 01 她那一場的曲子，搭檔是她就放這首
 
   /* ══⚠⚠⚠ **飛行畫面的曲子由旗決定**（ver -1433，Ray 兩條）══════════════════
@@ -4328,6 +4329,14 @@ export const GAME_CONFIG = {
       /* 安雅戰鬥曲（ver -873 本機 BS.1770 實測 −8.4 LUFS，錨校正 bgm_battle 0.849：
          尺差 ×1.18 對回表尺 → 0.636；峰值 1.1dB 未觸頂）。 */
       peritunematerial_battlefield4:0.636,
+      /* 安雅戰鬥曲（12-18 A.L. 換曲）：ebur128 同尺 −6.4 LUFS（BattleField4 同尺 −5.9 → 0.636）
+         → 0.636×10^(0.5/20)＝0.674；峰值 +0.8 未觸頂。 */
+      peritunematerial_puppeteer_loop:0.674,
+      /* 地底的飛行曲（12-18 A.L.）：ebur128 −9.6 LUFS，錨 whirlwind 同尺 −8.29→0.842 ⇒ 0.977（峰值 +1.7，+2 未觸頂）。
+         ＝ flight/index.html 的 FILE_GAIN（兩邊互指）。 */
+      peritunematerial_suspense:0.977,
+      /* 深淵樹海（12-18 A.L.「深淵樹海用這個」）：ebur128 −10.9 LUFS，同錨 ⇒ 1.137；峰值 +0.9 → 夾 +2 dBFS＝1.135 CAP。 */
+      peritunematerial_foreboding_loop:1.135,
       /* 木雅克神殿（ver -876 同尺實測 −14.4 LUFS → 1.265，**峰值觸頂夾到 1.175**
          （檔案峰值 +0.6dB、ceil +2）＝表上的 CAP。 */
       peritune_frosylva:1.175,
@@ -5722,6 +5731,8 @@ export const ASSETS = {
   bgm_havoc:        "resources/audio/bgm/peritunematerial_havoc_loop.m4a",   // 米夏戰（ver -1973，Ray 指定；原檔名 PerituneMaterial_Havoc_loop，改小寫）
   /* 安雅為夥伴時的戰鬥曲（ver -873，Ray 指定 BattleField4——混亂 session 遺失件補回）。 */
   bgm_battlefield4: "resources/audio/bgm/peritunematerial_battlefield4.m4a",
+  bgm_foreboding:   "resources/audio/bgm/peritunematerial_foreboding_loop.m4a?v=cf4c4fe0",  // 深淵樹海（12-18 A.L.；uc_story 祭壇平台起，取代 misty）
+  bgm_puppeteer:    "resources/audio/bgm/peritunematerial_puppeteer_loop.m4a?v=c14f9181",   // 安雅為夥伴時的戰鬥曲（12-18 A.L.；取代 BattleField4）
   bgm_frosylva:     "resources/audio/bgm/peritune_frosylva.m4a",   // 木雅克神殿（ver -876）
   bgm_lostplace:    "resources/audio/bgm/peritunematerial_lost_place4_loop.m4a",   // 鹿主異化～戰鬥（ver -877）
   bgm_moonlit:      "resources/audio/bgm/peritune_moonlit_dancer_loop.m4a",        // 聖索菲亞城（ver -1247）
@@ -8012,6 +8023,9 @@ export const ASSET_VER = {
   'outer_village_dusk': '6d2b8141',
   'outer_windmill_dusk': '812a89f0',
   'peritunematerial_crisis_loop': 'c8dffe27',
+  'peritunematerial_foreboding_loop': 'cf4c4fe0',
+  'peritunematerial_puppeteer_loop': 'c14f9181',
+  'peritunematerial_suspense': '48166b43',
   'pirate_1': 'edfa1663',
   'pirate_3': '488126c6',
   'pirateship_day': '052ea83c',
