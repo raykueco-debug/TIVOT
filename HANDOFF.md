@@ -200,7 +200,8 @@
 **✔ 不欠（12-16 -3749，地下古城瘦身第二批，Ray 比對後「品質 88」「換上」；桌機驗過，手機沒量）**：樹寄生龍五支＋吸根蚊 3／骨蕨懸刺者 3／囊冠・縫翅・鐮臂・螢光蟲后各 1 支，0.7 倍＋逐格裁邊（蟲后只裁不縮），原檔在 `_originals`，**重剪從那份開始**。做法：`tools/perf/slim_compare.py` 出候選 → `tools/enemy_review/slim_cmp.html` 給 Ray 比 → `slim_apply.py` 換上。裁過邊的格，凡是要知道「圖畫在哪」一律問 `groundShadow.pictureRect`（影子、子彈落點）；待機裁邊走 `enemy.idlePad`，**空戰編隊（群飛蟲）的待機不要裁**（只抄圖不抄 padding）。片框放大中的那幾格不裁（`slim_compare` 名字後接 `:a-b`）。
 **✔ 不欠（12-18 -3827，米夏戰負載評估，A.L.「四項都做」；桌機驗過，手機沒量）**：NI 換立繪（`swapPortrait`）時放掉一般態動檔，峰值推算約 330→170 MB（手機非低階機；低階機約 120→60）；米夏／夢魘米夏換掉的 42 支舊片進 `tools/offline_list.py` 的 DEAD_CLIPS（-78 MB 下載，檔案沒刪）。`man_misha_delay_v1`／`chop2h_v1` 只在註解裡、沒載。
 **✔ 不欠（12-18 -3828）**：米夏大片 0.7 倍烘進檔案（袈裟斬、刺擊、夢魘六支，A.L.「換上」），原檔在 `_originals`（本機、gitignore）。⚠ 等 A.L. 手機打米夏戰到 NI，看插入動畫／劈落有沒有頓。
-**⚠ 等 A.L.（樹寄生龍平台戰，12-18 評估）**：A.L. 回報擊敗畫面卡。擊敗片第 2 格一次生 94 團 `groundDust`（DOM `.fx-smoke`，每團 `filter:blur(7px)`），桌機量到同時 118 團、主執行緒只掉一格 33 ms ⇒ 手機卡的是 GPU 模糊。解法候選：groundDust 改走 `modules/smokefx.js` 畫布版（已寫、沒人 import；要補 size／rise 兩個參數）或改播預錄煙塵片。瘦身：在用六支手機解碼約 304 MB，出場片 136 MB 開場時跟動作片同時常駐（片子播完才放）。
+**✔ 不欠（12-18 -3829，A.L.「三件都做」「查所有固定演出的煙霧都改成畫布」；桌機驗過，手機沒量）**：enemy.js 七種 DOM 煙（groundDust／topSmoke／smokeBurst／dustRush／毒氣團／火燒黑煙／香爐煙）全改走 `modules/smokefx.js` 畫布（模糊照「DOM 固定 px÷團寬」換成比例烘進貼圖），樹寄生龍擊敗同時 DOM 煙團 118→0；`tools/perf/dust_compare.html` 加樹寄生龍擊敗／落爪對照。出場片逐格裁邊（`tools/perf/crop_only.py`，解碼 137→113 MB，PSNR ≥37.7）；有 `entryFilm` 的怪動作片等片子播完才載（`lateLoad`，主動攻擊押到動作片到齊、最多 3 秒），開場峰值推算 304→約 170 MB。樹寄生龍二番戰 `entryFilm.reload`＝片子一開播跑一次 RELOADING、`hold.wipe`＝大吼震掉盤面換新盤（A.L. 直接下的演出指示）。
+**⚠ 等 A.L.**：手機打樹寄生龍平台戰到擊敗，看還卡不卡。
 **⚠ 等 Ray**：手機更新後打一場地下古城空戰，截左上 HUD 那一行（真機 fps／發熱）。
 
 **⚠ 欠／等 Ray 排序**
