@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.18-3841';
+export const VERSION = 'ver 2026.12.18-3842';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2432,7 +2432,7 @@ export const GAME_CONFIG = {
         { who:'anya',     img:'tut_anya_panic',     text:i18nT('昏倒了！') },
         { who:'sorana',   img:'tut_sorana_panic',   text:i18nT('現在這麼忙、別睡啊！') },
       ]} ] },
-    uc_lift_dragon: { enemy:'tree_dragon_lift', story:1 },   // 12-14 A.L.：二番戰改用攀在平台邊緣的那一張（背景 uc_lift_platform）
+    uc_lift_dragon: { enemy:'tree_dragon_lift', story:1, bgm:'dramatic5' },   // bgm＝Dramatic5（12-18 A.L.「樹寄生二番戰用這首」；卡上寫死，蓋過安雅搭檔曲）   // 12-14 A.L.：二番戰改用攀在平台邊緣的那一張（背景 uc_lift_platform）
     dm_misha:        { enemy:'misha', allowLose:true, bg:'uc_crown_altar_misha' },   // 12-17 A.L.「背景改成 mishasting 的色調跟背景 但保留樹海」：同構圖的紫紅暮色版
     /* ══ 守墓者（ver -1525）══ 三張追擊、一張決戰（規格 §九）。
        ⚠ 都不寫 `sessionEnd`：追擊那三場是一場一結算（玩家被追上就打一場）；
@@ -2924,7 +2924,7 @@ export const GAME_CONFIG = {
     test_barkwasp: { enemy:'uglake_barkwasp', ship:true, hpLock:1, ucRoom:16, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 樹皮巢蜂測試戰（12-13 Ray：「現在開始做樹皮巢蜂」）
     test_misha_guard: { enemy:'ws_misha', story:1, hpLock:1, bg:'uc_crown_altar_misha' },   // 米夏劈落測試戰（12-16 A.L.「接進去試一次 鎖血」）
     test_treeseed: { enemy:'tree_dragon_lift', story:1, hpLock:1 },   // 樹寄生龍平台戰測試（12-15；寄生整套已併進母卡，與正式戰同一隻，只多鎖血）
-    test_treelift: { enemy:'tree_dragon_lift', story:1, hpLock:1 },   // 樹寄生龍平台戰測試（12-15）：跟正式的 uc_lift_dragon 同一隻，只多鎖血
+    test_treelift: { enemy:'tree_dragon_lift', story:1, hpLock:1, bgm:'dramatic5' },   // 樹寄生龍平台戰測試（12-15）：跟正式的 uc_lift_dragon 同一隻，只多鎖血
     test_spider: { enemy:'uglake_spider', hpLock:1, ucRoom:6, ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 12-18 A.L.「蜘蛛要算空戰」   // 骨蕨懸刺者噴絲測試戰（12-13 Ray：「先做噴絲程式」「背景是瘴氣森林的捲動地圖」＝6 瘴氣間長捲軸）；不進任何怪池
     /* ══ 地下古城遭遇（12-14 Ray：「怪的部署除了蜘蛛固定在瘴氣間 蟲后在星孔間 其他隨機 3d飛行怪也放入」）══
        飛行頁 battleIdFor('uglake_<名>') → 'flight_uglake_<名>'；腔室編號由飛行交棒帶（ucRoom）。蜘蛛貼牆＝不走船戰。 */
@@ -4332,6 +4332,8 @@ export const GAME_CONFIG = {
       /* 安雅戰鬥曲（12-18 A.L. 換曲）：ebur128 同尺 −6.4 LUFS（BattleField4 同尺 −5.9 → 0.636）
          → 0.636×10^(0.5/20)＝0.674；峰值 +0.8 未觸頂。 */
       peritunematerial_puppeteer_loop:0.674,
+      /* 樹寄生二番戰（12-18 A.L.）：ebur128 −5.4 LUFS，錨 whirlwind 同尺 −8.29→0.842 ⇒ 0.604；峰值 +4.0 → 乘完 +1.1，未觸頂。 */
+      peritunematerial_dramatic5_loop:0.604,
       /* 地底的飛行曲（12-18 A.L.）：ebur128 −9.6 LUFS，錨 whirlwind 同尺 −8.29→0.842 ⇒ 0.977（峰值 +1.7，+2 未觸頂）。
          ＝ flight/index.html 的 FILE_GAIN（兩邊互指）。 */
       peritunematerial_suspense:0.977,
@@ -5732,6 +5734,7 @@ export const ASSETS = {
   /* 安雅為夥伴時的戰鬥曲（ver -873，Ray 指定 BattleField4——混亂 session 遺失件補回）。 */
   bgm_battlefield4: "resources/audio/bgm/peritunematerial_battlefield4.m4a",
   bgm_foreboding:   "resources/audio/bgm/peritunematerial_foreboding_loop.m4a?v=cf4c4fe0",  // 深淵樹海（12-18 A.L.；uc_story 祭壇平台起，取代 misty）
+  bgm_dramatic5:    "resources/audio/bgm/peritunematerial_dramatic5_loop.m4a?v=c901f20e",   // 樹寄生二番戰 uc_lift_dragon（12-18 A.L.）
   bgm_puppeteer:    "resources/audio/bgm/peritunematerial_puppeteer_loop.m4a?v=c14f9181",   // 安雅為夥伴時的戰鬥曲（12-18 A.L.；取代 BattleField4）
   bgm_frosylva:     "resources/audio/bgm/peritune_frosylva.m4a",   // 木雅克神殿（ver -876）
   bgm_lostplace:    "resources/audio/bgm/peritunematerial_lost_place4_loop.m4a",   // 鹿主異化～戰鬥（ver -877）
@@ -8023,6 +8026,7 @@ export const ASSET_VER = {
   'outer_village_dusk': '6d2b8141',
   'outer_windmill_dusk': '812a89f0',
   'peritunematerial_crisis_loop': 'c8dffe27',
+  'peritunematerial_dramatic5_loop': 'c901f20e',
   'pirate_1': 'edfa1663',
   'pirate_3': '488126c6',
   'pirateship_day': '052ea83c',
