@@ -3352,8 +3352,8 @@ function autoClearOverkill(){
    就發生」；這一支現在只剩 finishEnemyOrAdvance 在用。） */
 /* 點錯生怪（ver -2980，節制者）：分離怪出場、敵人總血量 +hp（同一條血條，先扣的那一份算分離怪的，見 enemy.spawnAbsorb） */
 /* 大招一次生 k 隻（defense ULT_ACTS.spawn，12-18）：照站位能生幾隻就生幾隻，回傳生出幾隻 */
-export function spawnBurst(k){ let n=0; for(let i=0;i<k;i++){ if(missSpawnNow()) n++; else break; } return n; }
-export function missSpawnNow(){ const r=enemy.summonSpawn(); if(!r) return false; state.enemyHp+=r.hp; state.enemyMax+=r.hp; updateBars(); spawnAssaultLoop(r.id, true); return true; }
+export function spawnBurst(k){ let n=0; for(let i=0;i<k;i++){ if(missSpawnNow(true)) n++; else break; } return n; }   // 12-18 A.L.「大招生的子機不要加血」：不加總血量（子機那一份從本體現有的血裡算）
+export function missSpawnNow(noHp){ const r=enemy.summonSpawn(); if(!r) return false; if(!noHp){ state.enemyHp+=r.hp; state.enemyMax+=r.hp; updateBars(); } spawnAssaultLoop(r.id, true); return true; }
 /* 分離怪自己的攻擊圈（ver -2983／-2990）：每一隻在場就照牠卡上的 assaultEvery 另外出圈（一隻一圈），跟本體的圈同時存在；牠倒了／換怪／打完就停。 */
 function spawnAssaultLoop(id, first){
   const inf=enemy.spawnInfo(id), c=inf && (GAME_CONFIG.enemies||{})[inf.card]; if(!c) return;

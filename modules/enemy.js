@@ -4408,8 +4408,9 @@ export function preloadSpawn(en){ const ms=en && en.missSpawn; spawnCards(ms).fo
 export function summonSpawn(){
   const en=curCard(), ms=en && en.missSpawn; if(!ms) return null;
   const max=ms.max||2; if(spawns.length>=max) return null;
-  const slot=[0,1,2,3].find(k=>k<max && !spawns.some(S=>S.slot===k)); if(slot==null) return null;
-  const cl=spawnCards(ms), ck=cl[(Math.random()*cl.length)|0], c=GAME_CONFIG.enemies[ck], top=$('top'); if(!c || !top) return null;
+  /* 三隻各有固定站位（12-18 A.L.「三隻子機都有固定站位」）：名單第 i 隻＝站位 i；空著的站位隨機挑一個，生的就是那個站位的那一隻（名單比站位短才退回隨機挑卡） */
+  const cl=spawnCards(ms), free=[0,1,2,3].filter(k=>k<max && !spawns.some(S=>S.slot===k)); if(!free.length) return null;
+  const slot=free[(Math.random()*free.length)|0], ck=cl.length>slot ? cl[slot] : cl[(Math.random()*cl.length)|0], c=GAME_CONFIG.enemies[ck], top=$('top'); if(!c || !top) return null;
   const st=imgStem(c), E=ENEMY_ENTER[st], I=ENEMY_IDLE[st], Ld=E && clipCache[E.dir], Li=I && clipCache[typeof I==='string'?I:I.dir];
   const el=document.createElement('img'); el.className='en-spawn'; el.alt='';
   const px=(Li&&Li.j&&Li.j.px)||(Ld&&Ld.j&&Ld.j.px)||[1,1.4];
