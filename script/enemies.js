@@ -4008,7 +4008,7 @@ export const ENEMIES = {
       atype:'P',
       stageScale:1,
       stack:1,
-      missSpawn:{ card:['ruins_temperance_spawn','ruins_temperance_spawn2','ruins_temperance_spawn3'], hp:100, max:3, slots:[{ x:0.121, y:-0.375, size:0.876 }, { x:0.573, y:-0.107, size:0.911 }, { x:0.3, y:-0.375, size:0.876 }] },   // 點錯＝分離出蠟化人形（ver -2980，Ray：「增加一個怪在畫面上 變群戰 HP+100 100打完以後先死SPAWN怪」）
+      missSpawn:{ card:['ruins_temperance_spawn','ruins_temperance_spawn2','ruins_temperance_spawn3'], hp:100, max:3, slots:[{ x:-0.178, y:-0.133, size:0.876 }, { x:0.051, y:-0.404, size:0.911 }, { x:0.5, y:-0.08, size:0.876 }] },   // 點錯＝分離出蠟化人形（ver -2980，Ray：「增加一個怪在畫面上 變群戰 HP+100 100打完以後先死SPAWN怪」）
       image:'enemy_ruins_saint_temperance',
       bg:'ruins_shinier_deepaltar',
       fit:{ mode:'contain', pos:'center bottom' },

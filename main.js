@@ -1498,7 +1498,7 @@ function openEnemyEdit(opt){
   const SN = ms0 ? (ms0.max||2) : 0, SK = Array.from({length:SN},(_,k)=>k);   // 站位數＝場上最多幾隻（ver -2991：三隻）
   const sv = ms0 ? SK.map(k=>Object.assign({}, enemyMod.spawnSlot(ms0,k))) : null;
   let ssel=0, scap=null;
-  const sApply=()=>{ try{ SK.forEach(k=>enemyMod.setSpawnPlace(k, { x:+sv[k].x.toFixed(3), y:+sv[k].y.toFixed(3), size:+sv[k].size.toFixed(3) })); }catch(_){} };
+  const sApply=()=>{ try{ SK.forEach(k=>enemyMod.setSpawnPlace(k, { x:+sv[k].x.toFixed(3), y:+sv[k].y.toFixed(3), size:+sv[k].size.toFixed(3), z:(sv[k].z|0) })); }catch(_){} };
   const sCapture=on=>{
     if(!on){ if(scap){ scap.remove(); scap=null; } return; }
     if(scap || !sv) return; const top=document.getElementById('top'); if(!top) return; const r=top.getBoundingClientRect();
@@ -1574,7 +1574,8 @@ function openEnemyEdit(opt){
         + '<div class="ee-msg">'+i18nT('選一個站位 → 在敵人區拖移；滾輪縮放')+'</div>'
         + row(i18nT('左右'), Math.round(v.x*100)+'%', 'sx', 0.01, 'data-sk')
         + row(i18nT('上下'), Math.round(v.y*100)+'%', 'sy', 0.01, 'data-sk')
-        + row(i18nT('大小'), Math.round(v.size*100)+'%', 'ss', 0.02, 'data-sk');
+        + row(i18nT('大小'), Math.round(v.size*100)+'%', 'ss', 0.02, 'data-sk')
+        + row(i18nT('圖層'), (v.z|0)<0 ? i18nT('本體後')+((v.z|0)<-1?' '+(-(v.z|0)):'') : i18nT('本體前 ')+((v.z|0)+1), 'sz', 1, 'data-sk');   // 12-18 A.L.「圖層也要讓我選」：負＝站在節制者後面，0 起＝前面（數字大的蓋數字小的）
     }else{
       body = i18nT('<div class="ee-hd">敵立繪　')+(en.name||key)+i18nT('（')+key+i18nT('）</div>')
         + i18nT('<div class="ee-row"><span>模式</span>')
@@ -1608,10 +1609,10 @@ function openEnemyEdit(opt){
         .catch(err=>{ msg=i18nT('存檔失敗：')+err; render(); });
       return; }
     if(t.dataset.ssel){ ssel=+t.dataset.ssel; render(); return; }
-    if(t.dataset.sk){ const d=+t.dataset.d, k={sx:'x',sy:'y',ss:'size'}[t.dataset.sk], v=sv[ssel]; v[k]=+(v[k]+d).toFixed(3); if(k==='size') v.size=Math.max(0.15,Math.min(1.5,v.size)); sApply(); render(); return; }
+    if(t.dataset.sk){ const d=+t.dataset.d, k={sx:'x',sy:'y',ss:'size',sz:'z'}[t.dataset.sk], v=sv[ssel]; v[k]=k==='z' ? Math.max(-3,Math.min(5,(v.z|0)+Math.sign(d))) : +(v[k]+d).toFixed(3); if(k==='size') v.size=Math.max(0.15,Math.min(1.5,v.size)); sApply(); render(); return; }
     if(tab==='spawn' && t.dataset.act==='reset'){ SK.forEach(k=>Object.assign(sv[k], enemyMod.spawnSlot(ms0,k))); sApply(); msg=i18nT('已還原'); render(); return; }
     if(tab==='spawn' && t.dataset.act==='save'){
-      const spawn={ card:ms0.card, hp:ms0.hp, max:ms0.max||2, slots:sv.map(v=>({ x:+v.x.toFixed(3), y:+v.y.toFixed(3), size:+v.size.toFixed(3) })) }; msg=i18nT('寫入中…'); render();
+      const spawn={ card:ms0.card, hp:ms0.hp, max:ms0.max||2, slots:sv.map(v=>({ x:+v.x.toFixed(3), y:+v.y.toFixed(3), size:+v.size.toFixed(3), z:(v.z|0) })) }; msg=i18nT('寫入中…'); render();
       fetch(new URL('__espawn', location.href).pathname, { method:'POST', body:JSON.stringify({ key, spawn }) })
         .then(r=>r.text().then(x=>({ok:r.ok, x}))).then(r=>{ if(r.ok){ Object.assign(ms0, spawn); delete ms0.x; delete ms0.y; delete ms0.size; } msg = r.ok ? i18nT('已存檔（')+r.x+i18nT('）') : i18nT('存檔失敗：')+r.x; render(); })
         .catch(err=>{ msg=i18nT('存檔失敗：')+err; render(); });

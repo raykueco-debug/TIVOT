@@ -991,7 +991,7 @@ def espawn_patch(req):
         parts.append("max:%d" % int(sp['max']))
     fmt = lambda v: ('%.3f' % float(v)).rstrip('0').rstrip('.') or '0'
     if isinstance(sp.get('slots'), list):   # 兩個站位（ver -2990）
-        parts.append("slots:[" + ", ".join("{ x:%s, y:%s, size:%s }" % (fmt(t.get('x', 0)), fmt(t.get('y', 0)), fmt(t.get('size', 0.62))) for t in sp['slots']) + "]")
+        parts.append("slots:[" + ", ".join(("{ x:%s, y:%s, size:%s" % (fmt(t.get('x', 0)), fmt(t.get('y', 0)), fmt(t.get('size', 0.62)))) + ((", z:%d" % int(t['z'])) if t.get('z') else "") + " }" for t in sp['slots']) + "]")   # z＝圖層（12-18）
     for k in ('x', 'y', 'size'):
         if sp.get(k) is not None:
             parts.append("%s:%s" % (k, fmt(sp[k])))

@@ -4393,7 +4393,13 @@ export function spawnSlot(ms, i){ const sl=ms && ms.slots; if(sl && sl[i]) retur
   const s0=spawnSlot(ms,0); return { x: i===1 ? 0.58 : 0.3, y: s0.y, size: s0.size }; }
 function spawnPlace(el, p){ const top=$('top'); if(!top||!el) return; const H=top.clientHeight, W=top.clientWidth, px=el._px||[1,1.4];
   const h=H*(p.size||0.62), w=h*px[0]/px[1], left=W*(p.x||0), tp=H-h-H*(p.y||0);
-  el.style.left=left+'px'; el.style.top=tp+'px'; el.style.width=w+'px'; el.style.height=h+'px'; }
+  el.style.left=left+'px'; el.style.top=tp+'px'; el.style.width=w+'px'; el.style.height=h+'px';
+  /* 圖層（12-18 A.L.「圖層也要讓我選」）：站位的 `z`＝0 起在本體前面（數字大的蓋小的）；負＝站在本體後面（插到本體立繪之前，負得越多越後） */
+  const z=p.z|0; el.dataset.z=z; el.style.zIndex = z>=0 ? String(4+z) : '0';
+  const boss=$('enemyCastClip')||$('enemyImg'); if(el.parentNode!==top || !boss) return;
+  if(z>=0){ if(el.compareDocumentPosition(boss)&4) top.appendChild(el); return; }   // 前面：排到本體之後
+  /* 後面：全部後排的分離怪依 z 由小到大插在本體前面（z 越小越先畫＝越後面） */
+  [...top.querySelectorAll('.en-spawn')].filter(o=>(o.dataset.z|0)<0).sort((a,b)=>(a.dataset.z|0)-(b.dataset.z|0)).forEach(o=>top.insertBefore(o, boss)); }
 export function setSpawnPlace(i, p){ const en=curCard(), ms=en && en.missSpawn; if(!ms) return;
   ms.slots=Array.from({length:Math.max(ms.max||2, i+1)},(_,k)=>Object.assign({}, spawnSlot(ms,k))); Object.assign(ms.slots[i], p);
   spawns.forEach(S=>{ if(S.slot===i) spawnPlace(S.el, ms.slots[i]); }); }
@@ -4415,7 +4421,7 @@ export function summonSpawn(){
   const el=document.createElement('img'); el.className='en-spawn'; el.alt='';
   const px=(Li&&Li.j&&Li.j.px)||(Ld&&Ld.j&&Ld.j.px)||[1,1.4];
   el.style.cssText='position:absolute;pointer-events:none;z-index:4;object-fit:contain;'; el._px=px; spawnPlace(el, spawnSlot(ms, slot)); const h=parseFloat(el.style.height);
-  el.src=asset(c.image)||''; top.appendChild(el);
+  el.src=asset(c.image)||''; top.appendChild(el); spawnPlace(el, spawnSlot(ms, slot));   // 再擺一次：進了 DOM 才排得了圖層
   const S={ id:++spawnSeq, el, hp:ms.hp||100, t:0, card:ck, slot }; spawns.push(S);
   const play=(L, loop, fps, after)=>{ if(!L||!L.fr){ if(after) after(); return; } let i=0; const N=L.fr.length, dt=1000/(fps||L.j.fps||24);
     const step=()=>{ if(spawns.indexOf(S)<0 || S.hp<=0) return; el.src=L.fr[i].src; i++; if(i>=N){ if(loop) i=0; else { if(after) after(); return; } } S.t=setTimeout(step, dt); }; step(); };
