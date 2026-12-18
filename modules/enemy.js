@@ -4421,7 +4421,7 @@ export function summonSpawn(){
   const el=document.createElement('img'); el.className='en-spawn'; el.alt='';
   const px=(Li&&Li.j&&Li.j.px)||(Ld&&Ld.j&&Ld.j.px)||[1,1.4];
   el.style.cssText='position:absolute;pointer-events:none;z-index:4;object-fit:contain;'; el._px=px; spawnPlace(el, spawnSlot(ms, slot)); const h=parseFloat(el.style.height);
-  el.src=asset(c.image)||''; top.appendChild(el); spawnPlace(el, spawnSlot(ms, slot));   // 再擺一次：進了 DOM 才排得了圖層
+  el.src=asset(c.image)||''; if(c.spawnTone) el.style.filter=c.spawnTone; top.appendChild(el); spawnPlace(el, spawnSlot(ms, slot));   // 再擺一次：進了 DOM 才排得了圖層
   const S={ id:++spawnSeq, el, hp:ms.hp||100, t:0, card:ck, slot }; spawns.push(S);
   const play=(L, loop, fps, after)=>{ if(!L||!L.fr){ if(after) after(); return; } let i=0; const N=L.fr.length, dt=1000/(fps||L.j.fps||24);
     const step=()=>{ if(spawns.indexOf(S)<0 || S.hp<=0) return; el.src=L.fr[i].src; i++; if(i>=N){ if(loop) i=0; else { if(after) after(); return; } } S.t=setTimeout(step, dt); }; step(); };

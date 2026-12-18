@@ -3941,6 +3941,7 @@ export const ENEMIES = {
       hitFx:{ delay:'blunt', wrong:'slash', assault:'claw' },
     },
     ruins_temperance_spawn2: {   // 節制者分離怪二・爬行型（ver -2985，Ray 11-24：「再畫兩個不同的分離怪」）⚠ 名字與數值暫定，沿用蠟化人形
+      spawnTone:'brightness(0.85)',   // 12-18 A.L.「中間那隻顏色稍深一點」：當分離怪出場時套在牠身上的濾鏡
       name:'爬行蠟人',
       story:0, counterStagger:1, boss:0,
       Ganymede:0,
@@ -4008,7 +4009,7 @@ export const ENEMIES = {
       atype:'P',
       stageScale:1,
       stack:1,
-      missSpawn:{ card:['ruins_temperance_spawn','ruins_temperance_spawn2','ruins_temperance_spawn3'], hp:100, max:3, slots:[{ x:-0.178, y:-0.133, size:0.876 }, { x:0.051, y:-0.404, size:0.911 }, { x:0.5, y:-0.08, size:0.876 }] },   // 點錯＝分離出蠟化人形（ver -2980，Ray：「增加一個怪在畫面上 變群戰 HP+100 100打完以後先死SPAWN怪」）
+      missSpawn:{ card:['ruins_temperance_spawn','ruins_temperance_spawn2','ruins_temperance_spawn3'], hp:100, max:3, slots:[{ x:-0.161, y:-0.188, size:0.876 }, { x:0.058, y:-0.422, size:0.911, z:1 }, { x:0.493, y:-0.059, size:0.936 }] },   // 點錯＝分離出蠟化人形（ver -2980，Ray：「增加一個怪在畫面上 變群戰 HP+100 100打完以後先死SPAWN怪」）
       image:'enemy_ruins_saint_temperance',
       bg:'ruins_shinier_deepaltar',
       fit:{ mode:'contain', pos:'center bottom' },
