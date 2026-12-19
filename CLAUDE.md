@@ -1696,6 +1696,14 @@ animechk 那一條的**通則版**：審閱頁（`tools/enemy_review/*.html`、�
      「問 HUD 上的版本號」同一件事）—— 是舊版就請他重整或替他重開，**不准先去改程式**。
    · 適用所有 session（主 session 與各部副理），所有開給 Ray 看的頁面（內建窗格與他的 Chrome 都算）。
 
+8. ⚠⚠⚠ **測試期間一律用管理人模式開啟**（2026-12-19，A.L.：「測試期間一律用管理人模式開啟 入憲布達」）。
+   · 適用所有 session（主 session 與各部副理）：自己驗收用的、開給 A.L. 試玩的遊戲分頁都算。
+   · **開法**：在測試分頁設 `localStorage.tivot_admin_v1='1'` 與 `localStorage.tivot_admin_ui_v1='1'`，再重整。
+     兩支都要 —— 後者是 `'0'` 時介面是關的。飛行頁讀同一組鑰匙。
+     ⚠ 鑰匙綁 origin：換 port、`localhost` 換 `127.0.0.1` 都要重設一次。
+   · **交出去之前驗一次**：`document.body.classList.contains('testmode')` 是 `true`，與版號（第 7 條）一起回報。
+   · ⚠ 試玩版（demo）程式上擋掉管理人模式（`prog.adminAllowed()`），這一條對它不適用。
+
 ### 開發順序(增量,每步可獨立驗)
 1. 骨架:目錄 + `index.html` + `style.css` + `config.js` + `state.js`(空殼契約)。先能載入、顯示標題。
 2. combat + enemy + defense:先讓「一般怪一場五盤」能打完、能結算。這是核心,先對齊手感。
