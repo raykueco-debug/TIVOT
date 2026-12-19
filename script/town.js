@@ -6832,7 +6832,7 @@ export const TOWNS = {
           { speaker:'SORANA', text:'哇，我們那艘破船鐵定沒辦法！', portrait:{ char:'SORANA', expr:'surprise', show:true } },
           { speaker:'NOUVELLE', text:'那遺蹟要怎麼辦？', portrait:{ char:'NOUVELLE', expr:'worry', show:true } },
           /* 12-19 A.L. 的稿：接在上面他用面板加的那六拍後面（稿上「蘿姬」＝蘿媞，同 -1793 的定名）。 */
-          lofN('explain','要等來年春天了，陸上也沒有驛道。'),
+          lofN('recall','要等來年春天了，陸上也沒有驛道。'),
           lofN('worry','畢竟從很久以前，就沒有人想靠近那個地方呢。'),
           lotN('ask','神父大人，你們要去那麼可怕的地方嗎？'),
           nou('surprise','很可怕嗎？'),
@@ -6842,7 +6842,7 @@ export const TOWNS = {
           ren('talkserious','那是與古伊甸文明同一時期的文明。'),
           ren('talkserious','傳說在樹海深淵之下，存在著深淵之主守護的古代都市。'),
           ren('sigh','不過探勘隊沒找到地下都市，倒是碰到了一堆猛獸。'),
-          lofN('talk','是啊，自古以來只有討生活的獵戶會在那裡活動，所以才被稱為『獵戶的腰帶』吧。'),
+          lofN('explain','是啊，自古以來只有討生活的獵戶會在那裡活動，所以才被稱為『獵戶的腰帶』吧。'),
           sor('think','春天啊……怎麼辦？要等嗎？'),
           ren('argue','怎麼可能等啦！'),
           ren('think','只能到現地實際看看了。'),

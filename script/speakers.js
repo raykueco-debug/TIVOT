@@ -1962,9 +1962,9 @@ export const ART = {
     shy:      { fxShift:0, yShift:14, cm:158, src:'resources/si/npc/npc_ss_lofa_shy.webp',      top:2,  bot:1521, fx:0.480 },   // ver -2102（旅店收尾）
     ask:      { fxShift:0, yShift:14, cm:158, src:'resources/si/npc/npc_ss_lofa_ask.webp',      top:3,  bot:1522, fx:0.497 },
     lookdown: { fxShift:0, yShift:14, cm:158, src:'resources/si/npc/npc_ss_lofa_lookdown.webp', top:5,  bot:1522, fx:0.512 },
-    explain:  { fxShift:0, yShift:14, cm:158, src:'resources/si/npc/npc_ss_lofa_explain.webp?v=c8f53736', top:12, bot:1006, fx:0.511 },   // 12-19 旅店談樹海（GPT 寬幅一張三個切開，原稿 _originals/si/lofa_1219；空手，ask／lookdown 手上有信）
+    explain:  { fxShift:0, yShift:14, cm:158, src:'resources/si/npc/npc_ss_lofa_explain.webp?v=6df2c36d', top:13, bot:1018, fx:0.511 },   // 12-19 旅店談樹海（GPT 寬幅一張三個切開，原稿 _originals/si/lofa_1219；空手，ask／lookdown 手上有信）
     worry:    { fxShift:0, yShift:14, cm:158, src:'resources/si/npc/npc_ss_lofa_worry.webp?v=69aee46c', top:14, bot:1006, fx:0.444 },
-    recall:   { fxShift:0, yShift:14, cm:158, src:'resources/si/npc/npc_ss_lofa_recall.webp?v=dd802ef3', top:16, bot:1007, fx:0.464 },
+    recall:   { fxShift:0, yShift:14, cm:158, src:'resources/si/npc/npc_ss_lofa_recall.webp?v=984b5754', top:16, bot:1007, fx:0.464 },
   } },
   /* ══ 里朋家族的老大（ver -1793，Ray 交件）══ 身高是估的（成年男性 175）；measure_si 實量。
      ⚠ ver -1796 Ray：「里朋水平翻轉」⇒ `flip:true`（這張一律翻，同謝尼）。 */

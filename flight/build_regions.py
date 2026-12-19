@@ -82,6 +82,7 @@ BORDER_EDITS = [
     ('_src/region_edits/coast1908_6.png', 0, 6),    # 瓦勒里亞半島
     ('_src/region_edits/coast1908_7.png', 0, 7),    # 澤維利亞南半島＋多島海
     ('_src/region_edits/coast1908_13.png', 0, 13),  # 阿斯佩里亞海峽岬
+    ('_src/region_edits/rosselle_seaoftrees.png', 6, 9),   # 12-19 A.L.：深淵樹海劃進羅賽爾（沿山脊走，瓦勒里亞讓出 4507 格）
 ]
 
 ISLAND_NAMES = {12: ('埃蘭王國', 'Kingdom of Eland'),
