@@ -6825,6 +6825,31 @@ export const TOWNS = {
           /* ver -1814（Ray：「索菲雅事件結束後就不鎖出航」）：`ss_depart` 改在這裡插 —— 出航鎖（`sail.hold.until`）、
              飛行頁的出發對話 ④（開圖標廢城、解除禁航）都讀它，一起提前。隔天早上那道閘門看到旗已插就不再觸發。 */
           ren('handout','深淵樹海很大喔，養足體力再出發吧。', { aff:{ sorana:5 }, flags:['ss_depart'] }),   // ver -1813 Ray：聖索菲亞事件結束 索好感 +5
+          { speaker:'LOFA_N', text:'妳們......要去深淵樹海？', portrait:{ char:'LOFA_N', expr:'lookaway', show:true } },
+          { speaker:'NOUVELLE', text:'對呀。怎麼了嗎？', portrait:{ char:'NOUVELLE', expr:'front', show:true } },
+          { speaker:'LOFA_N', text:'這個季節樹海的上升氣流很強，沒有船會帶你們去的。', portrait:{ char:'LOFA_N', expr:'lookaway', show:true } },
+          { speaker:'RENNA', text:'上升氣流......？', portrait:{ char:'RENNA', expr:'shock', show:true } },
+          { speaker:'SORANA', text:'哇，我們那艘破船鐵定沒辦法！', portrait:{ char:'SORANA', expr:'surprise', show:true } },
+          { speaker:'NOUVELLE', text:'那遺蹟要怎麼辦？', portrait:{ char:'NOUVELLE', expr:'worry', show:true } },
+          /* 12-19 A.L. 的稿：接在上面他用面板加的那六拍後面（稿上「蘿姬」＝蘿媞，同 -1793 的定名）。 */
+          lofN('explain','要等來年春天了，陸上也沒有驛道。'),
+          lofN('worry','畢竟從很久以前，就沒有人想靠近那個地方呢。'),
+          lotN('ask','神父大人，你們要去那麼可怕的地方嗎？'),
+          nou('surprise','很可怕嗎？'),
+          lofN('recall','從無底深淵竄上天際的樹海……'),
+          lofN('recall','在瓦勒里亞人傳說，是因傲慢之罪而受神罰的罪惡之都。'),
+          any('scare','罪惡之都……？'),
+          ren('talkserious','那是與古伊甸文明同一時期的文明。'),
+          ren('talkserious','傳說在樹海深淵之下，存在著深淵之主守護的古代都市。'),
+          ren('sigh','不過探勘隊沒找到地下都市，倒是碰到了一堆猛獸。'),
+          lofN('talk','是啊，自古以來只有討生活的獵戶會在那裡活動，所以才被稱為『獵戶的腰帶』吧。'),
+          sor('think','春天啊……怎麼辦？要等嗎？'),
+          ren('argue','怎麼可能等啦！'),
+          ren('think','只能到現地實際看看了。'),
+          ren('determine','做好準備吧，可能是場硬仗呢。'),
+          nou('risehand','要準備多一點食物才行！'),
+          sor('tease','是誰說『不能再這樣吃下去了』啊？'),
+          nou('blush',''),                                    // 稿：（臉紅）
         ] } ],
         /* ── 走出旅店（合流之後第一次離開這一格）── `onLeave`（同東泊 -1532）。
            ⚠ 蕾娜 `remind` ver -1793 交件，已換上。

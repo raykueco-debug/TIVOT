@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.19-3874';
+export const VERSION = 'ver 2026.12.19-3879';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -8001,12 +8001,15 @@ export const ASSET_VER = {
   'npc_ss_lofa_cry_half': '3783af8b',
   'npc_ss_lofa_cryhug_closed': '965dd9ea',
   'npc_ss_lofa_cryhug_half': 'fa103e84',
+  'npc_ss_lofa_explain': 'c8f53736',
   'npc_ss_lofa_front_closed': '1579ef41',
   'npc_ss_lofa_front_half': '88aeb8b3',
   'npc_ss_lofa_lookaway_closed': '0e4c4779',
   'npc_ss_lofa_lookaway_half': '996fef71',
+  'npc_ss_lofa_recall': 'dd802ef3',
   'npc_ss_lofa_talk_closed': '678f585f',
   'npc_ss_lofa_talk_half': 'eed85b6f',
+  'npc_ss_lofa_worry': '69aee46c',
   'npc_ss_loti_ask_closed': 'd8486211',
   'npc_ss_loti_ask_half': '91d2d94e',
   'npc_ss_loti_cry': 'f76eaddc',

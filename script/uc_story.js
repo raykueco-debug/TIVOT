@@ -64,8 +64,8 @@ return [
   sor('angry','好好睡著啦！別再來了！'),
   any('point','出口！看得到了！'),
   /* ── 抵達，深淵樹海 ── 背景 `uc_crown_altar_misha`（12-17 A.L.「一起換」：與護衛戰、米夏戰同一張紫紅暮色版；原綠色版 `uc_crown_altar`） */
-  beat({ fadeOut:1400, fadeTone:'white', auto:1500, noHold:true }),        // 白光淡入，蓋滿升降梯（12-19 A.L.）
-  beat({ bg:'uc_crown_altar_misha', bgNoTime:true, tremor:false, ambStop:1, se:['se_metalclip',{ n:'se_metalclip', delay:900 },{ n:'se_kerberos_gear', delay:900, stopAfter:1400 }], shake:true, auto:2600, noSkip:true, hide:['RENNA','NOUVELLE','SORANA','ANYA'] }),   // 白光中到達：升降梯停下（隆隆聲收掉＋停止音），底下換成樹海
+  beat({ fadeOut:1400, fadeTone:'white', se:{ n:'se_kerberos_pop', delay:500 }, auto:1500, noHold:true }),        // 白光淡入，蓋滿升降梯（12-19 A.L.）。撞頂聲的峰值在 1.0 秒 ⇒ 正好落在下一拍開頭（到站那一下）
+  beat({ bg:'uc_crown_altar_misha', bgNoTime:true, tremor:false, ambStop:1, se:[{ n:'se_kerberos_gear', stopAfter:2200 },{ n:'se_kerberos_steam', delay:200 },{ n:'se_kerberos_open', delay:1770 }], shake:true, auto:3700, noSkip:true, hide:['RENNA','NOUVELLE','SORANA','ANYA'] }),   // 白光中到達：升降梯停下（隆隆聲收掉），底下換成樹海。到站＝推棺開棺那一套（12-19 A.L.「不是閉棺音」），時間點照 story.js 的推棺演出
   beat({ fadeIn:2000, auto:2100 }),                          // 白光退開＝樹海
   ren('surprise','這裡是……深淵樹海？'),
   nou('think','現在應該是……下午三點啊？'),
@@ -79,10 +79,10 @@ return [
   ren('die',''),
   nou('angry','真是的，索菈娜壞心眼！'),
   any('point','祭壇，在那邊！'),
-  blank(),                                                                // （主角空白）喂。
+  Object.assign(blank(), { se:'se_weapon_reload' }),                                                                // （主角空白）喂。
   sor('back','！！'),
-  sor('guardtalk','有人。而且不少。風裡還有……火藥味。'),
-  ren('intense2','在這種地方？'),
+  Object.assign(sor('guardtalk','有人。而且不少。風裡還有……火藥味。'), { se:'se_drawknife' }),
+  ren('intense','在這種地方？'),
   ren('think','……'),
   ren('talkserious','安雅小姐，祭壇再麻煩妳。'),
   any('nervous','是、是！'),
