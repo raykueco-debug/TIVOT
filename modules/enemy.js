@@ -2513,8 +2513,8 @@ export function roarWipe(o){
 export function atkPlaying(){ return !!clipT && clipKind==='atk'; }   // A 片還在播（12-17 米夏威壓：新盤等他斬完復位）
 export function adPlaying(){ return (!!clipT && (clipKind==='atk' || clipKind==='delay')) || actQ.some(q=>q.kind==='atk' || q.kind==='delay'); }   // A／D 片在播或排著（12-19 A／D 清盤：新盤等它演完）
 /* 這一下 A／D 不清盤的（12-19）：招式本身就是「對這一盤做事」—— 清掉就等於那一招沒效果。卡上 `adWipe:false` 也算。
-   落棺／墓穴突襲（照殘格扣血）／光點攻擊／遠影 D（自己會清）／毒液污盤／寄生種子 D／吸血與爪擊循環（要靠點格子掙脫）／片上有綑盤、數字消失、半盤碎的。 */
-const BOARD_FX={ shroudBind:1, boardBlank:1, shatterHalf:1, silkShot:1 };
+   落棺／墓穴突襲（照殘格扣血）／光點攻擊／遠影 D（自己會清）／毒液污盤／寄生種子 A・D／吸血與爪擊循環（要靠點格子掙脫）／片上有綑盤、數字消失、半盤碎的。 */
+const BOARD_FX={ shroudBind:1, boardBlank:1, shatterHalf:1, silkShot:1, seedHit:1 };   // seedHit＝寄生種子 A：藤蔓靠點掉這一盤的格子長，清盤換新盤會讓它一長出來就枯（12-19）
 export function adWipeSkip(kind){ const en=curCard(); if(!en || en.adWipe===false) return true;
   if(en.coffinSeal || en.coffinVeil || en.cryptRush || en.orbAssault) return true;
   if(kind==='delay' && (en.farD || en.delayVenom || en.seedDM)) return true;

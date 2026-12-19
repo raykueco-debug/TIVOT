@@ -50,7 +50,7 @@ return [
   sor('panic','不會垮掉吧？快上船！', { se:'se_chain_heavy', bgRise:true, amb:'se_lift_loop', ambSwell:4000 }),   // 鐵鍊音＋後面的樹蔓開始往下移＝平台上升（12-15 A.L.）
   beat({ se:'se_kerberos_gear', auto:1100 }),                             // 機械音
   nou('surprise','我們，在往上升？'),
-  ren('think','這只是個升降梯嗎……船有綁好嗎？'),
+  ren('command','這只是個升降梯嗎……船有綁好嗎？'),
   blank(),                                                                // （主角空白）船繩綁著，跟著呢。
   sor('confuse','這是要去哪啊……'),
   beat({ se:['se_earthquake', { n:'se_enemy_dragonroar', delay:300 }], shake:true, auto:1200 }),   // 震動，龍吟
