@@ -27,7 +27,7 @@
 import { i18nT } from '../i18n/scriptTr.js';   // 介面字譯文（ver -1909；中文時原樣回傳）
 import { GAME_CONFIG, fileGain, assetVer, asset, VERSION } from '../config.js';   // 舞台幾何常數（castStage）與逐支音量（fileGain）：鐵律 7 的單一真相；asset＝料理演出的鍋子與成品圖（ver -953）
 import { BUBBLE_FX, bubbleFxList, applyBubbleFx as bfxApply } from './bubblefx.js';
-import { createLineEditor, mountLineCss } from './lineedit.js';   // ✎ 對話編輯面板（劇情／戰鬥／飛行共用）
+import { createLineEditor, mountLineCss, bindFaceSelect, bindPickSelect, pickLoad, pickSame, pickSave, faceSt, pvText } from './lineedit.js';   // ✎ 對話編輯面板（劇情／戰鬥／飛行共用）
 import { MAIN_SCRIPT, MAIN_ENTRY } from '../script/mainScript.js';
 import { SPEAKERS, ART, CAST_TALL, nameOf, artOf, exprSrc, frameOf } from '../script/speakers.js';
 import * as blink from './blink.js';
@@ -308,6 +308,41 @@ function edSpeakers(){
 }
 /* ── 面板本體在 modules/lineedit.js（12-15 抽出，戰鬥與飛行共用同一張）；這裡只回答「這一拍是什麼、怎麼寫檔」。 */
 const storyWho = line => line ? ((line.portrait && line.portrait.char) || line.speaker) : null;
+/* ══ 差分預覽（12-19，A.L.：「選差分時可以用上下鍵選擇 直接在上方預覽」）══ 只換台上的圖、不寫檔。
+   第一次預覽時記下台上兩邊原本的人與差分；`facePvEnd` 放回去，寫檔成功就 `facePv=null`（＝現在這樣就是對的）。
+   ⚠ 瞬間換、不走淡入淡出：按著方向鍵時淡出會一直重來，人就一直看不見。 */
+let facePv = null, tuneBx = faceSt();
+function facePut(who, k, done){
+  const art=artOf(who); if(!art) return;
+  k=k||null;
+  const ex=k && (art.expr||{})[k], want=(ex && typeof ex==='object' && ex.side) || sideOf(who);
+  const side=['L','R'].find(s=>slot[s]===who);
+  if(side!==want){ ensureOn(who, k); if(done) setTimeout(done, SLIDE_MS); return; }
+  const el=slotEl(side), im=slotImg(side), src=srcFor(SPEAKERS[who].art, k);
+  clearTimeout(slotT[side]); slotT[side]=0; blinkUnbind(side);
+  const ready=()=>{ im.onload=null; slotExpr[side]=k; layout(); el.classList.remove('fading'); el.classList.add('on'); blinkBind(side); if(done) done(); };
+  im.onload=ready;
+  if(im.getAttribute('src')!==src) im.setAttribute('src', src);
+  el.dataset.who=who;
+  if(im.complete && im.naturalWidth) ready();
+}
+function facePreview(who, k, done){
+  if(!artOf(who)) return;
+  const dim=s=>{ const e=slotEl(s); return !!(e && e.classList.contains('dim')); };
+  if(!facePv) facePv={ cur, at:{ L:[slot.L, slotExpr.L, dim('L')], R:[slot.R, slotExpr.R, dim('R')] } };
+  facePut(who, k, done);
+  highlight(['L','R'].find(s=>slot[s]===who));
+}
+function facePvEnd(){
+  const p=facePv; facePv=null;
+  if(tuneBx.pv!=null) tuneMsg='';
+  tuneBx=faceSt();
+  if(!p || p.cur!==cur) return;
+  const had=[p.at.L[0], p.at.R[0]];
+  for(const s of ['L','R']) if(slot[s] && had.indexOf(slot[s])<0) leaveSlot(s);
+  for(const s of ['L','R']) if(p.at[s][0]) facePut(p.at[s][0], p.at[s][1]);
+  const lit=['L','R'].find(s=>p.at[s][0] && !p.at[s][2]); if(lit) highlight(lit);
+}
 const lineEd = createLineEditor({
   id:'storyEdit',
   host:()=>$('storyStage'),
@@ -319,12 +354,13 @@ const lineEd = createLineEditor({
     const who=storyWho(line), art=who && artOf(who);
     if(!art) return { err:i18nT('這一拍的說話者沒有立繪') };
     if(!line.portrait || line.portrait.expr===undefined) return { err:i18nT('⚠ 這一拍沒有寫立繪（沿用前面的）—— 要換的話對台上的人按右鍵，改的是設定那張的那一拍') };
-    return { name:nameOf(who)||who, cur:line.portrait.expr,
+    return { who, name:nameOf(who)||who, cur:line.portrait.expr,
              items:Object.keys(art.expr||{}).map(k=>({ key:k, src:exprSrc(art,k)||art.base })) };
   },
   speakers:edSpeakers, defaultSpeaker:line=>storyWho(line), fallbackSpeaker:'NARRATION',
   exprs:id=>{ const a=artOf(id); return a ? abcSort(Object.keys(a.expr||{})) : null; },
   previewFx:fx=>applyBubbleFx($('storyBubble'), fx && fx.length ? { bubbleFx:fx } : null),
+  preview:{ face:(who, k)=>facePreview(who, k), end:facePvEnd, keep:()=>{ facePv=null; } },
   tune:{
     mount:host=>{ const t=$('storyTune'); if(t){ host.appendChild(t); tuneOn=true; tuneRender(); } },
     unmount:()=>{ const t=$('storyTune'), st=$('storyStage');   // 還給舞台（工作室模式還要用它）
@@ -424,6 +460,7 @@ function tuneRender(){
   if(sides.indexOf(tuneSide)<0) tuneSide = sides[sides.length-1];
   const c=tuneCur(tuneSide);
   const live=c && tuneLive[c.tk.key];
+  const pvOn=!studioOn && tuneBx.pv!=null, pickDirty=studioOn && !pickSame('normal', studioSel);   // 預覽中還沒寫檔的差分／工作室還沒存的選角
   const n=v=>(v==null?'—':(+v).toFixed(3).replace(/\.?0+$/,''));
   p.innerHTML = studio +
     '<div class="tn-row tn-who">'+sides.map(sd=>'<button data-side="'+sd+'" class="'+(sd===tuneSide?'on':'')+'">'
@@ -460,15 +497,18 @@ function tuneRender(){
    +(studioOn ? '' : (()=>{ const ln=edLine(); const on=!!(ln && ln.flip && beatFlip.has(c.id));
         return i18nT('<div class="tn-row"><span>這一拍翻轉</span><button data-act="flip" class="')+(on?'on':'')+'">'+(on?i18nT('翻轉中'):i18nT('未翻轉'))+'</button></div>'; })())
    +'<div class="tn-row"><button data-act="big" class="'+(tuneBig?'on':'')+i18nT('">步進×5</button>')
-   +'<button data-act="undo"'+(live?'':' disabled')+i18nT('>還原</button>')
-   +'<button data-act="save" class="tn-save"'+(live?'':' disabled')+'>'+(c && tuneArm===c.tk.key ? i18nT('確認寫入？') : i18nT('儲存'))+'</button>'
+   +'<button data-act="undo"'+(live||pvOn?'':' disabled')+i18nT('>還原</button>')
+   +'<button data-act="save" class="tn-save"'+(live||pvOn||pickDirty?'':' disabled')+'>'+(c && tuneArm===c.tk.key ? i18nT('確認寫入？') : i18nT('儲存'))+'</button>'
    +'<button data-act="std">'+(c && tuneArm==='std:'+c.id ? i18nT('確認標準化？') : i18nT('標準化'))+'</button></div>' : '')
    +(tuneMsg ? '<div class="tn-path" style="color:'+(/失敗/.test(tuneMsg)?'#e57373':'#8fd18f')+'">'+tuneMsg+'</div>' : '');
   tuneBindStudio(p);
   { const bx=p.querySelector('select[data-bx]');
     if(bx){ ['pointerdown','click','keydown'].forEach(ev=>bx.addEventListener(ev, e=>e.stopPropagation()));
-      bx.addEventListener('change', ()=>{ tuneMsg=i18nT('寫入中…'); tuneRender();
-        beatChangeAt(tuneSide, bx.value).then(r=>{ tuneMsg=(r.ok?i18nT('已換差分，寫入：'):i18nT('換差分失敗：'))+r.text; tuneRender(); }); }); } }
+      const bxWho=slot[tuneSide];
+      bindFaceSelect(bx, tuneBx, {
+        preview:k=>{ tuneMsg=pvText(k); facePreview(bxWho, k, ()=>{ const s=['L','R'].find(x=>slot[x]===bxWho); if(s) tuneSide=s; tuneRender(); }); },
+        cancel:()=>{ facePvEnd(); tuneMsg=''; tuneRender(); },
+        commit:k=>tuneFaceSave(k) }); } }
   p.querySelectorAll('button[data-eyes]').forEach(bt=>bt.addEventListener('click', e=>{
     e.stopPropagation();
     const cur=tuneCur(tuneSide); if(!cur) return;
@@ -506,7 +546,7 @@ function tuneRender(){
   p.querySelectorAll('button').forEach(btn=>btn.addEventListener('click', e=>{
     e.stopPropagation();
     if(btn.dataset.act==='exit') return;   // 工作室的離開由 tuneBindStudio 處理
-    if(btn.dataset.side){ tuneSide=btn.dataset.side; return tuneRender(); }
+    if(btn.dataset.side){ facePvEnd(); tuneSide=btn.dataset.side; return tuneRender(); }
     const cur=tuneCur(tuneSide); if(!cur) return;
     const k=btn.dataset.k, act=btn.dataset.act;
     if(k){
@@ -535,10 +575,22 @@ function tuneRender(){
       tuneMoveSide(tuneSide, to);
       return tuneRender();
     }
-    if(act==='undo'){ delete tuneLive[cur.tk.key]; layout(); blinkBind(tuneSide); return tuneRender(); }
+    if(act==='undo'){ delete tuneLive[cur.tk.key]; if(tuneBx.pv!=null) facePvEnd(); tuneArm=null; layout(); blinkBind(tuneSide); return tuneRender(); }
     if(act==='save') tuneSave(cur);
     if(act==='std') tuneStd(cur);
   }));
+}
+/* 把預覽中的差分寫進設定它的那一拍（下拉按 Enter／點一項，或按「儲存」；12-19）。`pre`＝同一次儲存已寫好的大小／位置。 */
+function tuneFaceSave(k, pre){
+  tuneBx.pv=null; tuneBx.open=false; facePv=null; tuneMsg=i18nT('寫入中…'); tuneRender();
+  beatChangeAt(tuneSide, k).then(r=>{ tuneMsg=(pre?pre+i18nT('；'):'')+(r.ok?i18nT('已換差分，寫入：'):i18nT('換差分失敗：'))+r.text; tuneRender(); });
+}
+/* 大小／位置以外、跟著「儲存」一起存的：對話裡＝預覽中的差分；工作室＝左右選角。有東西存才回 true。 */
+function tuneSaveRest(pre){
+  if(studioOn){ if(pickSame('normal', studioSel)) return false;
+    const r=pickSave('normal', studioSel); tuneMsg=(pre?pre+i18nT('；'):'')+(r.ok?i18nT('已儲存：'):i18nT('儲存失敗：'))+r.text; tuneRender(); return true; }
+  if(tuneBx.pv==null) return false;
+  tuneFaceSave(tuneBx.pv, pre); return true;
 }
 /* 立繪調整：把 `from` 那一邊的人搬到 `to`（ver -1892）。那一邊站著別人 ⇒ 對調（只是預覽，
    對方的站位用 `sideOverride` 暫時擺，不寫檔）。 */
@@ -579,9 +631,10 @@ function tuneStd(cur){
 }
 function tuneBindStudio(p){
   if(!studioOn) return;
-  p.querySelectorAll('select[data-sc]').forEach(sel=>sel.addEventListener('change', ()=>studioPut(sel.dataset.sc, sel.value||null, null)));
-  p.querySelectorAll('select[data-se]').forEach(sel=>sel.addEventListener('change', ()=>{
-    const sd=sel.dataset.se, cur=studioSel[sd]; if(cur) studioPut(sd, cur.id, sel.value||null); }));
+  p.querySelectorAll('select[data-sc]').forEach(sel=>sel.addEventListener('change', ()=>{ studioBx[sel.dataset.sc]=faceSt(); studioPut(sel.dataset.sc, sel.value||null, null); }));
+  p.querySelectorAll('select[data-se]').forEach(sel=>{ const sd=sel.dataset.se;
+    ['pointerdown','click','keydown'].forEach(ev=>sel.addEventListener(ev, e=>e.stopPropagation()));
+    bindPickSelect(sel, studioBx[sd], k=>{ const cur=studioSel[sd]; if(cur) studioPut(sd, cur.id, k||null); }); });
   const ex=p.querySelector('[data-act="exit"]');
   if(ex) ex.addEventListener('click', e=>{ e.stopPropagation(); studioExit(); });
   const bn=p.querySelector('[data-act="blinknow"]');
@@ -640,7 +693,7 @@ function studioHasBlink(id, e){
   return blink.has(srcFor(sp.art, e||null));
 }
 function tuneSave(cur){
-  const L=tuneLive[cur.tk.key]; if(!L) return;
+  const L=tuneLive[cur.tk.key]; if(!L){ tuneSaveRest(); return; }
   const base=frameOf(cur.id, slotExpr[tuneSide]) || {};
   const lines=Object.keys(L).map(k=>'  '+k+i18nT('：')+(base[k]==null?i18nT('（無）'):base[k])+' → '+L[k]);
   /* ⚠ 不用 `window.confirm`（ver -1824）：內建預覽視窗會把它吞掉、當成「取消」，連請求都不送 ——
@@ -654,7 +707,7 @@ function tuneSave(cur){
       if(!ok){ tuneMsg=i18nT('寫入失敗（HTTP ')+st+i18nT('）：')+t+(st===404||st===501?i18nT('（這個伺服器沒有存檔功能，要重開 devserver）'):''); tuneRender(); return; }
       tuneMsg=i18nT('已寫入 speakers.js：')+cur.tk.key.split('/').pop();
       Object.assign(cur.tk.obj, L);          // 這一輪不必重載就生效（檔案已經是同一組值）
-      delete tuneLive[cur.tk.key]; layout(); tuneRender();
+      delete tuneLive[cur.tk.key]; layout(); if(!tuneSaveRest(tuneMsg)) tuneRender();
       console.log('[立繪調整] 已寫入 speakers.js', cur.tk.key, L);
       /* 飛行頁不再有自己的一份（ver -1833：它直接讀 speakers.js），不必同步。 */
     })
@@ -684,11 +737,13 @@ export function tuneCatalog(){
    點畫面不推進任何東西（`advance` 開頭擋），要離開按面板的「離開」。
    ⚠ 站哪邊用 `sideOverride`（整幕站位覆寫那一份），不另外記一份。 */
 let studioOn=false, studioDone=null;
-const studioSel={ L:null, R:null };
+const studioSel={ L:null, R:null }, studioBx={ L:faceSt(), R:faceSt() };
 export function tuneStudio(done){
   const st=$('storyStage'); if(!st) return;
   studioDone=done||null; studioOn=true; tuneOn=true;
   st.classList.add('on'); tuneEnsure(); hideBubble();   // 沒有台詞，收掉對話框
+  studioBx.L=faceSt(); studioBx.R=faceSt(); tuneMsg=''; tuneArm=null;
+  if(!studioSel.L && !studioSel.R){ const p=pickLoad('normal'); for(const sd of ['L','R']) if(p[sd] && artOf(p[sd].id)) studioSel[sd]=p[sd]; }   // 上次存的選角
   for(const sd of ['L','R']) if(studioSel[sd]) studioPut(sd, studioSel[sd].id, studioSel[sd].expr);
   tuneRender();
 }
@@ -1950,7 +2005,7 @@ export function clearSceneFade(){
   cgFinish=null; fadeOwner=null;
   cgSeq++;                       // ver -979：同 clearCg —— 舊的候選鏈不要再回頭貼圖
   const f=$('storyFade');
-  if(f){ f.classList.remove('on'); f.style.transitionDuration=''; }
+  if(f){ f.classList.remove('on','white'); f.style.transitionDuration=''; }
 }
 /* 插圖黑幕在等動畫第一格（cgFade 的 back 輪詢中）。 */
 let cgBackPoll=null;
@@ -2851,13 +2906,14 @@ function applyPersist(line){
       const my=++slowFadeSeq;
       f.style.transitionDuration=ms+'ms';
       void f.offsetWidth;                 // 同 veil：先讓瀏覽器看到起始狀態
+      if(line.fadeOut!=null) f.classList.toggle('white', line.fadeTone==='white');   // `fadeTone:'white'`＝白光（12-19）；下一次蓋上沒寫就回到黑
       f.classList.toggle('on', line.fadeOut!=null);
       /* ⚠ 拍上明寫的黑幕歸**這一拍**（ver -1899）：同一拍換插圖時 `cgFade` 先把擁有者記成 'cg'，
          圖一載好就自己掀 —— 「插圖在黑底下換好、下一拍才 `fadeIn`」那種寫法就會提早露出來
          （賽西莉的夢，Ray：「應該要由黑淡入」）。寫了 `fadeOut` ＝等腳本自己的 `fadeIn` 來掀。 */
       fadeOwner = line.fadeOut!=null ? 'beat' : null;
       if(line.fadeIn!=null && liftCb){ const cb=liftCb; liftCb=null; try{ cb(); }catch(_){} }   // 黑幕亮起才放這一格的曲子（holdSceneFade）
-      setTimeout(()=>{ if(my===slowFadeSeq) f.style.transitionDuration=''; }, ms+120);
+      setTimeout(()=>{ if(my!==slowFadeSeq) return; f.style.transitionDuration=''; if(!f.classList.contains('on')) f.classList.remove('white'); }, ms+120);
     }
   }
   /* 情境卡：⚠ 它是**一次性的畫面狀態**（下一句沒寫就收掉），所以每一句都要判，
@@ -3143,6 +3199,7 @@ const SE_FILES=[
      舊的 `se_waterfall` 4.9 秒那一支留給一次性的 `se:` 用）、拔刀／收刀（墓門米夏那一段）。
      原 mp3 在 `se/_raw/`。 */
   'se_waterfall_loop.m4a', 'se_sworddraw.m4a', 'se_swordcease.m4a',   // se_slash 搬去 config 的 ASSETS（ver -2019：戰鬥也要用，asset() 才查得到）
+  'se_lift_loop.m4a?v=35d7fdcc', 'se_crash_rocks.m4a',   // 12-19：升降梯運作（隆隆＋鎖鍊，`amb` 循環用，tools/make_lift_se.py 合成）／遠處碎石
   'se_coins.m4a', 'se_drawknife.m4a',   // ver -1769：Stage 14 聖索菲亞（Ray 交 mp3，轉 AAC 96k，原檔進 se/_raw/）
 ];
 /* 別名：腳本裡慣用的短名 → 實際檔名（去副檔名）。 */
@@ -4654,6 +4711,7 @@ export function playKerberosClose(onDone){
 function renderLine(){
   const line = cur.lines[lineIdx];
   if(!line) return;
+  if(facePv) facePvEnd();   // 編輯器沒寫檔的差分預覽：換拍之前先放回去（不然會被當成真的台上狀態記進回播）
   /* 這一拍的水平翻轉（ver -1898，Ray：「立繪編輯的翻轉只是轉那一拍的圖而已」）：拍上寫 `flip:true`
      ＝說話者（或 portrait.char）這一拍的立繪左右翻；翻了就一直翻到她下台（ver -2148，見下）。與圖本身的 `flip`（畫反了）是 XOR。 */
   /* ⚠ ver -2146（Ray：「翻轉的角色，在暗調的時候也一樣翻轉」）：翻過的人**換別人講話（她被壓暗）時照樣翻著**，
@@ -5647,11 +5705,30 @@ function endScene(){
   close();
 }
 
-function playScene(id){
+/* 從一幕的中間接起來（戰鬥回來／讀檔）時，把那一刻的舞台擺回去：往前找最後一次換的背景、曲子與環境音。
+   ⚠ 以前是把第 0 句重演一遍再跳過去 —— 中途換過背景的幕，打完仗會回到開場的背景與曲子（12-19，米夏戰後回到升降梯平台）。
+   `bgm`＝戰鬥交回來的那一首（已經在放），有給就不查腳本。 */
+function restoreStageAt(at, bgm){
+  let bg, song, amb=null, ambVol;
+  for(let i=0;i<at && i<cur.lines.length;i++){ const l=cur.lines[i]; if(!l) continue;
+    if(l.bg!==undefined) bg=l.bg;
+    if(l.bgm!==undefined) song=lineBgmKey(l);
+    if(l.amb!==undefined){ amb=l.amb; ambVol=l.ambVol; }
+    if(l.ambStop) amb=null; }
+  if(bg!==undefined && bg!==stageBg){
+    stageBg=bg; setBgFlip(false);
+    swapBg($('storyBg'), bg||'', ()=>matchPortraits(toneSrcEl(), $('storyCast')));
+  }
+  if(bgm) stageBgm=bgm; else if(song) ensureBgm(song);
+  playAmb(amb, ambVol);   // 同一支還在響就不動（戰鬥中一路響著）；那一刻不該有的就收掉
+}
+
+/* `at`＝從第幾句演起（預設 0）；剛好等於長度＝這一幕演完了，走 `endScene`。 */
+function playScene(id, at, bgm){
   stopShake(); stopQuake(); stopTremor(); stopRise(); stopTint(); stopSenseBurst();   // 換場一定停（跨句演出的出口，-638／-664／-1185）
   const sc = MAIN_SCRIPT[id];
   if(!sc){ console.warn('[story] 找不到 scene：', id); close(); return; }
-  cur = sc; lineIdx = 0; rewindHist = [];
+  cur = sc; lineIdx = at>0 ? at : 0; rewindHist = [];
   /* ⚠ 換場要**丟掉**上一幕還沒演的那一拍（ver -430），不是補演它 ——
      下面立刻就把台上清空了，補演等於把上一幕的人又請回來。
      （`renderLine` 那一道保險是給「同一段之內」用的，換場走這裡。） */
@@ -5671,7 +5748,9 @@ function playScene(id){
   sideOverride = sc.sides || {};        // 這一幕的站位覆寫（見 sideOf）
   slot={L:null,R:null}; slotExpr={L:null,R:null}; shown={};
   leaveSlot('L'); leaveSlot('R');
-  renderLine();
+  if(lineIdx>0) restoreStageAt(lineIdx, bgm); else stopAmb(60);   // 從頭演＝上一趟的環境音收掉（戰敗回檔）
+  if(lineIdx < (cur.lines||[]).length) renderLine();
+  else { lineIdx = (cur.lines||[]).length; endScene(); }
 }
 
 /* ══ 對外 ══ */
@@ -5744,6 +5823,7 @@ function collectLines(lines, imgs, bgms, ses, cgs){
       if(ln.ci) imgs.add(SI_DIR+ln.ci+'.webp'+assetVer(ln.ci));
       for(const n of [].concat(ln.se||[])){ const k=(typeof n==='string')?n:n.n;
         if(seSrc(k)) ses.add(seSrc(k)); }
+      if(ln.amb && seSrc(ln.amb)) ses.add(seSrc(ln.amb));
       /* 立繪：說話者與被指定的角色都要（含表情差分）。 */
       for(const who of [ln.speaker, ln.portrait&&ln.portrait.char].filter(Boolean)){
         const sp=SPEAKERS[who]; if(!sp||!sp.art) continue;
@@ -6186,16 +6266,12 @@ export function open(pos, done){
      那些圖上一輪已經抓過了，再擋一次只是多一個黑畫面。 */
   const go=()=>{
     layoutKerberos();     // ⚠ 要在舞台已經 .on 之後量 —— display:none 的元素量出來全是 0
-    playScene(id);
-    if(pos && pos.line>0 && cur){
+    playScene(id, (pos && pos.line)|0, pos && pos.bgm);
       /* ⚠⚠ 續播位置**可能剛好等於該段的長度**（ver -322 修）。
          戰鬥若是一段的最後一句，resume 就是 `lines.length` —— 舊寫法用
          `pos.line < cur.lines.length` 擋掉，於是條件不成立、停在第 0 句
          ＝**打完教學回到故事開頭**（Ray 回報）。
-         正解是「超出就走 next 接下一段」，那本來就是 endScene 的行為。 */
-      if(pos.line < cur.lines.length){ lineIdx=pos.line; renderLine(); }
-      else { lineIdx = cur.lines.length; endScene(); }
-    }
+         正解是「超出就走 next 接下一段」，那本來就是 endScene 的行為（`playScene` 在判）。 */
   };
   if(pos && pos.line>0){ go(); return; }
   /* ⚠ 讀取頁走**開機那一頁的標準外觀**（Ray 指定：「story 按下時就要跑讀取」）——
@@ -7233,15 +7309,14 @@ export function resumeFrom(pos, res){
     playAdhoc(rest, pos.done, { sides: pos.sides });
     return;
   }
-  open(pos);
+  open(Object.assign({}, pos, { bgm:_after || pos.bgm }));
 }
 
 /* 讀檔：跳到指定位置（劇情播放中或不在播都可用）。 */
 export function jumpTo(pos){
   if(!pos || !pos.scene) return;
   if(!active) return open(pos);
-  playScene(pos.scene);
-  if(pos.line>0 && cur && pos.line<cur.lines.length){ lineIdx=pos.line; renderLine(); }
+  playScene(pos.scene, pos.line|0);
 }
 
 /* ══ 跳段（開發者限定，ver -363）══

@@ -3385,6 +3385,7 @@
     z-index:4;pointer-events:none;background:#000;opacity:0;
     transition:opacity .5s ease;}
   #storyFade.on{opacity:1;}
+  #storyFade.white{background:#f6fcff;}   /* 白光轉場（拍上 fadeTone:'white'；同 .fx-sense-flash 的白） */
   /* ⚠⚠ 全畫面黑幕（ver -430，`story.veil()`）—— 與上面那一片是**兩件事**：
      `#storyFade` 只蓋場景區（`--story-top`）、z-4，壓在立繪與面盤之下，那是插圖
      換圖用的；這一片蓋**整個舞台**（面盤、旅店那排鈕、導覽全部一起黑），z-20。

@@ -412,7 +412,7 @@ export const ART = {
                   intense:     { fxShift:0, yShift:0, src:'resources/si/renna_si_intense.webp',     top:6,  bot:1526, fx:0.629 },
                   lookup:      { src:'resources/si/renna_si_lookup.webp',      top:5,  bot:1520, fx:0.510 },   // ver -746 交件補量
                   /* 湖上甲板（ver -744，Ray 的 stage5 稿）。逐張量。 */
-                  intense2:    { fxShift:0, src:'resources/si/renna_si_intense2.webp',    top:5,  bot:1520, fx:0.510 },
+                  intense2:    { yShift:0, fxShift:0, src:'resources/si/renna_si_intense2.webp',    top:5,  bot:1520, fx:0.510 },
                   /* ══ 伊甸古墓・墓門那一段（ver -1188，Ray 交稿）══ 交件是 PNG，
                      依 §5 轉 WebP；取景值逐張量（`tools/measure_si.py`）。 */
                   sad:         { src:'resources/si/renna_si_sad.webp',         top:5,  bot:1517, fx:0.520 },

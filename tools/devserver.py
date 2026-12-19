@@ -211,7 +211,7 @@ def _patch_at(text, at, needle, sets):
 #   field=img ：`img:'舊'` → `img:'新'`（戰鬥內對白）
 # 前後一拍往外找幾行（ver -1866 由 6 放寬：拍子之間常隔著一大段註解，實測主線開場「啊！」與下一拍隔 11 行）。
 NEAR = 20
-BEAT_FILES = ['script/town.js', 'script/mainScript.js', 'config.js', 'script/evaluation.js',
+BEAT_FILES = ['script/town.js', 'script/mainScript.js', 'script/uc_story.js', 'config.js', 'script/evaluation.js',
               'flight/talks.js', 'flight/index.html',   # 飛行對白（ver -1827）：field=who ⇒ `who:'renna/relief'`
               'i18n/zh.js']   # ver -1912（Ray：「有些台詞改不了」）：教學戰的台詞住在中文語言包（config.tutorial 由它覆寫），不在腳本檔
 
@@ -337,7 +337,7 @@ def text_patch(req):
 # 定位同 `/__text`（原台詞＋差分＋前後一拍，要剛好一拍）。拍子可以跨多行：從台詞那一行開頭
 #   （`{` 或 `ren(`）括號配對到結尾（`_beat_span`）；台詞不在拍子第一行、或配對不起來 ⇒ 409，不猜。
 # ⚠ 只准動主線與城鎮兩支腳本（戰鬥對白／飛行閒聊的格式不同）。
-LINE_FILES = ['script/town.js', 'script/mainScript.js']
+LINE_FILES = ['script/town.js', 'script/mainScript.js', 'script/uc_story.js']   # uc_story：12-19，少了它深淵樹海那一段存什麼都 409
 
 
 FX_NAME = re.compile(r'^[a-z]+$')
@@ -383,12 +383,17 @@ def _js_unstr(s):
     return re.sub(r"\\(.)", lambda m: {'n': '\n', 't': '\t'}.get(m.group(1), m.group(1)), s)
 
 
+HELPER_BEAT = r"\s*(?:Object\.assign\(\s*)*%s\("   # uc_story.js 的短寫：blank()＝主角空白框、beat()＝無台詞演出拍（12-19）
+
+
 def _beat_key(chunk):
     """一拍在序列比對裡的鑰匙：空白框 ⇒ BLANK_TAG；有台詞 ⇒「台詞 + KEY_SEP + 差分」；其餘 ⇒ None（不比）。
     ⚠ 差分也要比（ver -1873）：同一段對白抄在兩個分支裡時，台詞常常一字不差、只有表情不同。
     ⚠ 與 story.js 的 edLocate 那一支 `key()` 是同一個格式，改一邊要改另一邊。"""
-    if re.search(r"blank\s*:\s*true", chunk):
+    if re.search(r"blank\s*:\s*true", chunk) or re.match(HELPER_BEAT % 'blank', chunk):
         return BLANK_TAG
+    if re.match(HELPER_BEAT % 'beat', chunk):
+        return KEY_SEP
     m = re.match(r"\s*(?:Object\.assign\(\s*)*[A-Za-z_]\w*\(\s*(null|" + _STR + r")\s*,\s*" + _STR, chunk)
     if m:
         return _js_unstr(m.group(3)) + KEY_SEP + (_js_unstr(m.group(2)) if m.group(2) is not None else '')
@@ -462,7 +467,7 @@ def _is_beat(seg):
     if seg.startswith('{'):
         m = re.search(r"\bspeaker\s*:|\[", re.sub(FX_ANY, '', seg))   # 多選效果的 `[` 不算（它在 speaker 前面）
         return bool(m) and m.group(0) != '['
-    return bool(re.match(r"(Object\.assign\(\s*)*[A-Za-z_]\w*\(\s*(null|')", seg))
+    return bool(re.match(r"(Object\.assign\(\s*)*[A-Za-z_]\w*\(\s*(null|')", seg) or re.match(HELPER_BEAT % '(?:blank|beat)', seg))
 
 
 def _beats(text):

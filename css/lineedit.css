@@ -50,6 +50,9 @@ body:not(.testmode):not(.admin) .line-tune{display:none !important;}
 .line-edit .ed-msg.bad{color:#e57373;}
 .line-edit .ed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;}
 .line-edit .ed-grid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px;font-size:10px;}
+.line-edit .ed-pv{position:sticky;top:0;z-index:1;background:rgba(12,9,18,.96);}   /* 捲到下面也看得到現在預覽哪一張 */
+.line-edit .ed-pv:empty{display:none;}
+.line-edit .ed-grid button.pv{outline:2px solid #8fd18f;outline-offset:-1px;}   /* 方向鍵預覽中的那一張（還沒寫檔） */
 .line-edit .ed-grid img{width:64px;height:80px;object-fit:cover;object-position:50% 0;}
 .line-edit .ed-grid span{word-break:break-all;}
 /* 搬進來的立繪調整面板：跟著面板排，不再自己浮在底部 */

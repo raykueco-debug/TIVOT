@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="../orientation.js?v=3861"></script>
-<script src="../script/quests.classic.js?v=3861"></script>   <!-- 任務提示（ver -2886）：與主程式同一份 -->
-<script src="../i18n/ui/langs.classic.js?v=3861"></script>
+<script src="../orientation.js?v=3870"></script>
+<script src="../script/quests.classic.js?v=3870"></script>   <!-- 任務提示（ver -2886）：與主程式同一份 -->
+<script src="../i18n/ui/langs.classic.js?v=3870"></script>
 <script>
 /* 介面字譯文（ver -1909）：這一頁是非模組，程式一開跑就讀字串 —— 所以譯文表要**同步**載
    （document.write，只在選了有譯文的語言時）。
@@ -22,8 +22,8 @@
   }catch(e){} }
   /* 試玩版固定中文（ver -3113，同 i18n.js 的 isDemoBuild 那一行，改一邊要改另一邊）：父頁的 __tivotDemo 或網址 ?demo=1。 */
   try{ if((window.parent && window.parent!==window && window.parent.__tivotDemo===true) || /[?&]demo=1/.test(location.search)) l='zh'; }catch(e){}
-  if(G.script.indexOf(l)>=0) document.write('<script src="../i18n/script/'+l+'.classic.js?v=3861"><\/script>');
-  if(G.ui.indexOf(l)>=0) document.write('<script src="../i18n/ui/'+l+'.classic.js?v=3861"><\/script>');
+  if(G.script.indexOf(l)>=0) document.write('<script src="../i18n/script/'+l+'.classic.js?v=3870"><\/script>');
+  if(G.ui.indexOf(l)>=0) document.write('<script src="../i18n/ui/'+l+'.classic.js?v=3870"><\/script>');
 })();
 function i18nT(s){ var t=window.__TIVOT_TR; return (t && typeof s==='string' && t[s]!=null) ? t[s] : s; }
 document.addEventListener('DOMContentLoaded', function(){
@@ -253,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function(){
   /* ver -2217：門圖含楣（kerberos_gate，＝主遊戲同一張）—— 底圖往上延伸到楣的上緣（--fk-gate-top，負值，layoutFKerb 寫）。
      畫在 ::before：門的子元素（紋章／箭／鉚釘）排在它之後，自然疊在上面。 */
   #fkerbDoor::before{content:'';position:absolute;left:0;right:0;top:var(--fk-gate-top,0px);bottom:0;
-    background-image:url('../resources/vfx/kerberos_gate.webp?v=3861');
+    background-image:url('../resources/vfx/kerberos_gate.webp?v=3870');
     background-repeat:no-repeat;background-size:100% 100%;pointer-events:none;}
   #fkerb.rise #fkerbDoor{transform:translateY(calc(var(--fkerb-rise,0px) * -1));}
   /* 楣與其餘零件：全部是門的子元素＝同一剛體，門上推它們跟著上去
@@ -276,8 +276,8 @@ document.addEventListener('DOMContentLoaded', function(){
       radial-gradient(circle at 50% 22%, rgba(0,0,0,.72) 40%, rgba(0,0,0,0) 78%);
     box-shadow:inset 0 3px 7px rgba(0,0,0,.85);}
   #fkerbGear .fkg-shine{position:absolute;inset:0;mix-blend-mode:screen;opacity:.8;
-    -webkit-mask-image:url("../resources/vfx/kerberos_gear.webp?v=3861");
-    mask-image:url("../resources/vfx/kerberos_gear.webp?v=3861");
+    -webkit-mask-image:url("../resources/vfx/kerberos_gear.webp?v=3870");
+    mask-image:url("../resources/vfx/kerberos_gear.webp?v=3870");
     -webkit-mask-size:100% 100%;mask-size:100% 100%;
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     background:linear-gradient(114deg,
@@ -297,8 +297,8 @@ document.addEventListener('DOMContentLoaded', function(){
     filter:drop-shadow(0 3px 7px rgba(0,0,0,.9)) drop-shadow(0 0 2px rgba(0,0,0,.8));}
   #fkerbPend .fkp-shine{position:absolute;inset:0;pointer-events:none;
     mix-blend-mode:screen;opacity:.85;
-    -webkit-mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3861");
-    mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3861");
+    -webkit-mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3870");
+    mask-image:url("../resources/vfx/kerberos_pendant.webp?v=3870");
     -webkit-mask-size:100% 100%;mask-size:100% 100%;
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     background:linear-gradient(114deg,
@@ -673,23 +673,23 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
        ⚠ 要有，否則交棒那一格齒輪會憑空冒出來（同吊墜的理由）。
        ⚠ 排在 `.fk-plate` 之前 ＝ 團徽之下、槍棺之上。 -->
   <div id="fkerbGear"><i class="fkg-well"></i>
-    <img src="../resources/vfx/kerberos_gear.webp?v=3861" alt=""><i class="fkg-shine"></i></div>
+    <img src="../resources/vfx/kerberos_gear.webp?v=3870" alt=""><i class="fkg-shine"></i></div>
   <div id="fkerbGearSm"><i class="fkg-well"></i>
-    <img src="../resources/vfx/kerberos_gear.webp?v=3861" alt=""></div>
-  <img class="fk-plate" src="../resources/vfx/kerberos_plate.webp?v=3861" alt="">
-  <img class="fk-arrow n" src="../resources/vfx/kerberos_arrow.webp?v=3861" alt="">
-  <img class="fk-arrow e" src="../resources/vfx/kerberos_arrow.webp?v=3861" alt="">
-  <img class="fk-arrow s" src="../resources/vfx/kerberos_arrow.webp?v=3861" alt="">
-  <img class="fk-arrow w" src="../resources/vfx/kerberos_arrow.webp?v=3861" alt="">
-  <img class="fk-rivet r10" src="../resources/vfx/kerberos_rivet.webp?v=3861" alt="">
-  <img class="fk-rivet r2"  src="../resources/vfx/kerberos_rivet.webp?v=3861" alt="">
-  <img class="fk-rivet r4"  src="../resources/vfx/kerberos_rivet.webp?v=3861" alt="">
-  <img class="fk-rivet r8"  src="../resources/vfx/kerberos_rivet.webp?v=3861" alt="">
+    <img src="../resources/vfx/kerberos_gear.webp?v=3870" alt=""></div>
+  <img class="fk-plate" src="../resources/vfx/kerberos_plate.webp?v=3870" alt="">
+  <img class="fk-arrow n" src="../resources/vfx/kerberos_arrow.webp?v=3870" alt="">
+  <img class="fk-arrow e" src="../resources/vfx/kerberos_arrow.webp?v=3870" alt="">
+  <img class="fk-arrow s" src="../resources/vfx/kerberos_arrow.webp?v=3870" alt="">
+  <img class="fk-arrow w" src="../resources/vfx/kerberos_arrow.webp?v=3870" alt="">
+  <img class="fk-rivet r10" src="../resources/vfx/kerberos_rivet.webp?v=3870" alt="">
+  <img class="fk-rivet r2"  src="../resources/vfx/kerberos_rivet.webp?v=3870" alt="">
+  <img class="fk-rivet r4"  src="../resources/vfx/kerberos_rivet.webp?v=3870" alt="">
+  <img class="fk-rivet r8"  src="../resources/vfx/kerberos_rivet.webp?v=3870" alt="">
   <!-- 吊墜（ver -412）：與主遊戲同一套（見 index.html 的 #kerbPend 與 style.css）。
        ⚠ 這一頁**必須也有** —— 遭遇時門是在這裡推上來的，交棒之後主遊戲那一半才接手；
          只有一邊掛吊墜的話，交棒那一格會憑空多出一個東西。 -->
   <div id="fkerbPend"><div class="fkp-swing"><div class="fkp-idle">
-    <img src="../resources/vfx/kerberos_pendant.webp?v=3861" alt=""><i class="fkp-shine"></i>
+    <img src="../resources/vfx/kerberos_pendant.webp?v=3870" alt=""><i class="fkp-shine"></i>
   </div></div></div>
 </div></div>
 <div id="boot">
@@ -711,15 +711,15 @@ img:not([src]), img[src=""], img.img-broken{visibility:hidden !important;}
   <div id="bMsg"><small id="bootMsg"></small></div>
 </div>
 
-<script src="settlement.js?v=3861"></script>
+<script src="settlement.js?v=3870"></script>
 <!-- 閒聊對話的**內容**獨立成一支：方便加台詞、加觸發條件而不必碰引擎。
      ⚠ 一般 <script>（非 module）→ TALKS / talkPeriod / talkPick 是全域，
        而且會在下面這段 inline 之前執行完，所以 inline 內可以直接用。 -->
 <script>if(/[?&]world=undercity/.test(location.search)) document.write('<script src="undercity/world.js?v=ed20c4fa"><\/script>');</script>
 <script>if(/[?&]world=sanctum/.test(location.search)) document.write('<script src="sanctum/world.js?v=0b4855bb"><\/script>');</script>   <!-- 卡耶爾山谷 → 聖王廳地宮的地底大空洞（ver -2565，build_sanctum.py 產的） -->
 <script>if(!/[?&]world=/.test(location.search)) document.write('<script src="undercity/crowns.js?v=6a3ae090"><\/script>');</script>   <!-- 地表上地底樹的樹冠（ver -2412，build_uc_crowns.py 產的） -->
-<script src="talks.js?v=3861"></script>
-<script src="drg3d.js?v=3861"></script>   <!-- 空中怪 3D（11-23 Ray：「全部空中怪」接入遊戲）：預設 3D，?drg3d=0 關掉；版號由 bust.py 蓋 -->
+<script src="talks.js?v=3870"></script>
+<script src="drg3d.js?v=3870"></script>   <!-- 空中怪 3D（11-23 Ray：「全部空中怪」接入遊戲）：預設 3D，?drg3d=0 關掉；版號由 bust.py 蓋 -->
 
 <script>
 /* 破圖框一律不畫（ver -1881，同主頁 main.js 那一支，這一頁是另一個 document）。 */
@@ -834,7 +834,7 @@ const COLOR_URL  = 'silvermoon_terrain.png?v=b7f074f3'  + TERRAIN_V;
    以前是手寫的，於是從 -911 起就沒有人記得動它 —— 而 HUD 上的版本號正是 Ray
    在手機上確認「我現在跑的是哪一版」的唯一依據（鐵律 7：一個量一個計算點；
    ver -626：版本號不動就等於沒有版本號）。**不要手改。** */
-const FLIGHT_VER = 'ver -3861';
+const FLIGHT_VER = 'ver -3870';
 const MAP_SCALE  = /[?&]world=(cave|undercity|sanctum)/.test(location.search) ? 10 : 20;   // 地底的圖加密成 1536²（ver -2369，build_cave.py 的 SUPER）：一格 10 世界單位，世界大小不變
 const INV_SCALE  = 1/MAP_SCALE;
 const PEAK_SCALE = 520;   // 高度圖 255 對應的世界高度（越大山越陡）
@@ -6191,6 +6191,7 @@ function castSide(who){
 
 /* 讓某人上場。同一側已經有人就先把他推出去 —— 這就是「輪轉換卡」。 */
 function castEnter(who, now){
+  if(flPv && !flPv.busy) flPvEnd();   // 編輯器沒寫檔的差分預覽先放回去
   if(!PORTRAIT[who] || !PORTRAIT[who].src) return;   // 還沒有立繪的人不上場
   if(cast.some(c=>c.who===who && !c.out)) return;
   const side=castSide(who);
@@ -6281,6 +6282,24 @@ function flSetExpr(base, expr, bt){
       if(flTunePanel) flTunePanel.pick(key); }
     return r; });
 }
+/* 差分預覽（12-19，同劇情頁的 facePreview）：只換台上那一格的鍵、不寫檔；`_pvOf`＝原本的鍵（明暗照它判）。 */
+let flPv=null;
+function flPreview(base, expr){
+  const now=performance.now(), key=pkey(expr ? base+'/'+expr : base);
+  if(!PORTRAIT[key] || !PORTRAIT[key].src) return null;
+  if(!flPv) flPv={ cast:cast.map(c=>({ c, who:c.who, out:c.out })) };
+  portraitArt(key);
+  let c=cast.find(x=>!x.out && tuneFlBase(x.who)===base);
+  if(!c){ flPv.busy=true; castEnter(key, now); flPv.busy=false; return key; }   // 台上沒有這個人（插入頁）：照常上台，收掉時再撤
+  if(!c._pvOf) c._pvOf=c.who;
+  c.who=key; return key;
+}
+function flPvEnd(){
+  const p=flPv; flPv=null; if(flTunePanel) flTunePanel.reset(); if(!p) return;
+  for(const x of p.cast){ x.c.who=x.who; x.c.out=x.out; delete x.c._pvOf; }
+  cast=p.cast.map(x=>x.c);
+}
+function flPvKeep(){ flPv=null; for(const c of cast) delete c._pvOf; }
 const flTuneOrig={};
 const flStdSrcs = base=>[PORTRAIT[base]].concat(Object.values(PORTRAIT_EXPR[base]||{})).map(v=>v&&v.src).filter(Boolean);
 const flTuneT={
@@ -6320,7 +6339,9 @@ const flTuneT={
       }
       return r; });
   },
+  preview:{ expr:(w, e)=>flPreview(tuneFlBase(w), e), end:()=>flPvEnd(), keep:()=>flPvKeep() },
   setExpr:(w, e)=>{ const base=tuneFlBase(w); return flSetExpr(base, e, tuneFlBeat(base)); },
+  pick:{ dirty:()=>flStudio && !LE.pickSame('flight', tuneHubSel), save:()=>LE.pickSave('flight', tuneHubSel) },
   prefix:()=>flStudio ? flStudioRows()+'<div class="tn-row"><button data-exit>'+i18nT('離開')+'</button></div>' : '',
   bindPrefix:el=>flStudioBind(el),
 };
@@ -6335,12 +6356,13 @@ function flEdLoad(){
       nameOf:b=>PORTRAIT[b.who] ? PORTRAIT[b.who].name : playerNick(),
       text:b=>b.text||'',
       faces:b=>{ const base=tuneFlBase(b.who), B=PORTRAIT[base]; if(!B || !B.src) return { err:i18nT('這一拍的說話者沒有立繪') };
-        return { name:B.name||base, cur:String(b.who).split('/')[1]||'',
+        return { who:base, name:B.name||base, cur:String(b.who).split('/')[1]||'',
                  items:[{ key:'', label:i18nT('（基本）'), src:B.src }].concat(Object.keys(PORTRAIT_EXPR[base]||{}).map(k=>({ key:k, src:PORTRAIT_EXPR[base][k].src }))) }; },
       speakers:()=>[{ id:'player', name:i18nT('主角') }].concat(Object.keys(PORTRAIT).filter(k=>!/[\/#]/.test(k)).map(k=>({ id:k, name:(PORTRAIT[k].name||k)+'　'+k }))),
       defaultSpeaker:b=>tuneFlBase(b.who), fallbackSpeaker:'player',
       exprs:id=>{ const k=Object.keys(PORTRAIT_EXPR[id]||{}).sort(); return k.length ? k : null; },
       previewFx:fx=>{ flFxPreview = { b:flLine(), fx:fx||[], at:performance.now() }; },
+      preview:{ face:flPreview, end:flPvEnd, keep:flPvKeep },
       tune:{ mount:h=>flTunePanel.mount(h), unmount:()=>flTunePanel.unmount() },
       onClose:()=>{ flFxPreview=null; },
       setText:v=>{ const b=flLine(), i=sayIdx; return flPost('set', { key:'text', value:v }, i).then(r=>{ if(r.ok) flBoth(b, o=>{ o.text=v; }); return r; }); },
@@ -6369,7 +6391,7 @@ function flEdLoad(){
 const TUNE_HUB=(()=>{ try{ const v=sessionStorage.getItem('tivot_tune_v1')==='1';
   if(v) sessionStorage.removeItem('tivot_tune_v1'); return v; }catch(_){ return false; } })();
 let tuneHubShown=false, flStudio=false;
-const tuneHubSel={ L:null, R:null };
+const tuneHubSel={ L:null, R:null }, tuneHubBx={};
 /* ══ 調整工作室（ver -1820，Ray：「隨選隨上」「選擇角色，然後下一欄就可以下拉選擇差分」）══
    面板上兩列「左／右：角色 → 差分」，選了就重新擺台（`flStudioStage`）；點畫面講完那一拍會自己再擺回來，
    不會退出 —— 要走按「離開」。 */
@@ -6405,10 +6427,10 @@ function flStudioBind(p){
   if(!flStudio) return;
   p.querySelectorAll('select[data-sc]').forEach(sel=>sel.onchange=()=>{
     const sd=sel.dataset.sc;
-    tuneHubSel[sd]= sel.value ? { who:sel.value, expr:null } : null;
+    tuneHubBx[sd]=LE.faceSt(); tuneHubSel[sd]= sel.value ? { who:sel.value, expr:null } : null;
     flStudioStage(); });
-  p.querySelectorAll('select[data-se]').forEach(sel=>sel.onchange=()=>{
-    const t=tuneHubSel[sel.dataset.se]; if(t){ t.expr = sel.value || null; flStudioStage(); } });
+  p.querySelectorAll('select[data-se]').forEach(sel=>{ const sd=sel.dataset.se;
+    LE.bindPickSelect(sel, tuneHubBx[sd]||(tuneHubBx[sd]=LE.faceSt()), k=>{ const t=tuneHubSel[sd]; if(t){ t.expr = k || null; flStudioStage(); } }); });
   const ex=p.querySelector('[data-exit]');
   if(ex) ex.onclick=()=>{ flStudio=false; const h=document.getElementById('flStudioBox'); if(h) h.remove();
     sayQueue=null; cast=[]; saySides=null;
@@ -6417,7 +6439,8 @@ function flStudioBind(p){
 function tuneFlHub(){
   flEdLoad().then(()=>{ if(!LE) return; flStudio=true;
     const h=document.createElement('div'); h.id='flStudioBox'; h.className='line-edit'; LE.sealEvents(h); document.body.appendChild(h);
-    flTunePanel.mount(h); });
+    const p=LE.pickLoad('flight'); for(const sd of ['L','R']) if(p[sd] && PORTRAIT[p[sd].who]) tuneHubSel[sd]=p[sd];   // 上次存的選角
+    flTunePanel.mount(h); if(tuneHubSel.L||tuneHubSel.R) flStudioStage(); });
 }
 /* 每一幀由 drawTalk 問一次：✎ 鈕貼在 canvas 那個框的右上角（`flBox`＝上一幀的框）；面板開著時跟著換到這一拍。 */
 let flBox=null, flEdBtn=null, flEdSig='';
@@ -7010,7 +7033,7 @@ function drawTalk(now){
     const G=castGeom(P, im);
     if(G.sh<=0) continue;
     const fullH=Math.round(im.height*G.s);
-    const lit=(c.who===speaker) || flStudio;   // 立繪調整工作室：兩個都亮（ver -1821）
+    const lit=((c._pvOf||c.who)===speaker) || flStudio;   // 立繪調整工作室：兩個都亮（ver -1821）
     const lod=portraitLOD(c.who, im, G.w, fullH, !lit);
     // 站位錨的是**臉的中心**，不是圖框中心
     const anchor=(c.side==='L') ? 0.24 : 0.76;
@@ -9574,7 +9597,7 @@ addEventListener('keyup',  e=>{ keys[e.key.toLowerCase()]=false; });
    ⚠ 走捕獲階段並擋掉後面的監聽：這一下只切對話，不會同時打舵。打字中（編輯面板的輸入框）不管。 */
 addEventListener('keydown',e=>{
   if(!sayQueue || sayEndAt || extPaused || mapOpen || takeoffBusy()) return;
-  const t=e.target; if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||''))) return;
+  const t=e.target; if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||'') || (t.closest && t.closest('.ed-grid')))) return;   // `.ed-grid`＝編輯面板正在用方向鍵選差分
   const k=e.key.toLowerCase(), fwdK=(k==='arrowright'||k==='d'), backK=(k==='arrowleft'||k==='a');
   if(!fwdK && !backK) return;
   e.preventDefault(); e.stopImmediatePropagation(); if(e.repeat) return;

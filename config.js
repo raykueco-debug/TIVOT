@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.19-3861';
+export const VERSION = 'ver 2026.12.19-3870';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -4221,6 +4221,7 @@ export const GAME_CONFIG = {
          · 瀑布循環版 −17.0 LUFS ⇒ 1.44（峰值 −1.9 dBFS ⇒ +1.3，`peakCeilDb` 之內）
          · 拔刀 −18.6 ⇒ 想要 1.73，峰值 −0.9 dBFS ⇒ 夾到 **1.396**（+2 dBFS）CAP
          · 收刀 −19.1 ⇒ 想要 1.85，峰值 −1.4 dBFS ⇒ 夾到 **1.479**（+2 dBFS）CAP */
+      se_lift_loop:1.0,   // 12-19 升降梯（−17.4 LUFS）
       se_waterfall_loop:1.44,   // ＝ flight/index.html 的 FILE_GAIN（地底瀑布，ver -2385；兩邊互指）
       se_sworddraw:1.396,               // CAP
       se_coins:1.549,                   // ver -1769（平均 −22.3 → 想要 2.65，峰值 −1.8 dBFS 被 peakCeilDb +2 夾住）CAP
@@ -8396,6 +8397,7 @@ export const ASSET_VER = {
   'se_enemy_dagger': '608c768c',
   'se_enemy_trainee_appear': '6bcc56a2',
   'se_enemy_trainee_atk': '1e81c047',
+  'se_lift_loop': '35d7fdcc',
   'se_rockimpact': 'd2a1f043',
   'se_steps': 'd271dff8',
   'se_stepsbig': 'c1670181',

@@ -746,6 +746,7 @@ const tunePanel=createTunePanel({
       for(const k of tutKeys(T.who)){ tuneApply(k, set); delete tuneOrig[k]; } }
     return r;
   },
+  preview:{ expr:(s, k)=>{ const T=tuneInfo(s); if(T) facePreview(T.who, k); return s; }, end:()=>facePvEnd(), keep:()=>{ facePv=null; } },
   setExpr:(s, k)=>{ const T=tuneInfo(s), el=castEl(s), b=el._beat; k=k||castOf(T.who).image; return faceChange(el, T.who, k, b&&b.line, b&&b.idx); },
   setEyes:(s, val)=>{
     const el=castEl(s), T=tuneInfo(s), line=edLine();
@@ -754,6 +755,22 @@ const tunePanel=createTunePanel({
   },
   setSide:(s, to)=>{ const T=tuneInfo(s); if(!T) return; if(sideOrig[T.who]==null) sideOrig[T.who]=s; tuneSetSide(T.who, to==='L'?'left':'right'); tunePanel.pick(to); },
 });
+/* 差分預覽（12-19）：只換台上的圖、不寫檔（同 story.js 的 facePreview）。 */
+let facePv=null;
+function facePreview(who, k){
+  const el=portraitEl(castOf(who), who); if(!el) return;
+  k=k||castOf(who).image; if(!asset(k)) return;
+  if(!facePv) facePv=[];
+  if(!facePv.some(p=>p.el===el)) facePv.push({ el, who:el.dataset.castKey, img:el.dataset.imgKey, on:el.classList.contains('in') });
+  el.dataset.castKey=who; putImg(el, who, k); el.classList.add('in');
+}
+function facePvEnd(){
+  const ps=facePv; facePv=null; tunePanel.reset();
+  for(const p of ps||[]){
+    if(p.who && p.img){ p.el.dataset.castKey=p.who; putImg(p.el, p.who, p.img); }
+    p.el.classList.toggle('in', p.on);
+  }
+}
 const tutEd=createLineEditor({
   id:'tutEdit',
   host:()=>document.body,
@@ -761,13 +778,14 @@ const tutEd=createLineEditor({
   line:edLine, index:()=>lineIdx,
   nameOf:l=>l.blank ? progress.getPlayerNick() : (castOf(l.who).name||l.who),
   text:l=>l.blank ? null : (l.text||''),
-  faces:l=>l.who ? { name:castOf(l.who).name||l.who, cur:l.img||castOf(l.who).image,
+  faces:l=>l.who ? { who:l.who, name:castOf(l.who).name||l.who, cur:l.img||castOf(l.who).image,
                      items:tutKeys(l.who).map(k=>({ key:k, label:k.replace(/^tut_/,''), src:asset(k) })) }
                  : { err:i18nT('這一拍的說話者沒有立繪') },
   speakers:()=>[{ id:'player', name:i18nT('主角（空白框）') }].concat(Object.keys(CFG().cast||{}).map(k=>({ id:k, name:(castOf(k).name||k)+'　'+k }))),
   defaultSpeaker:l=>l.who, fallbackSpeaker:'player',
   exprs:id=>id==='player' ? null : tutKeys(id),
   previewFx:fx=>applyBubbleFx($('tutBubble'), fx && fx.length ? { bubbleFx:fx } : null),
+  preview:{ face:facePreview, end:facePvEnd, keep:()=>{ facePv=null; } },
   tune:{ mount:h=>tunePanel.mount(h), unmount:()=>tunePanel.unmount() },
   setFace:k=>{ const l=edLine(), el=portraitEl(castOf(l.who), l.who); return faceChange(el, l.who, k, l, lineIdx); },
   setText:v=>{ const l=edLine(), i=lineIdx;
@@ -1348,6 +1366,7 @@ function shakeScreen(){
 
 function showLine(){
   const line = cur.lines[lineIdx] || {};
+  if(facePv) facePvEnd();   // 編輯器沒寫檔的差分預覽先放回去
   blankUntil=0;   // 空白格的保護期是**這一拍**的性質（ver -1503）：每一拍都先歸零
   /* 演出：音效與畫面震動（ver -429）。⚠ 一次性 —— 每次演到就放，不是狀態（同 story.js）。 */
   /* `seFollow`（ver -508）：與 `se` 同拍疊播、但長度**夾在 se 的長度**（se 停了
@@ -1924,6 +1943,7 @@ function bindUI(){
     if(!back && !fwd) return;
     if(gate && !gate.immediate) return;
     const a=document.activeElement;
+    if(a && a.closest && a.closest('.ed-grid')) return;      // 編輯面板正在用方向鍵選差分（12-19）
     if(a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if(fwd){ advance(); return; }
