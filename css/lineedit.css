@@ -55,6 +55,26 @@ body:not(.testmode):not(.admin) .line-tune{display:none !important;}
 .line-edit .ed-grid button.pv{outline:2px solid #8fd18f;outline-offset:-1px;}   /* 方向鍵預覽中的那一張（還沒寫檔） */
 .line-edit .ed-grid img{width:64px;height:80px;object-fit:cover;object-position:50% 0;}
 .line-edit .ed-grid span{word-break:break-all;}
+/* 音效頁 */
+.line-edit input{min-width:0;min-height:32px;font:inherit;color:var(--ink);background:#1a1426;border:1px solid var(--gold-dim);border-radius:6px;padding:0 6px;box-sizing:border-box;}
+.line-edit button:disabled{opacity:.35;}
+.line-edit .ed-serow{display:flex;align-items:center;gap:6px;}
+.line-edit .ed-serow > button:first-child{flex:1;min-width:0;text-align:left;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.line-edit .ed-serow label{flex:none;display:flex;align-items:center;gap:3px;font-size:11px;color:var(--gold-dim);}
+.line-edit .ed-serow input{width:52px;font-size:13px;}
+.line-edit .ed-serow [data-sex]{flex:0 0 34px;}
+.line-edit .ed-seadd{border-style:dashed;color:var(--gold);}
+.line-edit .ed-sehead{position:sticky;top:-10px;z-index:1;padding:6px 0;background:rgb(12,9,18);}   /* 捲下去也搜尋得到、按得到完成（-10＝蓋住面板的內距） */
+.line-edit .ed-sehead input{flex:1;}
+.line-edit .ed-sehead > button{flex:0 0 auto;padding:0 10px;}
+.line-edit [data-selist]{display:flex;flex-direction:column;gap:6px;}
+.line-edit .ed-segrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px;}
+.line-edit .ed-secell{display:flex;min-width:0;}
+.line-edit .ed-secell button:first-child{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:4px;padding:0 7px;font-size:12px;text-align:left;overflow-wrap:anywhere;line-height:1.15;border-radius:7px 0 0 7px;border-right:0;}
+.line-edit .ed-secell i{flex:none;font-style:normal;font-size:10px;color:var(--gold-dim);}
+.line-edit .ed-secell button:last-child{flex:0 0 36px;border-radius:0 7px 7px 0;}
+.line-edit .ed-sefold{text-align:left;padding:0 8px;color:var(--gold);}
+.line-edit .ed-serest{display:flex;flex-direction:column;gap:5px;padding-left:8px;}
 /* 搬進來的立繪調整面板：跟著面板排，不再自己浮在底部 */
 .line-edit .line-tune{position:static;display:flex;padding:0;border:0;background:none;}
 body:not(.testmode):not(.admin) .line-edit{display:none !important;}

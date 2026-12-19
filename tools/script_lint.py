@@ -600,6 +600,8 @@ def main():
     def audio_ok(key, m, al, pre=''):
         k = str(key).lower()
         if k in m or al.get(k, '') in m: return True
+        if m is se_map:                       # 同 story.seSrc：帶副檔名＝直接指檔（12-19 編輯器「音效」頁）、ASSETS 的鍵也算
+            return k in _akeys or (bool(re.search(r'\.(m4a|mp3)(\?|$)', k)) and os.path.exists(os.path.join(ROOT, se_resolve(str(key).split('?')[0]))))
         return bool(pre) and ((pre + k) in _akeys or k in _akeys)
 
     # ── scene 鏈 ──

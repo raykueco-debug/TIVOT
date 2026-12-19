@@ -25,7 +25,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 
 import { i18nT } from '../i18n/scriptTr.js';   // 介面字譯文（ver -1909；中文時原樣回傳）
-import { GAME_CONFIG, fileGain, assetVer, asset, VERSION } from '../config.js';   // 舞台幾何常數（castStage）與逐支音量（fileGain）：鐵律 7 的單一真相；asset＝料理演出的鍋子與成品圖（ver -953）
+import { GAME_CONFIG, ASSETS, fileGain, assetVer, asset, VERSION } from '../config.js';   // 舞台幾何常數（castStage）與逐支音量（fileGain）：鐵律 7 的單一真相；asset＝料理演出的鍋子與成品圖（ver -953）
 import { BUBBLE_FX, bubbleFxList, applyBubbleFx as bfxApply } from './bubblefx.js';
 import { createLineEditor, mountLineCss, bindFaceSelect, bindPickSelect, pickLoad, pickSame, pickSave, faceSt, pvText } from './lineedit.js';   // ✎ 對話編輯面板（劇情／戰鬥／飛行共用）
 import { MAIN_SCRIPT, MAIN_ENTRY } from '../script/mainScript.js';
@@ -357,7 +357,7 @@ const lineEd = createLineEditor({
     return { who, name:nameOf(who)||who, cur:line.portrait.expr,
              items:Object.keys(art.expr||{}).map(k=>({ key:k, src:exprSrc(art,k)||art.base })) };
   },
-  speakers:edSpeakers, defaultSpeaker:line=>storyWho(line), fallbackSpeaker:'NARRATION',
+  get se(){ return seTool; }, speakers:edSpeakers, defaultSpeaker:line=>storyWho(line), fallbackSpeaker:'NARRATION',
   exprs:id=>{ const a=artOf(id); return a ? abcSort(Object.keys(a.expr||{})) : null; },
   previewFx:fx=>applyBubbleFx($('storyBubble'), fx && fx.length ? { bubbleFx:fx } : null),
   preview:{ face:(who, k)=>facePreview(who, k), end:facePvEnd, keep:()=>{ facePv=null; } },
@@ -3226,6 +3226,7 @@ const SE_SRC=(()=>{ const m={};
    換成路徑餵給 `loadScene`。不要在別處再寫一份解析（鐵律 7）——
    這一支比名字查表多兩層退路（`SE_ALIAS`、ASSETS 的鍵）。 */
 export function seSrc(n){ const k=String(n||'').toLowerCase();
+  if(/\.(m4a|mp3)(\?|$)/.test(k)) return 'resources/audio/'+(/^vo_/.test(k)?'vo/':'se/')+n;   // 帶副檔名＝直接指那個檔（編輯器挑了沒登記在表上的音效，12-19）
   return SE_SRC[k] || SE_SRC[SE_ALIAS[k]] || asset(n) || asset(SE_ALIAS[k]) || null; }
 /* ⚠⚠ **劇情用的音效要一起進開機預載**（ver -433，Ray：「為什麼不能把 se 放在預載
    第一位？se 永遠都出不來，一開始的 step 跟 fall 在手機從來沒播過」）。
@@ -3236,6 +3237,16 @@ export function seSrc(n){ const k=String(n||'').toLowerCase();
      （`LATE_PLAY_MS` 1.5 秒沒等到就乾脆不播）。
    ⚠ **不要把它們抄一份進 `ASSETS`**（鐵律 7）：那會變成兩張表，改檔名只改得到一邊。
      開機那邊 import 這一支，兩邊永遠一致。 */
+/* ✎ 編輯器「音效」頁用的三支（劇情與戰鬥對白共用）：名→路徑、檔→腳本裡寫的名字（兩張表都沒登記就寫檔名）、試聽（拿得到把手，停得掉）。 */
+let _seNames=null;
+export const seTool={
+  url:seSrc,
+  nameOf:f=>{
+    if(!_seNames){ _seNames={}; const put=(n,s)=>{ const m=typeof s==='string' && /^resources\/audio\/((?:se|vo)\/[^?]+)/.exec(s); if(m && !_seNames[m[1]]) _seNames[m[1]]=n; };
+      for(const k of Object.keys(SE_SRC)) put(k, SE_SRC[k]); for(const k of Object.keys(ASSETS)) put(k, ASSETS[k]); }
+    return _seNames[f] || (/^vo\/(?!vo_)/i.test(f) ? null : f.slice(3)); },
+  cue:(n, vol)=>{ const s=seSrc(n); return s ? SFX.playCue(s, fileGain(s)*vol) : { stop(){} }; },
+};
 export function seSources(){ return Object.keys(SE_SRC).map(k=>SE_SRC[k]); }
 /* ⚠ 沒解碼完就退回 `HTMLAudio`（ver -354）。`SFX.play` 走 Web Audio，buffer 沒好時
    它只會「限時補播」，超過 1.5 秒就乾脆不播 —— 手機上開場那兩支就是這樣消失的。
@@ -3432,7 +3443,7 @@ export function playSePair(main, follow){
   if(!fsrc){ playSe(follow); return; }
   let cue=null;
   try{ cue=SFX.playCue(fsrc, fileGain(fsrc)); }catch(_){ playSe(follow); return; }
-  const ms=(SFX.duration && SFX.duration(seSrc(main))) || 1500;
+  const m0=[].concat(main)[0], ms=(SFX.duration && SFX.duration(seSrc(m0.n||m0))) || 1500;   // 一拍好幾支時以第一支為主音
   setTimeout(()=>{ try{ cue.fade(120); }catch(_){} }, ms);
 }
 /* 槍擊：**機關槍掃射**（Ray 指定）——沿著一條斜線由一端掃到另一端，火花大、
@@ -3699,7 +3710,7 @@ function fireOneShot(line){
      而那會把「同時發生」演成「先後發生」。收在這一支（鐵律 8）：所有讀 `line.se`
      的路徑都吃到，腳本那邊寫 `se:['a','b']` 就好。 */
   /* `seFollow`（ver -2294，同戰鬥對白那一支）：與 `se` 同拍疊播、長度夾在 `se` 的長度 —— 主角舉艦砲的「鎖鍊音」＝metalclip＋齒輪。 */
-  if(line.se && line.seFollow && !Array.isArray(line.se)) playSePair(line.se, line.seFollow);
+  if(line.se && line.seFollow) playSePair(line.se, line.seFollow);
   else if(line.se) (Array.isArray(line.se) ? line.se : [line.se]).forEach(playSe);
   /* ══ `amb:'<名>'`／`amb:null` ＝這一拍**開／停一支循環的環境音**（ver -1733，Ray：「troop 只播到
      『這些傢伙是……？軍隊？』那一拍就停」）══ 走城鎮節點同一支 `playAmb`（鐵律 8：環境音只有那一對

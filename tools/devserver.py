@@ -353,6 +353,7 @@ def _fx_literal(v):
     return '[' + ','.join(_js_str(x) for x in vals) + ']'
 
 
+SE_ARR = r"(?<![\w$.])se\s*:\s*\[[^\]]*\]"
 FX_ANY = r"bubbleFx\s*:\s*(?:'[^']*'|\[[^\]]*\])"
 
 
@@ -465,7 +466,7 @@ def _elements(text):
 
 def _is_beat(seg):
     if seg.startswith('{'):
-        m = re.search(r"\bspeaker\s*:|\[", re.sub(FX_ANY, '', seg))   # 多選效果的 `[` 不算（它在 speaker 前面）
+        m = re.search(r"\bspeaker\s*:|\[", re.sub(FX_ANY + '|' + SE_ARR, '', seg))   # 多選效果與多支音效的 `[` 不算（它們在 speaker 前面）
         return bool(m) and m.group(0) != '['
     return bool(re.match(r"(Object\.assign\(\s*)*[A-Za-z_]\w*\(\s*(null|')", seg) or re.match(HELPER_BEAT % '(?:blank|beat)', seg))
 
@@ -558,108 +559,174 @@ def _write_text(rel, text):
     os.replace(tmp, dst)
 
 
-def _set_fx_seg(seg, value):
-    """一拍的原始碼 seg → 把 `bubbleFx` 設成 value（None＝拿掉）後的 seg。"""
-    lit = _fx_literal(value)
-    if re.search(FX_ANY, seg):
+_TOK = re.compile(r"'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"|`(?:[^`\\]|\\.)*`|//[^\n]*|/\*.*?\*/", re.S)   # 一個字串或一段註解
+
+
+def _val_end(text, i):
+    """值從 i 開始 → 它結束的位置（同一層的 `,` `}` `]` `)` 之前，不含尾巴的空白與註解）。"""
+    depth, end = 0, i
+    while i < len(text):
+        m = _TOK.match(text, i)
+        if m:
+            i = m.end()
+            if m.group(0)[0] != '/':
+                end = i
+            continue
+        c = text[i]
+        if c in '([{':
+            depth += 1
+        elif c in ')]}':
+            if not depth:
+                break
+            depth -= 1
+        elif c == ',' and not depth:
+            break
+        i += 1
+        if not c.isspace():
+            end = i
+    return end
+
+
+def _key_span(seg, key):
+    """`key:值` 在 seg 裡的 (起點, 值的起點, 結尾)；字串與註解裡的不算。沒有 ⇒ None。"""
+    rx = re.compile(r"(?<![\w$.])" + key + r"\s*:\s*")
+    i = 0
+    while i < len(seg):
+        m = _TOK.match(seg, i)
+        if m:
+            i = m.end()
+            continue
+        m = rx.match(seg, i)
+        if m:
+            return i, m.end(), _val_end(seg, m.end())
+        i += 1
+    return None
+
+
+def _assign_obj(seg):
+    """`Object.assign(…, { … })` 最後那個物件的 `{` 的位置；不是這種寫法 ⇒ None。"""
+    if not seg.startswith('Object.assign('):
+        return None
+    i, last = len('Object.assign('), None
+    while i < len(seg):
+        while i < len(seg) and seg[i].isspace():
+            i += 1
+        last, i = i, _val_end(seg, i)
+        while i < len(seg) and seg[i] != ',':
+            i += 1
+        i += 1
+    return last if last is not None and seg[last:last + 1] == '{' else None
+
+
+def _set_key_seg(seg, key, lit):
+    """一拍的原始碼 seg → 把 `key` 設成 lit（原始碼字串；None＝拿掉）後的 seg。
+    ⚠ 五個鍵（bubbleFx／eyes／shake／flip／se）都走這一支（鐵律 8）。12-19 前是四份一樣的正則，
+      `se:[{…},{…}]` 這種巢狀的值會讓它把鍵塞進音效物件裡。"""
+    sp = _key_span(seg, key)
+    if sp:
+        a, v, e = sp
         if lit:
-            return re.sub(FX_ANY, 'bubbleFx:' + lit, seg, count=1)
-        s2 = re.sub(r"\{\s*" + FX_ANY + r"\s*\}", '{ }', seg, count=1)   # 唯一的鍵（Object.assign 包的那一種）
-        if s2 == seg:
-            s2 = re.sub(r"\s*" + FX_ANY + r"\s*,", '', seg, count=1)
-        if s2 == seg:
-            s2 = re.sub(r"\s*,\s*" + FX_ANY, '', seg, count=1)
-        m = re.match(r"^Object\.assign\((.*),\s*\{\s*\}\)$", s2, re.S)
-        return m.group(1) if m else s2
+            return seg[:v] + lit + seg[e:]
+        m = re.match(r"\s*,", seg[e:])
+        head = seg[:a].rstrip()
+        if m:                                           # 後面還有鍵：連同逗號拿掉
+            s2 = head + seg[e + m.end():]
+        else:                                           # 最後一個鍵：拿掉前面的逗號
+            s2 = (head[:-1].rstrip() if head.endswith(',') else head) + seg[e:]
+        s2 = re.sub(r",\s*\{\s*\}\s*\)$", ')', s2)      # 變成空物件 ⇒ 一起拿掉
+        m = re.match(r"^Object\.assign\((.*)\)$", s2, re.S)
+        if m and _val_end(m.group(1), 0) == len(m.group(1).rstrip()):
+            return m.group(1)                           # 只剩原本那一拍 ⇒ 拆掉包裝
+        return s2
     if not lit:
         return seg
     if seg.startswith('{'):
-        return '{ bubbleFx:' + lit + ',' + seg[1:]
-    m = re.match(r"^(Object\.assign\(.*,\s*\{)(.*\}\))$", seg, re.S)   # 已經包過一層 ⇒ 塞進最後那個物件
-    if m:
-        return m.group(1) + ' bubbleFx:' + lit + ',' + m.group(2)
-    return 'Object.assign(' + seg + ', { bubbleFx:' + lit + ' })'
+        return '{ ' + key + ':' + lit + ',' + seg[1:]
+    o = _assign_obj(seg)                                # 已經包過一層 ⇒ 塞進最後那個物件
+    if o is not None:
+        return seg[:o] + '{ ' + key + ':' + lit + ',' + seg[o + 1:]
+    return 'Object.assign(' + seg + ', { ' + key + ':' + lit + ' })'
+
+
+def _set_fx_seg(seg, value):
+    return _set_key_seg(seg, 'bubbleFx', _fx_literal(value))
 
 
 # ver -1959：這一拍的眼睛標記（modules/eyefx.js 的 MARKS，改一邊要改另一邊）。
 EYES_NAMES = ('half', 'tremble', 'trembleslow', 'tear')
-EYES_ANY = r"(?<![A-Za-z_])eyes\s*:\s*(?:'[^']*'|\[[^\]]*\])"
 
 
 def _set_eyes_seg(seg, value):
-    """一拍的原始碼 seg → 把 `eyes` 設成 value（None／空＝拿掉）。作法同 `_set_fx_seg`。"""
     vals = [x for x in ([value] if isinstance(value, str) else (value or [])) if x in EYES_NAMES]
-    lit = None if not vals else (_js_str(vals[0]) if len(vals) == 1 else '[' + ','.join(_js_str(x) for x in vals) + ']')
-    if re.search(EYES_ANY, seg):
-        if lit:
-            return re.sub(EYES_ANY, 'eyes:' + lit, seg, count=1)
-        s2 = re.sub(r"\{\s*" + EYES_ANY + r"\s*\}", '{ }', seg, count=1)
-        if s2 == seg:
-            s2 = re.sub(r"\s*" + EYES_ANY + r"\s*,", '', seg, count=1)
-        if s2 == seg:
-            s2 = re.sub(r"\s*,\s*" + EYES_ANY, '', seg, count=1)
-        m = re.match(r"^Object\.assign\((.*),\s*\{\s*\}\)$", s2, re.S)
-        return m.group(1) if m else s2
-    if not lit:
-        return seg
-    if seg.startswith('{'):
-        return '{ eyes:' + lit + ',' + seg[1:]
-    m = re.match(r"^(Object\.assign\(.*,\s*\{)(.*\}\))$", seg, re.S)
-    if m:
-        return m.group(1) + ' eyes:' + lit + ',' + m.group(2)
-    return 'Object.assign(' + seg + ', { eyes:' + lit + ' })'
-
-
-SHAKE_ANY = r"shake\s*:\s*(?:'[^']*'|true|false|\d+)"
+    return _set_key_seg(seg, 'eyes', None if not vals else (_js_str(vals[0]) if len(vals) == 1 else '[' + ','.join(_js_str(x) for x in vals) + ']'))
 
 
 def _set_shake_seg(seg, value):
-    """一拍的原始碼 seg → 把 `shake` 設成 value（None＝拿掉；'bubble'＝只抖框；True＝全畫面）。
-       ver -1881（Ray：「沒有我明示的角色對話框特效…讓我可以在編輯中拿掉」）。
-       作法同 `_set_fx_seg`（借它的「塞進／拿掉一個鍵」那一套，只換鍵名與值）。"""
-    lit = None if value in (None, '', False) else ("'bubble'" if value == 'bubble' else 'true')
-    if re.search(SHAKE_ANY, seg):
-        if lit:
-            return re.sub(SHAKE_ANY, 'shake:' + lit, seg, count=1)
-        s2 = re.sub(r"\{\s*" + SHAKE_ANY + r"\s*\}", '{ }', seg, count=1)
-        if s2 == seg:
-            s2 = re.sub(r"\s*" + SHAKE_ANY + r"\s*,", '', seg, count=1)
-        if s2 == seg:
-            s2 = re.sub(r"\s*,\s*" + SHAKE_ANY, '', seg, count=1)
-        m = re.match(r"^Object\.assign\((.*),\s*\{\s*\}\)$", s2, re.S)
-        return m.group(1) if m else s2
-    if not lit:
-        return seg
-    if seg.startswith('{'):
-        return '{ shake:' + lit + ',' + seg[1:]
-    m = re.match(r"^(Object\.assign\(.*,\s*\{)(.*\}\))$", seg, re.S)
-    if m:
-        return m.group(1) + ' shake:' + lit + ',' + m.group(2)
-    return 'Object.assign(' + seg + ', { shake:' + lit + ' })'
+    """None＝拿掉；'bubble'＝只抖框；True＝全畫面（ver -1881，Ray：「讓我可以在編輯中拿掉」）。"""
+    return _set_key_seg(seg, 'shake', None if value in (None, '', False) else ("'bubble'" if value == 'bubble' else 'true'))
 
 
 def _set_bool_seg(seg, key, on):
-    """一拍的原始碼 seg → 把布林鍵 `key` 設成 true（on）或拿掉（ver -1898，這一拍的 `flip`）。
-       作法同 `_set_shake_seg`。"""
-    rx = r"\b" + key + r"\s*:\s*(?:true|false)"
-    if re.search(rx, seg):
-        if on:
-            return re.sub(rx, key + ':true', seg, count=1)
-        s2 = re.sub(r"\{\s*" + rx + r"\s*\}", '{ }', seg, count=1)
-        if s2 == seg:
-            s2 = re.sub(r"\s*" + rx + r"\s*,", '', seg, count=1)
-        if s2 == seg:
-            s2 = re.sub(r"\s*,\s*" + rx, '', seg, count=1)
-        m = re.match(r"^Object\.assign\((.*),\s*\{\s*\}\)$", s2, re.S)
-        return m.group(1) if m else s2
-    if not on:
-        return seg
-    if seg.startswith('{'):
-        return '{ ' + key + ':true,' + seg[1:]
-    m = re.match(r"^(Object\.assign\(.*,\s*\{)(.*\}\))$", seg, re.S)
-    if m:
-        return m.group(1) + ' ' + key + ':true,' + m.group(2)
-    return 'Object.assign(' + seg + ', { ' + key + ':true })'
+    return _set_key_seg(seg, key, 'true' if on else None)
+
+
+# ══ 這一拍的音效 `se`（12-19，A.L.：「編輯器加入音效欄 放個+號可以放複數音效」）══
+#   值＝'名' ／ { n:'名', delay:毫秒, vol:倍率, … } ／ 以上的陣列（story.playSe 吃的那三種）。名字可帶副檔名（沒登記在音效表的檔）。
+SE_NAME = re.compile(r'^\w+(?:\.(?:m4a|mp3)(?:\?v=\w+)?)?$')
+SE_NUM = ('delay', 'vol', 'stopAfter', 'swell', 'swellFrom')
+
+
+def _se_one(x):
+    if isinstance(x, str):
+        x = {'n': x}
+    if not isinstance(x, dict) or not SE_NAME.match(str(x.get('n') or '')):
+        raise ValueError('音效名不合法：%s' % (x,))
+    out = []
+    for k, v in x.items():
+        if k == 'n':
+            continue
+        if k in SE_NUM and isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 600000:
+            out.append('%s:%s' % (k, ('%.3f' % v).rstrip('0').rstrip('.')))
+        elif k in ('dust', 'force') and (v is True or (isinstance(v, str) and re.match(r'^\w+$', v))):
+            out.append(k + ':' + ('true' if v is True else _js_str(v)))
+        else:
+            raise ValueError('音效的欄位不合法：%s=%s' % (k, v))
+    return '{ ' + ', '.join(['n:' + _js_str(x['n'])] + out) + ' }' if out else _js_str(x['n'])
+
+
+def _set_se_seg(seg, value):
+    xs = [_se_one(x) for x in (value if isinstance(value, list) else [value] if value else [])]
+    return _set_key_seg(seg, 'se', None if not xs else xs[0] if len(xs) == 1 else '[' + ', '.join(xs) + ']')
+
+
+def _se_names(val, text):
+    """`se:` 的值（原始碼）→ 裡面的音效名。值是常數名（RELOADS）⇒ 到同一份檔裡找它的內容。"""
+    m = re.match(r"^[A-Za-z_]\w*$", val)
+    if m and val not in ('null', 'true', 'false'):
+        d = re.search(r"\b" + val + r"\s*=\s*(?=['\[{])", text)
+        val = text[d.end():_val_end(text, d.end())] if d else ''
+    return re.findall(r"(?:^|[\[,]|\bn\s*:)\s*'(\w+(?:\.\w+)?)(?:\?v=\w+)?'", val)
+
+
+def se_list():
+    """編輯器「音效」頁的清單：{ used:{名:次數}, files:[se/…, vo/…] }。「用過」＝從腳本現數，不另外維護名單（鐵律 7）。"""
+    used = {}
+    def count(code, text):
+        for m in re.finditer(r"(?<![\w$.])(?:se|seFollow|amb)\s*:\s*", code):
+            for n in _se_names(code[m.end():_val_end(code, m.end())], text):
+                used[n] = used.get(n, 0) + 1
+    for rel in LINE_FILES + ['flight/index.html', 'flight/talks.js', 'config.js']:
+        with open(os.path.join(ROOT, rel), 'r', encoding='utf-8') as f:
+            text = _TOK.sub(lambda m: m.group(0) if m.group(0)[0] != '/' else ' ', f.read())
+        if rel in LINE_FILES:
+            count(text, text)
+        else:                                           # 這幾份還有別的資料：只數對白拍
+            for s, e in _wspans(text):
+                if _wkey(text[s:e + 1]) is not None:
+                    count(text[s:e + 1], text)
+    files = [d + '/' + f for d in ('se', 'vo') for f in sorted(os.listdir(os.path.join(ROOT, 'resources/audio', d)))
+             if SE_NAME.match(f) and '.' in f and not f.startswith('_')]
+    return {'used': used, 'files': files}
 
 
 def line_patch(req):
@@ -673,15 +740,15 @@ def line_patch(req):
     le = len(text) if le < 0 else le                    # 結尾那一行的行尾
     if op == 'set':
         key = req.get('key')
-        if key not in ('bubbleFx', 'shake', 'flip', 'eyes'):
-            raise ValueError('set 只准改 bubbleFx／shake／flip／eyes')
+        if key not in ('bubbleFx', 'shake', 'flip', 'eyes', 'se'):
+            raise ValueError('set 只准改 bubbleFx／shake／flip／eyes／se')
         seg = text[s:e + 1]
         if key == 'eyes':
             new = _set_eyes_seg(seg, req.get('value'))
         elif key == 'flip':
             new = _set_bool_seg(seg, 'flip', bool(req.get('value')))
         else:
-            new = (_set_fx_seg if key == 'bubbleFx' else _set_shake_seg)(seg, req.get('value'))
+            new = {'bubbleFx': _set_fx_seg, 'shake': _set_shake_seg, 'se': _set_se_seg}[key](seg, req.get('value'))
         if new == seg:
             return '%s:%d 沒有變動' % (rel, ln)
         _write_text(rel, text[:s] + new + text[e + 1:])
@@ -760,16 +827,20 @@ def beat_span_patch(req):
 # ⚠ 鑰匙的格式與 modules 那兩邊的 `wkey()` 一樣（本尊 id ＋ '\u0002' ＋ 台詞；空白框 '\u0001B'），改一邊要改另一邊。
 WLINE_FILES = {'who': ['flight/index.html', 'flight/talks.js'], 'img': ['config.js', 'i18n/zh.js']}
 _WSTR = r"'(?:[^'\\\n]|\\.)*'"
+_SE_KEY = re.compile(r"(?<![\w$.])se\s*:\s*")
 WOPEN = re.compile(r"\{\s*(?=[A-Za-z_]\w*\s*:)")
 
 
 def _wspans(text):
-    """所有「裡面沒有巢狀物件」的 `{…}`：[(起點, 結尾那個 `}` 的位置)]。字串與註解裡的括號不算。"""
+    """所有「裡面沒有巢狀物件」的 `{…}`（`se:[{…}]` 例外，那是拍子自己的音效）：[(起點, 結尾那個 `}` 的位置)]。字串與註解裡的括號不算。"""
     out, n = [], len(text)
     for m in WOPEN.finditer(text):
         i = m.end()
         while i < n:
             c = text[i]
+            if c == 's' and _SE_KEY.match(text, i):
+                i = _val_end(text, _SE_KEY.match(text, i).end())
+                continue
             if c in '\'"`':
                 i += 1
                 while i < n and text[i] != c and text[i] != '\n':
@@ -807,8 +878,8 @@ def _wkey(seg):
 
 
 def _wset(seg, key, value):
-    if key in ('bubbleFx', 'eyes', 'shake'):
-        return {'bubbleFx': _set_fx_seg, 'eyes': _set_eyes_seg, 'shake': _set_shake_seg}[key](seg, value)
+    if key in ('bubbleFx', 'eyes', 'shake', 'se'):
+        return {'bubbleFx': _set_fx_seg, 'eyes': _set_eyes_seg, 'shake': _set_shake_seg, 'se': _set_se_seg}[key](seg, value)
     if key == 'text':
         lit = _js_str(value)
         out, n = re.subn(r"(\btext\s*:\s*(?:i18nT\(\s*)?)" + _WSTR, lambda m: m.group(1) + lit, seg, count=1)
@@ -1280,6 +1351,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         except Exception as e:                            # noqa: BLE001
             return self._fail(500, '寫檔失敗：%s' % e)
         self._fail(200, 'ok %d bytes' % len(data))
+
+    def do_GET(self):
+        if self.path.split('?')[0] == '/__selist':        # 編輯器「音效」頁的清單（12-19）
+            try:
+                body = json.dumps(se_list(), ensure_ascii=False)
+            except Exception as e:                        # noqa: BLE001
+                return self._fail(500, '讀不到音效清單：%s' % e)
+            return self._fail(200, body)
+        return super().do_GET()
 
     def log_message(self, fmt, *args):
         # POST 要看得到（存檔有沒有進來）；GET 太吵，維持 http.server 的預設行為

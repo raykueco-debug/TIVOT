@@ -80,7 +80,7 @@ return [
   nou('angry','真是的，索菈娜壞心眼！'),
   any('point','祭壇，在那邊！'),
   blank(),                                                                // （主角空白）喂。
-  sor('guard','！！'),
+  sor('back','！！'),
   sor('guardtalk','有人。而且不少。風裡還有……火藥味。'),
   ren('intense2','在這種地方？'),
   ren('think','……'),

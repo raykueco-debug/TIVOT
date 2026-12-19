@@ -29,7 +29,7 @@ import * as progress from '../script/progress.js';   // 旗標（戰鬥內短教
 import { ART } from '../script/speakers.js';   // 「這張畫能不能水平翻」的唯一真相（ver -625）
 /* ⚠ 只借**兩支演出原語**：音效名→檔案的表（`SE_FILES`）只有 story.js 一份（鐵律 7），
    抄過來必然走鐘。story.js 不 import 本檔，所以沒有循環相依。 */
-import { playSe, playSePair, blankHold, applyBubbleFx } from './story.js';   // blankHold＝主角空白格停多久（ver -1503），與劇情層同一個數字
+import { playSe, playSePair, seTool, blankHold, applyBubbleFx } from './story.js';   // blankHold＝主角空白格停多久（ver -1503），與劇情層同一個數字
 import * as beatPick from './beatpick.js';   // 管理人：右鍵改這一拍的立繪（ver -1826，葉模組）
 import { createLineEditor, createTunePanel } from './lineedit.js';   // ✎ 對話編輯面板（與劇情頁共用）
 import * as hap from './haptics.js';        // 畫面震動＝手上也震（§6.5.6）
@@ -784,7 +784,7 @@ const tutEd=createLineEditor({
   speakers:()=>[{ id:'player', name:i18nT('主角（空白框）') }].concat(Object.keys(CFG().cast||{}).map(k=>({ id:k, name:(castOf(k).name||k)+'　'+k }))),
   defaultSpeaker:l=>l.who, fallbackSpeaker:'player',
   exprs:id=>id==='player' ? null : tutKeys(id),
-  previewFx:fx=>applyBubbleFx($('tutBubble'), fx && fx.length ? { bubbleFx:fx } : null),
+  get se(){ return seTool; }, previewFx:fx=>applyBubbleFx($('tutBubble'), fx && fx.length ? { bubbleFx:fx } : null),
   preview:{ face:facePreview, end:facePvEnd, keep:()=>{ facePv=null; } },
   tune:{ mount:h=>tunePanel.mount(h), unmount:()=>tunePanel.unmount() },
   setFace:k=>{ const l=edLine(), el=portraitEl(castOf(l.who), l.who); return faceChange(el, l.who, k, l, lineIdx); },
