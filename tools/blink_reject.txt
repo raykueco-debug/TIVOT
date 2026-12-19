@@ -168,3 +168,10 @@ aaron_si_draw  # 不適用：Ray 指定亞隆不眨眼
 aaron_si_front  # 不適用：Ray 指定亞隆不眨眼
 aaron_si_signal  # 不適用：Ray 指定亞隆不眨眼
 anya_si_shakehead  # 不適用：v2 本來就是閉眼（2026-10-28 換圖）
+anya_si_whisper  # 不適用：A.L. 指定先拿掉（2026-12-20）
+church_guard_si_a  # 不適用：A.L. 指定衛士不眨眼（2026-12-20）
+church_guard_si_b  # 不適用：A.L. 指定衛士不眨眼（2026-12-20）
+church_guard_si_c  # 不適用：A.L. 指定衛士不眨眼（2026-12-20）
+church_guard_si_d  # 不適用：A.L. 指定衛士不眨眼（2026-12-20）
+church_guard_si_draw  # 不適用：A.L. 指定衛士不眨眼（2026-12-20）
+church_guard_si_f  # 不適用：A.L. 指定衛士不眨眼（2026-12-20）

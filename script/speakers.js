@@ -268,7 +268,7 @@ export const ART = {
                   /* ══ stage7・木雅克神殿（ver -922，Ray 交稿）══ 同上。
                      ⚠ `front` 的圖早就在庫裡，只是一直沒進表（稿上點名了它）。 */
                   sighsweat:    { yShift:0, src:'resources/si/renna_si_sighsweat.webp', top:2, bot:1525, fx:0.536 },
-                  shockopen:  { src:'resources/si/renna_si_shockopen.webp', top:4, bot:1519, fx:0.500 },
+                  shockopen:  { fxShift:0, src:'resources/si/renna_si_shockopen.webp', top:4, bot:1519, fx:0.500 },
                   sigh:         { cm:169, src:'resources/si/renna_si_sigh.webp', top:2, bot:1531, fx:0.522 },
                   front:        { src:'resources/si/renna_si_front.webp', top:5, bot:1521, fx:0.504 },
                   /* ══ Stage8 後段（ver -1092，Ray 交稿）══ 逐張量（alpha 上下緣＋
@@ -317,7 +317,7 @@ export const ART = {
                      `think`＝思索。取景值一張一張量（§6.5）。 */
                   talkserious:{src:'resources/si/renna_si_talkserious.webp',top:3, bot:1516, fx:0.509 },
                   talkwork: { src:'resources/si/renna_si_talkwork.webp',   top:3, bot:1519, fx:0.509 },
-                  think: { src:'resources/si/renna_si_think.webp',   top:4, bot:1530, fx:0.515 },
+                  think: { fxShift:0, src:'resources/si/renna_si_think.webp',   top:4, bot:1530, fx:0.515 },
                   /* ver -425 交件。`covermouth`＝掩口（驚訝／忍笑）、`cringe`＝尷尬皺眉。 */
                   covermouth:{ yShift:0,src:'resources/si/renna_si_covermouth.webp',top:2, bot:1528, fx:0.512 },
                   cringe:   { src:'resources/si/renna_si_cringe.webp',    top:3, bot:1524, fx:0.502 },

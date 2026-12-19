@@ -49,6 +49,7 @@
    ⚠ 口氣守則見 flight/script/STYLE.md，這裡不重寫一份。
    ══════════════════════════════════════════════════════════════════════ */
 
+import { UC_CROWN_XY, UC_CROWN_CLEARING, UC_CROWN_ALTAR } from './uc_story.js';   // 深淵樹海兩段（12-20）
 import { trTree } from '../i18n/scriptTr.js';   // 劇本譯文（只在非中文時就地換字，ver -1908）
 /* 諾薇兒的差分（縮寫，對到 speakers.js 的 expr）。寫成常數只是為了讓下面的稿子好讀。 */
 const N = who => (expr, text, extra) => Object.assign(
@@ -2282,7 +2283,7 @@ const VF_RAID_SLEEP = [
   nmo('dual','那就是——開戰囉——'),
   ...VF_RAID_AFTER,
 ];
-/* ══ 帝都旅店・科爾文來襲（ver -2114，Ray 的稿，台詞一字未改）══════════════════════════════════
+/* ══ 帝都旅店・科爾文來襲（ver -2114 Ray 的稿；台詞 2026-12-20 A.L. 更新）══════════════════════════════════
    CAP_RETURN 演完（clockToday 22 ＋三秒黑）→ 走回旅店演這一段 → 科爾文「拿下」那一拍插 `cap_raid`、拔 `safehouse_capital`
    （鐵律 9：誰開戰誰拔）＝帝都進入教廷衛士戰（城上 `siege`）→ 第一場 `cap_guard_inn` → 演完自動走到上街區（`goto:'uptown'`），
    那一格既有的 `cap_clear_uptown` 接第二場；之後一路打到碼頭（廣場結算）。
@@ -2298,7 +2299,7 @@ const CR_INN_RAID = [
   /* ══ Stage 18（ver -2125，Ray：「加入 stage 18，時間鎖在晚上 11:00，始於安雅偷溜被主角逮到」）══
      第一拍升 18、時鐘設成當晚 23:00（clockSet；之後走路照常推時間）。結束於碼頭戰最後一句（那一拍升 19、出航）。 */
   any('scare','', { amb:'se_sneaky', checkpoint:true, stage:18, clockSet:23, bgm:'nocturnal' }),
-  { bubbleFx:['question','shout'], speaker:'PLAYER', blank:true },
+  { bubbleFx:['question','shout'], speaker:'PLAYER', blank:true },   // （主角空白）「又想去哪裡啊？」
   any('panic','噫！', { amb:null }),
   any('talkshy','不、不會再跑了啦！'),
   { speaker:'NARRATION', text:'', se:'se_highheels', auto:700 },
@@ -2318,14 +2319,13 @@ const CR_INN_RAID = [
   any('talk','或許……'),
   ren('evaluateclosemouth','……'),
   ren('evaluate','值得一試呢。'),
-  any('amaze',''),
-  nou('shock','可是，要怎麼聯絡呢？'),
+  any('surprise',''),
+  nou('shock','可是，要怎麼聯絡？'),
   nou('shock2','弄不好，就是叛國罪……'),
   ren('think','的確，這一點連聖王廳都不能觸碰呢。'),
   any('sad',''),
   { speaker:'PLAYER', blank:true },
-  sor('back','！！', { bgm:'rituale', flags:['cr_rituale'] }),   // 換 Rituale Machina，鎖到愛里歐戰（城上 bgmWhen）
-  sor('ready','喂，蕾娜，我們是在帝都內吧？'),
+  sor('ready','喂，蕾娜，我們是在帝都內吧？', { bgm:'rituale', flags:['cr_rituale'] }),   // 換 Rituale Machina，鎖到愛里歐戰（城上 bgmWhen）
   ren('curious','這不是當然的嗎？'),
   sor('battlecrylookaside','那、為什麼我們被包圍了？', { se:'se_drawknife' }),   // ver -2201（Ray：這一拍加 knifedraw ＝ 既有的 se_drawknife）
   nou('surprise','！！'),
@@ -2333,29 +2333,32 @@ const CR_INN_RAID = [
   ren('lookup','包圍？'),
   sor('guardthink','十……二十個以上，很安靜。'),
   nou('shock2','難道、我們帶著安雅的事被帝國……'),
-  ren('determine','不……這大概是……'),
+  ren('determine','不……這大概是他說的『接應』。但是什麼人能在帝都明目張膽……'),
   { speaker:'NARRATION', text:'', se:['se_dooropen', { n:'se_walk', delay:300 }], auto:1000 },   // 推門音＋腳步
   sor('guard',''),
   sor('guardgrimace','呃！豆芽男！'),
   cor('bow','您還記得我，榮幸之至。'),
-  ren('determine','副團長，您這是……？'),
+  ren('determine','副團長！您這是……？'),
   cor('talk','不用在意。諸君漂亮地完成了任務，從現在起那位大人就由我們接手監管。'),
   nou('shock',''),
   any('steady',''),
   ren('determine','……'),
-  { speaker:'PLAYER', blank:true },
+  { speaker:'PLAYER', blank:true },   // （主角空白）這可是謝索洛夫的王女大人喔。作戰課想引火上身嗎？
   ren('shockcalm','！！'),
-  cor('stare','你以為這樣就能威脅我嗎？'),
-  cor('talk','王女殿下的身份我們早就知道。'),
+  cor('stare','……'),
+  cor('talk','不用你說，王女殿下的身份我們早就知道。'),
   ren('command','副團長既然知道，是不是應該收手為好？'),
   ren('command','與他國產生紛爭，比出現一兩隻禍魘棘手吧？'),
   cor('smile','這就不是海森伯格小姐需要操心的事了。'),
-  ren('commandsoft','那可不行。安娜殿下是敵國要人，根據永夜協定應該直接交給帝國軍！'),
+  ren('commandsoft','那可不行。安娜殿下是敵國要人，根據永夜協定應該直接交給軍部！'),
+  ren('command','還是說……作戰課一直以來都在勾結紫月軍？'),
+  nou('shock','！！'),
+  cor('stare','這可是很嚴重的指控。'),
+  ren('commandsoft','我的指控無足輕重。但若帝國知曉此事，『通敵』與否就不是你我說了算的了。'),
   cor('stare','妳這是……打算背棄聖王廳嗎？'),
-  ren('askserious','你才是。若帝國追究知情不報的責任，聖王廳承受得住嗎？'),
-  cor('stare','……'),
-  cor('ecstasy','妳虛張聲勢的模樣，也是那麼美啊。'),
-  { speaker:'PLAYER', blank:true, se:'se_snatch' },
+  ren('askserious','你才是。若帝國追究起來，聖王廳承受得住嗎？'),
+  cor('ecstasy','……妳虛張聲勢的模樣，也是那麼美啊。'),
+  { speaker:'PLAYER', blank:true, se:'se_snatch' },   // （主角空白）別撩撥我們的修女啊，「大司祭」。
   cor('talk','HUND，想對我提意見的話，先學會用兩隻腳走路吧。'),
   sor('angry','！！'),
   { speaker:'NARRATION', text:'', se:'se_punch', shake:true, auto:700 },   // 重擊音
@@ -2364,7 +2367,7 @@ const CR_INN_RAID = [
   gcp('draw','副團長！', { se:[ { n:'se_sworddraw' }, { n:'se_weapon_reload', delay:180 }, { n:'se_sworddraw', delay:360 }, { n:'se_weapon_reload', delay:520 } ] }),   // 拔刀＋上膛錯落
   cor('hurthold','沒事。先退下。', { hide:['GUARD_CAP'] }),
   ren('determine','……'),
-  cor('hurttalk','海森伯格小姐，這就是妳對聖王廳的回應嗎？'),
+  cor('hurttalk','海森伯格小姐，我可以把這當作妳對聖王廳的回應嗎？'),
   ren('determine','在聖王廳之前，我也是帝國子民。事關重大，恕我不能從命。'),
   cor('hurttalk','這也是妳，身為貴族的氣節吧。'),
   cor('hurttalk','真是太可惜了。'),
@@ -2524,6 +2527,7 @@ const FRAG02_LAST = [
 ];
 const atStage = (n, L) => (L||[]).map((l,i)=> i===0 ? Object.assign({}, l, { stage:n }) : l);
 
+const UC_CROWN_SIDES = { RENNA:'L', NOUVELLE:'L', SORANA:'R', ANYA:'R' };   // 同 scene uc_altar
 export const TOWNS = {
   capital: {
     /* ⚠⚠ **帝都預設就是安全區**（ver -634，Ray：「帝都其餘時間都插著 safehouse flag」）：
@@ -11951,6 +11955,29 @@ export const TOWNS = {
        沒有 `wildSpawn` ＝現在走進去不會遇到任何怪。小地圖 -1755 接上了。
      · `bgm:'lostplace'`（卡耶爾山谷那一首）：程式端自己挑的，**Ray -1753 認可**（「接得不錯」）。
      ⚠ 飛行地圖上的地標在 `flight/index.html` 的 `PLACES`（183,762，`town:'dunmor'`），位於羅賽爾王國＝禁航區。 */
+  /* ══ 深淵樹海（12-20，A.L.：「不要自動推進 要讓玩家自己走」）══ 主線 scene `uc_altar` 到站後 `thenTown` 進來。
+     一條直路往上走；拱門、古道只有景沒有戲。米夏那一段演完自動出航，從深淵樹海上空起飛（`sailXY`）。
+     ⚠ 沒有出航口（船吊在升降梯，劇情還沒完）⇒ 祭壇那一段 `noCheckpoint`：落在演完之後會讀回一張出不去的圖。
+       打輸讀最新快照＝進這張圖那一筆（升降梯，走得動）。 */
+  uc_crown: {
+    name: '深淵樹海',
+    entry: 'lift',
+    bgm: 'foreboding',
+    wilderness: true,
+    sailXY: UC_CROWN_XY,
+    nodes: {
+      lift:     { bg:'uc_crown_lift', noTime:true, name:'深淵樹海　石碑升降梯', exits:{ up:'rootarch' } },
+      rootarch: { bg:'uc_crown_rootarch', noTime:true, name:'深淵樹海　樹根拱門', exits:{ up:'road', down:'lift' } },
+      road:     { bg:'uc_crown_road', noTime:true, name:'深淵樹海　石板古道', exits:{ up:'clearing', down:'rootarch' } },
+      clearing: { bg:'uc_crown_clearing', noTime:true, name:'深淵樹海　林間空地', exits:{ up:'altar', down:'road' },
+        acts:[{ flag:'uc_crown_watched', sides:UC_CROWN_SIDES, lines:UC_CROWN_CLEARING }] },
+      altar:    { bg:'uc_crown_altar_bare', noTime:true, name:'深淵樹海　祭壇', exits:{ down:'clearing' },
+        bgWhen:[{ need:'dm_altar_done', bg:'uc_crown_altar_lit', noTime:true }],
+        /* `dm_altar_done` 沿用廢城那一版的旗名：返回帝都那一串（飛行段、帝都廣場、章節表）都讀它。 */
+        acts:[{ flag:'dm_altar_done', storyBattle:true, sailOut:true, noCheckpoint:true, sides:UC_CROWN_SIDES,
+                lines:[ ...UC_CROWN_ALTAR, { speaker:'NARRATION', text:'', auto:60, flags:['uc_altar_done'] } ] }] },
+    },
+  },
   dunmor: {
     name: '羅賽爾廢城',
     entry: 'causeway',

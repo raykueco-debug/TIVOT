@@ -2705,6 +2705,12 @@ function applyPersist(line){
        ⚠ 同 §6.5「取景在 onload 那一刻才換」那一條的同族：凡是「依畫面算」的東西，
          都要等畫面真的換好，不要另外猜一個秒數（鐵律 7）。 */
     /* ⚠ 插圖（`NNN_` 開頭）當背景時淡回來放慢到 CG_FADE_MS×2（ver -1917，Ray：「saintassault 又沒有好好淡入了，淡入太快」）。 */
+    /* 同一拍有白光（`fx:'whiteflash'`）：等全白那一刻（0.95 秒，`.fx-sense-flash` 包絡 0.9~1.1 秒是純白）直接換，
+       不走淡出淡入 —— 淡出搶在白光前面會先暗一下（12-20 樹海祭壇點亮）。這一拍要寫 `noSkip`。 */
+    if(line.fx==='whiteflash' && line.bg && !bgMoves(line.bg)){
+      const want=line.bg;
+      setTimeout(()=>{ if(stageBg!==want) return; const el=$('storyBg'); setImg(el, imgSrc(want)); whenPainted(el, ()=>matchPortraits(toneSrcEl(), $('storyCast'))); }, 950);
+    } else
     swapBg($('storyBg'), line.bg||'',
             ()=>matchPortraits(toneSrcEl(), $('storyCast')),
             /^\d{3}_/.test(String(line.bg||'')) ? { inMs: CG_FADE_MS*2 } : undefined);

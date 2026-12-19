@@ -618,6 +618,7 @@ export const MAIN_SCRIPT = {
   uc_altar: {
     sceneId:'uc_altar',
     next:null,
+    thenTown:'uc_crown',   // 到站的對話演完 → 深淵樹海探索地圖（12-20）
     context:'scene',
     sides:{ RENNA:'L', NOUVELLE:'L', SORANA:'R', ANYA:'R' },
     lines: UC_ALTAR,

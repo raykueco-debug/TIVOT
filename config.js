@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.19-3881';
+export const VERSION = 'ver 2026.12.20-3889';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2345,7 +2345,7 @@ export const GAME_CONFIG = {
     ws_guards:    { enemy:'ws_guards', story:1 },
     ws_misha:     { enemy:'ws_misha', story:1 },
     /* ver -2335（Ray 的稿：「夢魘米夏戰，伙伴為尼莫」）：米夏單翼化之後那一場，搭檔強配尼莫；曲子＝尼莫（稿上那一段起就是尼莫 BGM）。 */
-    ws_misha_ni:  { enemy:'ws_misha_ni', partner:'nemo', story:1, bgm:'nemo', bg:'uc_crown_altar_misha' },   // 背景＝深淵樹海祭壇紫紅暮色版（12-18 A.L.「夢魘米夏戰加背景」；卡上 bg 優先於城鎮那一格，劇情這一場也吃它）
+    ws_misha_ni:  { enemy:'ws_misha_ni', partner:'nemo', story:1, bgm:'nemo', bg:'uc_crown_altar_lit' },   // 背景＝深淵樹海祭壇紫紅暮色版（12-18 A.L.「夢魘米夏戰加背景」；卡上 bg 優先於城鎮那一格，劇情這一場也吃它）
     ss_manu:      { enemy:'manu',         session:'ss_raid', sessionEnd:true },
     /* ══ 羅賽爾廢城（ver -1839，Ray 的放怪表）══ 同一個遭遇段落 `dunmor_wild`，收局＝踏進安全區（rest）。
        ⚠ 借來的幾張敵人卡（王座徘徊者／守墓者／鹿主）在原本的地圖是劇情戰，這裡各開自己的戰鬥卡：
@@ -2410,7 +2410,7 @@ export const GAME_CONFIG = {
     /* 羅賽爾廢城主祭壇（ver -1969，Ray 的「羅塞爾廢城_台詞差分」）：護衛戰 → 米夏戰。
        ⚠ 米夏戰**打不贏**（卡上 lastStand：血到 1 → NI → 劇情殺）⇒ `allowLose`，腳本 `onLose` 接後面的戲。
        曲子沒指定，走預設戰鬥曲。 */
-    dm_misha_guards: { enemy:'uc_guards', bg:'uc_crown_altar_misha' },   // 12-16：深淵樹海祭壇
+    dm_misha_guards: { enemy:'uc_guards', bg:'uc_crown_altar_lit' },   // 12-16：深淵樹海祭壇
     /* 地下古城 → 深淵樹海（12-14，A.L. 的稿；script/uc_story.js、flight UC_STORY）。
        · uc_bug_fight：地底河的第一場戰鬥（蟲）—— 諾薇兒昏倒 ⇒ 不能派她（夥伴限索菈娜／安雅）。敵人暫借吸根蚊（佔位，等敵人副理定）。
        · uc_lift_dragon：升降梯平台戰（龍趴在平台上跟著升降梯，背景不斷下移）—— ⚠ 佔位：暫借樹寄生龍的卡與背景，
@@ -2433,7 +2433,7 @@ export const GAME_CONFIG = {
         { who:'sorana',   img:'tut_sorana_panic',   text:i18nT('現在這麼忙、別睡啊！') },
       ]} ] },
     uc_lift_dragon: { enemy:'tree_dragon_lift', story:1, bgm:'dramatic5' },   // bgm＝Dramatic5（12-18 A.L.「樹寄生二番戰用這首」；卡上寫死，蓋過安雅搭檔曲）   // 12-14 A.L.：二番戰改用攀在平台邊緣的那一張（背景 uc_lift_platform）
-    dm_misha:        { enemy:'misha', allowLose:true, bg:'uc_crown_altar_misha' },   // 12-17 A.L.「背景改成 mishasting 的色調跟背景 但保留樹海」：同構圖的紫紅暮色版
+    dm_misha:        { enemy:'misha', allowLose:true, bg:'uc_crown_altar_lit' },   // 12-17 A.L.「背景改成 mishasting 的色調跟背景 但保留樹海」：同構圖的紫紅暮色版
     /* ══ 守墓者（ver -1525）══ 三張追擊、一張決戰（規格 §九）。
        ⚠ 都不寫 `sessionEnd`：追擊那三場是一場一結算（玩家被追上就打一場）；
          決戰那一張是這一段的終點，等 ⑨ 追逐機制接上時再決定要不要收段。
@@ -2922,7 +2922,7 @@ export const GAME_CONFIG = {
     test_saccrown: { enemy:'uglake_saccrown', ship:true, hpLock:1, ucRoom:16, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 囊冠飛魘噴幼蟲測試戰（12-13 Ray：「把囊冠飛魘的噴幼蟲接進戰鬥」）
     test_fireflyqueen: { enemy:'uglake_fireflyqueen', ship:true, hpLock:1, ucRoom:16, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 螢光蟲后測試戰（12-13 Ray：「蟲后轉20度那份接進戰鬥」）
     test_barkwasp: { enemy:'uglake_barkwasp', ship:true, hpLock:1, ucRoom:16, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 樹皮巢蜂測試戰（12-13 Ray：「現在開始做樹皮巢蜂」）
-    test_misha_guard: { enemy:'ws_misha', story:1, hpLock:1, bg:'uc_crown_altar_misha' },   // 米夏劈落測試戰（12-16 A.L.「接進去試一次 鎖血」）
+    test_misha_guard: { enemy:'ws_misha', story:1, hpLock:1, bg:'uc_crown_altar_lit' },   // 米夏劈落測試戰（12-16 A.L.「接進去試一次 鎖血」）
     test_treeseed: { enemy:'tree_dragon_lift', story:1, hpLock:1 },   // 樹寄生龍平台戰測試（12-15；寄生整套已併進母卡，與正式戰同一隻，只多鎖血）
     test_treelift: { enemy:'tree_dragon_lift', story:1, hpLock:1, bgm:'dramatic5' },   // 樹寄生龍平台戰測試（12-15）：跟正式的 uc_lift_dragon 同一隻，只多鎖血
     test_spider: { enemy:'uglake_spider', hpLock:1, ucRoom:6, ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 12-18 A.L.「蜘蛛要算空戰」   // 骨蕨懸刺者噴絲測試戰（12-13 Ray：「先做噴絲程式」「背景是瘴氣森林的捲動地圖」＝6 瘴氣間長捲軸）；不進任何怪池
@@ -2940,7 +2940,7 @@ export const GAME_CONFIG = {
     flight_uglake_swarmling: { enemy:'uglake_swarmling', ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },
     flight_uglake_spider: { enemy:'uglake_spider', ship:true, weaponSound:SHIP_WEAPON_SOUND, counterGapMs:180 },   // 12-18 A.L.「蜘蛛要算空戰」
     uglake_test_wheel: { wheelSeq:1, hpLock:1, enemy:['uglake_spider','uglake_fireflyqueen','uglake_sewnwing','uglake_saccrown','uglake_sicklearm','uglake_swarmling','uglake_rootgnat','uglake_barkwasp'] },   // 地下湖車輪戰（12-14 Ray「開車輪測」）：洞裡會出的 11 隻（蜘蛛、蟲后＋隨機池 9 隻），鎖血   // 12-14 A.L.「翅甲移出地下都市」：根角鞘翅甲、長軀蜓、燈籠蠟蟬拿掉
-    boss_wipe_test_wheel: { wheelSeq:1, hpLock:1, enemy:['ruins_saint_temperance','gk_crypt','bl_dragon_throne2','tree_dragon_lift','misha','ws_misha_ni'], bgBy:{ misha:'uc_crown_altar_misha', ws_misha_ni:'uc_crown_altar_misha' } },   // 12-18 A.L.「米夏一般型態也要開給我測」：夢魘米夏前加一般米夏   // Boss 大招前震盤車輪戰（12-18 A.L.「把這五個boss都開入車輪戰給我測」）：節制者（未接，對照）→守墓者→王座徘徊者二型→樹寄生龍二番戰→夢魘米夏
+    boss_wipe_test_wheel: { wheelSeq:1, hpLock:1, enemy:['ruins_saint_temperance','gk_crypt','bl_dragon_throne2','tree_dragon_lift','misha','ws_misha_ni'], bgBy:{ misha:'uc_crown_altar_lit', ws_misha_ni:'uc_crown_altar_lit' } },   // 12-18 A.L.「米夏一般型態也要開給我測」：夢魘米夏前加一般米夏   // Boss 大招前震盤車輪戰（12-18 A.L.「把這五個boss都開入車輪戰給我測」）：節制者（未接，對照）→守墓者→王座徘徊者二型→樹寄生龍二番戰→夢魘米夏
     gk_test_wheel: { wheelSeq:1, hpLock:1, enemy:['gk_seal','gk_many','gk_crypt'], partner:'anya', partners:['anya','sorana'] },   // 守墓者三態車輪戰（12-07 Ray：「開三態車輪給我測」）
     tomb_test_pallid_stag: { enemy:'pallid_stag' },
     tomb_test_bellfounder: { enemy:'bellfounder' },
@@ -8789,6 +8789,14 @@ export const ASSET_VER = {
   'tomb_waterstair': '5ee26f62',
   'tomb_wellyard': 'fe37cc69',
   'torsten_si_back': 'a56f91a6',
+  'uc_crown_altar_bare': '6abbe7b6',
+  'uc_crown_altar_bare_floor': '423e97d9',
+  'uc_crown_altar_lit': 'ec4188aa',
+  'uc_crown_altar_lit_floor': '423e97d9',
+  'uc_crown_clearing': 'f8fda36e',
+  'uc_crown_lift': 'a53e436d',
+  'uc_crown_road': '71cc8226',
+  'uc_crown_rootarch': 'e9cc9f70',
   'uc_near_trunk_a': 'c342e024',
   'uc_near_trunk_b': '6822ab4d',
   'uc_room_11': '7aa450ce',

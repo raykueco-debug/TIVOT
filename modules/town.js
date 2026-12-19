@@ -3635,6 +3635,7 @@ export function sailFrom(){
   if(!townId) return null;
   /* `sailWorld`（-2582）：這一張探索地圖出航是回地底的哪一張飛行圖（聖王廳地宮 → 地底大空洞）；沒寫＝地表 */
   const T=TOWNS[townId];
+  if(T && T.sailXY) return { x:T.sailXY.x, y:T.sailXY.y };   // 沒有城的地方（深淵樹海，12-20）：直接給起飛的地圖格
   return T && T.sailWorld ? { town:townId, world:T.sailWorld } : { town:townId };
 }
 /* ══⚠⚠⚠ **一道都煮不出來就不要開選單**（ver -1659，Ray：「如果身上沒有相應的
