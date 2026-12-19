@@ -140,7 +140,7 @@ export function setup(){
                  /* 重擊那一震（ver -1659）：演出的擁有者是 enemy（`#enemyImg`），
                     「什麼時候該震」的判斷在 defense —— 經此轉交（defense 不 import enemy）。 */
                  slamEnemy: enemy.slamEnemy,
-                 roarWipe: enemy.roarWipe,   // Boss 大招前震盤（12-18 A.L.；唯一那一支在 enemy）
+                 adWipe, roarWipe: enemy.roarWipe,   // Boss 大招前震盤（12-18 A.L.；唯一那一支在 enemy）
                  onAssaultLand: enemy.onAssaultLand, spawnStrike: enemy.spawnStrike, spawnBurst: ultSpawn, breakCombo,
                  larvaCounter: enemy.larvaeCounter, orbWave: enemy.orbWave, orbThreat: enemy.orbThreat, orbBeam: enemy.orbBeam, orbGone: enemy.orbGone,   // 光點攻擊（12-03 王座徘徊者空戰覺醒態 A）   // breakCombo：圈沒擋下來落下那一刻就斷連擊（12-03）
                  groupRingSources: enemy.groupRingSources, enemyRingPoint: enemy.enemyRingPoint, ringOwnerAlive: enemy.ringOwnerAlive, setRingActor: enemy.setRingActor,   // 群戰一人一圈（ver -3015）
@@ -401,7 +401,7 @@ export function goNextBoard(hold){
   const cap=performance.now()+6000;
   const done=()=>{
     if(state.over) return;
-    if(hold && hold() && performance.now()<cap){ setTimeout(done, 40); return; }
+    if(hold && (hold() || enemy.adPlaying()) && performance.now()<cap){ setTimeout(done, 40); return; }
     if(hold) SFX.play(asset('sfx_reload'), sfxGain('sfx_reload'));   // 撐著等敵人復位的那種：換彈聲跟著新盤出來才響
     t.classList.remove('on');
     state.transitioning=false;
@@ -458,7 +458,7 @@ export function loadBoard(idx){
   buildGrid();
   startIntervalTimer();
   clockResume();                  // 新盤載好、可點 → 碼表起算（開場/換盤/換敵首盤共用）
-  defense.scheduleOpeningAssault();   // 開場保證：每盤 3 秒內敵方就發動大絕
+  if(_adReload && idx>0) defense.scheduleAssault(); else defense.scheduleOpeningAssault(); _adReload=false;   // A／D 清盤換來的新盤照平常間隔（12-19）；其餘＝開場保證：每盤 3 秒內敵方就發動大絕
   updateStatus();
   tutorial.onBoardLoaded(idx);    // 教學 'board:N' 節點（非教學中為 no-op）
 }
@@ -1563,6 +1563,13 @@ function farDone(){ setFarPhase(false); state.farBeaming=false; resetIntervalDea
 /* `untilAtk`（動作片 fx 寫 `wipe:'hold'`）：數字一口氣全震掉（不逐格等），RELOADING 撐到這支 A 播完、敵人回到站姿才出新盤。 */
 /* `untilAtk`：true＝新盤等 A 片播完（enemy.atkPlaying）；也可以直接給一支「還要撐著嗎」的函式（12-18 Boss 大招震盤：撐到大招那一波的圈收完）。
    `opts.pause`：碎裂那一段也停碼表（12-18 A.L.「盤面震掉後計時、combo 不能被扣」；goNextBoard 起本來就停）。回傳 true＝真的震掉了。 */
+/* ══ A／D 觸發清盤（12-19 A.L.「AD都改成觸發清盤 M不清」）══ 唯一的一支：A＝defense.releaseAssault 的 aStart、D＝enemyAttack 的 delay 入口。
+   開關 `tuning.adWipe`；哪些招式不清問 enemy.adWipeSkip。新盤之後照平常的間隔排下一發（_adReload），不走「開盤 1～2 秒就出手」——不然 A 清盤會越打越密。 */
+let _adReload=false;
+function adWipe(kind){
+  if(!T.adWipe || state.tutorialActive || state.timeAttack || state.coopMode || _scriptedAtk || !(state.enemyHp>0) || enemy.adWipeSkip(kind)) return;
+  if(wipeBoard(enemy.adPlaying, { pause:true })) _adReload=true;
+}
 function wipeBoard(untilAtk, opts){
   const gap=untilAtk ? 12 : 40, holdFn=(typeof untilAtk==='function') ? untilAtk : (untilAtk ? enemy.atkPlaying : null);
   if(state.over || state.transitioning || state.saintMode || state.niMode) return false;
@@ -1750,6 +1757,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
      `_rainLanded`＝這一下是延後結算回來的（鱗雨／毒液／動作片打到／defense 收圈後的 A）—— 觸發時已經判過，結算時**不再判**：
      不然 M／A 排隊晚幾秒才打到，會把失誤之後新打出來的連擊、甚至下一盤的完美清盤一起斷掉（罰兩次）。 */
   if(!_rainLanded) breakCombo();
+  if(kind==='delay' && !_rainLanded) adWipe('delay');   // 12-19 D 一觸發就清盤（片子在下面同一拍開播，新盤等它演完）
   /* 點錯＝注視一閃（12-18 夢魘米夏，卡上 missStare）：不扣血、不播動作，破防值歸零；連擊照斷 */
   if(kind==='wrong' && !_rainLanded && !_scriptedAtk && !state.saintMode && !state.niMode && enemy.missStare()){ resetEnergy(); breakZeroFloat(); saint.resetSaintCombo(); hap.hit(); if(T.hintNextCell) hintCurrentCell(); return; }
   /* 卡上 `hitPlain:true`（ver -2446，樹寄生石龍；Ray：「玩家受擊…畫面震動，不用其他受擊效果」）：

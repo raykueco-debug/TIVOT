@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.18-3860';
+export const VERSION = 'ver 2026.12.19-3861';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -3658,6 +3658,7 @@ export const GAME_CONFIG = {
        ⚠ ver -3198（Ray 12-05：「把黃圈反擊改成+0.3秒D值 橘圈不加 紅圈你建議 不然做了一堆D動畫都放不出來」）：
          黃 0（不退）＋ `blockPushSec` 反過來把延時往前推；橘 0（不動）；紅 1（PM 建議：罰／平／獎三階，紅圈仍是獎勵）。
        · `blockPushSec`＝黃圈反擊把延時計時往前推幾秒（推到底就照常觸發延時）。只有 defense.staggerOnCounter 讀。 */
+    adWipe:true,   // 12-19 A.L.「AD都改成觸發清盤 M不清」：A（圈沒擋下）／D（延時到）一觸發就清盤，新盤等那支動作演完。單隻關掉＝卡上 `adWipe:false`；唯一那一支在 combat.adWipe
     suppress: { main:0.10, sub:0.30, perModLv:0.05, bandMul:{ block:0, perfect:0, counter:1 }, blockPushSec:0.6 },   // 12-06 Ray「增加黃圈反擊的懲罰」：0.3→0.6；12-18 A.L.「點擊扣D值預設改成10%」main 0.30→0.10
     /* 爆擊命中特效（ver -3044，動畫副理交件 ef_crit_1~4；modules/critfx.js 播）：各格毫秒照交件建議，第 4 張邊播邊淡出；
        `sizeVw`＝特效框邊長佔畫面寬的比例（原尺寸下本體約 180～320 px／512）。PERFECT CRITICAL 定案後接上。 */

@@ -527,7 +527,7 @@ function spawnFxNamed(key, fx){
     case 'blast': if(api.roarBlast) api.roarBlast(); break;
     /* 吼的衝擊（ver -3162，Ray：王座徘徊者追擊型 M＝吼，「效果是模糊速度線 會把當前盤面清空」）：鏡頭被撞一下的模糊（同 blast，combat 的 roarBlast）
        ＋放射速度線從畫面中心往外炸散；`wipe`＝震掉整盤換下一盤（combat 的 wipeBoard，同咆哮那一支，鐵律 8）。 */
-    case 'rush': roarBlur(fx.ms||2500); spawnRushLines(fx); if(fx.wipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(), 160); break;   /* -3163 Ray：「不要移近」「速度線跟模糊都要有」→ 不用 roarBlast（那一記會 scale 1.14 拉近），改成只糊不拉近、撐整段吼 */
+    case 'rush': roarBlur(fx.ms||2500); spawnRushLines(fx); if(fx.wipe && !(GAME_CONFIG.tuning||{}).adWipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(), 160); break;   /* -3163 Ray：「不要移近」「速度線跟模糊都要有」→ 不用 roarBlast（那一記會 scale 1.14 拉近），改成只糊不拉近、撐整段吼 */
     /* 墓香爐受擊（ver -2931，Ray：「香爐受擊畫面用透明氣圈 然後畫面有煙霧殘留 會遮攻擊圈」）：
        透明衝擊（同 blast）＋一團香爐煙停在攻擊圈（#redDots z9）之上、幾秒後散掉。煙只擋視線，點擊照樣穿過。 */
     case 'censer': if(api.roarBlast) api.roarBlast(); spawnCenserSmoke(fx); break;
@@ -2511,6 +2511,15 @@ export function roarWipe(o){
   return wiped;
 }
 export function atkPlaying(){ return !!clipT && clipKind==='atk'; }   // A 片還在播（12-17 米夏威壓：新盤等他斬完復位）
+export function adPlaying(){ return (!!clipT && (clipKind==='atk' || clipKind==='delay')) || actQ.some(q=>q.kind==='atk' || q.kind==='delay'); }   // A／D 片在播或排著（12-19 A／D 清盤：新盤等它演完）
+/* 這一下 A／D 不清盤的（12-19）：招式本身就是「對這一盤做事」—— 清掉就等於那一招沒效果。卡上 `adWipe:false` 也算。
+   落棺／墓穴突襲（照殘格扣血）／光點攻擊／遠影 D（自己會清）／毒液污盤／寄生種子 D／吸血與爪擊循環（要靠點格子掙脫）／片上有綑盤、數字消失、半盤碎的。 */
+const BOARD_FX={ shroudBind:1, boardBlank:1, shatterHalf:1, silkShot:1 };
+export function adWipeSkip(kind){ const en=curCard(); if(!en || en.adWipe===false) return true;
+  if(en.coffinSeal || en.coffinVeil || en.cryptRush || en.orbAssault) return true;
+  if(kind==='delay' && (en.farD || en.delayVenom || en.seedDM)) return true;
+  if(en.suck && (en.suck.on||'atk')===kind) return true;
+  const c=clipFor(kind); return !!(c && [c, c.lead].some(x=>x && (x.fx||[]).some(f=>BOARD_FX[f.type]))); }
 export function delayWipes(){ const c=clipFor('delay'); return !!(c && c.wipe); }
 export function playHurt(){ if(clipT || state.enemyHp<=0 || hasEvade() || !clipFor('hurt')) return; playActionClip('hurt'); }
 /* ══ 閃避／格擋（ver -2805，Ray 11-19 索菈娜：「閃避圖是玩家開槍時播放 打中時則是用刀防禦」
@@ -3605,10 +3614,10 @@ function clipFx(f, el){
     if(f.at && el){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect();
       if(hr && r.width) o={ x:r.left-hr.left+f.at[0]*r.width, y:r.top-hr.top+f.at[1]*r.height }; }
     spawnSoundwave(o, f.n||4); if(api.roarBlast) api.roarBlast();
-    if(f.wipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(f.wipe==='hold'), 160); return; }   // wipe:'hold'＝新盤等這支 A 播完才出（12-17 米夏威壓）
-  if(f.type==='pressure'){ pressureBlur(f, el); if(f.wipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(f.wipe==='hold'), 60); return; }
+    if(f.wipe && clipKind!=='miss' && api.wipeBoard) setTimeout(()=>api.wipeBoard(f.wipe==='hold'), 160); return; }   // wipe:'hold'＝新盤等這支 A 播完才出（12-17 米夏威壓）
+  if(f.type==='pressure'){ pressureBlur(f, el); if(f.wipe && clipKind!=='miss' && api.wipeBoard) setTimeout(()=>api.wipeBoard(f.wipe==='hold'), 60); return; }
   if(f.type==='heal'){ if(f.pct>0 && api.healEnemyPct) api.healEnemyPct(f.pct); return; }   // 純回血（不震畫面；12-05 Ray 聖印失效 M＝放 R 回血 10%）
-  if(f.type==='shake'){ if(api.screenShake) api.screenShake(f.level); /* level：'heavy'＝重震（12-03 Ray：「撞擊系的攻擊畫面震動都要大一點」） */ if(f.heal>0 && api.healEnemyPct) api.healEnemyPct(f.heal); if(f.wipe && api.wipeBoard) api.wipeBoard(f.wipe==='hold'); return; }   // wipe＝震掉整盤（'hold'＝新盤等這支 A 播完才出）換下一盤（ver -2694）   // 震畫面＋（可選）敵回血 heal＝最大 HP 比例（ver -2692 崩岩巨像咆哮）
+  if(f.type==='shake'){ if(api.screenShake) api.screenShake(f.level); /* level：'heavy'＝重震（12-03 Ray：「撞擊系的攻擊畫面震動都要大一點」） */ if(f.heal>0 && api.healEnemyPct) api.healEnemyPct(f.heal); if(f.wipe && clipKind!=='miss' /* M 不清盤（12-19 A.L.） */ && api.wipeBoard) api.wipeBoard(f.wipe==='hold'); return; }   // wipe＝震掉整盤（'hold'＝新盤等這支 A 播完才出）換下一盤（ver -2694）   // 震畫面＋（可選）敵回血 heal＝最大 HP 比例（ver -2692 崩岩巨像咆哮）
 }
 /* 紫白光芒（ver -2525，Ray：「暴炎時從中心發出紫白光芒快速籠罩畫面後快速淡出，用首頁的光圈特效來改，外圈改紫色」）：
    首頁那一顆聖光綻放的配方（白核心＋多層羽化），外圈換紫（CSS `--violet-glow`）；從敵人圖的中心發出，

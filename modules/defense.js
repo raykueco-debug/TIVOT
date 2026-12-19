@@ -337,7 +337,7 @@ export function releaseAssault(th){
      只對有動作動畫的怪（同 -2496 的範圍）。取代同日早先的「A 跟 D 分開、A 不動 D」。 */
   if(hasClips && api.resetIntervalDeadline) api.resetIntervalDeadline();
   /* ⚠⚠ 12-08 Ray「攻擊圈只要命中就會被清空 此為全域規則」：清圈不再限有動作動畫的怪（取代 -2455 的 resetRingsOnAssault 卡上開關，那一格留著無害） */
-  const aStart=()=>{ if(state.over) return; clearThreat(); };
+  const aStart=()=>{ if(state.over) return; clearThreat(); if(api.adWipe) api.adWipe('atk'); };   // 12-19 A 一觸發就清盤
   const wait = api.onAssaultLand ? (api.onAssaultLand(hitNow, aStart)||0) : (aStart(), 0);   // 12-03 ADM 排隊：wait>0 ＝ enemy 已經在真的打到那一刻排好 hitNow
   /* 卡上 resetRingsOnAssault（ver -2455，樹寄生石龍；Ray：「只要發動一次攻擊就重置攻擊圈」）：
      一發攻擊落下 ⇒ 其餘亮著的圈與這一波還沒出的全部作廢，攻擊演出跑完才重新開始算下一次攻擊（holdAssaultFor 那一套） */
