@@ -5532,9 +5532,14 @@ function bobOv(im, ov){ if(im._bob){ ov.classList.add('eg-bob'); ov.style.setPro
 function showMemberAnim(im){
   if(im.classList.contains('eg-down') || im.classList.contains('eg-leaving')) return;
   if(!im._ov){ const ov=document.createElement('img'); ov.className='eg-anim'; ov.alt=''; im.after(ov); im._ov=bobOv(im, ov); }
-  placeOnLayer(im._ov, im, im._idle.j); im._ov.style.scale=im._idle.flip?'-1 1':''; im._ov.src=im._idle.fr[0].src; im.style.opacity='0';
+  placeOnLayer(im._ov, im, im._idle.j); im._ov.style.scale=im._idle.flip?'-1 1':''; im._ov.src=im._idle.fr[0].src; hideLayerFor(im, im._ov);
 }
-function dropMemberAnim(im){ if(im._ov){ im._ov.remove(); im._ov=null; } im._acting=false; im.style.opacity=''; }
+/* 成員的靜態層收／放只有這一支（12-20 A.L.「金髮女開槍會淡出」）：`.eg-guard` 身上的 opacity .45s 過渡是給倒地用的，
+   動畫層接手／交還時要**當下換**，不准漸變 —— 不然開槍時疊一個淡掉的殘影、打完整個人從透明淡回來。
+   收的那一邊等動畫層第一格解碼好才藏（不然會空一格）。 */
+function setLayerOpacity(im, v){ im.style.transition='none'; im.style.opacity=v; void im.offsetWidth; im.style.transition=''; }
+function hideLayerFor(im, ov){ const go=()=>{ if(im._ov===ov) setLayerOpacity(im, '0'); }; if(ov.decode) ov.decode().then(go, go); else go(); }
+function dropMemberAnim(im){ if(im._ov){ im._ov.remove(); im._ov=null; } im._acting=false; setLayerOpacity(im, ''); }
 let groupAnimT=0;
 function startGroupAnim(){
   clearInterval(groupAnimT); groupAnimT=0;
@@ -5571,7 +5576,7 @@ function memberActOnce(g, im, A){
   const own=!im._ov; let ov=im._ov;
   if(own){ ov=document.createElement('img'); ov.className='eg-anim'; ov.alt=''; im._ov=bobOv(im, ov); }
   if(sp.stay) im.after(ov); else g.appendChild(ov);    // 最上層；`stay:true`（12-20 米夏親衛隊開槍）＝留在自己那一層、不拉到中間（前排的人照樣遮著他）
-  im._acting=true; im._actJ=J; placeOnLayer(ov, im, J); ov.style.scale=A.flip?'-1 1':''; ov.src=A.fr[0].src; im.style.opacity='0';
+  im._acting=true; im._actJ=J; placeOnLayer(ov, im, J); ov.style.scale=A.flip?'-1 1':''; ov.src=A.fr[0].src; hideLayerFor(im, ov);
   /* 編組成員（`_pm`）預設攻擊**原地演**，勾了「攻擊時拉到中間」（`focus`）才拉（ver -2640，Ray：「全部預設不跑中」）；
      舊的分層群組（沒有 `_pm`）照舊一律拉。 */
   const fill = (!sp.stay && A===im._atk && (!im._pm || im._pm.focus)) ? attackFocusAnim(g, ov, N*1000/fps, hit*1000/fps, !!sp.fillFrame, A.body) : null;   // 只有攻擊 A 拉到中間（D／M 原地演）
@@ -5585,7 +5590,7 @@ function memberActOnce(g, im, A){
     for(const f of (sp.strikes||[])) if(f<hit) setTimeout(()=>{ if(im._ov===ov && groupCard && !im.classList.contains('eg-down')) strikeFx(fxKey); }, f*1000/fps); }
   let i=0, dir=1;
   const end=()=>{ clearInterval(t); im._acting=false; im._actJ=null; if(fill) fill.cancel();
-    if(own){ ov.remove(); im._ov=null; im.style.opacity=''; }
+    if(own){ setLayerOpacity(im, ''); ov.remove(); im._ov=null; }
     else { im.after(ov); ov.style.scale=im._idle.flip?'-1 1':''; ov.src=im._idle.fr[0].src; placeOnLayer(ov, im, im._idle.j); } };
   const t=setInterval(()=>{
     if(im._ov!==ov || !groupCard || im.classList.contains('eg-down')){ clearInterval(t); return; }
@@ -5615,7 +5620,7 @@ function memberIssen(g, im, A){
   const own=!im._ov; let ov=im._ov;
   if(own){ ov=document.createElement('img'); ov.className='eg-anim'; ov.alt=''; im._ov=bobOv(im, ov); }
   g.appendChild(ov);
-  im._acting=true; im._actJ=J; placeOnLayer(ov, im, J); ov.style.scale=A.flip?'-1 1':''; ov.src=A.fr[0].src; im.style.opacity='0';
+  im._acting=true; im._actJ=J; placeOnLayer(ov, im, J); ov.style.scale=A.flip?'-1 1':''; ov.src=A.fr[0].src; hideLayerFor(im, ov);
   const tOut=N*1000/fps, ang=Math.random()*Math.PI*2, dir={ x:Math.cos(ang), y:Math.sin(ang) };
   const alive=()=> im._ov===ov && groupCard && !im.classList.contains('eg-down');
   let i=0;
@@ -5647,7 +5652,7 @@ const ISSEN_HOME={ dive:homeDive, fade:homeFade };
 function issenHome(g, im, ov, own, A){
   let flapT=0;
   const end=()=>{ clearInterval(flapT); im._acting=false; im._actJ=null;
-    if(own){ ov.remove(); im._ov=null; im.style.opacity=''; }
+    if(own){ setLayerOpacity(im, ''); ov.remove(); im._ov=null; }
     else { im.after(ov); ov.style.scale=im._idle.flip?'-1 1':''; ov.src=im._idle.fr[0].src; placeOnLayer(ov, im, im._idle.j); } };
   if(im._idle){ ov.src=im._idle.fr[0].src; placeOnLayer(ov, im, im._idle.j); ov.style.scale=im._idle.flip?'-1 1':''; }
   else ov.src=A.fr[0].src;
