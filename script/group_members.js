@@ -68,4 +68,9 @@ export const GROUP_MEMBERS = {
     3: {"stem": "mon_canyon_lanternimp_dark", "map": [0.268, 984.8, 510.4, 1], "canvas": [1536, 1024], "err": 0.018},
     4: {"stem": "mon_canyon_bonecrow_dark", "map": [0.334, 596.6, 226.0, 0], "canvas": [1536, 1024], "err": 0.02},
   },
+  "resources/enemy/man_misha_guards_layers/": {
+    1: {"stem": "man_misha_guard1", "map": [1, 0, 0, 0], "canvas": [1024, 1536], "err": 0.0},
+    2: {"stem": "man_misha_guard2", "map": [1, 0, 0, 0], "canvas": [1024, 1536], "err": 0.0},
+    3: {"stem": "man_misha_guard3", "map": [1, 0, 0, 0], "canvas": [1024, 1536], "err": 0.0},
+  },
 };

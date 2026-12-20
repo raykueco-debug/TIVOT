@@ -28,6 +28,12 @@ NEUTRAL = {   # 深色版 → 動畫用的中立立繪（TO_CODE_canyon 11-15：
     'mon_canyon_stilt_dark': 'mon_canyon_stilt_neutral',
 }
 
+# 不是由立繪排版出來的群戰（每層就是那個人本人）：動畫的 box 直接寫分層畫布座標 ⇒ map 恆等，不用比對
+FIXED = {
+    'resources/enemy/man_misha_guards_layers/': {   # 米夏親衛隊（12-20 開槍）；羅賽爾／溫斯摩爾／深淵樹海三場共用
+        n: {'stem': 'man_misha_guard%d' % n, 'map': [1, 0, 0, 0], 'canvas': [1024, 1536], 'err': 0.0} for n in (1, 2, 3)},
+}
+
 
 def alpha(p):
     return np.array(Image.open(os.path.join(ROOT, p)).convert('RGBA'))[:, :, 3]
@@ -83,6 +89,7 @@ def main(check=False):
                 out.setdefault(rel, {})[n] = {'stem': stem, 'map': [round(k, 4), round(ox, 1), round(oy, 1), flip],
                                               'canvas': [dst.shape[1], dst.shape[0]], 'err': round(float(err), 3)}
                 if err > 0.03: print('⚠ %sguard_%d → %s 差異 %.1f%%（要人看）' % (rel, n, stem, err * 100))
+    out.update(FIXED)
     lines = ['/* ══ 群戰分層 → 原立繪的對位表（ver -2623）══ 自動產生，不要手改：`py tools/group_member_map.py`',
              '   每一層是哪一隻怪（stem＝動畫表的鑰匙）、立繪畫布 → 分層畫布的 map:[k, ox, oy, flip]（flip＝分層左右翻過）。',
              '   用在 `modules/enemy.js` 的群戰逐人動畫（待機／攻擊／延時／點錯照 stem 查 config 的 ENEMY_* 表）。 */',
