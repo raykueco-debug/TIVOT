@@ -73,4 +73,28 @@ export const GROUP_MEMBERS = {
     2: {"stem": "man_misha_guard2", "map": [1, 0, 0, 0], "canvas": [1024, 1536], "err": 0.0},
     3: {"stem": "man_misha_guard3", "map": [1, 0, 0, 0], "canvas": [1024, 1536], "err": 0.0},
   },
+  "resources/background/capital/fight_hotel/": {
+    1: {"stem": "cap_hotel1", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+    2: {"stem": "cap_hotel2", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+    3: {"stem": "cap_hotel3", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+  },
+  "resources/background/capital/fight_uptown/": {
+    1: {"stem": "cap_uptown1", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+    2: {"stem": "cap_uptown2", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+    3: {"stem": "cap_uptown3", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+    4: {"stem": "cap_uptown4", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+  },
+  "resources/background/capital/fight_square/": {
+    1: {"stem": "cap_square1", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+    2: {"stem": "cap_square2", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+    3: {"stem": "cap_square3", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+    4: {"stem": "cap_square4", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+    5: {"stem": "cap_square5", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+  },
+  "resources/background/capital/fight_downtown/": {
+    1: {"stem": "cap_downtown1", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+    2: {"stem": "cap_downtown2", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+    3: {"stem": "cap_downtown3", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+    4: {"stem": "cap_downtown4", "map": [1, 0, 0, 0], "canvas": [1536, 1024], "err": 0.0},
+  },
 };

@@ -32,6 +32,9 @@ NEUTRAL = {   # 深色版 → 動畫用的中立立繪（TO_CODE_canyon 11-15：
 FIXED = {
     'resources/enemy/man_misha_guards_layers/': {   # 米夏親衛隊（12-20 開槍）；羅賽爾／溫斯摩爾／深淵樹海三場共用
         n: {'stem': 'man_misha_guard%d' % n, 'map': [1, 0, 0, 0], 'canvas': [1024, 1536], 'err': 0.0} for n in (1, 2, 3)},
+    # 帝都教廷衛士 16 人（12-20 待機／攻擊／劈落／硬擋）：分層原檔 1536×1024
+    **{'resources/background/capital/fight_%s/' % a: {n: {'stem': 'cap_%s%d' % (a, n), 'map': [1, 0, 0, 0], 'canvas': [1536, 1024], 'err': 0.0} for n in range(1, m + 1)}
+       for a, m in (('hotel', 3), ('uptown', 4), ('square', 5), ('downtown', 4))},
 }
 
 

@@ -623,7 +623,7 @@ function parrySvgList(){
 }
 export function spawnParry(px, py){
   const host=$('fxTop'); if(!host) return;
-  const gS=dodgeSpec(), own=!!(gS && gS.guard); if(own) guardSlash(gS.guard);   // 劈落型：本人揮刀（12-16 米夏），刀光由 guardArc 照刀路畫，這裡不再補隨機角度的那一道
+  const gS=dodgeSpec(); let own=!!(gS && gS.guard); if(own) guardSlash(gS.guard); else if(groupCard) own=groupGuard('cut');   // 劈落型：本人揮刀（12-16 米夏），刀光由 guardArc 照刀路畫，這裡不再補隨機角度的那一道
   if(!own){
   const d=document.createElement('div');
   d.className='fx-parry';
@@ -2598,6 +2598,7 @@ function guardSlash(g){
    架著刀時又挨一發（連續暴擊／BR）＝只把架刀延長，不重播；已經在收刀才重新架起來。播的期間劈落不插進來。 */
 const GUARD_TAIL=90;
 export function guardHeavy(ms, counter){
+  if(groupCard){ groupGuard('heavy', ms); return; }
   const S=dodgeSpec(), g=S && S.guard; if(counter && S && S.catchGun){ catchGun(S.catchGun, +ms||0); return; } if(!g || !g.heavy || state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
   const until=performance.now()+(+ms||0)+GUARD_TAIL, on=dodgeBusy && dodgeHold, [a,b]=g.heavy.hold;
   if(on && dodgeHold.i<=b){ dodgeHold.until=Math.max(dodgeHold.until, until); return; }
@@ -5443,6 +5444,7 @@ function buildGroup(en){
     if(M){ im._mem=M;
       const di=idleDirOf(ENEMY_IDLE[M.stem]); if(di) loadMemberClip(di).then(c=>{ if(c && groupCard===en){ im._idle=mapClip(c, M); showMemberAnim(im); } });
       for(const [key, tab] of MEMBER_ACTS){ const a=tab[M.stem]; if(a && a.dir) loadMemberClip(a.dir).then(c=>{ if(c && groupCard===en) im[key]=Object.assign(mapClip(c, M), { spec:a }); }); }
+      const gd=guardOf(M.stem); if(gd){ im._grd={ spec:gd, n:0 }; for(const d of guardDirs(M.stem)) loadMemberClip(d).then(c=>{ if(c && groupCard===en) im._grd[d]=mapClip(c, M); }); }
     }
     g.appendChild(im);
   }
@@ -5480,7 +5482,7 @@ export function preloadGroupCard(key){
     if(G.idle) need.push(loadMemberClip(G.idle+pre+n+'/'));
     if(G.atk)  loadMemberClip(G.atk+pre+n+'/');
     if(G.fall) loadMemberClip(G.fall+pre+n+'/');   // 倒地走 buildGroup 自己的讀法，這裡只是把圖暖進快取
-    { const M=memberOf(G, n); if(M){ const di=idleDirOf(ENEMY_IDLE[M.stem]); if(di) loadMemberClip(di); for(const [, tab] of MEMBER_ACTS){ const a=tab[M.stem]; if(a && a.dir) loadMemberClip(a.dir); } } }
+    { const M=memberOf(G, n); if(M){ const di=idleDirOf(ENEMY_IDLE[M.stem]); if(di) loadMemberClip(di); for(const [, tab] of MEMBER_ACTS){ const a=tab[M.stem]; if(a && a.dir) loadMemberClip(a.dir); } for(const d of guardDirs(M.stem)) loadMemberClip(d); } }
     need.push(warmImg(G.dir+pre+n+'.webp'));
   }
   return Promise.all(need);
@@ -5521,7 +5523,9 @@ export function preloadBattleCard(en){
 }
 function loadMemberClipRaw(dir, k){
   return fetch(dir+'anim.json').then(r=>r.ok?r.json():null).then(j=>{ if(!j) return null;
-    return loadFrames(dir, j, frameScale(j, groupCssPerPx(k))).then(fr=> fr ? { j, fr } : null);
+    return loadFrames(dir, j, frameScale(j, groupCssPerPx(k))).then(fr=>{ if(!fr) return null;
+      if(j.seq){ fr=j.seq.map(i=>fr[i]); j.frames=fr.length; delete j.seq; }   // 停格用同一張圖（同 loadClip，12-20 教廷衛士劈落）
+      return { j, fr }; });
   }).catch(()=>null);
 }
 /* 飛行怪上下晃（ver -2647）：分層與疊在上面的動畫層（`_ov`）都掛 `.eg-bob`、同一個相位 —— 用 CSS 的獨立 `translate` 屬性晃，
@@ -5572,7 +5576,7 @@ function memberActOnce(g, im, A){
   const J=A.j, N=A.fr.length, fps=J.fps||24, sp=A.spec||{};
   if(sp.issen && A===im._atk) return memberIssen(g, im, A);
   const hit=Math.max(0, Math.min(N-1, sp.strikes ? Math.max(...sp.strikes) : sp.hit!=null ? sp.hit : N-1));
-  lastActIm=im;
+  lastActIm=im; im._gp=null;   // 攻擊接手：防禦作廢（同單隻）
   const own=!im._ov; let ov=im._ov;
   if(own){ ov=document.createElement('img'); ov.className='eg-anim'; ov.alt=''; im._ov=bobOv(im, ov); }
   if(sp.stay) im.after(ov); else g.appendChild(ov);    // 最上層；`stay:true`（12-20 米夏親衛隊開槍）＝留在自己那一層、不拉到中間（前排的人照樣遮著他）
@@ -5698,7 +5702,7 @@ function attackFocusAnim(g, ov, T, tHit, fill, body){
   const inAt=Math.min(0.45, Math.min(FOCUS_IN_MS, tHit*0.5)/T), outAt=Math.max(inAt+0.01, 1-FOCUS_OUT_MS/T);
   return ov.animate([{ transform:'none', offset:0, easing:'ease-out' }, { transform:Z, offset:inAt }, { transform:Z, offset:outAt, easing:'ease-in-out' }, { transform:'none', offset:1 }], { duration:T, fill:'none' });
 }
-const memberLive=im=>!im._acting && !im.classList.contains('eg-down') && !im.classList.contains('eg-leaving');
+const memberLive=im=>(!im._acting || !!im._gp) && !im.classList.contains('eg-down') && !im.classList.contains('eg-leaving');
 const memberClipOf=(im, kind)=> kind==='atk' ? im._atk : kind==='miss' ? (im._mis || im._dly) : im._dly;
 function groupHas(kind){ const g=$('enemyGroup'); return !!(g && [...g.querySelectorAll('.eg-guard')].some(im=>{ const c=memberClipOf(im, kind); return !!(c && c.spec); })); }   // 只算照原立繪生成的那幾支（空賊那一套照舊不算，行為不變）
 /* ══ 誰出手：本職優先、倒了就遞補（ver -2649，Ray：「讓不同怪負責 adm 有競合就隨機」「負責 ADM 的怪死了 那就用遞補接上 由剩下的怪負責 ADM」）══
@@ -5729,6 +5733,33 @@ function pickGroupActor(g, kind){
   for(let k=1;k<=all.length;k++){ const im=all[(Math.max(i0,-1)+k+all.length)%all.length];
     if(able(im) && memberLive(im)) return { im, clip:clipOf(im) }; }
   return null;
+}
+/* ══ 群戰成員自己劈落／硬擋（12-20 帝都教廷衛士）══ 片子與規則同單隻那一套（ENEMY_DODGE 的 `guard`，鑰匙＝成員 stem；見 guardSlash／guardHeavy）。
+   誰出手＝被打到的那一位（pickVictim）；他沒片或正在忙＝離落點最近的空著的劍士，在自己那一層原地演；攻擊輪到他時防禦讓位（_gp 作廢）。
+   劈落：那個人還沒劈中（minMs）就繼續播、不重來。硬擋：已經有人架著刀就只延長，不換人。沒有人能演 → 回 false，spawnParry 照舊畫那一道刀光。 */
+const guardOf=stem=>(ENEMY_DODGE[stem]||{}).guard||null;
+function guardDirs(stem){ const g=guardOf(stem); return g ? [...(g.cuts||[]).map(c=>c.dir), ...(g.heavy ? [g.heavy.dir] : [])] : []; }
+function groupGuard(kind, ms){
+  const g=$('enemyGroup'); if(!g || state.over || state.enemyHp<=0) return false;
+  const now=performance.now(), until=now+(+ms||0)+GUARD_TAIL;
+  const clip=im=>{ const s=im._grd.spec; if(kind==='heavy') return s.heavy && im._grd[s.heavy.dir]; const L=s.cuts||[]; return L.length ? im._grd[L[im._grd.n%L.length].dir] : null; };
+  const all=[...g.querySelectorAll('.eg-guard')].filter(im=>im._grd && im._idle && im._ov && memberStanding(im));
+  if(kind==='heavy'){ const h=all.find(im=>im._gp && im._gp.hold && im._gp.i<=im._gp.hold[1]); if(h){ h._gp.until=Math.max(h._gp.until, until); return true; } }
+  const able=all.filter(im=>memberLive(im) && clip(im)); if(!able.length) return false;
+  const im=pickVictim(able);   // 子彈落在誰身上就是誰（同受擊、倒下的判定）；那一位沒有空＝離落點最近的劍士
+  if(kind!=='heavy' && im._gp && (im._gp.hold || now<im._gp.free)) return true;
+  const A=clip(im), s=im._grd.spec, dt=1000/(A.j.fps||24), p=im._gp={ i:0, hold:kind==='heavy' ? s.heavy.hold : null, until };
+  if(kind!=='heavy'){ const c=s.cuts[im._grd.n++%s.cuts.length]; p.free=now+Math.max(s.minMs||120, (c.f+1)*dt+20); }
+  else for(const k of ['se_bulletguard', s.heavy.se]){ const se=k && asset(k); if(se) SFX.play(se, sfxGain(k)); }
+  const ov=im._ov; im._acting=true; im._actJ=A.j; im.after(ov); placeOnLayer(ov, im, A.j); ov.style.scale=A.flip ? '-1 1' : ''; ov.src=A.fr[0].src;
+  const t=setInterval(()=>{
+    if(im._gp!==p || im._ov!==ov || !groupCard || !im.isConnected || !memberStanding(im)){ clearInterval(t); if(im._gp===p) im._gp=null; return; }
+    p.i++; if(p.hold && p.i===p.hold[1]+1 && performance.now()<p.until) p.i=p.hold[0];
+    if(p.i<A.fr.length){ ov.src=A.fr[p.i].src; return; }
+    clearInterval(t); im._gp=null; im._acting=false; im._actJ=null;
+    ov.style.scale=im._idle.flip ? '-1 1' : ''; ov.src=im._idle.fr[0].src; placeOnLayer(ov, im, im._idle.j);
+  }, dt);
+  return true;
 }
 /* ══ 群戰：一人一圈（ver -3015，Ray：「群戰有幾個人就會有幾個攻擊圈，但是每個人出圈時間不一樣，要錯開」）══
    defense 每一次主動攻擊問這一支：場上**還站著的**成員各給一個出圈點（`#redDots` 的百分比，落在那個人的上半身），

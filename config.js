@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.20-3901';
+export const VERSION = 'ver 2026.12.20-3904';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6115,6 +6115,23 @@ export function ciShownFrames(key){
    編組成員在編輯器勾了「飛行」（✈，`air`）的也晃（那一格同時管不畫影子）。實作只有 enemy 的 `bobOn`／`.eg-bob`。 */
 export const ENEMY_FLY = ['mon_canyon_bonecrow_dark', 'mon_canyon_saintvulture_dark', 'mon_canyon_pilgrimmass_dark'];
 export const ENEMY_IDLE = {
+  /* 帝都追擊戰 教廷衛士 16 人 I（12-20；A.L. 剪的 capguards_cut 27 格，「idle都這樣剪」） */
+  cap_hotel1: 'resources/enemy/anim/cap_hotel1_idle_v1/',
+  cap_hotel2: 'resources/enemy/anim/cap_hotel2_idle_v1/',
+  cap_hotel3: 'resources/enemy/anim/cap_hotel3_idle_v1/',
+  cap_uptown1: 'resources/enemy/anim/cap_uptown1_idle_v1/',
+  cap_uptown2: 'resources/enemy/anim/cap_uptown2_idle_v1/',
+  cap_uptown3: 'resources/enemy/anim/cap_uptown3_idle_v1/',
+  cap_uptown4: 'resources/enemy/anim/cap_uptown4_idle_v1/',
+  cap_square1: 'resources/enemy/anim/cap_square1_idle_v1/',
+  cap_square2: 'resources/enemy/anim/cap_square2_idle_v1/',
+  cap_square3: 'resources/enemy/anim/cap_square3_idle_v1/',
+  cap_square4: 'resources/enemy/anim/cap_square4_idle_v1/',
+  cap_square5: 'resources/enemy/anim/cap_square5_idle_v1/',
+  cap_downtown1: 'resources/enemy/anim/cap_downtown1_idle_v1/',
+  cap_downtown2: 'resources/enemy/anim/cap_downtown2_idle_v1/',
+  cap_downtown3: 'resources/enemy/anim/cap_downtown3_idle_v1/',
+  cap_downtown4: 'resources/enemy/anim/cap_downtown4_idle_v1/',
   man_misha_guard1: 'resources/enemy/anim/man_misha_guard1_idle_v2/',   // 米夏親衛隊 前景士官 I（12-20 A.L. 剪 miguards_cut_6 28 格，嘴閉上、下巴固定跟頭走）
   man_misha_guard2: 'resources/enemy/anim/man_misha_guard2_idle_v1/',   // 米夏親衛隊 金髮 I（12-20 A.L. 剪 miguards_cut_4 28 格，補過腳）
   man_misha_guard3: 'resources/enemy/anim/man_misha_guard3_idle_v1/',   // 米夏親衛隊 老兵 I（12-20 A.L. 剪 miguards_cut_5 27 格，補過腳）
@@ -6314,6 +6331,24 @@ export const SHIP_TRAIL = {
 /* 空戰撞擊組（12-03 Ray）：船被撞的那一下從這四支隨機挑一支放（clipFx 的 `shipCrash`、exitDive 的 `crash`） */
 export const SHIP_CRASH_SE = ['se_ship_crash_1','se_ship_crash_2','se_ship_crash_3','se_ship_crash_4'];
 export const ENEMY_ATK = {
+  /* 帝都追擊戰 教廷衛士（12-20）：只登記 A ⇒ D／M 由群戰遞補演同一支；都留在自己那一層（stay）。
+     槍兵＝槍口上揚（格號照米夏親衛隊 miguards_cut_3），槍火程式畫在第 0 格槍口；劍士＝踏前刺（A.L. 剪的 capguards_cut_2，第 14 格刺到底），受擊是斬不是彈孔。 */
+  cap_hotel1: { dir:'resources/enemy/anim/cap_hotel1_thrust_v1/', hit:14, stay:true, hitFx:'slash', fx:[{ frame:9, se:'se_sword_swing', vol:0.8 }] },
+  cap_hotel2: { dir:'resources/enemy/anim/cap_hotel2_thrust_v1/', hit:14, stay:true, hitFx:'slash', fx:[{ frame:9, se:'se_sword_swing', vol:0.8 }] },
+  cap_hotel3: { dir:'resources/enemy/anim/cap_hotel3_thrust_v1/', hit:14, stay:true, hitFx:'slash', fx:[{ frame:9, se:'se_sword_swing', vol:0.8 }] },
+  cap_uptown1: { dir:'resources/enemy/anim/cap_uptown1_thrust_v1/', hit:14, stay:true, hitFx:'slash', fx:[{ frame:9, se:'se_sword_swing', vol:0.8 }] },
+  cap_uptown2: { dir:'resources/enemy/anim/cap_uptown2_thrust_v1/', hit:14, stay:true, hitFx:'slash', fx:[{ frame:9, se:'se_sword_swing', vol:0.8 }] },
+  cap_uptown3: { dir:'resources/enemy/anim/cap_uptown3_fire_v1/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.358,0.148], r:0.185 }] },
+  cap_uptown4: { dir:'resources/enemy/anim/cap_uptown4_fire_v1/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.37,0.128], r:0.193 }] },
+  cap_square1: { dir:'resources/enemy/anim/cap_square1_thrust_v1/', hit:14, stay:true, hitFx:'slash', fx:[{ frame:9, se:'se_sword_swing', vol:0.8 }] },
+  cap_square2: { dir:'resources/enemy/anim/cap_square2_thrust_v1/', hit:14, stay:true, hitFx:'slash', fx:[{ frame:9, se:'se_sword_swing', vol:0.8 }] },
+  cap_square3: { dir:'resources/enemy/anim/cap_square3_thrust_v1/', hit:14, stay:true, hitFx:'slash', fx:[{ frame:9, se:'se_sword_swing', vol:0.8 }] },
+  cap_square4: { dir:'resources/enemy/anim/cap_square4_fire_v1/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.288,0.158], r:0.205 }] },
+  cap_square5: { dir:'resources/enemy/anim/cap_square5_fire_v1/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.646,0.13], r:0.193 }] },
+  cap_downtown1: { dir:'resources/enemy/anim/cap_downtown1_thrust_v1/', hit:14, stay:true, hitFx:'slash', fx:[{ frame:9, se:'se_sword_swing', vol:0.8 }] },
+  cap_downtown2: { dir:'resources/enemy/anim/cap_downtown2_thrust_v1/', hit:14, stay:true, hitFx:'slash', fx:[{ frame:9, se:'se_sword_swing', vol:0.8 }] },
+  cap_downtown3: { dir:'resources/enemy/anim/cap_downtown3_fire_v1/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.236,0.159], r:0.206 }] },
+  cap_downtown4: { dir:'resources/enemy/anim/cap_downtown4_fire_v1/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.282,0.168], r:0.221 }] },
   man_misha_guard1: { dir:'resources/enemy/anim/man_misha_guard1_fire_v1/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.41,0.57], r:0.26 }] },   // 米夏親衛隊開槍（12-20 A.L.「adm都用開槍動作 三個人分開做」「程式加槍火」）：三人各一支，只登記 A ⇒ D／M 由群戰遞補演同一支；槍火程式畫在第 0 格槍口
   man_misha_guard2: { dir:'resources/enemy/anim/man_misha_guard2_fire_v2/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.344,0.133], r:0.172 }] },   // v2＝補完被裁的腳（12-20 A.L.）
   man_misha_guard3: { dir:'resources/enemy/anim/man_misha_guard3_fire_v2/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.321,0.098], r:0.17 }] },
@@ -6450,6 +6485,17 @@ export const ENEMY_ENTER = {
 /* ══ 閃避／格擋（ver -2805，Ray 11-19 索菈娜）══ 鑰匙＝立繪檔名。每個動作 out（站姿→過渡模糊格→姿勢）＋ back（姿勢→站姿），
    同一個生成空間（box/px 相同，接著播不跳）。播放器 enemy.enemyEvade（閃出播完立刻接下一個或歸位，不停留，ver -2806）；chainFrom＝連續換閃避時從 out 的第幾格接（跳過開頭的站姿格）。 */
 export const ENEMY_DODGE = {
+  /* 帝都追擊戰 十個劍士（12-20，照米夏那一套）：普攻被擋＝劈落，被打穿／反擊＝雙手硬擋。群戰版的播放在 enemy.groupGuard（誰離彈著點近誰擋）。 */
+  cap_hotel1: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_hotel1_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_hotel1_parry_v1/', f:3 }] } },
+  cap_hotel2: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_hotel2_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_hotel2_parry_v1/', f:3 }] } },
+  cap_hotel3: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_hotel3_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_hotel3_parry_v1/', f:3 }] } },
+  cap_uptown1: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_uptown1_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_uptown1_parry_v1/', f:3 }] } },
+  cap_uptown2: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_uptown2_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_uptown2_parry_v1/', f:3 }] } },
+  cap_square1: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_square1_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_square1_parry_v1/', f:3 }] } },
+  cap_square2: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_square2_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_square2_parry_v1/', f:3 }] } },
+  cap_square3: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_square3_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_square3_parry_v1/', f:3 }] } },
+  cap_downtown1: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_downtown1_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_downtown1_parry_v1/', f:3 }] } },
+  cap_downtown2: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_downtown2_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_downtown2_parry_v1/', f:3 }] } },
   man_misha_ni_body: { guard:{ minMs:120, cuts:[
     { dir:'resources/enemy/anim/man_misha_ni_cutL_v1/', f:2 }, { dir:'resources/enemy/anim/man_misha_ni_cutR_v1/', f:2 } ] },   // 左右劈落（12-18）：普攻每被擋一發輪流播，規則同一般米夏
     catchGun:{ dir:'resources/enemy/anim/man_misha_ni_catch_v1/', from:0, hold:[8,28], fist:30, toss:38, palm:[429,166], hand:[690,305], lead:125 } },   // 夢魘米夏接彈（12-18 A.L. 剪 misha_ni_catch3_cut）：反擊打中＝伸掌擋彈，張掌循環到那把槍打完 → 握拳 → 甩手灑碎彈片（enemy.catchGun）
