@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.20-3898';
+export const VERSION = 'ver 2026.12.20-3899';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6115,6 +6115,8 @@ export function ciShownFrames(key){
    編組成員在編輯器勾了「飛行」（✈，`air`）的也晃（那一格同時管不畫影子）。實作只有 enemy 的 `bobOn`／`.eg-bob`。 */
 export const ENEMY_FLY = ['mon_canyon_bonecrow_dark', 'mon_canyon_saintvulture_dark', 'mon_canyon_pilgrimmass_dark'];
 export const ENEMY_IDLE = {
+  man_misha_guard2: 'resources/enemy/anim/man_misha_guard2_idle_v1/',   // 米夏親衛隊 金髮 I（12-20 A.L. 剪 miguards_cut_4 28 格，補過腳）
+  man_misha_guard3: 'resources/enemy/anim/man_misha_guard3_idle_v1/',   // 米夏親衛隊 老兵 I（12-20 A.L. 剪 miguards_cut_5 27 格，補過腳）
   mon_tree_dragon_lift_slim: 'resources/enemy/anim/mon_tree_dragon_lift_slim_idle_v3/',   // 樹寄生龍二番戰 I（12-15 A.L. 剪 treeliftC_idle_fix_cut：48 張 64 拍，停格走 seq）
   mon_uglake_rootgnat_side: 'resources/enemy/anim/mon_uglake_rootgnat_idle_a0_v1/',   // 吸根蚊 I（12-12 Ray：「不要縮 要接上 那就用A的第一格生I」→ Wan 以 A 第 0 格起訖循環，Ray 剪 uglake_rootgnat_wan_idle_a0_v1_cut 7 格）：box＝A 第 0 格同一個框（E 也是），A 從這裡直接放大到滿版
   mon_uglake_saccrown_side: 'resources/enemy/anim/mon_uglake_saccrown_side_idle_v1/',   // 囊冠飛魘 I（Ray 剪過 22 格）
@@ -6312,8 +6314,8 @@ export const SHIP_TRAIL = {
 export const SHIP_CRASH_SE = ['se_ship_crash_1','se_ship_crash_2','se_ship_crash_3','se_ship_crash_4'];
 export const ENEMY_ATK = {
   man_misha_guard1: { dir:'resources/enemy/anim/man_misha_guard1_fire_v1/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.41,0.57], r:0.26 }] },   // 米夏親衛隊開槍（12-20 A.L.「adm都用開槍動作 三個人分開做」「程式加槍火」）：三人各一支，只登記 A ⇒ D／M 由群戰遞補演同一支；槍火程式畫在第 0 格槍口
-  man_misha_guard2: { dir:'resources/enemy/anim/man_misha_guard2_fire_v1/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.23,0.135], r:0.20 }] },
-  man_misha_guard3: { dir:'resources/enemy/anim/man_misha_guard3_fire_v1/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.385,0.10], r:0.20 }] },
+  man_misha_guard2: { dir:'resources/enemy/anim/man_misha_guard2_fire_v2/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.344,0.133], r:0.172 }] },   // v2＝補完被裁的腳（12-20 A.L.）
+  man_misha_guard3: { dir:'resources/enemy/anim/man_misha_guard3_fire_v2/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.321,0.098], r:0.17 }] },
   man_misha_ni_body: { dir:'resources/enemy/anim/man_misha_ni_rush_v11/', hit:16, niFrom:21, cover:{ from:3, to:19, over:1.02 }, fx:[{ frame:1, se:'se_sword_flash' }, { frame:3, se:'se_clothes', vol:0.7 }, { frame:11, type:'riseSlash', ms:210, hold:50, fade:200, se:'se_sword_swing' }, { frame:16, type:'shake', level:'heavy', se:'se_flesh', vol:0.8 }, { frame:19, se:'se_land', vol:0.5 }, { frame:25, se:'se_sword_flash' }] },   // 夢魘米夏 A＝衝臉 17 拍（A.L. 剪法；震盤改在一開播＝卡上 bigWipe.on:'atk'，12-18）→ 第 17 拍從白光裡往後跳開、19 落地 → 21 站穩 → 25 血振甩出（R＋血振＝A.L. 的 misha_ni_nR_trim_cut） → 回待機（12-18 新畫風全套）；第 21 拍起法環／氣浪由程式回來（niFrom）
   man_misha: { dir:'resources/enemy/anim/man_misha_kesa_v1/', hit:15, fx:[{ frame:4, type:'pressure', at:[0.5,0.4], wipe:'hold', se:'se_preasure' }, { frame:4, type:'bgNeg', ms:1375 }, { frame:10, se:'se_sword_swing' }, { frame:15, type:'shake', level:'heavy', se:'se_flesh', vol:0.8 }, { frame:15, type:'figNeg', ms:917 }, { frame:37, se:'se_clothes', vol:0.5 }] },   // 米夏 A＝雙手袈裟斬（12-17 A.L.「雙手袈裟斬下 不是兜割」；HappyWan 跑斬＋收刀，A.L. 剪的 misha_kesa_full_cut 53 拍，第 15 拍劍光掃到底＝打到重震）；背景紫紅負片＝原片 23～88 格＝第 4～37 拍（33 拍 ×1000/24）。上一版四宮格 man_misha_chop2h_v1 hit:16（太卡通）
   mon_uglake_sewnwing_side: { dir:'resources/enemy/anim/mon_uglake_sewnwing_side_atk_v1/', hit:21, inPlace:true, cover:{ from:0 }, windupSe:'se_barkwasp_wing', windupMs:0, fx:[{ frame:21, se:'se_rootgnat_stab' }],   /* 起手昆蟲振翅、第 21 格尾針刺到＝刺擊音（12-14 A.L.，同掠飛者掛在片子上，ADM 一律響） */ flyBack:{ ms:1000, waitMs:300 } },   // 縫翅刃蟲 A＝邊轉身邊撲近→尾針螫→往下滑出畫面（12-11 Ray 剪 Kling 35 格，第 21 格尾針刺到最近＝打到；第 29 格起美術已烘進往下平移、末格空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「縫翅刃蟲也接上 注意不要裁邊」：cover 蓋滿敵窗，片框邊不露；D／M 還沒做，三支先共用 A

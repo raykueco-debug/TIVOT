@@ -6061,9 +6061,9 @@ function purgeGuard(im){
 }
 /* 倒下：**唯一的一支**（Ray：之後會有倒地動畫 —— 換的時候只改這裡）。 */
 function fallGuard(im){
-  dropMemberAnim(im);   // 待機／攻擊那一層收掉，分層本身交給倒地（ver -2581）
-  const F=im._fall;
-  if(F && F.frames.length && F.frames.every(f=>f.complete && f.naturalWidth)) playFall(im, F);
+  const F=im._fall, film=!!(F && F.frames.length && F.frames.every(f=>f.complete && f.naturalWidth));
+  if(!film) dropMemberAnim(im);   // 待機／攻擊那一層收掉，分層本身交給倒地（ver -2581）；有倒地片的由 playFall 在換格那一刻收（12-20：先收會露出沒補腳的分層 80ms）
+  if(film) playFall(im, F);
   else if(isPurify()) purgeGuard(im);   // 禍魘大軍（ver -2223，Ray：「禍魘大軍的怪被擊倒要跑淨化」）
   else { im.classList.add('eg-down'); fallUntil=Math.max(fallUntil, Date.now()+500); }   // 沒有動畫／還沒載好 → 原本的下沉淡出
   if(im._sh) im._sh.classList.add('eg-down');
@@ -6119,6 +6119,7 @@ function playFall(im, F){
      淡出長度＝動畫長度（`fallMs`），播完剛好消失 —— 以前是播完、停 `fallHold`、再淡 0.4 秒。
      ⚠ `hold` 因此不再用在畫面上（欄位留著，卡上寫了也不會出錯）。 */
   const swap=()=>{
+    dropMemberAnim(im);
     if(j.kind==='back' && cover) g.insertBefore(el, cover); else im.after(el);
     im.style.transition='none'; im.classList.add('eg-down');   // 分層當場換掉（不走淡出）
     const total=step*n;
