@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.20-3889';
+export const VERSION = 'ver 2026.12.20-3893';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2296,7 +2296,7 @@ export const GAME_CONFIG = {
        只有「劇本要它被打輸」的場次才寫 `allowLose:true`（輸了接著演）。 */
     /* ⚠⚠ `special:true`（ver -698，Ray：「城鎮偶有特殊戰（賞金獵人挑釁、抓賊等
        非戰鬥探索），戰敗就後送旅店。特殊戰原則上不可重覆挑戰、過了就沒了，
-       所以沒有劇情 flag 問題」）—— 戰敗**一次就送旅店**（不計連敗、不回檔）。 */
+       所以沒有劇情 flag 問題」）—— 戰敗按「放棄」回城時**不回檔**（main.giveUpToCity）。 */
     /* ⚠⚠ `noEvalBeforeStage:2`（ver -729（-893 前用詞） 原是 noEval:true；**-756 Ray 改**：
        「帝都賞金獵人戰如在 stage2 才打，就要放蕾娜評價」）——
        stage 0/1 打＝她還是「監察官」，不評（-729 的理由）；玩家拖到出航之後
@@ -8789,14 +8789,6 @@ export const ASSET_VER = {
   'tomb_waterstair': '5ee26f62',
   'tomb_wellyard': 'fe37cc69',
   'torsten_si_back': 'a56f91a6',
-  'uc_crown_altar_bare': '6abbe7b6',
-  'uc_crown_altar_bare_floor': '423e97d9',
-  'uc_crown_altar_lit': 'ec4188aa',
-  'uc_crown_altar_lit_floor': '423e97d9',
-  'uc_crown_clearing': 'f8fda36e',
-  'uc_crown_lift': 'a53e436d',
-  'uc_crown_road': '71cc8226',
-  'uc_crown_rootarch': 'e9cc9f70',
   'uc_near_trunk_a': 'c342e024',
   'uc_near_trunk_b': '6822ab4d',
   'uc_room_11': '7aa450ce',

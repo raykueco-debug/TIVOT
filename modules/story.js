@@ -2655,7 +2655,7 @@ function applyPersist(line){
   /* ⚠ **這一拍要立的旗標**（ver -425）：`flags:['set_sail']`。
      scene 有 `setFlags`（收尾才寫），但城鎮的 `acts` 不是 scene —— 這一條是逐拍的。
      ⚠ 演到就記（不是演完），所以只放「這一刻確實發生了」的事（出航、拿到東西…）。 */
-  if(!replaying){   // 管理人回播（←）重演這一拍時不再記帳（見 rewindLine）
+  if(!isReplay()){   // 管理人回播（←）重演這一拍時不再記帳（見 rewindLine）
   if(line.flags && line.flags.length) prog.addFlags(line.flags);
   /* `unflags:[…]`（ver -2114）＝這一拍**拔掉**旗（帝都教廷衛士戰：開戰那一拍拔 `safehouse_capital`，鐵律 9：誰開戰誰拔）。 */
   if(line.unflags && line.unflags.length) prog.removeFlags(line.unflags);
@@ -2687,7 +2687,7 @@ function applyPersist(line){
   if(line.money) inv.addMoney(line.money);
   /* `bounty:'<鍵>'`（ver -2892）＝領那一筆懸賞：金額照 `config.bounties[鍵].reward`（鐵律 7，台本不抄數字）。 */
   if(line.bounty){ const b=(GAME_CONFIG.bounties||{})[line.bounty]; if(b && b.reward) inv.addMoney(b.reward); }
-  }   // !replaying
+  }   // !isReplay()
   persistFaded=false;
   let bgChanged=false;
   if(line.bg!==undefined && line.bg!==stageBg){
@@ -2888,14 +2888,14 @@ function applyPersist(line){
      卡上要印的常常就是跳完之後的日期。 */
   /* ⚠ 已經在進圖時先套過的那幾拍（`preApplyClock`，ver -2244）不再套一次 —— `clockToNext` 套兩次會跳到隔天。 */
   const clockDone = clockPreApplied.has(line); if(clockDone) clockPreApplied.delete(line);
-  if(line.clockToNext!=null && !replaying && !clockDone){ try{ clock.advanceToNextHour(line.clockToNext); }catch(_){} }
+  if(line.clockToNext!=null && !isReplay() && !clockDone){ try{ clock.advanceToNextHour(line.clockToNext); }catch(_){} }
   /* `clockAddDays:2` ＝再往後推整整 N 天（ver -2285，Ray：「快進三天」）—— 排在 clockToNext 之後：`{ clockToNext:8, clockAddDays:2 }` ＝三天後的 8:00。 */
-  if(line.clockAddDays>0 && !replaying && !clockDone){ try{ clock.advance((line.clockAddDays|0)*1440); }catch(_){} }
+  if(line.clockAddDays>0 && !isReplay() && !clockDone){ try{ clock.advance((line.clockAddDays|0)*1440); }catch(_){} }
   /* `clockSet:23` ＝這一拍把時鐘設成**今天的 23:00**（ver -2125；可能倒轉，只給「這一段開場就是幾點」用，見 clock.setHourToday）。 */
-  if(line.clockSet!=null && !replaying && !clockDone){ try{ clock.setHourToday(line.clockSet); }catch(_){} }
+  if(line.clockSet!=null && !isReplay() && !clockDone){ try{ clock.setHourToday(line.clockSet); }catch(_){} }
   /* `healFull:true` ＝這一拍把主角的體力補滿（ver -1886，帝都第一夜：夢醒＝睡了一整夜，
      同旅店睡覺那一條的「持久 HP 鑰匙清掉＝滿血」，走同一支 `prog.clearHp`）。 */
-  if(line.healFull && !replaying){ try{ prog.clearHp(); }catch(_){} }
+  if(line.healFull && !isReplay()){ try{ prog.clearHp(); }catch(_){} }
   /* 慢黑幕（ver -739，Ray：「劇情場景轉換的黑色淡入淡出時間長點，三秒」）：
      拍上寫 `fadeOut:3000`／`fadeIn:3000` ＝用指定毫秒把場景區那片 `#storyFade`
      蓋上／掀開。inline 的 transitionDuration 用完要歸還 —— `cgFade` 的 0.5s 是
@@ -3761,7 +3761,7 @@ function fireOneShot(line){
   if(line.fadeOut>1) noSkipUntil = Math.max(noSkipUntil, Date.now() + (line.fadeOut|0));
   /* 淡入也一樣（ver -2936，Ray：「三秒轉場」）：慢黑幕亮回來的那幾秒點不掉，不然一點就把轉場縮成一瞬。 */
   if(line.fadeIn>1) noSkipUntil = Math.max(noSkipUntil, Date.now() + (line.fadeIn|0));
-  if(line.checkpoint && !replaying) lineCheckpoint();   // 腳本上的存檔點（ver -653，見 lineCheckpoint）
+  if(line.checkpoint && !isReplay()) lineCheckpoint();   // 腳本上的存檔點（ver -653，見 lineCheckpoint）
   if(line.vibrate) hap.shake();
   /* ══⚠⚠ **持續震動**（ver -638，Ray：「蕾娜的！！之前的畫面震動要持續 10 秒，
      點擊推進對話也要繼續」「直到進戰鬥停止」）══
@@ -5075,6 +5075,9 @@ function renderLine(){
     const resume = cur.__adhoc
       ? { adhoc: cur.lines, line: lineIdx+1, done: cur.__done, sides: sideOverride, bgm: stageBgm, onLose: line.onLose, battleId: line.battle }
       : { scene: cur.sceneId, line: lineIdx+1, bgm: stageBgm, onLose: line.onLose, battleId: line.battle };
+    { const top=rewindHist[rewindHist.length-1];   // 戰敗「繼續」的落點（見 retryBattle）
+      const ok = top && top.cur===cur && top.idx<lineIdx && !cur.lines.slice(top.idx, lineIdx).some(l=>l && isGateLine(l));
+      resume.retry = { lines:cur.lines, battle:lineIdx, snap: ok ? top : null }; }
     const id = line.battle;
     /* Kerberos 之門（ver -329）：門開的**縫裡露出的就是戰鬥畫面**，所以順序反過來 ——
        先讓底下開戰（onGap），門才拉開；門全開之後才把劇情層收掉。
@@ -5506,7 +5509,6 @@ let rewindHist = [];
 let replaying = false;
 const isTestmode = ()=>document.body.classList.contains('testmode');
 function histPush(line){
-  if(!isTestmode()) return;
   if(!(line.text!=null || line.textByTier || line.speaker || line.blank)) return;
   if(isGateLine(line) || line.hint || line.dayBreak) return;
   const top = rewindHist[rewindHist.length-1];
@@ -5516,8 +5518,43 @@ function histPush(line){
     slot:{...slot}, slotExpr:{...slotExpr}, shown:JSON.parse(JSON.stringify(shown||{})),
     sides:{...sideOverride}, darkWho, stageBg, stageCg,
     bgSrc: bg ? bg.getAttribute('src') : null, bgOn: !!(bg && bg.classList.contains('on')),
-    cgSrc: cg ? cg.getAttribute('src') : null, cgOn: !!(cg && cg.classList.contains('on')) });
-  if(rewindHist.length>300) rewindHist.shift();
+    cgSrc: cg ? cg.getAttribute('src') : null, cgCls: cg ? cg.className : '', cgSty: cg ? cg.getAttribute('style') : null, cgOn: !!(cg && cg.classList.contains('on')) });
+  if(rewindHist.length>(isTestmode()?300:2)) rewindHist.shift();   // 一般玩家只留最近兩句：戰敗「繼續」要退回戰前那一句（12-20）
+}
+/* 把快照裡的立繪與插圖擺回台上（←回播與戰敗「繼續」共用，鐵律 8）。背景不在這裡：回播自己放，戰敗那條由場景／城鎮管。 */
+function snapCast(top){
+  sideOverride = {...top.sides}; darkWho = top.darkWho;
+  for(const s of ['L','R']) if(top.slot[s]) ensureOn(top.slot[s], top.slotExpr[s]);
+  shown = top.shown;
+  const cg=$('storyCg');
+  stageCg = top.stageCg;
+  if(cg){ if(top.cgSrc && cg.getAttribute('src')!==top.cgSrc) putSrc(cg, top.cgSrc);
+          else if(!top.cgSrc && top.stageCg) resolveCg(top.stageCg).then(s=>{ if(s && stageCg===top.stageCg) putSrc(cg, s); });   // 快轉過去的：快照那一刻圖還沒掛上
+          cg.className = top.cgCls || '';                 // 平移／縮放停在演完的位置（class＋行內樣式），不重跑一次
+          cg.classList.remove('cg-anim-hide');            // 會動的插圖：影片交棒時已經收掉，擺它的靜態底圖
+          if(top.cgSty!=null) cg.setAttribute('style', top.cgSty);
+          cg.classList.toggle('on', top.cgOn || !!top.stageCg);
+          try{ for(const a of cg.getAnimations()) if(a.effect.getComputedTiming().endTime!==Infinity) a.finish(); }catch(_){} }
+  const cg2=$('storyCg2'); if(cg2) cg2.classList.remove('on');
+}
+/* ══ 戰敗「繼續」＝從那一場的前一拍進入（12-20 A.L.）══
+   交棒進戰鬥時 resume 帶著 `retry:{ lines, battle, snap }`（戰前最後一句的快照；中間隔著別的閘門或根本沒有上一句＝null，直接重打）。
+   從那一句演到戰鬥為止都是**演過的拍**：旗標／道具／錢／時鐘不再記一次（`isReplay`，同 ← 回播）。
+   `retryNext` 由 retryBattle 放、playScene／playAdhoc 開演時取走；沒有人放就歸零，所以不會漏到下一段。 */
+let retryNext = null, retryRun = null;
+const isReplay = ()=> replaying || !!(retryRun && retryRun.cur===cur && lineIdx<retryRun.until);
+function takeRetry(){
+  const r=retryNext; retryNext=null;
+  retryRun = r ? { cur, until:r.battle } : null;
+  if(r && r.snap) snapCast(r.snap);
+}
+export function retryBattle(pos){
+  const r = pos && pos.retry; if(!r) return;
+  const at = r.snap ? r.snap.idx : r.battle;
+  ensureBgm(pos.bgm);
+  retryNext = r;
+  if(pos.adhoc){ layoutKerberos(); playAdhoc(r.lines, pos.done, { sides:pos.sides, at }); }
+  else open({ scene:pos.scene, line:at, bgm:pos.bgm });
 }
 function rewindLine(){
   if(!active || !cur) return;
@@ -5530,17 +5567,11 @@ function rewindLine(){
   pendingReveal=null; cookWaitTap=null; noSkipUntil=0; blankUntil=0;
   stopTyping(); stopFx(); flushCgFade();
   leaveSlot('L'); leaveSlot('R');
-  sideOverride = {...top.sides}; darkWho = top.darkWho;
-  for(const s of ['L','R']) if(top.slot[s]) ensureOn(top.slot[s], top.slotExpr[s]);
-  shown = top.shown;
-  const bg=$('storyBg'), cg=$('storyCg');
+  snapCast(top);
+  const bg=$('storyBg');
   stageBg = top.stageBg;
   if(bg){ if(top.bgSrc && bg.getAttribute('src')!==top.bgSrc) putSrc(bg, top.bgSrc);
           bg.classList.toggle('on', top.bgOn); }
-  stageCg = top.stageCg;
-  if(cg){ if(top.cgSrc && cg.getAttribute('src')!==top.cgSrc) putSrc(cg, top.cgSrc);
-          cg.classList.toggle('on', top.cgOn); }
-  const cg2=$('storyCg2'); if(cg2) cg2.classList.remove('on');
   lineIdx = top.idx;
   replaying = true;
   try{ renderLine(); } finally { replaying = false; }
@@ -5766,6 +5797,7 @@ function playScene(id, at, bgm){
   slot={L:null,R:null}; slotExpr={L:null,R:null}; shown={};
   leaveSlot('L'); leaveSlot('R');
   if(lineIdx>0) restoreStageAt(lineIdx, bgm); else stopAmb(60);   // 從頭演＝上一趟的環境音收掉（戰敗回檔）
+  takeRetry();
   if(lineIdx < (cur.lines||[]).length) renderLine();
   else { lineIdx = (cur.lines||[]).length; endScene(); }
 }
@@ -7246,7 +7278,8 @@ export function playAdhoc(lines, done, opts){
   cur={ sceneId:'__town', lines, next:null, __adhoc:true, __done:done };
   /* ⚠ 同 `playScene`（ver -940）：只關加速、**留著自動播放** —— 城鎮的段落常常
      一段接一段（進場對白 → 主線段落 → 戰後對白），每一段都關一次等於沒有自動播放。 */
-  lineIdx=0; sceneLog=[]; rewindHist=[]; setFast(false);
+  lineIdx=(opts && opts.at)|0; sceneLog=[]; rewindHist=[]; setFast(false);
+  takeRetry();
   renderLine();
 }
 
@@ -7294,13 +7327,12 @@ export function resumeFrom(pos, res){
   if(_after==='@town') _after = (townBgmFn ? townBgmFn() : null) || null;
   ensureBgm(_after || pos.bgm);             // 戰前那一首（見 renderLine 的 resume）
   /* ══⚠⚠ ver -430（-893 前用詞） 的「再戰＝回這一幕的第 0 句」**已在 ver -697 推翻**══════════
-     那一顆現在叫「繼續」，做的是**回檔**（`save.loadLatest`，分流在 main 的
-     `setStoryReturn`）—— 所以敗北根本走不到這一支了。
+     那一顆現在叫「繼續」，從**戰前那一句**進入（12-20，見 `retryBattle`）——
+     所以敗北根本走不到這一支了（除非那張卡 `allowLose`）。
      為什麼推翻：跳回某一句只還原了「播到哪裡」，旗標／好感／道具／時鐘全部停在
      戰前 —— 那不是 §6.5.2 說的「這一場還沒發生過」。實測就出過事（Ray 連報兩次
      「安雅的好感還在，也沒有觸發要求去教堂」）。
-     ⚠ **回檔＝讀一份完整快照**，所以「這一段對白是初見還是二見」由快照裡的旗標
-       回答，不必判斷（鐵律 9）。 */
+     ⚠ 只退一句就沒有這個問題：戰前那一句到戰鬥之間重演時一律不記帳（`isReplay`）。 */
   /* 打輸了而且這一場有寫 `onLose` → 從那個 label 接下去（ver -377（-893 前用詞））。 */
   if(res && res.lost && pos.onLose){
     const lines = pos.adhoc || ((MAIN_SCRIPT[pos.scene]||{}).lines);

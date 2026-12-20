@@ -38,10 +38,8 @@ const K = {
      否則會延續上一場」）══ 沒有這把鑰匙＝滿血（開局／睡醒）。
      ⚠ 只有**本篇**（storyFramed 的場次）讀寫；挑戰（試玩版）每場照舊滿血。 */
   hp:        'tivot_php_v1',
-  /* 上一次睡覺的旅店（ver -481：「連敗三場被送到上一次睡覺的旅店」）。 */
+  /* 最後落腳的城市（戰敗「放棄」回這裡，見 setLastInn）。 */
   innLast:   'tivot_inn_last_v1',
-  /* 飛行遭遇的連敗數（ver -481（-893 前用詞））：贏一場歸零、第三敗送回旅店並歸零。 */
-  flightLoss:'tivot_flight_losses_v1',
   /* 蕾娜的 S 計數（ver -557）：她不是搭檔，每拿四次 S 好感 +1（docs 的 +0.25 整數化）。 */
   rennaS:    'tivot_renna_s_v1',
   /* 實體遊玩時間（ver -564，Ray：「在測跑中計時，玩家的實體遊玩時間」）：
@@ -239,28 +237,13 @@ export function getHp(){
 export function setHp(v){ wr(K.hp, String(Math.max(1, Math.round(v)))); }
 export function clearHp(){ try{ localStorage.removeItem(K.hp); }catch(e){} }
 
-/* ══ 上一次睡覺的旅店（ver -481）══ 睡覺那一刻記；連敗三場送回這裡。 */
+/* ══ 最後落腳的城市（12-20 A.L.）══ 走進有旅店的城就記（唯一寫入點 `town.open`）；戰敗「放棄」回這裡。 */
 export function setLastInn(town, node){ wr(K.innLast, JSON.stringify({ town, node })); }
 export function getLastInn(){
   try{ const j=JSON.parse(rd(K.innLast)||'null');
        return (j && j.town && j.node) ? j : null; }catch(e){ return null; }
 }
 
-/* ══ 連敗數（ver -481（-893 前用詞） 建、**ver -697 擴大成全域**）══════════════════════════
-   Ray 的戰鬥分級：「遭遇戰防卡死就是死三次後送旅店」——
-   所以它算的是**遭遇戰**的連敗（飛行的、城鎮那一格一格的），不分在哪張地圖。
-   ⚠ **劇情戰不計數**：它的防卡死是「回檔點必須落在主角仍然可以自由行動的地方」
-     （Ray 指定），不是三次送旅店。
-   ⚠ 誰歸零：任何一場打贏（main 的 storyReturn 入口）、睡覺。誰累加：只有遭遇戰敗北。
-   ⚠ 鑰匙沿用 `flightLoss` —— 舊存檔照樣讀得到，改鑰匙只會把在途的連敗數洗掉。 */
-export function lossStreak(){ const v=parseInt(rd(K.flightLoss),10); return isFinite(v)?v:0; }
-export function setLossStreak(n){
-  if(n>0) wr(K.flightLoss, String(n));
-  else { try{ localStorage.removeItem(K.flightLoss); }catch(e){} }
-}
-/* 舊名（ver -481~-696 的呼叫點）—— 同一個量，不要在別處再算一次（鐵律 7）。 */
-export const flightLossCount = lossStreak;
-export const setFlightLossCount = setLossStreak;
 
 /* ══ 主武器的掛件（ver -699）══════════════════════════════════════════════
    `barrel` ＝ `config.mainGun.barrels[].id`（alpha／beta）。
@@ -1221,7 +1204,7 @@ export const CHAPTERS = [
            'sv_arrive','sv_evening','sv_night_done','shinier_siege',
            'sv_clear_wild','safehouse_shinier','sv_forest_morning',
            'sv_forest_go','sv_forest_intro'],
-    enter:'town', town:'shinier_forest', node:'ruins' },
+    enter:'town', town:'shinier_forest', node:'ruins', city:'shinier' },
   /* ══ Stage 8（ver -956，Ray 交稿）══ 索菈娜家 → 自由探索 → 餐廳（瑪麗亞的廚房、
      科爾文登場）→ 索菈娜家（作戰課的指令）。
      ⚠ **直接站在索菈娜家、時間中午 12:00** —— 正常玩是神殿收尾那道閘門
@@ -1322,7 +1305,7 @@ export const CHAPTERS = [
            /* 那一夜：旅店決定夜襲（插 `ep_hairpin_hunt` ＝任務鎖、
               `belisar_land_ok` ＝古城從此降得下去） */
            'ep_night_raid','ep_hairpin_hunt','belisar_land_ok'],
-    enter:'town', town:'belisar', node:'entrance' },
+    enter:'town', town:'belisar', node:'entrance', city:'eastport' },
 
   { id:'stage11b', name:'Stage 11-B', sub:i18nT('升空追擊（上船追）→ 空中戰'),
     stage:11, clockHour:23, named:true, aff:{ renna:40 },
@@ -1368,7 +1351,7 @@ export const CHAPTERS = [
        ⚠ 只寫 `town` 不寫座標：`restoreFlightPos` 會用 `townMapXY()` 去查
          （SETTLEMENTS／PLACES 兩張表都掃）—— 座標的真相留在飛行頁那一份（鐵律 7）。
        ⚠ 這一幕是「上船追」：人是從**貝利薩爾古堡**上空起飛的。 */
-    flight:{ town:'belisar' } },
+    flight:{ town:'belisar' }, city:'eastport' },
 
   /* ══⚠⚠⚠ **Stage 12-B**（ver -1517，Ray：「旅店對話定為 stage 12B，
      列入章節選擇」）══════════════════════════════════════════════════════
@@ -1500,10 +1483,10 @@ const A_CHAPTERS = [
     enter:'town', town:'ravnsdal', node:'square' },
   { id:'stage11a', name:'Stage 11-A', sub:i18nT('先 A：鏡湖・石碑林開門 → **古墓門口**（初入古墓）'),
     stage:11, clockHour:10, named:true, aff:A_AFF, flags:A_TO_TOMB,
-    enter:'town', town:'tomb', node:'gate' },
+    enter:'town', town:'tomb', node:'gate', city:'ravnsdal' },
   { id:'stage12a', name:'Stage 12-A', sub:i18nT('先 A：**古墓第三層**（底層梯廳）：會合 → 熔斷 → 祭壇終戰'),
     stage:12, clockHour:10, named:true, aff:A_AFF, flags:A_TO_LANDING3,
-    enter:'town', town:'tomb', node:'landing3' },
+    enter:'town', town:'tomb', node:'landing3', city:'ravnsdal' },
   /* ══ Stage 13（ver -1732，Ray：「stage 13-A／13-BAM1／13-BAM2 始於古墓出口，可選 H 或非 H；
      加入 stage 14 章始於 13 章結束後的飛行地圖」）══
      三條路線都從**走出古墓回到墓門**那一刻起（`tomb_altar_done` 已插、`tomb_exit_done` 沒插 ⇒
@@ -1547,7 +1530,7 @@ const BA_CHAPTERS = [
      ⚠ 古墓出口那幾項照舊（A／BA・M1／BA・M2 × H／非 H）。 */
   { id:'stage13', name:'Stage 13', sub:i18nT('東泊隔日（B・M1／M2）或 古墓出口（A／BA × M × H）'),
     stage:13, clockHour:10, named:true, aff:A_AFF, flags:A_TO_EXIT,
-    enter:'town', town:'tomb', node:'gate',
+    enter:'town', town:'tomb', node:'gate', city:'ravnsdal',
     variants:[
       { label:i18nT('B・M1：東泊旅店隔日'), sub:i18nT('審訊'),
         over:{ flags:[ ...B_COMMON, ...B_M1_NIGHT ], town:'eastport', node:'inn', clockHour:8, aff:{ renna:40 } } },
@@ -1606,7 +1589,7 @@ const BA_CHAPTERS = [
             'mapcard_dunmor','dm_arrive','dm_gate_done','dm_cairn_call','dm_altar_first',
             'dunmor_lit_ossuary','dunmor_lit_cairn','dunmor_lit_kingsbarrow','dunmor_lit_brochtop',
             'uc_updraft','uc_isles','uc_gate_found','uc_river','uc_bug_won','uc_bug_post','uc_treedragon_won','uc_drg_post','uc_altar_done','dm_altar_done' ],
-    enter:'flight', flight:{ x:510*20, y:702*20 } },   // 深淵樹海上空（12-15 A.L.）＝ uc_story.js 的 UC_CROWN_XY ×20
+    enter:'flight', flight:{ x:510*20, y:702*20 }, city:'santasofia' },   // 深淵樹海上空（12-15 A.L.）＝ uc_story.js 的 UC_CROWN_XY ×20
   /* ══ Stage 17 帝都廣場（ver -2198，Ray：「要開給我廣場戲」）══ 跳過飛行段，直接在攝政王廣場演返回帝都
      （`cr_chase` 前半）→ 廣場往下通帝都外郊 → 廢風車演後半（`cr_return`）。旗＝Stage 17 那一份＋`cr_flight_talk`。 */
   { id:'stage17sq', name:i18nT('Stage 17　帝都廣場'), sub:i18nT('返回帝都：廣場 → 追安雅出城（帝都外郊）→ 廢風車'),
@@ -1866,7 +1849,7 @@ export const FLIGHT_TEST = {
    「鑰匙不存在＝管理人全滿」（見下面那一段）。 */
 export function newRun(opts){
   for(const k of [K.stage, K.flags, K.affection, K.affFloor, K.name, K.nick,
-                  K.hp, K.innLast, K.flightLoss, K.rennaS, K.playtime,
+                  K.hp, K.innLast, K.rennaS, K.playtime,
                   K.charms, K.gunLv, K.gunStars, K.wmod, K.jmod, K.dishes,
                   K.girlExp, K.girlStars, K.girlNiem, K.stats,
                   K.chase, K.eventDate, K.drink]) {                                   // chase＝追兵狀態（ver -1577，一輪內）   // stats＝戰績統計（ver -1023，一輪內）   // 持久HP／上次旅店／連敗數／蕾娜S計數／遊玩時間／掛件／強化／杰羅改造／吃過的料理／女主等級（-970）
@@ -1962,7 +1945,7 @@ export function snapshot(){
            stageRaw:rawN(K.stage), flags:getFlags(),
            affectionRaw:rawJ(K.affection), affFloorRaw:rawJ(K.affFloor),
            nameRaw:rawS(K.name), nickRaw:rawS(K.nick),
-           hp:getHp(), innLast:getLastInn(), fLoss:flightLossCount(),
+           hp:getHp(), innLast:getLastInn(),
            rennaS:rawN(K.rennaS), playtimeRaw:rawN(K.playtime),
            charmsRaw:rawJ(K.charms),      // 主武器掛件（ver -699，一輪內）
            gunLvRaw:rawN(K.gunLv),       // 主武器強化等級（ver -700 的舊制，留著相容）
@@ -1981,7 +1964,7 @@ export function snapshot(){
 /* ══⚠⚠ `opts.keepSeen`（ver -3085，Ray：「已探查的小地圖就算陣亡也不歸零」）══
    小地圖的探查紀錄＝旗標 `seen_<城>_<格>`（唯一寫入點 town.js 的 `markSeen`）。回檔整包覆蓋旗標會把
    快照之後走過的格抹掉 ⇒ 帶 `keepSeen` 時，現在已插著的 `seen_*` 併回去（插了就不拔，鐵律 9）。
-   ⚠ 只有 main 的三條戰敗回檔路傳它（劇情戰回檔／遭遇戰回檢查點／連敗抬回旅店）；
+   ⚠ 只有 main 的戰敗「放棄」傳它；
      首頁「繼續」、讀檔、模擬存檔照舊整包還原。併入只寫在這一處（鐵律 8）。`newRun()` 照舊清空。 */
 const isSeenFlag = f => typeof f==='string' && f.indexOf('seen_')===0;
 function withSeen(list, opts){
@@ -2008,7 +1991,6 @@ export function restore(s, opts){
   if(s.hp!=null) setHp(s.hp); else clearHp();
   if(s.innLast) setLastInn(s.innLast.town, s.innLast.node);
   else { try{ localStorage.removeItem(K.innLast); }catch(e){} }
-  setFlightLossCount(s.fLoss||0);
   putRaw(K.rennaS, s.rennaS);          // 蕾娜 S 計數（null＝沒有，原樣）
   putRaw(K.playtime, ('playtimeRaw' in s)?s.playtimeRaw:null);   // 遊玩時間（-564）
   /* 主武器掛件（ver -699）：舊存檔沒有這一欄 → 原樣移除（讀「還沒掛」的檔

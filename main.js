@@ -34,6 +34,7 @@ import * as story from './modules/story.js';   // 主線 scene 播放器（首�
 import * as saveSys from './modules/save.js';   // 劇情層存讀檔（F4/F7 即時、F5/F8 選欄）
 import * as settings from './modules/settings.js';   // 選單：分軌音量／自動播放速度（玩家偏好）
 import { BG_INDEX } from './script/bg_index.js';   // 背景全名單（自動產生）：RUSH 的隨機背景從它抽（ver -1663）
+import { MAIN_SCRIPT } from './script/mainScript.js';
 import * as prog from './script/progress.js';
 /* ⚠⚠ **靜態 import**（ver -1001）：章節跳關的補給包本來走 `import(...).then(...)`，
    那是**非同步**的 —— 而 `startChapter` 後面的 `openTownAt()` 同步接著跑，
@@ -1407,25 +1408,35 @@ function showExitConfirm(){
   combat.pauseForDialog();                          // 真暫停：凍結攻擊圈縮放 + 碼表 + 停延時懲罰/新大絕/點擊（教學中已暫停＝冪等）
   document.body.classList.add('dlg-pause');         // 凍結底層警戒脈動（防 iOS 合成假影，見 style.css）
   const grid=$('grid'); if(grid) grid.classList.add('grid-blur');
-  const dlg=document.createElement('div'); dlg.id='exitConfirm';
-  dlg.innerHTML='<div class="ec-panel">'
-    +'<div class="ec-title">'+L.exitConfirm.title+'</div>'
-    +'<div class="ec-sub">'+L.exitConfirm.sub+'</div>'
-    +'<div class="ec-btns"><button class="ec-no">'+L.exitConfirm.stay+'</button><button class="ec-yes">'+L.exitConfirm.leave+'</button></div>'
-    +'</div>';
-  document.body.appendChild(dlg);
-  const close=()=>{ if(dlg.parentNode) dlg.remove(); if(grid) grid.classList.remove('grid-blur');
+  const close=()=>{ if(grid) grid.classList.remove('grid-blur');
     if(!state.tutorialDialog) document.body.classList.remove('dlg-pause'); };   // 教學對話仍開著 → dlg-pause 交還教學層
-  const bind=(sel,fn)=>{ const b=dlg.querySelector(sel); const run=()=>{ SFX.unlock(); SFX.menuClick(); fn(); };
-    b.addEventListener('click',run); b.addEventListener('touchstart',e=>{e.preventDefault();run();},{passive:false}); };
   // 繼續：解除暫停、攻擊圈/碼表接回；教學對話中按下＝回到教學暫停（不解除，由教學收段時解除）
-  bind('.ec-no', ()=>{ close(); if(!state.tutorialDialog) combat.resumeFromDialog(); });
+  const stay=()=>{ close(); if(!state.tutorialDialog) combat.resumeFromDialog(); };
   /* 回主選單：goHome 內會清 cutinPlaying + 淡出淡入。
      ⚠ 這一顆就是字面上的「回主選單」，所以要先取消「打完跳回飛行頁」（ver -382）——
        不取消的話按退出反而會被送回天上。 */
   /* ⚠ 續播位置也要丟掉（ver -430）：退出＝這一段不玩了，留著的話下一次從戰鬥回來
      會憑空續播它 —— 而且戰敗那一頁的鈕是看 `storyResume` 決定要不要給「再戰」的。 */
-  bind('.ec-yes',()=>{ close(); flightBack=false; storyResume=null; combat.goHome(); });
+  confirmBox(L.exitConfirm, stay, ()=>{ close(); flightBack=false; storyResume=null; combat.goHome(); });
+}
+/* 確認窗的外框（退出與戰敗「放棄」共用，鐵律 8）：t＝{ title, sub, stay, leave }。按哪一顆都先收窗再做事；Esc ＝左邊那顆。 */
+function confirmBox(t, onStay, onLeave){
+  const dlg=document.createElement('div'); dlg.id='exitConfirm';
+  dlg.innerHTML='<div class="ec-panel">'
+    +'<div class="ec-title">'+t.title+'</div>'
+    +'<div class="ec-sub">'+t.sub+'</div>'
+    +'<div class="ec-btns"><button class="ec-no">'+t.stay+'</button><button class="ec-yes">'+t.leave+'</button></div>'
+    +'</div>';
+  document.body.appendChild(dlg);
+  const bind=(sel,fn)=>{ const b=dlg.querySelector(sel); const run=()=>{ SFX.unlock(); SFX.menuClick(); dlg.remove(); if(fn) fn(); };
+    b.addEventListener('click',run); b.addEventListener('touchstart',e=>{e.preventDefault();run();},{passive:false}); };
+  bind('.ec-no', onStay); bind('.ec-yes', onLeave);
+}
+/* 戰敗「放棄」先問一句（12-20 A.L.：「給提示窗 回到最後停泊的城市?」）；副標是那座城的名字。沒有城可回（序章）＝問的是回主選單。 */
+function askGiveUp(){
+  if(state.resultMode!=='lose-retry' || document.getElementById('exitConfirm')) return;
+  const c=giveUpTarget();
+  confirmBox(c ? { ...L.loseConfirm, sub:town.cityName(c.town) } : L.exitConfirm, null, inspector.onGiveupBtn);
 }
 bindBtn('testClearBtn', ()=>{ if(vsLive){ state.hpLock=!state.hpLock; vsClearBtn(true); return; } combat.testClearBoard(); }); // 左上（測試用）：一鍵清盤；對戰模式＝鎖血開關（12-18）
 /* ══ 敵立繪編輯（管理人，ver -1883，Ray：「戰鬥中鎖血鈕取消，改成編輯敵立繪」）══
@@ -1692,7 +1703,7 @@ try{ window.__groupEdit = b=>{ combat.startScriptBattle(b||'canyon_w_mix2'); con
 bindBtn('storySkip',    story.skipToNextGate);  // 跳段（開發者限定，ver -363）
 bindBtn('tutDevSkip',   combat.devSkipBattle);  // 教學戰跳關（開發者限定，ver -366）
 bindBtn('rematchBtn',   inspector.onRematchBtn);// 結算：依 resultMode 分流（再度執槍/迎擊/繼續/再戰）
-bindBtn('giveupBtn',    inspector.onGiveupBtn); // 戰敗：放棄 → 回主畫面（ver -430）
+bindBtn('giveupBtn',    askGiveUp); // 戰敗：放棄 → 先問一句 → 最後落腳的城市（12-20）
 
 // 破防值滿 → 點計量表發動「雙槍破防」獎勵射擊窗口
 bindBtn('energyClasp',    weapon.activateDual);
@@ -2146,6 +2157,7 @@ function startChapter(c, opts){
      ⚠ 沒寫就是 0（照舊）：這是**選填**，不是每一章都要標。 */
   if(c.aff) for(const who in c.aff) prog.setAffectionDev(who, c.aff[who]);
   if(c.stage!=null) prog.setStage(c.stage);
+  { const ct=c.city || (c.flight && c.flight.town), inn=ct && town.innNodeOf(ct); if(inn) prog.setLastInn(ct, inn); }   // 跳關也要有「最後落腳的城市」（戰敗「放棄」用）；直接進城的由 town.open 記
   /* ⚠ 時刻問 `clock.firstHourAt`，不要寫死分鐘數（鐵律 7）——
      開局時刻改了，章節的起點要跟著改。 */
   if(c.clockHour!=null) clock.setElapsed(clock.firstHourAt(c.clockHour));
@@ -2222,44 +2234,31 @@ story.setGateHold({
   pause: combat.pauseForDialog,
   resume: ()=>{ if(!state.tutorialDialog) combat.resumeFromDialog(); },
 });
-/* ══⚠⚠ 遭遇戰的防卡死：連敗三次 → 被抬回上一次睡覺的旅店（ver -481 建、-697 統一）══
-   Ray：「死亡三次回到上一次停泊的城鎮旅店接『啊，醒了。』劇情與進度也要回檔，
-         死亡之前的那一段劇情必需再觸發。」
-   兩件事，順序不能反：
-     ① **先回檔那一輪**（旗標／時鐘／好感／道具）—— 這就是「死亡之前的那一段劇情
-        必需再觸發」：那一段的旗標退回去了，走過去自然會再演一次。
-     ② **再把人放到旅店**（`noJump` ＝快照不要決定位置）—— 他是被**抬**回來的，
-        不是回到存檔當時的地點。合成一支的話②會被①的位置蓋掉。
-   ⚠ HP 不在這裡回復：要**睡一覺**才滿血（睡覺那一支順手把連敗歸零）。
-   ⚠ `carried:true`（ver -496）：旅店初見還沒看過就演「啊，醒了。」那一拍。
-   ⚠ 沒睡過＝帝都旅店（開局的家）。
-   ⚠ 飛行與城鎮兩條路都走這一支（鐵律 8）—— 兩邊各寫一份必然只有一邊會回檔。 */
-/* `opts.rollback`（預設 true）＝要不要順便回捲那一輪。
-   ⚠ **特殊戰傳 false**（ver -698（-893 前用詞））：那一場「過了就沒了」，回捲會把它變成沒發生過。 */
-function carriedToInn(opts){
-  prog.setLossStreak(0);
-  const roll = !(opts && opts.rollback===false);
-  const inn = prog.getLastInn() || { town:'capital', node:'inn' };
+/* ══ 戰敗那一頁的兩顆鈕（12-20 A.L. 改定，推翻「連敗三次自動送旅店」與「放棄回主畫面」）══
+   「"繼續" 會從該場戰鬥的前一拍進入／放棄會回到最後落腳的城市」。
+     · 繼續：飛行戰 → 回飛行畫面、遭遇發生的那個位置；劇情／城鎮戰 → 戰前那一句（`story.retryBattle`）。
+     · 放棄：這一支。先把那一輪回捲到最新的快照（這一場當成沒發生過），再把人放到最後落腳的城市（`noJump`＝位置不由快照決定）。
+   ⚠ 「最後落腳的城市」＝最後走進去的那座有旅店的城（`prog.getLastInn`，由 `town.open` 記）。
+   ⚠ 一次都還沒進過城就打輸的劇情戰（序章地宮）沒有城可回 → 回主畫面。
+   ⚠ `special` 的場次不回捲：那一場「過了就沒了」（ver -698）。
+   ⚠ 場景上的 `giveUpUnflags`：觸發那一幕的旗在進場前就插了 → 不拔掉的話回城之後再也走不到（湖上甲板）。 */
+const resumeScene = ()=> (storyResume && storyResume.scene && MAIN_SCRIPT[storyResume.scene]) || null;
+const giveUpTarget = ()=> prog.getLastInn() || ((flightBack || !resumeScene()) ? { town:'capital', node:'inn' } : null);
+function giveUpToCity(){
+  const bt = (GAME_CONFIG.battles||{})[state.lastBattleId];
+  const scene = resumeScene(), city = giveUpTarget();
+  if(flightBack){ try{ const w=flightWin(); if(w && w.__flightLoseRollback) w.__flightLoseRollback(); }catch(_){} }
+  flightBack=false; storyResume=null;
+  if(!city){ story.leaveToHome(); return; }
   combat.goHome(()=>{
-    if(roll) try{ saveSys.loadLatest({ noJump:true, keepSeen:true }); }catch(_){}   // keepSeen：已探查的小地圖陣亡不歸零（-3085）
-    enterTown(inn.town, inn.node, { carried:true });   // ver -1297：走同一道讀取頁
+    if(!(bt && bt.special)) try{ saveSys.loadLatest({ noJump:true, keepSeen:true }); }catch(_){}   // keepSeen：已探查的小地圖陣亡不歸零（-3085）
+    if(scene && scene.giveUpUnflags) prog.removeFlags(scene.giveUpUnflags);
+    enterTown(city.town, city.node, { carried:true });   // ver -1297：走同一道讀取頁
   }, { noBgm:true });
 }
-/* ══ 戰敗那一頁按了哪一顆（ver -430（-893 前用詞），Ray 定案）══════════════════════════════
-   「船戰死亡點擊繼續回到戰鬥前的飛行畫面進度；其餘戰鬥死亡點再戰回到該幕對話的
-     開頭，點放棄回到主畫面。」
-   ⚠⚠ 三顆鈕**都走既有的交棒出口**（`setStoryReturn`）—— 那一支本來就知道
-     「這一場是誰叫起來的、回去要接什麼」。另開一條回程必然與它走鐘（鐵律 8）。
-     · `continue` → 什麼都不必做：底下 `flightBack` 那一段就是「回飛行畫面」
-     · `retry`    → 一路帶到 `story.resumeFrom`，由它跳回那一幕的第 0 句
-     · `giveup`   → 走**唯一那支**「離開這一切」（`story.leaveToHome`）
-   ⚠ 這一頁該長什麼樣由 `setLoseKind` 回答 —— 判定點只有這一處（鐵律 7）。 */
-/* `town`（ver -496（-893 前用詞），Ray：「城鎮中戰鬥死亡就回旅店」）：城鎮開著的插入戰敗北
-   → 一顆「繼續」，按下去被抬回這座城的旅店（見下方 storyReturn 的分流）。
-   ⚠ 判 `town.isOpen()` 要在 `flightBack` 之後：從城鎮出航再進的船戰，城鎮也還開著
-   （suspend 不 close，§6.10）—— 那一場的敗北要回**飛行畫面**，不是旅店。 */
-combat.setLoseKind(()=> flightBack ? 'flight'
-                      : (storyResume ? 'rollback' : 'home'));
+/* 這一頁該長什麼樣 —— 判定點只有這一處（鐵律 7），三種見 inspector.setupLoseNav。 */
+combat.setLoseKind(()=> flightBack ? 'retry'
+                      : (storyResume ? (town.isOpen() && town.loseGoto() ? 'goto' : 'retry') : 'home'));
 /* ══⚠⚠⚠ **RUSH**（ver -1584，Ray：「把首頁的腳本測試拿掉，換成 rush，進去就是
    隨機刷 EDCBAS 的一輪怪，然後結算」）══════════════════════════════════════
    六場一局（`battles.rush_*`，`session:'rush'`），由弱到強各抽一隻那個等級的怪；
@@ -2381,9 +2380,6 @@ function startRush(){
 }
 
 combat.setStoryReturn((res)=>{
-  /* ══ 連敗歸零（ver -697（-893 前用詞））══ 任何一場打贏都算「沒卡住」，所以歸零收在**入口**
-     這唯一的一處（鐵律 8）—— 掛在各條回程分支上必然漏掉其中一條。 */
-  if(res && !res.lost) prog.setLossStreak(0);
   if(vsLive){ vsLive=false; vsClearBtn(false); delete (GAME_CONFIG.battles||{}).vs_battle; story.leaveToHome(); return; }   // 對戰（12-18）：不論勝負一律回首頁
   /* ══ RUSH 的接力（ver -1584）══ 打贏就換下一個等級；輸了或棄權就整串收掉。
      ⚠ 排在**最前面**：rush 不經過城鎮／飛行／劇情，下面那幾條分支對它都不適用。
@@ -2407,10 +2403,7 @@ combat.setStoryReturn((res)=>{
     }
     rushNext(); return;
   }
-  /* 「放棄」：回主畫面。⚠ 走 `story.leaveToHome()` 而不是自己 `combat.goHome()` ——
-     那一支還會**收掉城鎮**（`townCloser`），漏了的話下一次進城會接在舊節點上。
-     `storyResume`／`flightBack` 由它呼叫的 `setHomeReturn` 一併清掉（見上面）。 */
-  if(res && res.lose==='giveup'){ story.leaveToHome(); return; }
+  if(res && res.lose==='giveup'){ giveUpToCity(); return; }   // 「放棄」：回最後落腳的城市
   /* 飛行頁交棒過來的那一場：打完跳回去（ver -382（-893 前用詞））。
      ⚠ ver -430 起**打輸按「繼續」也走這裡**（Ray 指定：回到戰鬥前的飛行畫面進度）——
        iframe 從頭到尾沒卸載過，船就還在遭遇發生的那個座標上，什麼都不必還原。
@@ -2426,22 +2419,13 @@ combat.setStoryReturn((res)=>{
     /* 打贏了沒。⚠ 戰敗頁的「繼續」帶的是 `{lose:'continue'}`（ver -430）——
        飛行頁那一段「小命保住了」的對白只在打贏之後演（ver -432）。 */
     const won = !(res && res.lose);
-    /* ══⚠⚠ 飛行遭遇**連敗三場 → 送回上一次睡覺的旅店**（ver -481（-893 前用詞），Ray 指定）══
-       贏一場歸零；第三敗不回飛行畫面 —— 追兵清場（closeFlightFrame 已把模擬凍住），
-       人直接落在旅店節點（town.open 帶 node）。HP 不在這裡回復：
-       他是被抬回旅店的，要**睡一覺**才滿血（睡覺那一支會把連敗一併歸零）。 */
     if(!won){
       /* ⚠⚠ 敗北回捲（ver -486，Ray：「劇情蜈蚣戰敗北後應該回到蜈蚣戰前的狀態」）：
-         叫飛行頁把劇本遭遇的 done 旗標退掉、pending 重掛。**在分流之前**呼叫 ——
-         「繼續回飛行」與「連敗三場送回旅店」兩條路都要回捲（掛在 __flightResume
-         裡的話旅店那條不經過，實際就漏了）。 */
+         叫飛行頁把劇本遭遇的 done 旗標退掉、pending 重掛。 */
       try{ const w=flightWin(); if(w && w.__flightLoseRollback) w.__flightLoseRollback(); }catch(_){}
       /* ⚠ 飛行戰鬥敗北回滿血（ver -498）：**這一行 ver -1083 拿掉了** ——
          飛行的戰鬥卡沒有 `session`，所以一場就是一局，進場時鑰匙本來就是空的
          （＝滿血），打輸更不會有人去寫它。真相在 `combat.carryHpOrClear`。 */
-      const n = prog.lossStreak()+1;
-      if(n>=3){ carriedToInn(); return; }
-      prog.setLossStreak(n);
     }
     if(f){
       /* ⚠ 戰鬥／結算的曲子由 `openFlight` 統一收掉（鐵律 8），這裡不再自己 stopBgm。
@@ -2470,78 +2454,14 @@ combat.setStoryReturn((res)=>{
     }
     location.href=FLIGHT_SRC; return;
   }
-  /* ══⚠⚠ 回檔（ver -697，Ray 定的戰鬥分級）══════════════════════════════════
-     Ray：「遭遇戰，非劇情戰都用 1（原則）; 劇情戰都用 2（每次手動設回檔點）」
-           「原則上劇情戰要防卡死，所以必需手動回檔到主角仍然可以自由行動的地方。
-             遭遇戰防卡死就是死三次後送旅店」
-
-     **回檔的動作兩邊完全一樣**：讀最新的那一筆快照（`save.loadLatest`，與首頁
-     「繼續」同一支，鐵律 8）—— 旗標／時鐘／好感／道具／位置整輪一起回去。
-     ⚠⚠ 所以「回去之後那一段對白是初見還是二見」**不必判斷**：快照在那一段之前
-       ＝整段重演（初見），在之後＝二見，沒有第三種可能（鐵律 9）。
-       ver -430 的「再戰＝跳回那一幕第 0 句」正是敗在這裡 —— 它只還原了播到哪裡。
-
-     兩邊的差別只有**那一筆快照是誰落的**、以及**防卡死怎麼做**：
-
-     | | 遭遇戰（非劇情戰） | 劇情戰 |
-     |---|---|---|
-     | 回檔點 | 引擎自動落：進城／**一場戰鬥結束**／**安全點**（ver -1135） | 腳本明寫 `checkpoint:true` |
-     | 防卡死 | **連敗三次 → 抬回旅店**（見 carriedToInn） | **落點必須在「主角仍可自由行動」處**（規約，script_lint 驗） |
-
-     ⚠⚠ **ver -1135（Ray）：「戰鬥中死亡回到上一個踩過的安全點或結算點」**——
-       兩邊因此**完全一樣**了（都是 `loadLatest()`，位置也跟著快照走）：
-       「上一個踩過的安全點或結算點」就是最新的那一筆檢查點。
-       差別只剩**誰落那一筆**（引擎／腳本）與**防卡死怎麼做**。
-
-     ⚠ 為什麼劇情戰不用「三次送旅店」：被送走等於把那一段戲跳過去了。它的出路是
-       回到一個**還能去買藥、換裝、練級**的地方再來一次 —— 那是**落點**的責任，
-       不是引擎的。落在「強制鏈中間」的 checkpoint 讀回來只會再走一次同一條必死路。
-     ⚠ 「這一場是不是劇情戰」問**段落**（`town.storyBattleAct()`）不問敵人卡的
-       `story`：北方泊地城鎮戰那一格的雜怪也是 `story:1`，卡上分不出來（ver -680）。
-       城鎮沒開＝劇情插入戰，那一定是劇情戰。
-     ⚠ 完全沒有存檔時 `loadLatest()` 回 false —— `goHome` 已經把首頁擺回來了，
-       停在首頁是對的：沒有可以回去的地方。
-     ⚠ 這條路**不能帶 `keepPages`**：要回的是別的地方，這座城要真的被收掉。 */
-  if(res && res.lose==='rollback'){
+  /* ⓪ 城上 `loseGoto`（ver -2138，碎片 02：「打輸就不演了，直接回北泊」）—— 打輸直接去那裡（同一道讀取頁）。 */
+  if(res && res.lose==='goto'){
     storyResume = null;
-    const bt = state.lastBattleId && GAME_CONFIG.battles && GAME_CONFIG.battles[state.lastBattleId];
-    /* ① **特殊戰**（賞金獵人挑釁、抓賊…玩家自己走過去挑的）→ **一次就後送旅店**，
-       不計連敗、**不回檔**：那一場「過了就沒了」，回捲等於把它變成沒發生過。
-       ⚠⚠ ver -1135（Ray：「城鎮探索（賞金獵人戰這種支線戰鬥、非戰役，**給他一個
-         flag 因為那是非常態**）中死亡則回旅店」）—— 那個「flag」**就是卡上的
-         `special:true`**（ver -698 他自己定的那一格），不要再加第二個旗（鐵律 7）。
-         它的意思正是「這一場是城鎮探索裡的支線，不是戰役」。 */
-    if(bt && bt.special){ carriedToInn({ rollback:false }); return; }
-    /* ⓪ 城上 `loseGoto`（ver -2138，碎片 02：「打輸就不演了，直接回北泊」）—— 這段期間的遭遇戰打輸不回檢查點，直接去那裡（同一道讀取頁）。 */
-    { const lg = town.loseGoto ? town.loseGoto() : null;
-      if(lg){ prog.setLossStreak(0); if(lg.flags.length) prog.addFlags(lg.flags);
-              if(lg.clockToNext!=null) clock.advanceToNextHour(lg.clockToNext);              // 夢醒直接是隔天（ver -2142）
-              if(lg.stage!=null && lg.stage>prog.getStage()) prog.setStage(lg.stage);
-              combat.goHome(()=>{ enterTown(lg.town, lg.node); }, { noBgm:true }); return; } }
-    /* ② **劇情戰** → 讀最新的那一筆快照。回檔點是**腳本明寫**的（`checkpoint:true`），
-       而且必須落在玩家還能自由行動的地方 —— 那是寫劇本時的責任。 */
-    const isStory = town.isOpen() ? town.storyBattleAct() : true;
-    if(isStory){
-      combat.goHome(()=>{ try{ saveSys.loadLatest({ keepSeen:true }); }catch(_){} }, { noBgm:true });
-      return;
-    }
-    /* ③ **遭遇戰** → **回到上一個踩過的安全點或結算點**（ver -1135，Ray 定案：
-         「戰鬥中死亡回到上一個踩過的安全點或結算點」）。
-       ⚠⚠ 那就是「讀最新的那一筆快照」——**位置也跟著快照走**，因為檢查點正好
-         落在那幾個地方（鐵律 7：不要在這裡再算一次「該回哪」）：
-           · 進城（`town.setCheckpoint`）
-           · **一場戰鬥結束**（`enter()` 的 act 收尾，旗標之後）
-           · **安全點／安全區**（`{settle:true}` 那一拍，ver -1135 補上）
-           · 腳本明寫的 `checkpoint:true`／飛行每 600 距離
-       ⚠⚠ ver -697~-1134 是「回這張地圖的**入口**」（`noJump` ＋ 明指節點）——
-         那一版把「進度」與「位置」拆成兩件事，於是在遺蹟裡走了半張圖、收過一次局，
-         死掉還是被丟回門口。Ray 這一版把兩件事合回去：**回到你上一次站穩的地方**。
-       ⚠ 連敗三次 → 抬回旅店（防卡死那一條不動，見 carriedToInn）。 */
-    const n = prog.lossStreak()+1;
-    if(n>=3){ carriedToInn(); return; }
-    prog.setLossStreak(n);
-    combat.goHome(()=>{ try{ saveSys.loadLatest({ keepSeen:true }); }catch(_){} }, { noBgm:true });
-    return;
+    const lg = town.loseGoto();
+    if(lg.flags.length) prog.addFlags(lg.flags);
+    if(lg.clockToNext!=null) clock.advanceToNextHour(lg.clockToNext);              // 夢醒直接是隔天（ver -2142）
+    if(lg.stage!=null && lg.stage>prog.getStage()) prog.setStage(lg.stage);
+    combat.goHome(()=>{ enterTown(lg.town, lg.node); }, { noBgm:true }); return;
   }
   /* ══ 原地閉棺回來的（ver -587）══ 城鎮戰打掉一隻雜怪：門已經在控制盤高度闔上了，
      這裡只要把那一段續播下去 —— **不走 `goHome` 的淡出**，那一片黑幕會把門的動作
@@ -2553,6 +2473,10 @@ combat.setStoryReturn((res)=>{
     return;
   }
   const r = storyResume; storyResume = null;
+  /* 戰敗「繼續」：同一條回程，只是接回**戰前那一句**（12-20，見 giveUpToCity 上面那一段）。 */
+  const retry = !!(res && res.lose==='continue');
+  if(retry) combat.refillForRetry();
+  const back = ()=> retry ? story.retryBattle(r) : story.resumeFrom(r, res);
   /* ⚠ 走 `story.resumeFrom`（ver -375）：主線與城鎮的臨時段落**續播方式不同**，
      分流在 story 裡做（那裡才知道哪一種）。這裡照舊只負責把首頁收乾淨。 */
   /* ⚠ `keepPages`：這是**續播劇情**不是回首頁 —— 城鎮／劇情舞台的狀態要留給 resumeFrom。 */
@@ -2562,8 +2486,8 @@ combat.setStoryReturn((res)=>{
   combat.goHome(()=>{
     if(!r) return;
     let pos=null; try{ if(town.isOpen()) pos=town.getPosition(); }catch(_){}
-    if(pos && pos.town) story.loadScene(town.loadSpec(pos.town, pos.node), ()=> story.resumeFrom(r, res));
-    else story.resumeFrom(r, res);
+    if(pos && pos.town) story.loadScene(town.loadSpec(pos.town, pos.node), back);
+    else back();
   }, { noBgm:true, keepPages:true });
 });
 /* 戰鬥音樂：**門開始上推那一瞬**就起播（ver -355，Ray 指定）。

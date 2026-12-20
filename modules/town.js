@@ -5540,9 +5540,6 @@ function afterArrive2(n, metDone){
   if(innActive(n)) innAllHome();                              // 進旅店＝全員在房裡（ver -2243）
   if(innActive(n)) inn.arrive(n, { allSeen: allSeen(),
                                  introFlag: (n.lines && n.lines.length) ? flagOf(n, nodeId) : null,
-                                 /* 這是哪一座城的哪個節點（ver -481）：睡覺那一刻要記
-                                    「上一次睡覺的旅店」——連敗三場送回來用。 */
-                                 where: { town: townId, node: nodeId },
                                  /* Stage 1 起的房門（ver -566；-575 改成四人通用）：
                                     ⚠⚠ `inRoom` 傳的是**函式**不是當下的快照 ——
                                       大廳裡的時鐘會走（獨自坐坐兩小時），快照會過期，
@@ -5839,6 +5836,7 @@ export function open(town, node, opts){
   /* 換圖之前先把上一張城鎮圖借走的搭檔放回去（ver -1394，見 `restoreTownPartner`）。 */
   restoreTownPartner();
   townId = town || 'capital';
+  { const inn=innNodeOf(townId); if(inn) prog.setLastInn(townId, inn); }   // 最後落腳的城市（有旅店的圖）：戰敗「放棄」回這裡（12-20）
   try{ const ed=(TOWNS[townId]||{}).eventDate; if(ed) prog.markEventDate(ed); }catch(_){}   // 城上的 `eventDate`＝「第一次進這張圖」這個事件（ver -2112；第一次才記）
   townLive = true;
   gateMoves={};   // 閘門的 afterMoves 計數：這一趟進城重新算（ver -953）
@@ -6073,6 +6071,8 @@ export function placeName(pos){
   const n=T.nodes[(pos&&pos.node)||nodeId];
   return (n && n.name) || T.name || '';
 }
+/* 城名（戰敗「放棄」的確認窗要印回哪一座城）。 */
+export function cityName(t){ return (TOWNS[t]||{}).name || ''; }
 /* 把這座城的曲子接回來（ver -391）。⚠ 進飛行頁時主遊戲的 BGM 被收掉了
    （見 main.js 的 `openFlight`：兩個 document 各有一套 BGM，不收會疊在一起），
    從飛行頁「返回」回到城鎮時要有人把它接回來。 */

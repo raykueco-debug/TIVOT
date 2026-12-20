@@ -468,6 +468,7 @@ export const MAIN_SCRIPT = {
     next:null,
     /* 試玩版終點（ver -3005）：這一幕演完＝索菈娜戰打贏 ⇒ 插 `demo_cleared`（config.demo.endFlag，兩處互指）。約會從這裡起開放。 */
     setFlags:['demo_cleared'],
+    giveUpUnflags:['flight_serpent_met','np_deck_chaos'],   // 這一幕的戰鬥打輸按「放棄」回城：羽蛇那一場退回沒打過，下次出航再遇到才走得到這裡（main.giveUpToCity）
     /* ver -772：演完直接進夏爾村（thenTown，-369 的機制）——
        -744 的 endHome＋待續卡退場，村子的抵達對白接在 plaza 的 act 上。 */
     thenTown:'shinier',

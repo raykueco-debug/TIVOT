@@ -80,6 +80,7 @@ export const STRINGS = {
   },
 
   /* ═══ 4. 退出確認框 ═══ */
+  loseConfirm: { title:'回到最後停泊的城市？', stay:'取消', leave:'確定' },   // 戰敗「放棄」的確認窗（副標＝城名，main.askGiveUp）
   exitConfirm: {
     title:    '回到主選單？',
     sub:      '目前這場進度不會保留',

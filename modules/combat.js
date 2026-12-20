@@ -3635,6 +3635,8 @@ export function battleNeedsGate(battleId){
   const sess=sessionOf(battleId);
   return !(sess && state.battleSession===sess);
 }
+/* 戰敗「繼續」＝再打同一場（12-20 A.L.）：血與變身／主動技／破防回到滿，**連戰的段落與帳留著**（前面幾隻已經打贏了）。 */
+export function refillForRetry(){ sessionCarry=null; prog.clearHp(); }
 export function endSession(){
   state.battleSession=null; sessionCarry=null;
   sessionUsedKeys=[];                // 這一段出過哪幾隻（ver -628）：下一次重新洗牌
