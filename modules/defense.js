@@ -237,7 +237,7 @@ function groupWave(src){
   one(order[0]);
   for(let i=1;i<order.length;i++){ const s=order[i];
     waveTimers.push(setTimeout(()=>{
-      if(state.over||state.enemyHp<=0||state.cutinPlaying||state.transitioning) return;
+      if(state.over||state.enemyHp<=0||state.cutinPlaying) return;   // 轉場中照出（12-20）：別人的 A 清盤不吃掉還沒出的這一顆；玩家自己清盤會由 resetEnemyTimers 收掉
       if(api.assaultSuppressed && api.assaultSuppressed()) return;
       if(api.ringOwnerAlive && !api.ringOwnerAlive(s.key)) return;   // 等出圈的期間倒下了 ⇒ 不出
       one(s);
@@ -324,7 +324,7 @@ export function releaseAssault(th){
   /* 收圈＝攻擊落下 ⇒ 空戰怪的攻擊演出（ver -2445／-2446，Ray：「攻擊圈沒點掉就刷一根近樹，近樹掃過龍就消失，然後龍從左下往右上衝出，玩家受擊」）：
      演出回傳「還要幾毫秒才撞到玩家」—— 扣血延到那一刻（沒有演出的怪回 0 ＝當場）。 */
   /* 分離怪的圈（12-18 A.L.「子機怎麼不會攻了」）：由那一隻分離怪自己出手（撲抓片），打到那一格才扣血；
-     牠是另一隻怪，不清本體的圈、不動延時、不讓本體播 A（本體的 A 清圈規則只管本體）。 */
+     牠是另一隻怪，不清別隻的圈、不動延時、不讓本體播 A。 */
   if(th.spawnId && api.spawnStrike){ if(api.breakCombo) api.breakCombo(); const w=api.spawnStrike(th.spawnId)||0;
     if(w>0){ setTimeout(()=>{ if(state.over||state.enemyHp<=0) return; landAssault(th); }, w); return; } landAssault(th); return; }
   if(api.setRingActor) api.setRingActor(th.owner);   // 群戰：落下的是誰的圈就由誰出手（ver -3015）
@@ -337,12 +337,14 @@ export function releaseAssault(th){
      只對有動作動畫的怪（同 -2496 的範圍）。取代同日早先的「A 跟 D 分開、A 不動 D」。 */
   if(hasClips && api.resetIntervalDeadline) api.resetIntervalDeadline();
   /* ⚠⚠ 12-08 Ray「攻擊圈只要命中就會被清空 此為全域規則」：清圈不再限有動作動畫的怪（取代 -2455 的 resetRingsOnAssault 卡上開關，那一格留著無害） */
-  const aStart=()=>{ if(state.over) return; clearThreat(); if(api.adWipe) api.adWipe('atk'); };   // 12-19 A 一觸發就清盤
+  const aStart=()=>{ if(state.over) return; clearRingsOf(th); if(api.adWipe) api.adWipe('atk'); };   // 12-19 A 一觸發就清盤
   const wait = api.onAssaultLand ? (api.onAssaultLand(hitNow, aStart)||0) : (aStart(), 0);   // 12-03 ADM 排隊：wait>0 ＝ enemy 已經在真的打到那一刻排好 hitNow
   /* 卡上 resetRingsOnAssault（ver -2455，樹寄生石龍；Ray：「只要發動一次攻擊就重置攻擊圈」）：
      一發攻擊落下 ⇒ 其餘亮著的圈與這一波還沒出的全部作廢，攻擊演出跑完才重新開始算下一次攻擊（holdAssaultFor 那一套） */
   /* 12-03 通用規則（Ray：「兩 A 不會重疊 1A 發動就會清圈 清 D」）：有動作動畫的怪，A 一發動 ⇒ 其餘的圈全清、這一波還沒出的作廢、演完才重新排下一發（同 resetRingsOnAssault 那一套）；D 倒數在上面已經歸零重算（A、D 互相取消） */
-  holdAssaultFor(wait+600);   // 全域（12-08）：命中 ⇒ 其餘亮著的圈與這一波還沒出的全部作廢，攻擊演完才重新排下一波
+  /* 12-20 A.L.「複數敵場上任一隻的 A 圈判定後，其他人的圈都不清掉 才是對的」：只收**出手那一隻**自己的圈（clearRingsOf）；
+     單隻怪場上只有牠的圈 ⇒ 照舊全清。群戰一人一圈：別人亮著的、這一波還沒出的、下一波的排程都不動。 */
+  if(!th.owner) holdAssaultFor(wait+600, th);   // 全域（12-08）：命中 ⇒ 其餘亮著的圈與這一波還沒出的全部作廢，攻擊演完才重新排下一波
   if(wait>0) return;
   landAssault(th);
 }
@@ -491,10 +493,14 @@ export function clearThreat(){
    ⚠ **戰鬥中才重排**（`live`）：劇情裡放光（`story` 的 `playFx`）本來就沒有排程，
      憑空 `scheduleAssault()` 會在沒有戰鬥的畫面上生出攻擊圈。
    ⚠ 窗口只延不縮（`Math.max`）：別把別人（cut-in／清盤緩衝）押著的縮短了。 */
-export function holdAssaultFor(ms){
+/* 這一顆圈是誰的（群戰成員 owner／分離怪 spawnId／都沒有＝本體）—— 只收那一隻的圈，別隻的留著（12-20 A.L.） */
+const ringWho=t=>t.owner || (t.spawnId!=null ? 's'+t.spawnId : '');
+function clearRingsOf(th){ const k=ringWho(th); state.threats.filter(t=>ringWho(t)===k).forEach(removeThreat); }
+/* `th`（可省）＝只收這一顆圈的主人的圈；不給＝全收。 */
+export function holdAssaultFor(ms, th){
   const live = !!state.assaultTimer;
   clearWaveTimers();                                   // ①
-  clearThreat();                                       // ②
+  if(th) clearRingsOf(th); else clearThreat();         // ②
   state.enemyAtkSuppressUntil = Math.max(state.enemyAtkSuppressUntil||0, Date.now()+(ms|0));
   if(!live) return;
   clearTimeout(state.assaultTimer);
