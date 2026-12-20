@@ -124,7 +124,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.20-3900';
+export const VERSION = 'ver 2026.12.20-3901';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6115,7 +6115,7 @@ export function ciShownFrames(key){
    編組成員在編輯器勾了「飛行」（✈，`air`）的也晃（那一格同時管不畫影子）。實作只有 enemy 的 `bobOn`／`.eg-bob`。 */
 export const ENEMY_FLY = ['mon_canyon_bonecrow_dark', 'mon_canyon_saintvulture_dark', 'mon_canyon_pilgrimmass_dark'];
 export const ENEMY_IDLE = {
-  man_misha_guard1: 'resources/enemy/anim/man_misha_guard1_idle_v1/',   // 米夏親衛隊 前景士官 I（12-20 A.L. 剪 miguards_cut_6 28 格，張嘴蓋成閉嘴）
+  man_misha_guard1: 'resources/enemy/anim/man_misha_guard1_idle_v2/',   // 米夏親衛隊 前景士官 I（12-20 A.L. 剪 miguards_cut_6 28 格，嘴閉上、下巴固定跟頭走）
   man_misha_guard2: 'resources/enemy/anim/man_misha_guard2_idle_v1/',   // 米夏親衛隊 金髮 I（12-20 A.L. 剪 miguards_cut_4 28 格，補過腳）
   man_misha_guard3: 'resources/enemy/anim/man_misha_guard3_idle_v1/',   // 米夏親衛隊 老兵 I（12-20 A.L. 剪 miguards_cut_5 27 格，補過腳）
   mon_tree_dragon_lift_slim: 'resources/enemy/anim/mon_tree_dragon_lift_slim_idle_v3/',   // 樹寄生龍二番戰 I（12-15 A.L. 剪 treeliftC_idle_fix_cut：48 張 64 拍，停格走 seq）
