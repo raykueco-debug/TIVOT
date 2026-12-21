@@ -159,4 +159,10 @@ export const BG_ANIM = {
   "tomb_vaultw": "resources/background/anim/tomb/tomb_vaultw_sep_v1.mp4",
   "tomb_waterstair": "resources/background/anim/tomb/tomb_waterstair_sep_v1.mp4",
   "uc_altar_platform_glow": "resources/background/anim/undercity/uc_altar_platform_glow_sep_v1.mp4",
+  "uc_crown_altar_bare": "resources/background/anim/undercity/uc_crown_altar_bare_aba_v1.mp4",
+  "uc_crown_altar_lit": "resources/background/anim/undercity/uc_crown_altar_lit_aba_v1.mp4",
+  "uc_crown_clearing": "resources/background/anim/undercity/uc_crown_clearing_aba_v1.mp4",
+  "uc_crown_lift": "resources/background/anim/undercity/uc_crown_lift_aba_v1.mp4",
+  "uc_crown_road": "resources/background/anim/undercity/uc_crown_road_aba_v1.mp4",
+  "uc_crown_rootarch": "resources/background/anim/undercity/uc_crown_rootarch_aba_v1.mp4",
 };

@@ -495,3 +495,15 @@ Ray 11-07：「戶外樹葉背景都用這個方式」—— 後續陸續交同�
 | 格 | 影片 | 格數 | 天空遮罩 |
 |---|---|---|---|
 | 地下古城　祭壇平台（發光） | `anim/undercity/uc_altar_platform_glow_sep_v1.mp4` | 48 | 不用 |
+
+> 12-21 **深淵樹海六張**（A.L.「全數推上」，PM 轉達）—— 葉、灌木、霧、綠光在動，樹幹／石頭／地面＝原圖；不分時段，不疊雲層、不用天空遮罩。
+> ABA 循環（A→B 生成、B→A 新生成，不是倒放）、1536×1024、16fps。Wan 有推鏡頭，已用不動區對齊拉回原位。✔ 已接（ver -3906）：檔名對靜態圖自動播，探索地圖 `uc_crown` 與祭壇戰都吃到。
+
+| 格 | 影片（`anim/undercity/`） | 格數 |
+|---|---|---|
+| 石碑升降梯 | `uc_crown_lift_aba_v1.mp4` | 43 |
+| 樹根拱門 | `uc_crown_rootarch_aba_v1.mp4` | 36 |
+| 石板古道 | `uc_crown_road_aba_v1.mp4` | 36 |
+| 林間空地 | `uc_crown_clearing_aba_v1.mp4` | 40 |
+| 祭壇（未亮） | `uc_crown_altar_bare_aba_v1.mp4` | 36 |
+| 祭壇（點亮） | `uc_crown_altar_lit_aba_v1.mp4` | 48 |
