@@ -2423,7 +2423,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     spinA=el.animate([{transform:'none'},{transform:`translate(${(dv[0]/dl*D).toFixed(0)}px, ${(dv[1]/dl*D).toFixed(0)}px) rotate(${SP.deg||-150}deg)`}],{duration:SP.ms||900,easing:'cubic-bezier(.4,0,.8,.6)',fill:'forwards'}); xformAnims.push(spinA); } const TBL=(c.topBurst && typeof c.topBurst==='object' && c.topBurst.leadFrames>0 && !(opts && opts.hold)) ? c.topBurst.leadFrames : 0;   // 光圈提早幾格發動（12-03 Ray：「光圈發動再早一點」）
   const step=()=>{ i++;
     if(SU && SU.tail){ const go=!state.suckHold || !(state.enemyHp>0), end=i===SU.loop[1]+1;   // 對射：排在槍火之前，繞回第一格才會照樣開火
-      if(go && (end || SU.exits.indexOf(i)>=0)){ duelEnd();
+      if(go && (end || SU.exits.indexOf(i)>=0 || ((curCard()||{}).clearGuard && i>SU.exits[0]-4))){ duelEnd();   // 清盤要硬接：不等這一槍收完，馬上接
         if((curCard()||{}).clearGuard && state.enemyHp>0 && !state.over){ clipT=0; clipKind=null; clipDuel=false; guardJoin(); if(dodgeBusy) return; clipKind=kind; }
         t0-=tAt(SU.tail)-tAt(i); i=SU.tail; }
       else if(end){ t0+=tAt(i)-tAt(SU.loop[0]); i=SU.loop[0]; suckPass++; } }
@@ -2624,16 +2624,16 @@ function guardSlash(g){ if(!g.cuts) return;
 const GUARD_TAIL=90;
 /* 連射 → 硬接的過渡（`guard.heavy.join`，12-22 A.L.「連射到硬接沒接上」：兩邊前後腳相反）：先播過渡片換腳，播完直接進架槍循環頭。過渡片還沒載到就直接架槍。 */
 function guardJoin(){ const S=dodgeSpec(), h=S && S.guard && S.guard.heavy, J=h && h.join;
-  if(J && !groupCard && playDodgeDir(J.dir, 0, true, ()=>{ if(state.over || state.enemyHp<=0){ idleBack(); return; } guardHeavy(0, false, h.hold[0]); if(!dodgeBusy) idleBack(); })){ dodgePlaying=null; dodgeCur=null; dodgePend=null; return; }
-  guardHeavy(0, false, 2); }
+  if(J && !groupCard && playDodgeDir(J.dir, 0, true, ()=>{ if(state.over || state.enemyHp<=0){ idleBack(); return; } guardHeavy(0); if(dodgeBusy) guardSparks(); else idleBack(); })){ dodgePlaying=null; dodgeCur=null; dodgePend=null; return; }
+  guardHeavy(0); }
 /* 玩家清盤 ⇒ 放一次硬接（卡上 `clearGuard`，12-22 A.L. 尼莫：「清盤要放一次硬接」）。對射中由片子自己接（step 的 duel 那一段：打完手上這一槍直接架槍，不走收槍）。 */
-export function clearGuard(){ if((curCard()||{}).clearGuard) guardHeavy(0); }
-export function guardHeavy(ms, counter, start){
+export function clearGuard(){ if((curCard()||{}).clearGuard){ const n=guardN; guardHeavy(0); if(guardN!==n) guardSparks(); } }
+export function guardHeavy(ms, counter){
   if(groupCard){ groupGuard('heavy', ms); return; }
   const S=dodgeSpec(), g=S && S.guard; if(counter && S && S.catchGun){ catchGun(S.catchGun, +ms||0); return; } if(!g || !g.heavy || state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
   const until=performance.now()+(+ms||0)+GUARD_TAIL, on=dodgeBusy && dodgeHold, [a,b]=g.heavy.hold;
   if(on && dodgeHold.i<=b){ dodgeHold.until=Math.max(dodgeHold.until, until); return; }
-  const from=on ? a : (start || (S.dodge && dodgeBusy ? 2 : 0));   // 閃到一半改硬接（尼莫）：跳過開頭的待機格
+  const from=on ? a : g.heavy.from!=null ? g.heavy.from : (S.dodge && dodgeBusy ? 2 : 0);   /* `from`（12-22 A.L.「前置幀太長就刪」）＝直接從架好的那一格起，跟子彈同一拍 */   // 閃到一半改硬接（尼莫）：跳過開頭的待機格
   if(!playDodgeDir(g.heavy.dir, from, true, idleBack)) return; dodgePlaying=null; dodgeCur=null; dodgePend=null;
   dodgeHold={ a, b, until, i:from }; guardN++;
   for(const k of ['se_bulletguard', g.heavy.se]){ const se=k && asset(k); if(se) SFX.play(se, sfxGain(k)); }   // heavy.se＝架刀硬擋再疊一聲金屬（12-17 米夏）
@@ -2662,8 +2662,16 @@ function catchClear(){ catchBox=null; }
 /* 片子像素座標 → 視窗座標 */
 function catchSpot(p){ const S=dodgeSpec(), c=S && S.catchGun, L=c && clipCache[c.dir], r=L && L.j && idleBox(L.j), top=$('top'); if(!r || !top) return null;
   const t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1, k=r.width/L.j.px[0]; return { x:t.left+(r.left+p[0]*k)*z, y:t.top+(r.top+p[1]*k)*z, r:26*k*z }; }
+/* 硬擋的彈著點（`guard.heavy.guns`＝片子像素座標的折線：左槍口→交叉點→右槍口；12-22 A.L.「火花落在他的槍上 而且火花要跟射擊同一拍」）：
+   反擊（counterAim）與打得進去的普攻／破防（combat.gunHitOnEnemy）每一發都問一次，隨機落在兩把槍上。出招中（沒在擋）回 null。 */
+export function guardPoint(){ const S=dodgeSpec(), h=S && S.guard && S.guard.heavy, P=h && h.guns, L=P && clipCache[h.dir];
+  if(!P || !L || !L.j || (clipT && !dodgeBusy)) return null; const r=idleBox(L.j), top=$('top'); if(!r || !top) return null;
+  const n=(Math.random()*(P.length-1))|0, u=Math.random(), x=P[n][0]+(P[n+1][0]-P[n][0])*u, y=P[n][1]+(P[n+1][1]-P[n][1])*u, t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1, k=r.width/L.j.px[0];
+  return { x:t.left+(r.left+x*k)*z, y:t.top+(r.top+y*k)*z, r:6*k*z }; }
+/* 清盤那一次硬擋沒有子彈帶火花 ⇒ 架上的那一刻自己迸 */
+function guardSparks(){ for(let k=0;k<2;k++){ const p=guardPoint(); if(p && api.muzzleAtPoint) api.muzzleAtPoint(p.x, p.y, 0.8); } }
 /* 反擊的彈著點（weapon 問）：「反擊子彈會全往他手上打 有火花就好」—— 火線與槍火一律打在掌心。出招中沒在接就回 null，照舊打在玩家點的圈裡。 */
-export function counterAim(){ const S=dodgeSpec(); if(!S || !S.catchGun || (clipT && !dodgeBusy)) return null; return catchSpot(S.catchGun.palm); }
+export function counterAim(){ const gp=guardPoint(); if(gp) return gp; const S=dodgeSpec(); if(!S || !S.catchGun || (clipT && !dodgeBusy)) return null; return catchSpot(S.catchGun.palm); }
 /* 甩回來的彈片（12-18 Ray：「不要太整齊 且要往pov飛去的感覺 擊中給彈孔特效」「要扣血但不多 機槍跟散彈回擲都一樣同時 再快倍點
    方向不是隨機 要偏畫面右側飛 要吻合甩手的方向 顏色改黑鐵色」）：接了幾發就甩幾片，一起甩出。
    甩手是往畫面右邊甩 ⇒ 落點集中在畫面右半（略帶上下散開）；依透視走——離手時細短慢、逼近時粗長快；到位開彈孔（bulletSVG，與受擊彈孔同一支）。

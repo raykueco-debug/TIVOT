@@ -1292,6 +1292,7 @@ function gunHitOnEnemy(cell, pierce, slowMs){
   const sx0=cr.left+cr.width/2 - top.left;
   const sy0=cr.top +cr.height/2 - top.top;
   const imp=crypt.aim(top.width, top.height) || enemy.enemyImpact(sx0, top.width, top.height);   // 墓穴突襲：落點跟著片子裡的屍體走（12-07）
+  if(pierce || !parryNow() || enemy.guarding()){ const gp=enemy.guardPoint(); if(gp){ imp.x=gp.x-top.left; imp.y=gp.y-top.top; } }   // 硬擋：這一發打在他架起來的槍上（12-22 尼莫）
   enemy.noteImpact(imp.x, imp.y);   // 群體敵人：血量達標時倒的是被這一發打到的那一個（ver -2043）
   /* 劈落（ver -1957，米夏）：子彈打到那一點被銀色刀光擋下 —— 槍火照噴（12-16 A.L.「防禦時的彈道跟槍火都沒了?」）、不冒煙。
      ⚠ 條件與 `enemyDamage` 擋普攻那一條同一組（`parryNow`，鐵律 7）。 */
