@@ -3819,3 +3819,5 @@ when	from	to	reason
 20261221-221357	resources/enemy/anim/man_nemo_dream_atk_v2	_recycle/resources/enemy/anim/man_nemo_dream_atk_v2	尼莫 A v2 含泛白格，重出
 20261221-221402	resources/enemy/anim/man_nemo_dream_atk_v1	_recycle/resources/enemy/anim/man_nemo_dream_atk_v1	尼莫 A 齊射版停用，改六槍輪射 v2
 20261221-222312	resources/enemy/anim/man_nemo_dream_atk_v2	_recycle/resources/enemy/anim/man_nemo_dream_atk_v2.20261221-222312	尼莫 A 六槍改後座版 v3
+20261222-001152	resources/enemy/anim/man_nemo_dream_atk_v3	_recycle/resources/enemy/anim/man_nemo_dream_atk_v3	尼莫雙射、右閃改用縮回待機大小的新版
+20261222-001152	resources/enemy/anim/man_nemo_dream_miss_v1	_recycle/resources/enemy/anim/man_nemo_dream_miss_v1	尼莫雙射、右閃改用縮回待機大小的新版

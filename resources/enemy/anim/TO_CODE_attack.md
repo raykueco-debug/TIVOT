@@ -463,10 +463,11 @@ Ray：「把I跟A分開來 I是0到20 A是到120為止 然後一直loop 118 119 
   · 立繪 `resources/enemy/man_nemo_dream.webp`（1024×1536，新檔；動畫載到之前墊著用）；box `[-29.6,49.3,1058.8,1486.6]`、px `[636,893]`，見 anim.json。box 有負數（衣襬超出立繪左緣）。
   · **還沒接程式**：夢境戰的敵人卡還沒有。A／D／M／左右閃避還在畫關鍵格，到齊再一起接。槍火由程式放（圖上不畫）。
 
-- **尼莫・夢境戰 D＝`man_nemo_dream_delay_v1`（左閃開槍）、M＝`man_nemo_dream_miss_v1`（右閃開槍）**（12-21，A.L. 交件 `nemo_hw_L_v2_cut`／`nemo_hw_R_v2_cut`；happy wan 一支片＋本機 Wan 補回待機，左閃第 22～24 格髮色修過）：各 30 格、24fps、`loop:false`，頭尾都接待機。對位與待機同一個換算（`tools/anim/deliver_nemo_dream.py`）。
+- **尼莫・夢境戰 D＝`man_nemo_dream_delay_v1`（左閃開槍）、M＝`man_nemo_dream_miss_v2`（右閃開槍）**（12-21，A.L. 交件 `nemo_hw_L_v2_cut`／`nemo_hw_R_v2_cut`；happy wan 一支片＋本機 Wan 補回待機，左閃第 22～24 格髮色修過）：各 30 格、24fps、`loop:false`，頭尾都接待機。對位與待機同一個換算（`tools/anim/deliver_nemo_dream.py`）。
   · **-3908：動作不綁觸發、輪著出（卡上 `admCycle`），受擊不清盤（`adWipe:false`）；全遊戲命中浮字「被擊中」拿掉。**
   · **已接程式（ver -3907）**：槍火＝玩家普攻同一份（fx `type:'muzzle', gun:'player'` → `combat.muzzleAtPoint`），D 第 9 格、M 第 7 格雙槍齊射，同一格算打到；受擊＝`HITFX.nemo_dual`（左右各一個彈孔）。
-  · 敵人卡 `nemo_dream`、測試戰 `test_nemo_dream`。數值照抄 `vf_nemo`、背景暫借，都未定。**A＝`man_nemo_dream_atk_v3`（雙槍左右輪射六槍，後座版）**：射擊段本機 Wan 重跑（`nemo_fire4.sh`），取格見 `out/export/nemo_dream_A_six_cut_2/export.json`：就位 7 格、每槍 4 格（開火→彈起→回落→回瞄）×6、收回 8 格＝39 格 1.63 秒；第 7 格第一槍＝打到。三支的槍火都放大（k 1.9～2.2）。
+  · 敵人卡 `nemo_dream`、測試戰 `test_nemo_dream`。數值照抄 `vf_nemo`、背景暫借，都未定。**A＝`man_nemo_dream_atk_v4`（雙槍左右輪射六槍，後座版）**：射擊段本機 Wan 重跑（`nemo_fire4.sh`），取格見 `out/export/nemo_dream_A_six_cut_2/export.json`：就位 7 格、每槍 4 格（開火→彈起→回落→回瞄）×6、收回 8 格＝39 格 1.63 秒；第 7 格第一槍＝打到。三支的槍火都放大（k 1.9～2.2）。
   · D／M 槍聲：開火格與 +2 格各一聲 `em_shot`（約 83ms，「兩聲極近的槍響」）。
   · **左右閃避＝`man_nemo_dream_dodgel_v1`（19 格）／`man_nemo_dream_dodger_v1`（13 格）**（12-21，A.L. 剪 `nemo_dodge_L_v1_cut`／`nemo_dodge_R_v1_cut`，24fps）：一段到底，接在 `ENEMY_DODGE`，同索菈娜那一套（被擋下的那發演閃避＋MISS，隨機左右、不重複上一邊）；`parryBasic:0.66`（閃 66%、擋 33%，A.L. 定）。測試戰改鎖血、背景＝鏡湖碎石灘。
   · **硬接＝`man_nemo_dream_guard_v1`**（34 格，12-21，A.L. 剪 `nemo_guard_v1_cut`，24fps：擋→探頭→回待機）：接在 `ENEMY_DODGE.man_nemo_dream.guard.heavy`，`hold:[7,12]`，規則同米夏雙手硬擋（一次反擊只演一次，架槍那幾格繞到那把槍打完才探頭）。副武反擊一律硬接、不閃；普攻打進去的那一發與破防也演這支。A／D／M 都清盤（卡上 `mWipe`），D 間隔 +1 秒。
+  · **-3919（12-22 A.L.）**：A、M 跳起開槍那幾格人物畫得比待機大 ⇒ 逐格縮回待機大小（腳底為軸，`tools/anim/rescale_nemo_dream.py`），檔名進到 atk_v4／miss_v2。**雙射（A 片）不清盤**：片上 `duel`＝射擊段（7～30 格）一直繞，清盤或打死才接第 31 格收槍；期間不出攻擊圈、延時不另跑、普攻不會被閃掉，第二輪起每輪扣 5（未定）。D／M 照舊清盤。

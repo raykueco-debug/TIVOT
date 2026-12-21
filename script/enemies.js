@@ -6269,7 +6269,7 @@ for(const n of [1,2,3,4,5,6,8,9,10]) ENEMIES['test_pirate_n'+n] = Object.assign(
    數值照 pirate_ship（暫填）；登艦戰的空賊群**不抽寒帶那一組**（sky_pirate_5，羊皮飛行夾克，_skypirate_spec.md）。
    ⚠ 名號／懸賞／台詞由劇情程式副理（tivot-story）定 —— 卡的 key（valse_pirate）與旗標（valse_pirate_sunk）以它定的為準。 */
 /* 尼莫・夢境戰（12-21）：數值照抄薇拉馮德那張，換立繪與動作片（D＝左閃開槍、M＝右閃開槍，config 的 ENEMY_DELAY／ENEMY_MISS）。A＝雙手開火（ENEMY_ATK，暫接版）。⚠ 數值未定。 */
-ENEMIES.nemo_dream = Object.assign({}, ENEMIES.vf_nemo, { image:'enemy_nemo_dream', fit:{ mode:'contain', pos:'50% 100%', scale:0.82, shiftY:-0.04 },
+ENEMIES.nemo_dream = Object.assign({}, ENEMIES.vf_nemo, { image:'enemy_nemo_dream', fit:{ mode:'contain', pos:'50% 100%', scale:0.7, shiftY:-0.06 },
   parryBasic:0.66,   // 閃 66%（左右閃避、MISS）、擋 33%（12-21 A.L. 定；雙槍交叉硬接動畫做好後接 ENEMY_DODGE 的 parry）
   mWipe:1, admCycle:1,   // A／D／M 都清盤（12-21 A.L.「adm都清盤好了」；M 平常不清，靠 mWipe 開）；動作不綁觸發、輪著出
   delayPenalty:{ dmgScale:0.5, timeDelta:0 },   // D 間隔 +1 秒（12-21 A.L.「d+一秒 現在太快了」：九宮盤 1.2 → 2.2 秒）

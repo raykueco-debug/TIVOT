@@ -1916,7 +1916,7 @@ function dropActQ(){ actQ=[]; }
 export function missPlaying(){ return !!clipT && clipKind==='miss'; }   // M 正在播（12-05：播放中再點錯不重播）
 export function missPending(){ return (!!clipT && clipKind==='miss') || actQ.some(q=>q.kind==='miss'); }
 /* A 或 D 正在播或排著嗎 —— 這時點錯不另排 M，當下結算（12-03 Ray 過的第 2 條：M 被 A／D 吸收） */
-export function adBusy(){ return (!!clipT && (clipKind==='atk' || clipKind==='delay' || clipKind==='retract')) || actQ.some(q=>q.kind==='atk' || q.kind==='delay'); }   // 12-06：光束破棺片／R（retract）播放中也算 —— 光束算 A，期間點錯當下結算、不另排 M（12-03 規則第 2 條）
+export function adBusy(){ return (!!clipT && (clipDuel || clipKind==='atk' || clipKind==='delay' || clipKind==='retract')) || actQ.some(q=>q.kind==='atk' || q.kind==='delay'); }   // 12-06：光束破棺片／R（retract）播放中也算 —— 光束算 A，期間點錯當下結算、不另排 M（12-03 規則第 2 條）
 /* 盤面效果在觸發當下發生、不跟著動畫的打到格（12-03 Ray 過的第 1 條：晚到的 M 不准碎到下一盤）。
    這張表列的 fx 由 boardFxNow 當場跑，動作片播放時跳過（opts.boardDone）。要加新的盤面效果就加進來。 */
 const BOARD_NOW={ shatterHalf:1 };
@@ -2223,6 +2223,12 @@ function flyBackIn(el, base){ if(!el) return 0; const host=$('top'), hr=host && 
    · **清盤**（combat.clearBoard → suckRelease）：停吸、放 R（hit／fall 音），R 播完藏 waitMs → 從畫面外飛回（flyin 音）→ 接回 I
    ⚠ 清盤只有在**已經開始吸**之後才算擊退（A 還在撲的途中清盤不觸發 R）。
    ⚠ 所有計時器／循環音收在 suckStop 一支（stopAll／換怪都叫它，鐵律 8）。 */
+/* 對射（動作片上的 `duel`，12-22 A.L. 尼莫雙射：「改成不清盤 但是會一直跟玩家對射到清盤才停」）：借吸血那一套的「循環到清盤」。
+   loop:[a,b]＝射擊段一直繞；清盤（或被打死）⇒ 在 exits 的下一格收手，跳到 tail 收槍回待機。claws＝第二輪起扣血的那一格（每輪一次 clawDmg）。
+   這一支不清盤、期間不出新圈、延時不另跑、玩家的普攻不會被閃掉（真的在對射）。A／D／M 輪替時不管哪一種觸發，看的都是**那一支片**。 */
+let clipDuel=false;
+export function duelOn(){ return clipDuel && suckLooping(); }
+function duelEnd(){ suckOn=false; suckPushFn=null; suckClear(); state.suckHold=false; }
 let suckOn=false, suckCfg=null, suckTimers=[], suckSnd=null, suckIdleSnd=null, suckDrainT=0, suckPushFn=null;
 /* D 爪擊循環（suck.on==='delay'，骨蕨懸刺者）正在跑：期間延時不另外跑 D（combat 延時計時器問它，12-14 A.L.） */
 export function suckLooping(){ return !!(suckOn && suckCfg && clipT && clipKind===(suckCfg.on||'atk')); }   // 12-18 骨蕨懸刺者 A／D 對調後循環在 A：一樣擋住延時另跑一支
@@ -2240,7 +2246,7 @@ function suckArm(en){ suckStop(); if(en && en.suck){ suckCfg=en.suck; suckIdle(t
 /* 被吸那一下的手感：整個畫面抖一下＋紅暈一閃（每扣一次血一次） */
 function suckFeel(){ screenShakeLite(); const rf=$('redFlash'); if(rf){ rf.style.opacity='.3'; clearTimeout(suckFeel.t); suckFeel.t=setTimeout(()=>{ rf.style.opacity='0'; }, 110); } }
 /* 左右爪循環的每一爪（12-14 Ray：「每一爪都要配單爪受擊與演出窗震動」）：敵窗（#top）震一下；dmg＝這一爪要不要扣血（扣血走 combat 的 A 命中＝單爪受擊特效＋受擊音） */
-function suckClaw(SU, dmg){ topShake(SU.shake||0.012, 260); if(dmg && api.clawHit) api.clawHit(SU.clawDmg||5); }
+function suckClaw(SU, dmg){ topShake(SU.shake||0.012, 260); if(dmg && api.clawHit) api.clawHit(SU.clawDmg||5, SU.clawFx); }
 function topShake(amp, ms){ const t=$('top'); if(!t) return; const A=t.clientWidth*amp, n=Math.max(4, Math.round(ms/40)), kf=[];
   for(let k=0;k<n;k++){ const f=1-k/n; kf.push({ translate:`${((Math.random()*2-1)*A*f).toFixed(1)}px ${((Math.random()*2-1)*A*f).toFixed(1)}px` }); } kf.push({ translate:'0 0' });
   t.animate(kf, { duration:ms, easing:'linear' }); }
@@ -2259,6 +2265,7 @@ function suckBegin(SU, tHit, tFrom){
   }, tFrom)); }
 export function suckRelease(){
   if(!suckOn || !suckCfg) return false;
+  if(suckCfg.tail){ duelEnd(); dropActQ(); return true; }   // 對射（duel）：放開循環，片子自己接到收槍那一段
   /* D 途中被打死（12-14 A.L.：「d途中打死就不用回待機 掉下去就結束」）：不放踉蹌／不飛回，片子照舊循環到收尾（purgeEnemy 的 drop 接手：停在當下那一格直接掉下去） */
   if(!(state.enemyHp>0)){ suckOn=false; suckPushFn=null; suckClear(); return true; }
   const SU=suckCfg; suckOn=false; suckPushFn=null; suckClear();
@@ -2280,9 +2287,9 @@ let leapTurnG=null; const xformAnims=[];   // 蓄力下跳的轉向動畫（見 
 /* A／D／M 輪著出（卡上 `admCycle`，12-21 A.L. 尼莫夢境戰：「DMA不固定 輪著出」）：不管哪一種觸發，都照 A→D→M 的順序拿下一支有片子的來演；
    傷害、受擊特效照原本的觸發算，只有動作輪替。還沒有片子的那一格自動跳過（補上 A 就會自己加進來）。 */
 let admTurn=0;
-function cycleClip(kind){ const en=curCard(); if(!en || !en.admCycle || !ACT_Q_KINDS[kind]) return null;
+function cycleClip(kind, ahead){ const en=curCard(); if(!en || !en.admCycle || !ACT_Q_KINDS[kind]) return null;
   const L=['atk','delay','miss'].map(k=>clipFor(k,en)).filter((c,i,a)=>c && clipCache[c.dir] && clipCache[c.dir].fr && a.findIndex(x=>x && x.dir===c.dir)===i);
-  return L.length ? L[admTurn%L.length] : null; }
+  return L.length ? L[(admTurn+(ahead|0))%L.length] : null; }
 export function playActionClip(kind, onDone, opts){   // opts.hold：播完停在最後一格、不回待機（交給 onDone 收，ver -2546 蜈蚣的 A 準備動作）
   if((kind==='delay'||kind==='miss') && !(opts && opts.clip) && bwCling && (curCard()||{}).bwNest) kind='atk';   // 樹皮巢蜂：被小蜂纏住的期間 D／M 一律播 A（12-13 Ray）
   if(flock && (kind==='delay' || kind==='miss') && !(opts && opts.clip) && !clipFor(kind)){ const w=airAssault(curCard()); if(w>0 && opts && opts.onHit) setTimeout(opts.onHit, w); return w; }   // 空戰編隊（群飛蟲，12-14 A.L.「adm 全部用同一個攻擊動作」）：D／M 也是隨機一隻快速飛出再劃過
@@ -2324,6 +2331,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   if(c.pinFrame){ r=pinFrameBox(r, kind==='down' ? c.nearZoom : 0);   // 12-04 Ray：「飛走下方裁邊了 拉到不會裁」⇒ 上下各多拉 4%（至少 6px），切邊推到敵窗外（敵窗的邊框那 2px 會透出背景）
     driftPin=true; for(const m of motionTargets()) if(m){ m.style.scale=''; m.style.translate=''; } }
   if(c.pinTop && r.top>0){ const k=(r.top+r.height)/r.height; r={ left:r.left-r.width*(k-1)/2, top:0, width:r.width*k, height:r.height*k }; }
+  if(suckCfg && suckCfg.tail) suckStop();   // 對射途中被別的片接手：循環作廢
   clearTimeout(clipT); clearInterval(idleT); idleT=0; killSettle();
   if(leapTurnG){ try{ leapTurnG.cancel(); }catch(_){} leapTurnG=null; }
   /* 甩出／轉出被別的片打斷（12-14 Ray：「蜘蛛在戰鬥中不見了」）：leap／spinOut 的位移是 fill:forwards，不收的話那張圖一直停在畫面外 —— 之後每一支片都在畫面外播 */
@@ -2360,7 +2368,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   const SK=(c.skipTo && c.skipTo.to>c.skipTo.after+1 && c.skipTo.to<N) ? c.skipTo : null, skMs=SK ? tAt(SK.to)-tAt(SK.after+1) : 0;
   const BK=(c.blinkOut && !(opts && opts.hold)) ? c.blinkOut : null;   // 瞬閃橫斬（12-18）
   const T=tAt(N)-skMs-tAt(F0), tHit=ED ? T+(ED.ramMs||250) : BK ? T+blinkTimes(BK).hit : Math.max(0, tAt(hitF)-tAt(F0));   // from>0：打到的時間從開播那一格算（12-06）
-  clipKind=kind; clipEndAt=performance.now()+T+(BK ? blinkTimes(BK).all : ED ? (ED.ramMs||250)+(ED.gapMs||200)+(ED.backMs||1100) : (c.flyBack && !(opts && opts.hold)) ? (c.flyBack.ms||1100) : (c.topBurst && !(opts && opts.hold)) ? (Math.max(c.topBurst.growMs||HOLY_GROW_MS, c.topBurst.totalMs||0)+(c.topBurst.fadeMs||(HOLY_LIFE_MS-HOLY_GROW_MS))+(c.topBurst.emptyMs!=null?c.topBurst.emptyMs:300)+(c.topBurst.backMs||1100)) : 0);
+  clipDuel=!!c.duel; clipKind=kind; clipEndAt=performance.now()+T+(BK ? blinkTimes(BK).all : ED ? (ED.ramMs||250)+(ED.gapMs||200)+(ED.backMs||1100) : (c.flyBack && !(opts && opts.hold)) ? (c.flyBack.ms||1100) : (c.topBurst && !(opts && opts.hold)) ? (Math.max(c.topBurst.growMs||HOLY_GROW_MS, c.topBurst.totalMs||0)+(c.topBurst.fadeMs||(HOLY_LIFE_MS-HOLY_GROW_MS))+(c.topBurst.emptyMs!=null?c.topBurst.emptyMs:300)+(c.topBurst.backMs||1100)) : 0);
   if(window.__actDbg) window.__actDbg('開播', kind, actQ.length, c.dir, c.from||0);   // 除錯掛鉤（測 ADM 排隊用；沒掛就不做事）
   if(kind==='atk' && !(opts && opts.clip)){ const BW=(curCard()||{}).bigWipe; if(BW && BW.on==='atk') roarWipe({ ...BW, hold:true }); }   // 卡上 bigWipe.on:'atk'＝這隻的 A 就是大招：一開播先震盤，新盤等 A 播完（12-18 A.L. 夢魘米夏衝臉斬）
   if(opts && opts.onHit) setTimeout(opts.onHit, tHit);
@@ -2389,11 +2397,11 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
       const n=String(c.near || 1), kf = (kind==='atk' || c.near) ? [{scale:String(k),offset:0}, ...(c.nearIn>0 && tHit>c.nearIn ? [{scale:String(k),offset:off(tHit-c.nearIn)}] : []), {scale:n,offset:off(tHit)},{scale:n,offset:off(hold)},{scale:String(k),offset:off(back)},{scale:String(k),offset:1}] : [{scale:String(k)},{scale:String(k)}];
       const na=el.animate(kf.map(q=>({...q, easing: c.nearSteps>0 ? `steps(${c.nearSteps},end)` : 'ease-in-out'})),{duration:T}); if(c.nearOrigin) na.onfinish=()=>{ el.style.transformOrigin=FAR_ORIGIN; }; } }   /* `nearSteps`＝位移每一段只跳這幾格（ver -2913，Ray：「位移少幀」——像手繪抽格，不平滑補間） */   /* ease 逐段套，峰值才準準落在 hit 那一格（-2485） */
   let t0=performance.now()-tAt(F0); const tHitAbs=t0+tHit;
-  const SU0=(curCard()||{}).suck, SU=(SU0 && kind===(SU0.on||'atk') && !(opts && opts.clip) && !(opts && opts.hold)) ? SU0 : null; let suckPass=0;   // suck.on：哪一種動作接手循環（吸根蚊 A；骨蕨懸刺者 D＝撲襲，12-14）   // 吸血（12-12，吸根蚊）：A 接手吸血流程
+  const SU0=(curCard()||{}).suck, SU=c.duel ? { ...c.duel, on:kind } : (SU0 && kind===(SU0.on||'atk') && !(opts && opts.clip) && !(opts && opts.hold)) ? SU0 : null; let suckPass=0;   // suck.on：哪一種動作接手循環（吸根蚊 A；骨蕨懸刺者 D＝撲襲，12-14）   // 吸血（12-12，吸根蚊）：A 接手吸血流程
   if(SU) suckBegin(SU, tHit, Math.max(0, tAt(Math.min(N-1, SU.from||hitF+1))-tAt(F0)));
   /* D 爪擊循環期間點錯（M）＝推一爪（12-14 A.L.：「在d播放的期間m的話加速攻擊 每m一次推一次」）：
      片子直接跳到下一個爪格、當場出那一爪（受擊＋扣 clawDmg），之後照原節奏往下播；combat 的點錯那一支先問 suckPush() */
-  if(SU && SU.claws && SU.claws.length){ const CL=SU.claws.slice().sort((a,b)=>a-b);
+  if(SU && !SU.tail && SU.claws && SU.claws.length){ const CL=SU.claws.slice().sort((a,b)=>a-b);
     suckPushFn=()=>{ if(!suckOn || !clipT || clipKind!==kind || state.over) return false;
       let tg=CL.find(f=>f>i); if(tg==null || tg>=N){ tg=CL[0]; suckPass++; }
       clearTimeout(clipT); i=tg-1; t0=performance.now()-tAt(tg); step(); return true; }; }   // t0 可平移：`loopSeg` 循環時把時間軸往後推（ver -3163）
@@ -2414,6 +2422,9 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     el.style.transformOrigin=`${(SP.at[0]*100).toFixed(1)}% ${(SP.at[1]*100).toFixed(1)}%`; spunMs=Math.max(0, (SP.ms||900)-T);
     spinA=el.animate([{transform:'none'},{transform:`translate(${(dv[0]/dl*D).toFixed(0)}px, ${(dv[1]/dl*D).toFixed(0)}px) rotate(${SP.deg||-150}deg)`}],{duration:SP.ms||900,easing:'cubic-bezier(.4,0,.8,.6)',fill:'forwards'}); xformAnims.push(spinA); } const TBL=(c.topBurst && typeof c.topBurst==='object' && c.topBurst.leadFrames>0 && !(opts && opts.hold)) ? c.topBurst.leadFrames : 0;   // 光圈提早幾格發動（12-03 Ray：「光圈發動再早一點」）
   const step=()=>{ i++;
+    if(SU && SU.tail){ const go=!state.suckHold || !(state.enemyHp>0), end=i===SU.loop[1]+1;   // 對射：排在槍火之前，繞回第一格才會照樣開火
+      if(go && (end || SU.exits.indexOf(i)>=0)){ duelEnd(); t0-=tAt(SU.tail)-tAt(i); i=SU.tail; }
+      else if(end){ t0+=tAt(i)-tAt(SU.loop[0]); i=SU.loop[0]; suckPass++; } }
     /* `leap:{from,ms,at,ang,scale}`（12-14 Ray：「往下跑的時候角度隨機在4~8點鐘方向」）：播到第 from 格起不再播片，停在上一格、由程式朝隨機方向（6 點鐘＝0°，ang 範圍，正＝往 4 點鐘）甩出敵窗，身體轉向行進方向；甩完跳到片尾 */
     if(c.leap && i===c.leap.from && !leapt){ leapt=true; if(c.leap.se){ const k=c.leap.se; SFX.play(asset(k), sfxGain(k)); } const LP=c.leap, host=$('top'), hw=host?host.clientWidth:800, hh=host?host.clientHeight:400;
       const a=leapAng, D=Math.hypot(hw,hh)+Math.max(r.width,r.height)*0.6, ms=LP.ms||240, rot=(-a*180/Math.PI).toFixed(1);
@@ -2433,7 +2444,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(SK && i===SK.after+1){ t0 -= skMs; i=SK.to; }
     if(c.loopSeg && i===c.loopSeg.to+1 && performance.now()-tHitAbs < c.loopSeg.ms){ t0 += tAt(c.loopSeg.to+1)-tAt(c.loopSeg.from); i=c.loopSeg.from; }   // 撤離：中途那一格就起飛（ver -3159，Ray：「第二下振翅時上飛」）
     if(c.hitFx && c.strikes && i<hitF && c.strikes.indexOf(i)>=0) strikeFx(c.hitFx);   // 前面幾下各補一道特效＋音效（單隻也跟著片子的打擊節奏，ver -2663）
-    if(SU && i===N && state.suckHold && SU.loop && SU.loop[0]<N){ t0 += tAt(N)-tAt(SU.loop[0]); i=SU.loop[0]; suckPass++; }
+    if(SU && !SU.tail && i===N && state.suckHold && SU.loop && SU.loop[0]<N){ t0 += tAt(N)-tAt(SU.loop[0]); i=SU.loop[0]; suckPass++; }
     if(SU && SU.claws && SU.claws.indexOf(i)>=0 && !state.over && state.enemyHp>0) suckClaw(SU, !(suckPass===0 && i===hitF));   // 每一爪：敵窗震動＋單爪受擊（第一輪打到那一格的傷害由 A 自己結算，12-14）   // 吸血循環：播完回 loop[0]，直到清盤（suckRelease 收掉這支）
     if(CR && i===cvFrom) applyCover(); if(CR && c.cover.to>0 && i===c.cover.to) uncover();
     if(i<N){ niOn=c.niFrom>0 && i>=c.niFrom; el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
@@ -2525,6 +2536,8 @@ const BOARD_FX={ shroudBind:1, boardBlank:1, shatterHalf:1, silkShot:1, seedHit:
 export function adWipeSkip(kind){ const en=curCard(); if(!en || en.adWipe===false) return true;
   if(en.coffinSeal || en.coffinVeil || en.cryptRush || en.orbAssault) return true;
   if(kind==='delay' && (en.farD || en.delayVenom || en.seedDM)) return true;
+  if(clipDuel && (clipT || kind==='atk')) return true;   // 對射那一支不清盤（A 是開播那一刻才問，clipDuel 已經是這一支）
+  if(en.admCycle && kind!=='atk' && !(kind==='wrong' && (adBusy() || missPending()))){ const n=cycleClip(kind==='wrong' ? 'miss' : kind, clipT ? actQ.length : 0); if(n && n.duel) return true; }   // D／M：問接下來輪到的是不是對射
   if(en.suck && (en.suck.on||'atk')===kind) return true;
   const c=clipFor(kind); return !!(c && [c, c.lead].some(x=>x && (x.fx||[]).some(f=>BOARD_FX[f.type]))); }
 export function delayWipes(){ const c=clipFor('delay'); return !!(c && c.wipe); }
