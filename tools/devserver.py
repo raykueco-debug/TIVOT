@@ -1004,8 +1004,13 @@ def efit_patch(req):
     with open(path, 'r', encoding='utf-8', newline='') as f:
         text = f.read()
     m = re.search(r'^    ' + re.escape(key) + r': \{.*$', text, re.M)
-    if not m:
-        raise ValueError('找不到敵人卡：' + key)
+    if not m:   # 衍生卡：`ENEMIES.<鑰匙> = Object.assign(…, { …fit:{…}…`（12-21 尼莫夢境戰）——只換那一行的 fit
+        m1 = re.search(r'^ENEMIES\.' + re.escape(key) + r' = Object\.assign\([^\n]*?(fit:\{[^}\n]*\})', text, re.M)
+        if not m1:
+            raise ValueError('找不到敵人卡：' + key)
+        lit = 'fit:' + _efit_literal(fit)
+        _write_text(EFIT_FILE, text[:m1.start(1)] + lit + text[m1.end(1):])
+        return '%s:%s %s' % (EFIT_FILE, key, lit)
     end = text.index('\n    },', m.start())
     blk = text[m.start():end]
     lit = 'fit:' + _efit_literal(fit) + ','

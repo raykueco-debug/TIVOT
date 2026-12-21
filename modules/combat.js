@@ -659,7 +659,7 @@ export function dualShot(x, y){
   brShotN++;
   /* 閃避／格擋型的怪（索菈娜）BR 也會閃（ver -2828，Ray：「BR她也會閃」）：只是演出 —— BR 照舊打穿（parryOpen 排除 dualWield，同米夏），
      比例照普攻那條：有效率（1−parryBasic）演格擋、其餘演閃避；格擋播完之前不搶（enemyEvade 自己擋）。 */
-  if(enemy.hasEvade() && state.enemyHp>0) enemy.enemyEvade(Math.random() < (state.enemyParry||0) ? 'dodge' : 'parry');
+  if(enemy.hasEvade() && !enemy.hasHeavyGuard() && state.enemyHp>0) enemy.enemyEvade(Math.random() < (state.enemyParry||0) ? 'dodge' : 'parry');
   brVoiceOk = (brShotN===1 || state.dualShotsLeft<=0);
   weapon.pokeDual();          // 閒置逾時往後推（ver -1434）：還在打就不收窗
   /* ══⚠⚠ 拋彈殼與槍火：**與普攻同一份特效**（ver -1335）══ 普攻那一支（`tap`）是
@@ -1296,7 +1296,7 @@ function gunHitOnEnemy(cell, pierce, slowMs){
      ⚠ 條件與 `enemyDamage` 擋普攻那一條同一組（`parryNow`，鐵律 7）。 */
   if(!pierce && parryNow()){
     enemy.fireTracer(enemy.tracerOrigin(sx0, top.width), sy0, imp.x, imp.y);
-    if(!enemy.hasEvade()){ enemy.spawnParry(imp.x, imp.y); muzzleBurst(fxTop, imp.x, imp.y); }   // 閃避型（索菈娜）：子彈打空，不演刀光也沒有槍火（她閃開了）
+    if(!enemy.hasEvade()){ enemy.spawnParry(imp.x, imp.y); muzzleBurst(fxTop, imp.x, imp.y); } else if(enemy.guarding()) muzzleBurst(fxTop, imp.x, imp.y);   // 閃避型（索菈娜）：子彈打空，不演刀光也沒有槍火（她閃開了）
     return;
   }
   /* 六角護罩（ver -2120）：子彈打在那一點的護罩上 —— 不噴槍火，閃一片六角形。暴擊也打不穿（防禦率 100%）。 */
@@ -1568,7 +1568,7 @@ function farDone(){ setFarPhase(false); state.farBeaming=false; resetIntervalDea
 let _adReload=false;
 function adWipe(kind){
   if(!T.adWipe || state.tutorialActive || state.timeAttack || state.coopMode || _scriptedAtk || !(state.enemyHp>0) || enemy.adWipeSkip(kind)) return;
-  if(wipeBoard(enemy.adPlaying, { pause:true })) _adReload=true;
+  if(wipeBoard(kind==='wrong' ? ()=>enemy.adPlaying() || enemy.missPending() : enemy.adPlaying, { pause:true })) _adReload=true;
 }
 function wipeBoard(untilAtk, opts){
   const gap=untilAtk ? 12 : 40, holdFn=(typeof untilAtk==='function') ? untilAtk : (untilAtk ? enemy.atkPlaying : null);
@@ -1757,7 +1757,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
      `_rainLanded`＝這一下是延後結算回來的（鱗雨／毒液／動作片打到／defense 收圈後的 A）—— 觸發時已經判過，結算時**不再判**：
      不然 M／A 排隊晚幾秒才打到，會把失誤之後新打出來的連擊、甚至下一盤的完美清盤一起斷掉（罰兩次）。 */
   if(!_rainLanded) breakCombo();
-  if(kind==='delay' && !_rainLanded) adWipe('delay');   // 12-19 D 一觸發就清盤（片子在下面同一拍開播，新盤等它演完）
+  if((kind==='delay' || (kind==='wrong' && ((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).mWipe)) && !_rainLanded) adWipe(kind);   // 12-19 D 一觸發就清盤（片子在下面同一拍開播，新盤等它演完）
   /* 點錯＝注視一閃（12-18 夢魘米夏，卡上 missStare）：不扣血、不播動作，破防值歸零；連擊照斷 */
   if(kind==='wrong' && !_rainLanded && !_scriptedAtk && !state.saintMode && !state.niMode && enemy.missStare()){ resetEnergy(); breakZeroFloat(); saint.resetSaintCombo(); hap.hit(); if(T.hintNextCell) hintCurrentCell(); return; }
   /* 卡上 `hitPlain:true`（ver -2446，樹寄生石龍；Ray：「玩家受擊…畫面震動，不用其他受擊效果」）：
@@ -2196,12 +2196,12 @@ function enemyDamage(dmg,isCrit,silent,src){
   if((src||'basic')==='basic' && lsActive) lastStandTap();   // NI 期間每一發普攻都催它回血（ver -1964）
   /* 閃避型的敵人：反擊也只有 30% 有效（ver -2817，Ray：「反擊也要一樣30%」）——率同卡上 parryBasic；
      擋下的那一發演閃避＋浮 MISS，有效的演格擋；格擋播放中每一發都有效。 */
-  if(src==='counter' && enemy.hasEvade() && !enemy.parryPlaying() && state.enemyHp>0){
+  if(src==='counter' && enemy.hasEvade() && !enemy.hasHeavyGuard() && !enemy.parryPlaying() && state.enemyHp>0){
     if(Math.random() < state.enemyParry){ enemy.enemyEvade('dodge'); if(!silent) floatDmg('MISS', (30+Math.random()*40)+'%', '35%', false, 'guardnum'); return; }
     enemy.enemyEvade('parry');
   }
   if((src||'basic')==='basic' && !isCrit && parryNow()){   // 暴擊打穿（ver -2012）
-    if(!silent) floatDmg(enemy.hasEvade() ? 'MISS' : 'GUARD', (30+Math.random()*40)+'%', '35%', false, 'guardnum');   // 閃避型：閃掉＝MISS
+    if(!silent) floatDmg(enemy.hasEvade() && !enemy.guarding() ? 'MISS' : 'GUARD', (30+Math.random()*40)+'%', '35%', false, 'guardnum');   // 閃避型：閃掉＝MISS
     return;
   }
   /* ══⚠⚠⚠ **換型態的空窗裡不吃傷害**（ver -1486，Ray：「我剛剛好像是用反擊殺的」）══

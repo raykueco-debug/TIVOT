@@ -1869,7 +1869,7 @@ function actionClipDirs(en){ const out=[]; if(!en) return out; const add=d=>{ if
   { const fu=en.farD && en.farD.upClip, fb=en.farD && en.farD.backClip; [].concat(fu||[]).forEach(c=>{ if(c && c.dir) add(c.dir); }); if(fb) add(fb.dir); if(en.farD) add(farSilDir(en.farD)); }   // 遠影 D 的飛離片＋遠方黑影（12-04）
   for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.pre) add(c.pre.dir); if(c.lead) add(c.lead.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
   return out; }
-function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...S.guard.cuts.map(c=>c.dir)); if(S.catchGun) out.push(S.catchGun.dir); if(S.guard && S.guard.heavy) out.push(S.guard.heavy.dir); return out; }
+function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...(S.guard.cuts||[]).map(c=>c.dir)); if(S.catchGun) out.push(S.catchGun.dir); if(S.guard && S.guard.heavy) out.push(S.guard.heavy.dir); return out; }
 function idleDirsOf(en){ if(!en || en.group || en.idle===false) return []; const v=(typeof en.idle==='string') ? en.idle : ENEMY_IDLE[imgStem(en)]; return [].concat(v||[]).map(d=>typeof d==='string' ? d : d && d.dir).filter(Boolean); }
 function preloadActionClips(en){ for(const d of actionClipDirs(en)) loadClip(d);
   for(const k of ['atk','delay','miss','down']){ const c=clipFor(k,en); for(const f of (c && c.fx)||[]) if(f.src) (new Image()).src=f.src; }   // 片子用到的單張圖（爪痕）
@@ -2553,7 +2553,7 @@ function playDodgeDir(dir, from, hold, onDone, shift){   // shift：這一段播
   } else if(shift!=null){   // 左右閃的位移（ver -2811，Ray：「左右閃要有位移」）：整段播放期間平滑滑到目標位置
     const top=$('top'), px=(top ? top.clientWidth : 0)*shift, dur=Math.max(1,(N-i))*dt;
     el.style.transition='translate '+Math.round(dur)+'ms cubic-bezier(.2,.8,.3,1)'; el.style.translate=px.toFixed(1)+'px 0'; }
-  dodgeBusy=true; dodgeHold=null; niOn=true;   // 人還站在原位：法環／氣浪留著（12-18 夢魘米夏）
+  dodgeBusy=true; dodgeHold=null; clipKind='dodge'; niOn=true;   // 人還站在原位：法環／氣浪留著（12-18 夢魘米夏）
   const step=()=>{ i++;
     if(dodgeHold && dodgeHold.onFrame) i=dodgeHold.onFrame(i);
     if(dodgeHold){ if(i>dodgeHold.b && i===dodgeHold.i+1 && performance.now()<dodgeHold.until-(dodgeHold.slack||0)) i=dodgeHold.a; dodgeHold.i=i; }   // 雙手硬擋：還沒到時間就繞著架刀那幾格
@@ -2588,12 +2588,15 @@ function startEvade(S, kind){
   return ok;
 }
 /* 這隻怪有沒有閃避／格擋表（combat 用來決定「被擋下的那一發」演閃避而不是刀光）。 */
+/* 閃避型又有硬接（12-21 尼莫，A.L.：「副武都用這個檔 檔的時間視連擊時間而定」）：反擊一律硬接、不閃；普攻照 parryBasic 閃。 */
+export function hasHeavyGuard(){ const S=dodgeSpec(); return !!(S && S.guard && S.guard.heavy); }
+export function guarding(){ return !!(dodgeBusy && dodgeHold); }
 export function hasEvade(){ const S=dodgeSpec(); return !!(S && (S.dodge||S.parry)); }
 /* 劈落型（12-16 米夏，A.L.：「走索拉娜閃避那一套」）：表上寫 `guard:{ cuts:[{dir,f,arc}…], minMs }`＝每劈落一發播下一支（待機→劈完→待機，A.L. 剪的一段到底），輪流。
    播到一半又開槍：這一支播超過 minMs 就立刻換下一支（連發武器不會每幾毫秒換一支）。規則照卡上 parryBasic（GUARD、反擊全效、BR 打穿），不算閃避型。
    唯一入口是 spawnParry（刀光那一支）。攻擊／延時片在播（clipT 有、dodgeBusy 沒有）就不搶。 */
 let guardN=0, guardFree=0, guardCut=0;   // guardCut＝輪到第幾支劈落（硬擋也會推 guardN，共用的話會跳過一支）
-function guardSlash(g){
+function guardSlash(g){ if(!g.cuts) return;
   if(state.over || (clipT && !dodgeBusy)) return;
   const now=performance.now(); if(dodgeBusy && (dodgeHold || now<guardFree)) return;
   const c=g.cuts[guardCut%g.cuts.length], L=clipCache[c.dir]; if(!playDodgeDir(c.dir, 0, true, idleBack)) return;
@@ -2609,8 +2612,9 @@ export function guardHeavy(ms, counter){
   const S=dodgeSpec(), g=S && S.guard; if(counter && S && S.catchGun){ catchGun(S.catchGun, +ms||0); return; } if(!g || !g.heavy || state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
   const until=performance.now()+(+ms||0)+GUARD_TAIL, on=dodgeBusy && dodgeHold, [a,b]=g.heavy.hold;
   if(on && dodgeHold.i<=b){ dodgeHold.until=Math.max(dodgeHold.until, until); return; }
-  if(!playDodgeDir(g.heavy.dir, on ? a : 0, true, idleBack)) return;
-  dodgeHold={ a, b, until, i:on ? a : 0 }; guardN++;
+  const from=on ? a : (S.dodge && dodgeBusy ? 2 : 0);   // 閃到一半改硬接（尼莫）：跳過開頭的待機格
+  if(!playDodgeDir(g.heavy.dir, from, true, idleBack)) return; dodgePlaying=null; dodgeCur=null; dodgePend=null;
+  dodgeHold={ a, b, until, i:from }; guardN++;
   for(const k of ['se_bulletguard', g.heavy.se]){ const se=k && asset(k); if(se) SFX.play(se, sfxGain(k)); }   // heavy.se＝架刀硬擋再疊一聲金屬（12-17 米夏）
 }
 /* ══ 接彈（12-18 夢魘米夏，A.L.：「伸手掌擋彈播多久取決於反擊武器的持續時間　機槍連射的話就繼續播　甩手同時將碎彈片灑向viewer」「反擊子彈會全往他手上打 有火花就好 甩出彈片用火線就好」）══
@@ -2678,6 +2682,7 @@ export function parryPlaying(){ return dodgePlaying==='parry'; }
 export function enemyEvade(kind){
   const S=dodgeSpec(); if(!S || state.over) return false;
   if(dodgePlaying==='parry') return false;                       // 格擋播完之前不觸發任何其他動畫（ver -2810）
+  if(kind==='dodge' && dodgeHold && dodgeHold.i>dodgeHold.b){ dodgeCur='guard'; dodgePend=null; return startEvade(S, kind); }   // 擋完在探頭／收槍時又被打：直接閃
   if(dodgeBusy){ dodgePend=kind; return false; }                 // 閃出／歸位途中：記一筆，播完立刻接
   if(clipT) return false;                                        // 攻擊／延時片正在播：不搶
   dodgeCur=null; dodgePend=null;
