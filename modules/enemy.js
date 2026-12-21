@@ -2423,7 +2423,9 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     spinA=el.animate([{transform:'none'},{transform:`translate(${(dv[0]/dl*D).toFixed(0)}px, ${(dv[1]/dl*D).toFixed(0)}px) rotate(${SP.deg||-150}deg)`}],{duration:SP.ms||900,easing:'cubic-bezier(.4,0,.8,.6)',fill:'forwards'}); xformAnims.push(spinA); } const TBL=(c.topBurst && typeof c.topBurst==='object' && c.topBurst.leadFrames>0 && !(opts && opts.hold)) ? c.topBurst.leadFrames : 0;   // 光圈提早幾格發動（12-03 Ray：「光圈發動再早一點」）
   const step=()=>{ i++;
     if(SU && SU.tail){ const go=!state.suckHold || !(state.enemyHp>0), end=i===SU.loop[1]+1;   // 對射：排在槍火之前，繞回第一格才會照樣開火
-      if(go && (end || SU.exits.indexOf(i)>=0)){ duelEnd(); t0-=tAt(SU.tail)-tAt(i); i=SU.tail; }
+      if(go && (end || SU.exits.indexOf(i)>=0)){ duelEnd();
+        if((curCard()||{}).clearGuard && state.enemyHp>0 && !state.over){ clipT=0; clipKind=null; clipDuel=false; guardHeavy(0, false, 2); if(dodgeBusy) return; clipKind=kind; }
+        t0-=tAt(SU.tail)-tAt(i); i=SU.tail; }
       else if(end){ t0+=tAt(i)-tAt(SU.loop[0]); i=SU.loop[0]; suckPass++; } }
     /* `leap:{from,ms,at,ang,scale}`（12-14 Ray：「往下跑的時候角度隨機在4~8點鐘方向」）：播到第 from 格起不再播片，停在上一格、由程式朝隨機方向（6 點鐘＝0°，ang 範圍，正＝往 4 點鐘）甩出敵窗，身體轉向行進方向；甩完跳到片尾 */
     if(c.leap && i===c.leap.from && !leapt){ leapt=true; if(c.leap.se){ const k=c.leap.se; SFX.play(asset(k), sfxGain(k)); } const LP=c.leap, host=$('top'), hw=host?host.clientWidth:800, hh=host?host.clientHeight:400;
@@ -2620,12 +2622,14 @@ function guardSlash(g){ if(!g.cuts) return;
    「一次反擊只放一次防禦動畫 依秒數延長防禦幀」：ms＝這次攻擊從第一發到最後一發的長度（weapon 算好交過來），架著刀的那幾格（`hold:[起,迄]`）撐到那時候才收刀。
    架著刀時又挨一發（連續暴擊／BR）＝只把架刀延長，不重播；已經在收刀才重新架起來。播的期間劈落不插進來。 */
 const GUARD_TAIL=90;
-export function guardHeavy(ms, counter){
+/* 玩家清盤 ⇒ 放一次硬接（卡上 `clearGuard`，12-22 A.L. 尼莫：「清盤要放一次硬接」）。對射中由片子自己接（step 的 duel 那一段：打完手上這一槍直接架槍，不走收槍）。 */
+export function clearGuard(){ if((curCard()||{}).clearGuard) guardHeavy(0); }
+export function guardHeavy(ms, counter, start){
   if(groupCard){ groupGuard('heavy', ms); return; }
   const S=dodgeSpec(), g=S && S.guard; if(counter && S && S.catchGun){ catchGun(S.catchGun, +ms||0); return; } if(!g || !g.heavy || state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
   const until=performance.now()+(+ms||0)+GUARD_TAIL, on=dodgeBusy && dodgeHold, [a,b]=g.heavy.hold;
   if(on && dodgeHold.i<=b){ dodgeHold.until=Math.max(dodgeHold.until, until); return; }
-  const from=on ? a : (S.dodge && dodgeBusy ? 2 : 0);   // 閃到一半改硬接（尼莫）：跳過開頭的待機格
+  const from=on ? a : (start || (S.dodge && dodgeBusy ? 2 : 0));   // 閃到一半改硬接（尼莫）：跳過開頭的待機格
   if(!playDodgeDir(g.heavy.dir, from, true, idleBack)) return; dodgePlaying=null; dodgeCur=null; dodgePend=null;
   dodgeHold={ a, b, until, i:from }; guardN++;
   for(const k of ['se_bulletguard', g.heavy.se]){ const se=k && asset(k); if(se) SFX.play(se, sfxGain(k)); }   // heavy.se＝架刀硬擋再疊一聲金屬（12-17 米夏）

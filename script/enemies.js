@@ -6271,6 +6271,7 @@ for(const n of [1,2,3,4,5,6,8,9,10]) ENEMIES['test_pirate_n'+n] = Object.assign(
 /* 尼莫・夢境戰（12-21）：數值照抄薇拉馮德那張，換立繪與動作片（D＝左閃開槍、M＝右閃開槍，config 的 ENEMY_DELAY／ENEMY_MISS）。A＝雙手開火（ENEMY_ATK，暫接版）。⚠ 數值未定。 */
 ENEMIES.nemo_dream = Object.assign({}, ENEMIES.vf_nemo, { image:'enemy_nemo_dream', fit:{ mode:'contain', pos:'50% 100%', scale:0.7, shiftY:-0.06 },
   parryBasic:0.66,   // 閃 66%（左右閃避、MISS）、擋 33%（12-21 A.L. 定；雙槍交叉硬接動畫做好後接 ENEMY_DODGE 的 parry）
+  clearGuard:1,   // 玩家清盤 ⇒ 放一次硬接（12-22 A.L.）
   mWipe:1, admCycle:1,   // A／D／M 都清盤（12-21 A.L.「adm都清盤好了」；M 平常不清，靠 mWipe 開）；動作不綁觸發、輪著出
   delayPenalty:{ dmgScale:0.5, timeDelta:0 },   // D 間隔 +1 秒（12-21 A.L.「d+一秒 現在太快了」：九宮盤 1.2 → 2.2 秒）
   hitFx:{ delay:'nemo_dual', wrong:'nemo_dual', assault:'nemo_dual' } });

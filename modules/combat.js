@@ -1080,6 +1080,7 @@ function clearBoard(opts){
   SFX.clear();                      // 清盤：神聖鈴響
   enemy.clearFeathers();            // 羽蛇封窗的羽毛：清盤吹走（ver -2792）
   enemy.suckRelease();              // 吸根蚊吸血中：清盤＝擊退（放 R，12-12）
+  enemy.clearGuard();               // 清盤放一次硬接（12-22 尼莫）
   enemy.seedCleared();              // 寄生種子（12-15）：清盤＝花全開
   enemy.gasClear();                 // 毒氣（骨蕨懸刺者 A，12-14）：清盤＝毒霧左右散＋張嘴吼叫
   enemy.bwBoardClear();           // 樹皮巢蜂：清盤＝窗上的小蜂飛走（12-13 Ray）
