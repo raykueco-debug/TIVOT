@@ -1,0 +1,19 @@
+{
+ "key": "uc_crown__clearing__base",
+ "map": "uc_crown",
+ "mapName": "深淵樹海",
+ "node": "clearing",
+ "name": "深淵樹海　林間空地",
+ "band": "base",
+ "file": "undercity/uc_crown_clearing.webp",
+ "general": "",
+ "submitted": false,
+ "colors": [
+  {
+   "name": "green",
+   "rgb": "#3ddc5a",
+   "text": "樹葉與灌木隨風搖曳",
+   "mask": "green.png"
+  }
+ ]
+}

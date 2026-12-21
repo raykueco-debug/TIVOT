@@ -1,0 +1,19 @@
+{
+ "key": "uc_crown__rootarch__base",
+ "map": "uc_crown",
+ "mapName": "深淵樹海",
+ "node": "rootarch",
+ "name": "深淵樹海　樹根拱門",
+ "band": "base",
+ "file": "undercity/uc_crown_rootarch.webp",
+ "general": "",
+ "submitted": false,
+ "colors": [
+  {
+   "name": "green",
+   "rgb": "#3ddc5a",
+   "text": "樹葉與灌木隨風搖曳",
+   "mask": "green.png"
+  }
+ ]
+}
