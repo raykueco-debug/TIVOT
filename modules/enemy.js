@@ -3554,6 +3554,8 @@ function clipFx(f, el){
     return; }
   /* 槍口火光（ver -2854，賞金獵人：片子沒畫火光，Ray 交代程式補）：`at`＝這一格畫面上槍口的比例座標，`r`＝半徑（框寬的比例）。
      樣子沿用空賊群戰那一顆（`.eg-muzzle`，鐵律 7：火光只有一份配方）。 */
+  if(f.type==='actFx'){ setActFx(f.key); return; }   // 指定「這支片打到那一下」的受擊特效與音效（寫在打到前一格；12-21 尼莫輪射）
+  if(f.type==='strike'){ if(!state.over) strikeFx(f.key); return; }   // 打到之後再補一下受擊特效＋音效，不另外扣血（12-21 尼莫輪射後五槍）
   if(f.type==='muzzle'){ const top=$('top'); if(!top || !el || !f.at) return;
     const hr=top.getBoundingClientRect(), r=el.getBoundingClientRect(); if(!r.width) return;
     const x=r.left-hr.left+f.at[0]*r.width, y=r.top-hr.top+f.at[1]*r.height, R=Math.max(18, r.width*(f.r||0.13));

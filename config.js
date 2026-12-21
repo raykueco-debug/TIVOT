@@ -93,6 +93,7 @@ export const HITFX = {
   bullet_big: { base:'bullet', se:'em_shot', count:1, pos:'random', scale:1.8 },
   hunter_shot: { base:'bullet', se:'em_revolver', count:1, pos:'random', scale:1.6 },   // 賞金獵人開槍（ver -2854，敵人線 TO_CODE：「受擊用槍擊那一套、左輪槍聲」）—— A／D／M 同一支開槍片，三格都用它  // 大彈孔
   nemo_dual: { base:'bullet', count:2, pos:'pair', scale:1.25 },   // 尼莫夢境戰雙槍齊射：左右各一個彈孔（12-21 A.L.「配兩個彈孔受擊」）；槍聲寫在動作片的 fx（隔 2 格＝83ms 兩聲，A.L.「兩聲極近的槍響」），這裡不再放一次
+  nemo_shot: { base:'bullet', se:'em_shot', count:1, pos:'random', scale:1.25 },   // 尼莫雙槍輪射的一發
   dagger: { base:'slash',  se:'em_dagger' },   // 匕首（貝琳妲語彙）：slash 視覺＋匕首音
   sorana_slash: { base:'slash', se:'em_dagger', deg:60 },   // 索菈娜撲斬（ver -2824，Ray：「A的刀痕要跟動畫一致」）：她從左上往右下斬，ef_slash 原圖約 -20°，轉 60° 落在約 40° 的右下斜
   sorana_knife: { base:'none' },          // 索菈娜飛刀（ver -2824，Ray：「飛刀不用刀痕受擊效果」）：畫面只有程式飛刀與命中閃光；音效同共鬥（ver -2825），由 enemy.spawnKnives 自己放
@@ -125,7 +126,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.21-3909';
+export const VERSION = 'ver 2026.12.21-3910';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6335,7 +6336,7 @@ export const SHIP_TRAIL = {
 /* 空戰撞擊組（12-03 Ray）：船被撞的那一下從這四支隨機挑一支放（clipFx 的 `shipCrash`、exitDive 的 `crash`） */
 export const SHIP_CRASH_SE = ['se_ship_crash_1','se_ship_crash_2','se_ship_crash_3','se_ship_crash_4'];
 export const ENEMY_ATK = {
-  man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_atk_v1/', hit:16, fx:[{ frame:16, type:'muzzle', gun:'player', at:[0.218,0.237], k:1.1 }, { frame:16, type:'muzzle', gun:'player', at:[0.345,0.376], k:1.25 }, { frame:16, se:'em_shot' }, { frame:18, se:'em_shot' }] },   // 尼莫 A＝雙手開火：撲低瞄準→收回起點齊射（12-21；本機 Wan 版暫接，A.L. 還沒剪）
+  man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_atk_v2/', hit:7, fx:[{ frame:6, type:'actFx', key:'nemo_shot' }, { frame:7, type:'muzzle', gun:'player', at:[0.22,0.236], k:1.1 }, { frame:11, type:'muzzle', gun:'player', at:[0.347,0.375], k:1.3 }, { frame:11, type:'strike', key:'nemo_shot' }, { frame:15, type:'muzzle', gun:'player', at:[0.22,0.236], k:1.1 }, { frame:15, type:'strike', key:'nemo_shot' }, { frame:19, type:'muzzle', gun:'player', at:[0.347,0.375], k:1.3 }, { frame:19, type:'strike', key:'nemo_shot' }, { frame:23, type:'muzzle', gun:'player', at:[0.22,0.236], k:1.1 }, { frame:23, type:'strike', key:'nemo_shot' }, { frame:27, type:'muzzle', gun:'player', at:[0.347,0.375], k:1.3 }, { frame:27, type:'strike', key:'nemo_shot' }] },   // 尼莫 A＝雙槍左右輪射六槍（12-21 A.L.「連續左右射擊六槍 就位快一點」）：就位 7 格 → 每 4 格一槍（後手起、左右輪流）→ 收回 8 格；第一槍算打到，後五槍各補一個彈孔＋槍聲
   /* 帝都追擊戰 教廷衛士（12-20）：只登記 A ⇒ D／M 由群戰遞補演同一支；都留在自己那一層（stay）。
      槍兵＝槍口上揚（格號照米夏親衛隊 miguards_cut_3），槍火程式畫在第 0 格槍口；劍士＝踏前刺（A.L. 剪的 capguards_cut_2，第 14 格刺到底），受擊是斬不是彈孔。 */
   cap_hotel1: { dir:'resources/enemy/anim/cap_hotel1_thrust_v1/', hit:14, stay:true, hitFx:'slash', fx:[{ frame:9, se:'se_sword_swing', vol:0.8 }] },
