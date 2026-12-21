@@ -462,3 +462,7 @@ Ray：「把I跟A分開來 I是0到20 A是到120為止 然後一直loop 118 119 
 - **尼莫・夢境戰 待機 I＝`man_nemo_dream_idle_v1`**（12-21，A.L. 剪 `nemo_dream_idle8_lowhop_cut`，照剪的原樣、沒有後製）：雙持 M1911 對鏡頭的小跳律動，兩腳離地約 50px。28 格、24fps、`loop:true`＝1.17 秒，1.5 MB。
   · 立繪 `resources/enemy/man_nemo_dream.webp`（1024×1536，新檔；動畫載到之前墊著用）；box `[-29.6,49.3,1058.8,1486.6]`、px `[636,893]`，見 anim.json。box 有負數（衣襬超出立繪左緣）。
   · **還沒接程式**：夢境戰的敵人卡還沒有。A／D／M／左右閃避還在畫關鍵格，到齊再一起接。槍火由程式放（圖上不畫）。
+
+- **尼莫・夢境戰 D＝`man_nemo_dream_delay_v1`（左閃開槍）、M＝`man_nemo_dream_miss_v1`（右閃開槍）**（12-21，A.L. 交件 `nemo_hw_L_v2_cut`／`nemo_hw_R_v2_cut`；happy wan 一支片＋本機 Wan 補回待機，左閃第 22～24 格髮色修過）：各 30 格、24fps、`loop:false`，頭尾都接待機。對位與待機同一個換算（`tools/anim/deliver_nemo_dream.py`）。
+  · **已接程式（ver -3907）**：槍火＝玩家普攻同一份（fx `type:'muzzle', gun:'player'` → `combat.muzzleAtPoint`），D 第 9 格、M 第 7 格雙槍齊射，同一格算打到；受擊＝`HITFX.nemo_dual`（左右各一個彈孔）。
+  · 敵人卡 `nemo_dream`、測試戰 `test_nemo_dream`。數值照抄 `vf_nemo`、背景暫借，都未定。**A 還沒有片子**（攻擊只有光圈與彈孔）。

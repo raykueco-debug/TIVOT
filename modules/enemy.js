@@ -514,7 +514,7 @@ function spawnFxNamed(key, fx){
     case 'claw':  if(fx.sets) clawSets(fx); else triggerClaw(fx.count||3, true, fx); break;
     case 'blood': spawnBlood(true); break;
     case 'bite':  spawnBite(); break;
-    case 'bullet':spawnBullets(fx.count||1, fx.pos==='random', fx.scale); break;
+    case 'bullet':spawnBullets(fx.count||1, fx.pos==='pair' ? 'pair' : fx.pos==='random', fx.scale); break;
     case 'sonic': sonicHit(lastActIm); break;
     case 'dust':  spawnGroundDust(); break;
     case 'none':  break;   // 只要音效、不要受擊圖（ver -2686，肋籠獸噴火：畫面交給 spawnFlame）   // 地面揚塵（ver -2681，鐵衣苦修者錘砸）   // 聲波（ver -2655）：從剛出手的那一隻身上擴出
@@ -989,7 +989,7 @@ export function spawnBullets(count, randomPos, scale){
   for(let i=0;i<count;i++){
     const d=document.createElement('div');
     d.className='fx fx-bullet';
-    const left = randomPos ? (22+Math.random()*56) : 50;
+    const left = randomPos==='pair' ? (24+i*34+Math.random()*18) : randomPos ? (22+Math.random()*56) : 50;   // pair＝左右各一個，不疊在一起（尼莫雙槍）
     const top  = randomPos ? (24+Math.random()*46) : 46;
     d.style.left=left+'%'; d.style.top=top+'%';
     d.style.width=px+'px'; d.style.height=px+'px';
@@ -3550,6 +3550,7 @@ function clipFx(f, el){
   if(f.type==='muzzle'){ const top=$('top'); if(!top || !el || !f.at) return;
     const hr=top.getBoundingClientRect(), r=el.getBoundingClientRect(); if(!r.width) return;
     const x=r.left-hr.left+f.at[0]*r.width, y=r.top-hr.top+f.at[1]*r.height, R=Math.max(18, r.width*(f.r||0.13));
+    if(f.gun==='player'){ if(api.muzzleAtPoint) api.muzzleAtPoint(x+hr.left, y+hr.top, f.k||1); return; }   // 玩家普攻同一份槍火（combat.muzzleBurst）：尼莫雙槍（12-21 A.L.「用玩家同款槍火」）
     const d=document.createElement('div'); d.className='eg-muzzle';
     d.style.cssText=`left:${x-R}px;top:${y-R}px;width:${R*2}px;height:${R*2}px;z-index:6;`;
     top.appendChild(d); setTimeout(()=>d.remove(), 220); return; }
