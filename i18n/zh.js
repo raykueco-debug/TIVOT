@@ -63,7 +63,7 @@ export const STRINGS = {
     perfectClear: '完美清盤 +{n}',     // 完美清盤獎勵浮字
     tooSlow:      '太慢',              // 延時懲罰浮字
     crit:         '暴擊 ',             // 暴擊前綴（後接數字，保留尾空格）
-    hitByAssault:     '被擊中',            // 挨大絕浮字
+    hitByAssault:     '被擊中',            // 命中浮字，-3908 起沒有人印
     overkill:     'OVERKILL！',        // [EN-STYLE]
     overkillAdd:  'OVERKILL +{n}',    // [EN-STYLE]
     counter:      'PERFECT COUNTER',   // [EN-STYLE] 紅圈完美反擊（ver -3046，Ray：紅圈改跳 PERFECT COUNTER）

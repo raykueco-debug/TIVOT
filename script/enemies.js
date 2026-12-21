@@ -6270,6 +6270,7 @@ for(const n of [1,2,3,4,5,6,8,9,10]) ENEMIES['test_pirate_n'+n] = Object.assign(
    ⚠ 名號／懸賞／台詞由劇情程式副理（tivot-story）定 —— 卡的 key（valse_pirate）與旗標（valse_pirate_sunk）以它定的為準。 */
 /* 尼莫・夢境戰（12-21）：數值照抄薇拉馮德那張，換立繪與動作片（D＝左閃開槍、M＝右閃開槍，config 的 ENEMY_DELAY／ENEMY_MISS）。⚠ A 還沒有片子、數值未定。 */
 ENEMIES.nemo_dream = Object.assign({}, ENEMIES.vf_nemo, { image:'enemy_nemo_dream', fit:{ mode:'contain', pos:'50% 100%', scale:0.9, shiftY:-0.02 },
+  adWipe:false, admCycle:1,   // 受擊不清盤；動作不綁觸發、輪著出（12-21 A.L.）
   hitFx:{ delay:'nemo_dual', wrong:'nemo_dual', assault:'nemo_dual' } });
 ENEMIES.valse_pirate = Object.assign({}, ENEMIES.pirate_ship, { name:'黑船洛爾夫', story:1,   // 名號 ver -2892（Ray 點頭的草稿）
   grapple: Object.assign({}, ENEMIES.pirate_ship.grapple, { to:[1,2,3,4,6,7,8].map(n=>'sky_pirate_'+n) }) });

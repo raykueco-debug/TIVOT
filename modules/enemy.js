@@ -2277,11 +2277,17 @@ function coverBox(j, m){ const t=$('top'); if(!t) return null; const W=t.clientW
   const w=Math.max(W, H*ar)*(m||1.15), h=w/ar; return { left:(W-w)/2, top:(H-h)/2, width:w, height:h }; }
 function clipHitMs(c, L){ const fps=L.j.fps||24, N=L.fr.length, hitF=Math.min(N-1, (c.strikes && c.strikes.length) ? Math.max(...c.strikes) : (c.hit!=null) ? c.hit : Math.floor(N*0.4)), pm=c.preMul||1; if(c.blinkOut) return (hitF/pm+N-hitF)*1000/fps+blinkTimes(c.blinkOut).hit; return hitF*1000/(fps*pm); }   // 與 playActionClip 的 tHit 同一條式子（靠近那段先回報用）
 let leapTurnG=null; const xformAnims=[];   // 蓄力下跳的轉向動畫（見 playActionClip 的 leap）
+/* A／D／M 輪著出（卡上 `admCycle`，12-21 A.L. 尼莫夢境戰：「DMA不固定 輪著出」）：不管哪一種觸發，都照 A→D→M 的順序拿下一支有片子的來演；
+   傷害、受擊特效照原本的觸發算，只有動作輪替。還沒有片子的那一格自動跳過（補上 A 就會自己加進來）。 */
+let admTurn=0;
+function cycleClip(kind){ const en=curCard(); if(!en || !en.admCycle || !ACT_Q_KINDS[kind]) return null;
+  const L=['atk','delay','miss'].map(k=>clipFor(k,en)).filter((c,i,a)=>c && clipCache[c.dir] && clipCache[c.dir].fr && a.findIndex(x=>x && x.dir===c.dir)===i);
+  return L.length ? L[admTurn%L.length] : null; }
 export function playActionClip(kind, onDone, opts){   // opts.hold：播完停在最後一格、不回待機（交給 onDone 收，ver -2546 蜈蚣的 A 準備動作）
   if((kind==='delay'||kind==='miss') && !(opts && opts.clip) && bwCling && (curCard()||{}).bwNest) kind='atk';   // 樹皮巢蜂：被小蜂纏住的期間 D／M 一律播 A（12-13 Ray）
   if(flock && (kind==='delay' || kind==='miss') && !(opts && opts.clip) && !clipFor(kind)){ const w=airAssault(curCard()); if(w>0 && opts && opts.onHit) setTimeout(opts.onHit, w); return w; }   // 空戰編隊（群飛蟲，12-14 A.L.「adm 全部用同一個攻擊動作」）：D／M 也是隨機一隻快速飛出再劃過
   if(groupCard && groupCard.group && (kind==='delay' || kind==='miss')){ const w=groupAction(kind); if(w>0 && opts && opts.onHit) setTimeout(opts.onHit, w); return w; }   // 群戰：逐人的 D／M（ver -2623）
-  const c=(opts && opts.clip) || clipFor(kind), L=c && clipCache[c.dir]; if(!L || !L.fr) return 0;   // opts.clip：指定播哪一支（ver -3167，倒地片的 pre／依方向的 exits）
+  const c=(opts && opts.clip) || cycleClip(kind) || clipFor(kind), L=c && clipCache[c.dir]; if(!L || !L.fr) return 0;   // opts.clip：指定播哪一支（ver -3167，倒地片的 pre／依方向的 exits）
   if(dodgePlaying==='parry') return 0;   // 格擋播完之前不切別的動畫（傷害照常、不演）
   if(ACT_Q_KINDS[kind] && !(opts && opts.clip) && clipT && (ACT_Q_KINDS[clipKind] || clipKind==='retract' || introQ)){   // A／D／M 正在播：排隊，不打斷；R（含光束破棺片）播完才接（12-06 Ray：爪不准插進破棺的 R）
     actQ.push({ kind, onDone, opts }); if(window.__actDbg) window.__actDbg('排隊', kind, actQ.length);
@@ -2305,6 +2311,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     clipT=setTimeout(()=>{ try{ ap.cancel(); }catch(_){} el.style.transformOrigin=''; clipT=0; playActionClip(kind, onDone, { ...(opts||{}), approached:true, fromRatio:kMid/z.k }); }, ms);
     return (opts && opts.onHit) ? Math.max(1, Math.round(ms+clipHitMs(c,L))) : Math.round(ms+clipHitMs(c,L)); } }
   if(dodgePlaying||dodgeCur) resetShift(); dodgeCur=null; dodgeBusy=false; dodgeHold=null; dodgePend=null; dodgePlaying=null; catchClear(); niBlind=false; niOn=false;   // 攻擊片接手：閃避狀態作廢（從待機重新起）
+  if(ACT_Q_KINDS[kind] && !(opts && opts.clip) && (curCard()||{}).admCycle) admTurn++;   // 真的開播才輪到下一支（排隊的不算）
   nearCommit();   // 低血貼近還在推：直接到位再開播（12-04）
   const eImg=$('enemyImg'); let r=canvasBoxInTop(eImg, L.j); if(!r) return 0;
   if(!c.pinFrame) r=nearMap(r);   // 低血貼近中：動作片跟待機同一個框（12-04）
