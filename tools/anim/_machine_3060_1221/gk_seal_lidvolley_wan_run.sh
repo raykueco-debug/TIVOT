@@ -1,0 +1,3 @@
+E="env TIVOT_GEN=960x544 TIVOT_FIT=1.0 TIVOT_LX2V=motionfix PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --mode idle --fps 16"
+$E --files in_gk/gk_seal_lidshot_f55.png --length 49 --seed 13211 --prompt "skeletal bone dragon roaring continuously with jaws wide open, endless volley of coffin lids blasting from its wings and flying straight at the camera, coffin lids growing huge as they rush past the viewer and out of the frame, new coffin lids keep launching wave after wave, dragon body stays in place, camera completely fixed, plain green background, anime cel shading, clean lineart" --suffix _volley --out out/gk_seal_ult_wan
+echo ALLDONE
