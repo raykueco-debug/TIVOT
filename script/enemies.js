@@ -6268,7 +6268,7 @@ for(const n of [1,2,3,4,5,6,8,9,10]) ENEMIES['test_pirate_n'+n] = Object.assign(
 /* ══ 瓦爾士的空賊（ver -2881，Ray 11-21：「船一開進瓦爾士就刷一台空賊船」；flight 的劇本遭遇 → 戰鬥卡 valse_pirate）══
    數值照 pirate_ship（暫填）；登艦戰的空賊群**不抽寒帶那一組**（sky_pirate_5，羊皮飛行夾克，_skypirate_spec.md）。
    ⚠ 名號／懸賞／台詞由劇情程式副理（tivot-story）定 —— 卡的 key（valse_pirate）與旗標（valse_pirate_sunk）以它定的為準。 */
-/* 尼莫・夢境戰（12-21）：數值照抄薇拉馮德那張，換立繪與動作片（D＝左閃開槍、M＝右閃開槍，config 的 ENEMY_DELAY／ENEMY_MISS）。⚠ A 還沒有片子、數值未定。 */
+/* 尼莫・夢境戰（12-21）：數值照抄薇拉馮德那張，換立繪與動作片（D＝左閃開槍、M＝右閃開槍，config 的 ENEMY_DELAY／ENEMY_MISS）。A＝雙手開火（ENEMY_ATK，暫接版）。⚠ 數值未定。 */
 ENEMIES.nemo_dream = Object.assign({}, ENEMIES.vf_nemo, { image:'enemy_nemo_dream', fit:{ mode:'contain', pos:'50% 100%', scale:0.9, shiftY:-0.02 },
   adWipe:false, admCycle:1,   // 受擊不清盤；動作不綁觸發、輪著出（12-21 A.L.）
   hitFx:{ delay:'nemo_dual', wrong:'nemo_dual', assault:'nemo_dual' } });

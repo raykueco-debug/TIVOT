@@ -466,4 +466,5 @@ Ray：「把I跟A分開來 I是0到20 A是到120為止 然後一直loop 118 119 
 - **尼莫・夢境戰 D＝`man_nemo_dream_delay_v1`（左閃開槍）、M＝`man_nemo_dream_miss_v1`（右閃開槍）**（12-21，A.L. 交件 `nemo_hw_L_v2_cut`／`nemo_hw_R_v2_cut`；happy wan 一支片＋本機 Wan 補回待機，左閃第 22～24 格髮色修過）：各 30 格、24fps、`loop:false`，頭尾都接待機。對位與待機同一個換算（`tools/anim/deliver_nemo_dream.py`）。
   · **-3908：動作不綁觸發、輪著出（卡上 `admCycle`），受擊不清盤（`adWipe:false`）；全遊戲命中浮字「被擊中」拿掉。**
   · **已接程式（ver -3907）**：槍火＝玩家普攻同一份（fx `type:'muzzle', gun:'player'` → `combat.muzzleAtPoint`），D 第 9 格、M 第 7 格雙槍齊射，同一格算打到；受擊＝`HITFX.nemo_dual`（左右各一個彈孔）。
-  · 敵人卡 `nemo_dream`、測試戰 `test_nemo_dream`。數值照抄 `vf_nemo`、背景暫借，都未定。**A 還沒有片子**（攻擊只有光圈與彈孔）。
+  · 敵人卡 `nemo_dream`、測試戰 `test_nemo_dream`。數值照抄 `vf_nemo`、背景暫借，都未定。**A＝`man_nemo_dream_atk_v1`（雙手開火，暫接）**：本機 Wan `nemo_dream_A_v2` 取第 0～16、41～56 格＝33 格（中間定住那段有雜點，不用），第 16 格齊射；A.L. 還沒剪過。
+  · 槍聲：開火格與 +2 格各一聲 `em_shot`（約 83ms，「兩聲極近的槍響」）。
