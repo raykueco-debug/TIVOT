@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>骨蕨懸刺者：噴絲點繪版</title>
+<style>
+body{background:#1a1a1f;color:#ddd;font-family:sans-serif;margin:16px}
+#wrap{position:relative;display:inline-block;background:repeating-conic-gradient(#333 0 25%,#2a2a2a 0 50%) 0 0/24px 24px}
+#img{display:block;width:732px;image-rendering:auto}
+#cv{position:absolute;left:0;top:0;cursor:crosshair}
+button{font-size:15px;margin:4px;padding:6px 12px}
+#out{font-family:monospace;white-space:pre;background:#000;padding:8px;margin-top:8px;min-height:40px}
+.sel{background:#d84;color:#000}
+</style></head><body>
+<h3>噴絲點繪版（遊戲裡那支 silk_atk 動畫的格）</h3>
+<div>格：<span id="fr"></span></div>
+<div>工具：<button id="tPt" class="sel">① 點：噴出點</button><button id="tLn">② 拖：噴的方向（可畫多條）</button>
+<button id="undo">復原</button><button id="clr">全清</button></div>
+<div id="wrap"><img id="img"><canvas id="cv"></canvas></div>
+<div id="out"></div>
+<script>
+const DIR='../../mon_uglake_spider_front_silk_atk_v1/';
+const FR=[10,11,12,13,14,15]; let cur=13, tool='pt';
+const S=JSON.parse(localStorage.getItem('silkpt')||'{"pt":null,"lines":[],"frame":13}'); cur=S.frame||13;
+const img=document.getElementById('img'), cv=document.getElementById('cv'), cx=cv.getContext('2d');
+const fr=document.getElementById('fr');
+FR.forEach(f=>{const b=document.createElement('button');b.textContent=f;b.onclick=()=>{cur=f;S.frame=f;load();};fr.appendChild(b);});
+function load(){ img.src=DIR+'frame_'+String(cur).padStart(2,'0')+'.webp'; [...fr.children].forEach(b=>b.classList.toggle('sel',+b.textContent===cur)); }
+img.onload=()=>{cv.width=img.clientWidth;cv.height=img.clientHeight;draw();};
+function N(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];}
+let drag=null;
+cv.onpointerdown=e=>{const p=N(e); if(tool==='pt'){S.pt=p;save();} else {drag={a:p,b:p};}};
+cv.onpointermove=e=>{if(drag){drag.b=N(e);draw();}};
+cv.onpointerup=e=>{if(drag){drag.b=N(e); if(Math.hypot(drag.b[0]-drag.a[0],drag.b[1]-drag.a[1])>0.01) S.lines.push([drag.a,drag.b]); drag=null; save();}};
+document.getElementById('tPt').onclick=()=>{tool='pt';sel();};
+document.getElementById('tLn').onclick=()=>{tool='ln';sel();};
+function sel(){tPt.classList.toggle('sel',tool==='pt');tLn.classList.toggle('sel',tool==='ln');}
+document.getElementById('undo').onclick=()=>{ if(S.lines.length) S.lines.pop(); else S.pt=null; save(); };
+document.getElementById('clr').onclick=()=>{S.pt=null;S.lines=[];save();};
+function save(){localStorage.setItem('silkpt',JSON.stringify(S));draw();}
+function draw(){const W=cv.width,H=cv.height;cx.clearRect(0,0,W,H);
+  cx.lineWidth=3;cx.strokeStyle='#4cf';cx.fillStyle='#4cf';
+  const L=[...S.lines]; if(drag) L.push([drag.a,drag.b]);
+  for(const [a,b] of L){cx.beginPath();cx.moveTo(a[0]*W,a[1]*H);cx.lineTo(b[0]*W,b[1]*H);cx.stroke();
+    const t=Math.atan2((b[1]-a[1])*H,(b[0]-a[0])*W);cx.beginPath();cx.moveTo(b[0]*W,b[1]*H);
+    cx.lineTo(b[0]*W-14*Math.cos(t-0.4),b[1]*H-14*Math.sin(t-0.4));cx.lineTo(b[0]*W-14*Math.cos(t+0.4),b[1]*H-14*Math.sin(t+0.4));cx.fill();}
+  if(S.pt){cx.fillStyle='#f33';cx.beginPath();cx.arc(S.pt[0]*W,S.pt[1]*H,8,0,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke();}
+  document.getElementById('out').textContent='格 '+cur+'\n噴出點 '+(S.pt?S.pt.map(v=>v.toFixed(3)).join(', '):'（還沒點）')+'\n方向 '+S.lines.length+' 條';
+}
+load();
+</script></body></html>
