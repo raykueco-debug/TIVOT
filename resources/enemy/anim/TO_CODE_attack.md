@@ -458,3 +458,7 @@ Ray：「把I跟A分開來 I是0到20 A是到120為止 然後一直loop 118 119 
   · **絲由程式畫**（Ray：「絲給程式生」），從最後一格腹部尖端往鏡頭噴。
   · **收回＝`mon_uglake_spider_front_silk_r_v1`**（Ray 剪 `uglake_spider_silkr_cut`，「這個是回檔」）：B9→A9 33 格剪 6 格（原 0,7,14,17,21,28）、24fps、`loop:false`；box `[266,14,1002,1006]`（沿用 silk_v1 同一個 Wan 畫面換算；收回末格與噴絲首格主體框差 ≤1px）。
   · 播法：待機 → silk_v1（播完停在最後一格、程式噴絲）→ silk_r_v1 → 回待機 `mon_uglake_spider_front_crawl_idle_v1`。
+
+- **尼莫・夢境戰 待機 I＝`man_nemo_dream_idle_v1`**（12-21，A.L. 剪 `nemo_dream_idle8_lowhop_cut`，照剪的原樣、沒有後製）：雙持 M1911 對鏡頭的小跳律動，兩腳離地約 50px。28 格、24fps、`loop:true`＝1.17 秒，1.5 MB。
+  · 立繪 `resources/enemy/man_nemo_dream.webp`（1024×1536，新檔；動畫載到之前墊著用）；box `[-29.6,49.3,1058.8,1486.6]`、px `[636,893]`，見 anim.json。box 有負數（衣襬超出立繪左緣）。
+  · **還沒接程式**：夢境戰的敵人卡還沒有。A／D／M／左右閃避還在畫關鍵格，到齊再一起接。槍火由程式放（圖上不畫）。
