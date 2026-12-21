@@ -3825,3 +3825,4 @@ when	from	to	reason
 20261222-003136	resources/enemy/anim/man_nemo_dream_dodger_v1	_recycle/resources/enemy/anim/man_nemo_dream_dodger_v1	尼莫右跳位移加大、硬接縮回待機大小，換新版
 20261222-003136	resources/enemy/anim/man_nemo_dream_guard_v1	_recycle/resources/enemy/anim/man_nemo_dream_guard_v1	尼莫右跳位移加大、硬接縮回待機大小，換新版
 20261222-003856	resources/enemy/anim/man_nemo_dream_join_v1	_recycle/resources/enemy/anim/man_nemo_dream_join_v1	尼莫連射→硬接過渡縮短，換 v2
+20261222-005733	resources/ci/_proposals/nemo_cross/nemocross_kf4.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_kf4.png	尼莫 CI KF4 用錯版本（v3 表情），改用 A.L. 選的 v2
