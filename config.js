@@ -126,7 +126,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.21-3911';
+export const VERSION = 'ver 2026.12.21-3912';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2409,7 +2409,7 @@ export const GAME_CONFIG = {
        正式的米夏戰（STORY_ROADMAP：第四遺蹟「打不贏」、終戰）要另外開卡、另外決定 allowLose。
        曲子先借尼莫戰那一首。 */
     test_misha: { enemy:'misha', allowLose:true, bg:'holyseedungeonwhole' },   // 曲子跟著敵人卡（Havoc）
-    test_nemo_dream: { enemy:'nemo_dream', allowLose:true, bgm:'nemo', bg:'holyseedungeonwhole' },   // 尼莫夢境戰測試（12-21）：待機＋左閃開槍 D＋右閃開槍 M＋雙手開火 A；背景暫借
+    test_nemo_dream: { enemy:'nemo_dream', hpLock:1, bgm:'nemo', bg:'lake_shingle_day' },   // 尼莫夢境戰測試（12-21）：待機＋左閃開槍 D＋右閃開槍 M＋雙手開火 A；鎖血；背景＝鏡湖戰那一格（碎石灘）
     /* 羅賽爾廢城主祭壇（ver -1969，Ray 的「羅塞爾廢城_台詞差分」）：護衛戰 → 米夏戰。
        ⚠ 米夏戰**打不贏**（卡上 lastStand：血到 1 → NI → 劇情殺）⇒ `allowLose`，腳本 `onLose` 接後面的戲。
        曲子沒指定，走預設戰鬥曲。 */
@@ -6491,6 +6491,9 @@ export const ENEMY_ENTER = {
 /* ══ 閃避／格擋（ver -2805，Ray 11-19 索菈娜）══ 鑰匙＝立繪檔名。每個動作 out（站姿→過渡模糊格→姿勢）＋ back（姿勢→站姿），
    同一個生成空間（box/px 相同，接著播不跳）。播放器 enemy.enemyEvade（閃出播完立刻接下一個或歸位，不停留，ver -2806）；chainFrom＝連續換閃避時從 out 的第幾格接（跳過開頭的站姿格）。 */
 export const ENEMY_DODGE = {
+  man_nemo_dream: { dodge:{   // 尼莫夢境戰左右閃避（12-21 A.L. 剪 nemo_dodge_L／R_v1_cut，一段到底：閃出→落地→回待機）
+    L:{ out:'resources/enemy/anim/man_nemo_dream_dodgel_v1/', chainFrom:3 },
+    R:{ out:'resources/enemy/anim/man_nemo_dream_dodger_v1/', chainFrom:1 } } },
   /* 帝都追擊戰 十個劍士（12-20，照米夏那一套）：普攻被擋＝劈落，被打穿／反擊＝雙手硬擋。群戰版的播放在 enemy.groupGuard（誰離彈著點近誰擋）。 */
   cap_hotel1: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_hotel1_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_hotel1_parry_v1/', f:3 }] } },
   cap_hotel2: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_hotel2_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_hotel2_parry_v1/', f:3 }] } },

@@ -468,3 +468,4 @@ Ray：「把I跟A分開來 I是0到20 A是到120為止 然後一直loop 118 119 
   · **已接程式（ver -3907）**：槍火＝玩家普攻同一份（fx `type:'muzzle', gun:'player'` → `combat.muzzleAtPoint`），D 第 9 格、M 第 7 格雙槍齊射，同一格算打到；受擊＝`HITFX.nemo_dual`（左右各一個彈孔）。
   · 敵人卡 `nemo_dream`、測試戰 `test_nemo_dream`。數值照抄 `vf_nemo`、背景暫借，都未定。**A＝`man_nemo_dream_atk_v3`（雙槍左右輪射六槍，後座版）**：射擊段本機 Wan 重跑（`nemo_fire4.sh`），取格見 `out/export/nemo_dream_A_six_cut_2/export.json`：就位 7 格、每槍 4 格（開火→彈起→回落→回瞄）×6、收回 8 格＝39 格 1.63 秒；第 7 格第一槍＝打到。三支的槍火都放大（k 1.9～2.2）。
   · D／M 槍聲：開火格與 +2 格各一聲 `em_shot`（約 83ms，「兩聲極近的槍響」）。
+  · **左右閃避＝`man_nemo_dream_dodgel_v1`（19 格）／`man_nemo_dream_dodger_v1`（13 格）**（12-21，A.L. 剪 `nemo_dodge_L_v1_cut`／`nemo_dodge_R_v1_cut`，24fps）：一段到底，接在 `ENEMY_DODGE`，同索菈娜那一套（被擋下的那發演閃避＋MISS，隨機左右、不重複上一邊）；`parryBasic:0.5` 暫定。測試戰改鎖血、背景＝鏡湖碎石灘。
