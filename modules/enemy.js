@@ -1869,7 +1869,7 @@ function actionClipDirs(en){ const out=[]; if(!en) return out; const add=d=>{ if
   { const fu=en.farD && en.farD.upClip, fb=en.farD && en.farD.backClip; [].concat(fu||[]).forEach(c=>{ if(c && c.dir) add(c.dir); }); if(fb) add(fb.dir); if(en.farD) add(farSilDir(en.farD)); }   // 遠影 D 的飛離片＋遠方黑影（12-04）
   for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.pre) add(c.pre.dir); if(c.lead) add(c.lead.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
   return out; }
-function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...(S.guard.cuts||[]).map(c=>c.dir)); if(S.catchGun) out.push(S.catchGun.dir); if(S.guard && S.guard.heavy) out.push(S.guard.heavy.dir); return out; }
+function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...(S.guard.cuts||[]).map(c=>c.dir)); if(S.catchGun) out.push(S.catchGun.dir); if(S.guard && S.guard.heavy){ out.push(S.guard.heavy.dir); if(S.guard.heavy.join) out.push(S.guard.heavy.join.dir); } return out; }
 function idleDirsOf(en){ if(!en || en.group || en.idle===false) return []; const v=(typeof en.idle==='string') ? en.idle : ENEMY_IDLE[imgStem(en)]; return [].concat(v||[]).map(d=>typeof d==='string' ? d : d && d.dir).filter(Boolean); }
 function preloadActionClips(en){ for(const d of actionClipDirs(en)) loadClip(d);
   for(const k of ['atk','delay','miss','down']){ const c=clipFor(k,en); for(const f of (c && c.fx)||[]) if(f.src) (new Image()).src=f.src; }   // 片子用到的單張圖（爪痕）
@@ -2424,7 +2424,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   const step=()=>{ i++;
     if(SU && SU.tail){ const go=!state.suckHold || !(state.enemyHp>0), end=i===SU.loop[1]+1;   // 對射：排在槍火之前，繞回第一格才會照樣開火
       if(go && (end || SU.exits.indexOf(i)>=0)){ duelEnd();
-        if((curCard()||{}).clearGuard && state.enemyHp>0 && !state.over){ clipT=0; clipKind=null; clipDuel=false; guardHeavy(0, false, 2); if(dodgeBusy) return; clipKind=kind; }
+        if((curCard()||{}).clearGuard && state.enemyHp>0 && !state.over){ clipT=0; clipKind=null; clipDuel=false; guardJoin(); if(dodgeBusy) return; clipKind=kind; }
         t0-=tAt(SU.tail)-tAt(i); i=SU.tail; }
       else if(end){ t0+=tAt(i)-tAt(SU.loop[0]); i=SU.loop[0]; suckPass++; } }
     /* `leap:{from,ms,at,ang,scale}`（12-14 Ray：「往下跑的時候角度隨機在4~8點鐘方向」）：播到第 from 格起不再播片，停在上一格、由程式朝隨機方向（6 點鐘＝0°，ang 範圍，正＝往 4 點鐘）甩出敵窗，身體轉向行進方向；甩完跳到片尾 */
@@ -2622,6 +2622,10 @@ function guardSlash(g){ if(!g.cuts) return;
    「一次反擊只放一次防禦動畫 依秒數延長防禦幀」：ms＝這次攻擊從第一發到最後一發的長度（weapon 算好交過來），架著刀的那幾格（`hold:[起,迄]`）撐到那時候才收刀。
    架著刀時又挨一發（連續暴擊／BR）＝只把架刀延長，不重播；已經在收刀才重新架起來。播的期間劈落不插進來。 */
 const GUARD_TAIL=90;
+/* 連射 → 硬接的過渡（`guard.heavy.join`，12-22 A.L.「連射到硬接沒接上」：兩邊前後腳相反）：先播過渡片換腳，播完直接進架槍循環頭。過渡片還沒載到就直接架槍。 */
+function guardJoin(){ const S=dodgeSpec(), h=S && S.guard && S.guard.heavy, J=h && h.join;
+  if(J && !groupCard && playDodgeDir(J.dir, 0, true, ()=>{ if(state.over || state.enemyHp<=0){ idleBack(); return; } guardHeavy(0, false, h.hold[0]); if(!dodgeBusy) idleBack(); })){ dodgePlaying=null; dodgeCur=null; dodgePend=null; return; }
+  guardHeavy(0, false, 2); }
 /* 玩家清盤 ⇒ 放一次硬接（卡上 `clearGuard`，12-22 A.L. 尼莫：「清盤要放一次硬接」）。對射中由片子自己接（step 的 duel 那一段：打完手上這一槍直接架槍，不走收槍）。 */
 export function clearGuard(){ if((curCard()||{}).clearGuard) guardHeavy(0); }
 export function guardHeavy(ms, counter, start){

@@ -3821,3 +3821,6 @@ when	from	to	reason
 20261221-222312	resources/enemy/anim/man_nemo_dream_atk_v2	_recycle/resources/enemy/anim/man_nemo_dream_atk_v2.20261221-222312	尼莫 A 六槍改後座版 v3
 20261222-001152	resources/enemy/anim/man_nemo_dream_atk_v3	_recycle/resources/enemy/anim/man_nemo_dream_atk_v3	尼莫雙射、右閃改用縮回待機大小的新版
 20261222-001152	resources/enemy/anim/man_nemo_dream_miss_v1	_recycle/resources/enemy/anim/man_nemo_dream_miss_v1	尼莫雙射、右閃改用縮回待機大小的新版
+20261222-003136	resources/enemy/anim/man_nemo_dream_miss_v2	_recycle/resources/enemy/anim/man_nemo_dream_miss_v2	尼莫右跳位移加大、硬接縮回待機大小，換新版
+20261222-003136	resources/enemy/anim/man_nemo_dream_dodger_v1	_recycle/resources/enemy/anim/man_nemo_dream_dodger_v1	尼莫右跳位移加大、硬接縮回待機大小，換新版
+20261222-003136	resources/enemy/anim/man_nemo_dream_guard_v1	_recycle/resources/enemy/anim/man_nemo_dream_guard_v1	尼莫右跳位移加大、硬接縮回待機大小，換新版
