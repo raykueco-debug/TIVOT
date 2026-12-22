@@ -1847,7 +1847,7 @@ function clipFor(kind, en){ en=en||curCard(); if(!en || en.group) return null; c
    預載（preloadActionClips）與換卡放片（dropCardClips）都讀這一份 —— 清單只在這裡列（鐵律 7）。待機與閃避各有自己的那一支（idleDirsOf／preloadDodge）。 */
 function actionClipDirs(en){ const out=[]; if(!en) return out; const add=d=>{ if(d && !out.includes(d)) out.push(d); };
   { const fu=en.farD && en.farD.upClip, fb=en.farD && en.farD.backClip; [].concat(fu||[]).forEach(c=>{ if(c && c.dir) add(c.dir); }); if(fb) add(fb.dir); if(en.farD) add(farSilDir(en.farD)); }   // 遠影 D 的飛離片＋遠方黑影（12-04）
-  for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.pre) add(c.pre.dir); if(c.lead) add(c.lead.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
+  for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.brt){ add(c.brt.dir); if(c.brt.join) add(c.brt.join.dir); } if(c.pre) add(c.pre.dir); if(c.lead) add(c.lead.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
   return out; }
 function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...(S.guard.cuts||[]).map(c=>c.dir)); if(S.catchGun) out.push(S.catchGun.dir); if(S.guard && S.guard.heavy){ out.push(S.guard.heavy.dir); if(S.guard.heavy.join) out.push(S.guard.heavy.join.dir); } return out; }
 function idleDirsOf(en){ if(!en || en.group || en.idle===false) return []; const v=(typeof en.idle==='string') ? en.idle : ENEMY_IDLE[imgStem(en)]; return [].concat(v||[]).map(d=>typeof d==='string' ? d : d && d.dir).filter(Boolean); }
@@ -2209,17 +2209,18 @@ function flyBackIn(el, base){ if(!el) return 0; const host=$('top'), hr=host && 
 let clipDuel=false;
 /* ══ BRT 對射（12-22 A.L.）══ 借牠自己 A 片的 duel 那一段：循環到 brtStop；不扣玩家血、不留彈孔 —— 每一槍都在半路跟玩家的子彈相撞（combat.brtClash）。 */
 function brtClip(){ const c=ENEMY_ATK[imgStem(curCard()||{})]; return c && c.duel ? c : null; }
+let brtCutAt=-1e9;   // 收尾爆擊剛切掉對射片：同一拍的硬接從交叉雙槍的過渡片接（guardHit）
 export function duelFx(){ const c=brtClip(); return c ? c.duel.clawFx : null; }
-export function brtLoop(){ const c=brtClip(); if(!c) return;
+export function brtLoop(){ const a=brtClip(), c=a && (a.brt||a); if(!c) return;   // `brt`＝這隻有專用的對射片（尼莫交叉雙槍）；沒有就借 A 的射擊段
   if(!clipCache[c.dir] || !clipCache[c.dir].fr){ loadClip(c.dir); return; }
-  const shots=[...new Set([c.hit, ...(c.fx||[]).filter(f=>f.type==='strike').map(f=>f.frame)])];
+  const shots=[...new Set(a.brt ? c.fx.filter(f=>f.type==='muzzle').map(f=>f.frame) : [c.hit, ...(c.fx||[]).filter(f=>f.type==='strike').map(f=>f.frame)])];
   dropActQ();
-  playActionClip('brt', null, { clip:{ ...c, duel:{ ...c.duel, claws:[], noGuard:1, maxShots:0 },
+  playActionClip('brt', null, { clip:{ ...c, duel:{ ...c.duel, claws:[], noGuard:1, maxShots:0, join:c.join },
     fx:[...(c.fx||[]).filter(f=>f.type==='muzzle'), ...shots.map(frame=>({ frame, type:'brtShot', se:(HITFX[c.duel.clawFx]||{}).se }))] } }); }
 /* 收：不帶＝打完手上這一槍照片子收槍；'freeze'＝定在當下那一格（收尾爆擊的子彈時間）；'cut'＝直接回待機 */
 export function brtStop(how){ if(clipKind!=='brt' || !clipT) return;
   if(how==='freeze'){ clearTimeout(clipT); return; }   // clipT 留著＝還佔著位子，別的片不會插進來
-  if(how==='cut'){ clearTimeout(clipT); clipT=0; clipKind=null; clipDuel=false; duelEnd(); idleBack(); return; }
+  if(how==='cut'){ brtCutAt=performance.now(); clearTimeout(clipT); clipT=0; clipKind=null; clipDuel=false; duelEnd(); idleBack(); return; }
   duelEnd(); }
 export function duelOn(){ return clipDuel && suckLooping(); }
 function duelEnd(){ suckOn=false; suckPushFn=null; suckClear(); state.suckHold=false; }
@@ -2419,6 +2420,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   const step=()=>{ i++;
     if(SU && SU.tail){ const full=SU.maxShots>0 && duelShots>=SU.maxShots, go=!state.suckHold || !(state.enemyHp>0) || full, end=i===SU.loop[1]+1;   // maxShots：打滿就自己收槍（12-22 A.L.「A連射最多16發」）   // 對射：排在槍火之前，繞回第一格才會照樣開火
       if(go && (end || SU.exits.indexOf(i)>=0 || (!SU.noGuard && !full && (curCard()||{}).clearGuard && i>SU.exits[0]-4))){ duelEnd();   // 清盤要硬接：不等這一槍收完，馬上接
+        if(SU.join && state.enemyHp>0 && !state.over){ clipT=0; clipKind=null; clipDuel=false; guardJoin(SU.join); if(dodgeBusy) return; clipKind=kind; }   // BRT 沒贏到爆擊：交叉雙槍直接收成架槍
         if(!SU.noGuard && !full && (curCard()||{}).clearGuard && state.enemyHp>0 && !state.over){ clipT=0; clipKind=null; clipDuel=false; guardJoin(); if(dodgeBusy) return; clipKind=kind; }
         t0-=tAt(SU.tail)-tAt(i); i=SU.tail; }
       else if(end){ t0+=tAt(i)-tAt(SU.loop[0]); i=SU.loop[0]; suckPass++; }
@@ -2619,7 +2621,7 @@ function guardSlash(g){ if(!g.cuts) return;
    架著刀時又挨一發（連續暴擊／BR）＝只把架刀延長，不重播；已經在收刀才重新架起來。播的期間劈落不插進來。 */
 const GUARD_TAIL=90;
 /* 連射 → 硬接的過渡（`guard.heavy.join`，12-22 A.L.「連射到硬接沒接上」：兩邊前後腳相反）：先播過渡片換腳，播完直接進架槍循環頭。過渡片還沒載到就直接架槍。 */
-function guardJoin(){ const S=dodgeSpec(), h=S && S.guard && S.guard.heavy, J=h && h.join;
+function guardJoin(j){ const S=dodgeSpec(), h=S && S.guard && S.guard.heavy, J=j || (h && h.join);
   if(J && !groupCard && playDodgeDir(J.dir, 0, true, ()=>{ if(state.over || state.enemyHp<=0){ idleBack(); return; } guardHeavy(0); if(dodgeBusy) guardSparks(); else idleBack(); })){ dodgePlaying=null; dodgeCur=null; dodgePend=null; return; }
   guardHeavy(0); }
 /* 玩家清盤 ⇒ 放一次硬接（卡上 `clearGuard`，12-22 A.L. 尼莫：「清盤要放一次硬接」）。對射中由片子自己接（step 的 duel 那一段：打完手上這一槍直接架槍，不走收槍）。 */
@@ -2635,7 +2637,7 @@ export function critGuard(){ if(!(curCard()||{}).clearGuard) return guardHeavy(0
 function guardBack(force){ const d=duelGuard||force===true; duelGuard=false; const c=brtClip();
   if(d && c && state.suckHold && state.enemyHp>0 && !state.over){ duelResume=true; playActionClip(duelKind, null, { clip:c }); duelResume=false; return; }
   idleBack(); }
-export function guardHit(){ const n=guardN; guardHeavy(0); if(guardN!==n) guardSparks(); }
+export function guardHit(){ const J=performance.now()-brtCutAt<60 && ((brtClip()||{}).brt||{}).join; if(J){ brtCutAt=-1e9; return guardJoin(J); } const n=guardN; guardHeavy(0); if(guardN!==n) guardSparks(); }
 export function guardHeavy(ms, counter){
   if(groupCard){ groupGuard('heavy', ms); return; }
   const S=dodgeSpec(), g=S && S.guard; if(counter && S && S.catchGun){ catchGun(S.catchGun, +ms||0); return; } if(!g || !g.heavy || state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
