@@ -768,7 +768,7 @@ export function subSuppress(id, grade){
   const S=(GAME_CONFIG.tuning||{}).suppress||{};
   const w=(GAME_CONFIG.weapons||{})[id]||{};
   const base=(w.suppress!=null) ? w.suppress : (S.sub!=null?S.sub:0.3);
-  /* 依帶的倍率（tuning.suppress.bandMul：黃 0／橘 0／紅 1，ver -3198；黃圈另有 blockPushSec 往前推）；沒寫的帶＝×1。 */
+  /* 依帶的倍率（tuning.suppress.bandMul：黃 0／橘 0.5／紅 1，12-22；黃圈另走 config.blockPushSecOf 往前推）；沒寫的帶＝×1。 */
   const bm=(grade && S.bandMul && S.bandMul[grade]!=null) ? Math.max(0, +S.bandMul[grade]||0) : 1;
   return Math.max(0, Math.min(1, (base + weaponMod(id)*(S.perModLv||0)) * bm));
 }

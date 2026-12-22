@@ -17,7 +17,7 @@
  *    不 import combat/weapon（維持 §2 依賴方向，不製造反向依賴）。
  * ========================================================================== */
 
-import { GAME_CONFIG, asset, sfxGain, weaponOf, weaponBand } from '../config.js';
+import { GAME_CONFIG, asset, sfxGain, weaponOf, weaponBand, blockPushSecOf } from '../config.js';
 import { state, addPerfect, addPerfectCounter, storyMode, enemyTimeK } from '../state.js';
 import { SFX } from '../audio.js';
 import { seSrc } from './story.js';   // 空槍音的路徑（ver -1807）
@@ -521,7 +521,7 @@ function staggerOnCounter(grade){
   /* 依帶的倍率在 tuning.suppress.bandMul：紅圈多退（ver -3043）；黃圈 ×0＝不退（ver -3123，Ray：「黃圈反擊不扣延時」）。
      只動延時 —— 黃圈的開火、傷害、音效、計數照舊（那些不經過這一支）。 */
   const k = prog.subSuppress(state.equippedWeapon, grade);
-  if(!(k>0)) return;   // 黃／橘 ×0（ver -3198）：不退
+  if(!(k>0)) return;   // 黃 ×0：不退（黃圈改走 blockPushSecOf 往前推）；橘 ×0.5、紅 ×1（12-22「三圈都吃制止力」）
   if(api.easeIntervalDeadline) api.easeIntervalDeadline(k);
   else if(api.resetIntervalDeadline) api.resetIntervalDeadline();
 }
@@ -812,7 +812,7 @@ function resolveOne(th, ratio, w){
           if(fa.hit!==0) staggerOnCounter('block');   // ver -2703：MISS 不退延時
           /* 黃圈反擊懲罰（ver -3198 起 tuning.suppress.blockPushSec）：開了火就罰，**打不中也罰**（12-06 Ray「打不中也要罰」）；
              安雅的必中（hitForce：明晰之夢／夢魘化）開著的那一發不罰（12-06 Ray「對安雅的必中系技能無效」）。 */
-          if(!hitForce){ const ps=+((T.suppress||{}).blockPushSec)||0; if(ps>0 && api.pushIntervalDeadline) api.pushIntervalDeadline(ps); }
+          if(!hitForce){ const ps=blockPushSecOf(prog.subSuppress(state.equippedWeapon)); if(ps>0 && api.pushIntervalDeadline) api.pushIntervalDeadline(ps); }
           if(w && w.counterWipe) clearThreat();   // ver -2702：步槍黃圈開火也清圈（見橘圈那一行）
           billForced(_d0);                      // ver -1012／-1024：黃圈靠霸王條款命中 → 依傷害收費
           bbFired = true; firedAny=true;
