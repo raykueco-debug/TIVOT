@@ -126,7 +126,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.22-3922';
+export const VERSION = 'ver 2026.12.22-3923';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -3695,6 +3695,12 @@ export const GAME_CONFIG = {
        ⚠ 2＝**打滿時**是普攻的兩倍（2×2＝4）；沒打滿就按比例縮 —— 機槍黃圈只有
          三成命中率，那一次自然只拿到約三成。實作只有 weapon.counterEnergy 一支。 */
     counterEnergyMul:    2,
+    /* ══ BR 新規則（12-22 A.L.，**測試中**：只有戰鬥卡 `brRule:1` 的場次吃，現在＝首頁「對戰」勾「新 BR」）══
+       tap＝普攻一下、clean＝完美清盤那一筆 ×、block／perfect＝黃／橘圈反擊開火就給、counter＝紅圈（逐武器類別）；
+       一波多圈**每圈都給滿**（A.L.「高風險高報酬」）。shots＝固定發數（不看殘格）。
+       weak＝弱點：每打 `every` 發出一個，只留 `ms` 毫秒，點中＝該發 ×mul＋子彈時間（沿用 perfectCrit.bulletTime）。 */
+    brNew: { tap:0.5, clean:0.5, block:6, perfect:12, counter:{ '霰彈槍':14, '重機槍':20, '萊福槍':26 }, counterDef:20,
+             shots:16, weak:{ every:4, ms:600, mul:3 } },
     chargeSeconds:       3,     // 敵人大絕蓄力窗口（秒）；原 4，ver -3087 Ray「所有怪的縮圈速度減1秒」（卡上寫死的 atkInterval 也各減 1，見 script/enemies.js）
 
     /* ══⚠⚠⚠ **OVK 與 BR 都改成「閒置逾時」**（ver -1434，Ray：「把 ovk 跟 br 的時限

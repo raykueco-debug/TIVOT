@@ -1825,9 +1825,9 @@ function vsBattleFor(key){
   return best ? B[best] : null;
 }
 function vsClearBtn(on){ const b=$('testClearBtn'); if(!b) return; b.textContent = on ? (state.hpLock ? '鎖血' : '不鎖') : '清盤'; }
-function startVs(key, lock){
+function startVs(key, lock, brNew){
   const B=GAME_CONFIG.battles, base=vsBattleFor(key)||{};
-  B.vs_battle=Object.assign({}, base, { enemy:key, hpLock:lock?1:0, story:false, sessionEnd:true, wheelSeq:0 });
+  B.vs_battle=Object.assign({}, base, { enemy:key, hpLock:lock?1:0, story:false, sessionEnd:true, wheelSeq:0, brRule:brNew?1:0, hpMul:brNew?4:0 });   // 新 BR（12-22 測試）：敵血 ×4，一場才放得到好幾次 BR
   const spec={ dest:'battle', ses:battleAudioSet('vs_battle'), bgms:[battleBgmOf('vs_battle')] };
   story.loadScene(spec, ()=>{ story.close({ keepBgm:true }); combat.setBattleBg(null); vsLive=true; combat.startScriptBattle('vs_battle', { story:false, ship:!!base.ship });
       state.hpLock=!!lock; vsClearBtn(true); },
@@ -1841,6 +1841,7 @@ function openVsPicker(){
   ov.innerHTML=`<div style="display:flex;gap:8px;align-items:center"><b style="flex:none;color:var(--gold,#d8b66a);letter-spacing:2px">對戰</b>
       <input id="vsQ" placeholder="搜尋怪名或代號" style="flex:1;min-width:0;padding:8px;background:#151222;border:1px solid #5a4a2a;color:#eee;border-radius:6px;font-size:14px">
       <label style="flex:none;display:flex;gap:4px;align-items:center"><input type="checkbox" id="vsLock" checked>鎖血</label>
+      <label style="flex:none;display:flex;gap:4px;align-items:center"><input type="checkbox" id="vsBr" checked>新BR</label>
       <button id="vsX" style="flex:none;padding:6px 10px">✕</button></div>
     <div id="vsList" style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px"></div>`;
   document.body.appendChild(ov);
@@ -1848,7 +1849,7 @@ function openVsPicker(){
     list.innerHTML=''; for(const k of keys){ const n=String(E[k].name); if(q && !n.toLowerCase().includes(q) && !k.toLowerCase().includes(q)) continue;
       const b=document.createElement('button'); b.style.cssText='text-align:left;padding:9px 10px;background:#151222;border:1px solid #3a3020;color:#eee;border-radius:6px;font-size:14px';
       const sb=vsBattleFor(k); b.innerHTML=`${n}<span style="opacity:.5;font-size:11px;margin-left:8px">${k}${sb && sb.ship ? '・空戰' : ''}</span>`;
-      b.onclick=()=>{ const lock=ov.querySelector('#vsLock').checked; ov.remove(); startVs(k, lock); }; list.appendChild(b); } };
+      b.onclick=()=>{ const lock=ov.querySelector('#vsLock').checked, br=ov.querySelector('#vsBr').checked; ov.remove(); startVs(k, lock, br); }; list.appendChild(b); } };
   ov.querySelector('#vsQ').oninput=draw; ov.querySelector('#vsX').onclick=()=>ov.remove(); draw();
 }
 bindBtn('vsBtn', openVsPicker);

@@ -646,7 +646,8 @@ function shotHeal(){
    ⚠ 擁有者是 combat 不是 weapon：傷害計算（`hitDamage`／`enemyDamage`／`shotHeal`）
      整族都住在 combat，搬去 weapon 會變成跨模組反向依賴（§2）。
    ⚠ 回傳 true ＝這一下真的打出去了（手勢層據此不要再往下判紅點）。 */
-export function dualShot(x, y){
+/* `weak`（12-22 BR 新規則）＝點中弱點：這一發 ×weak.mul，進子彈時間，打到那一刻才扣血。 */
+export function dualShot(x, y, weak){
   if(!state.dualWield) return false;
   if(state.over||state.transitioning||state.cutinPlaying) return false;
   /* ⚠⚠ **敵人死了照樣打得下去**（ver -1336，Ray 指定）：BR 中途擊殺時窗口不收，
@@ -688,6 +689,18 @@ export function dualShot(x, y){
   const dmg=brShotDmg();
   SFX.gunshot(true);
   hap.shot();                          // 破防窗口：**每一發**都震（ver -398，Ray 指定）
+  if(weak && state.enemyHp>0 && x!=null){
+    const t=$('top').getBoundingClientRect(), pt={ lx:x-t.left, ly:y-t.top }, d=Math.round(dmg*(weak.mul||3));
+    updateStatus();
+    bulletTime(()=>{
+      perfectCritFx(pt, 'WEAK POINT');
+      if(coffin.veilActive()) coffin.veilTapBonus(3); else enemyDamage(d, true, false, 'dual');
+      shotHeal(); updateStatus();
+      if(state.enemyHp>0) enemy.playCritStagger();
+      if(state.dualWield && state.dualShotsLeft<=0) weapon.endDual();
+    });
+    return true;
+  }
   if(coffin.veilActive()) coffin.veilTapBonus(1);   // 12-06 Ray「上棺期間BR也是打在棺上 棺在BR結束前被打碎的話剩下的BR就可以打在敵身上」：一發＝點棺一下
   else enemyDamage(Math.round(dmg), false, false, 'dual');   // 破防窗口的射擊（ver -423：來源別）
   shotHeal();                          // 回血窗（ver -965：BR 的每一發也算）
@@ -882,7 +895,7 @@ function tap(num,cell,e){
     state.combo++; if(state.combo>state.maxCombo) state.maxCombo=state.combo;
     state.correctTaps++;                 // 命中率分子（依序正確點擊）
     partner.armMissGuard();              // 「點擊正確就重置」（引路星，ver -1014）
-    tapEaseDelay(); addEnergy(ENERGY_PER_HIT);
+    tapEaseDelay(); addEnergy(state.brRule ? state.brRule.tap : ENERGY_PER_HIT);
     let dmg=hitDamage()+comboKeepDmg(); if(state.atkBuff||state.lowHpBuff) dmg*=2;   // 計時型（Counter）或低血量（高裝藥彈）皆加倍，不疊乘；連擊延續見 comboKeepDmg（ver -971）
     // 暴擊（普攻）：此分支必為普攻（雙槍破防走上面獨立分支，本輪 saintMode 亦 return），暴擊率/加傷隨 critCombo 成長。
     //   本擊先以「現值」擲骰再 +1（首擊＝base 暴擊率）；命中則跳紅字「暴擊」（交由 enemyDamage 的 isCrit 呈現）。
@@ -1118,7 +1131,7 @@ function clearBoard(opts){
     if(!state.coopMode && !brClear){   // BR 清的盤不給破防值獎勵（ver -1829）
       const ideal=state.N*0.45;
       const speed=Math.max(0.4, Math.min(1.6, ideal/Math.max(elapsed,0.1)));
-      const gain=Math.round(state.N*1.8*speed);
+      const gain=Math.round(state.N*1.8*speed*(state.brRule ? state.brRule.clean : 1));
       addEnergy(gain);
       floatDmg(fmt(L.battle.perfectClear,{n:gain}),'50%','30%',false);
     }
@@ -1181,12 +1194,12 @@ function perfectCheer(){
   const pc=((GAME_CONFIG.partners||{})[state.pickedPartner])||{}; if(!pc.cheerVoice || state.noPartner) return;
   const k=SFX.pickShuffle(pc.cheerVoice); if(!k) return; const src=asset(k); if(src){ try{ SFX.playVoice(src, sfxGain(k)); }catch(_){} }
 }
-function perfectCritFx(pt){
-  perfectCheer();
+function perfectCritFx(pt, label){
+  if(!label) perfectCheer();   // BR 弱點（有帶字）不放讚聲：一窗最多四次
   { const k=PC().hitSe; if(k){ const src=asset(k); if(src){ try{ SFX.play(src, sfxGain(k)); }catch(_){} } } }   // 擊中音（ver -3053，Ray：「擊中放神樂鈴」）
   if(pt){ const C=PC().hitBurst||{}, k=C.k||2.2;   // 原本的槍火放大＋火星飛濺（ver -3051，Ray：「gpt 的槍擊特效拿掉，換成大一點的原特效加上火星飛濺」）
     const host=$('fxTop'); muzzleBurst(host, pt.lx, pt.ly, k); sparkSpray(host, pt.lx, pt.ly, C.sparks||40, k*(C.sparkReach||1.6)); }
-  floatDmg('PERFECT CRITICAL','50%','26%',true);
+  floatDmg(label||'PERFECT CRITICAL','50%','26%',true);
 }
 /* ══ 子彈時間（ver -3048）══ 全場時間放慢的**唯一**入口（鐵律 8）；參數在 config.tuning.perfectCrit.bulletTime。
    · 遊戲邏輯（攻擊圈、延時懲罰、碼表）：走既有的 cutinFreeze／clockPause 凍住 —— 倍率 0.18 × 0.7 秒的進度不到 0.13 秒，
@@ -4200,6 +4213,7 @@ export function startGame(){
   { const ec=(((GAME_CONFIG.battles||{})[state.scriptBattleId]||{}).enterClip)||null; state.enterClipOverride=ec; if(ec) enemy.warmClipDir(ec); }   // 戰鬥卡 enterClip：這一場的出場片（12-08 守墓者底層第一戰＝變身片）
   { const b=state.scriptBattleId && (GAME_CONFIG.battles||{})[state.scriptBattleId], bm=b && b.morph; if(bm && bm.clip){ enemy.warmClipDir(bm.clip); if(bm.to) enemy.warmCardIdle(bm.to); } }   // 這一場的變身片先載（鐵律 13：只由用到它的戰鬥載）
   state.hpLock = !!(((GAME_CONFIG.battles||{})[state.scriptBattleId]||{}).hpLock);   // 戰鬥卡 hpLock:1＝測試戰鎖血（12-08 Ray「車輪鎖血啊」：守墓者三態車輪戰）
+  state.brRule = ((GAME_CONFIG.battles||{})[state.scriptBattleId]||{}).brRule ? GAME_CONFIG.tuning.brNew : null;   // BR 新規則（12-22 測試中）
   state.tutorialRun=false; state.tutorialStoryRun=false;   // 教學場旗標歸零（tutorial 擁有；開場統一歸零、maybeStart 啟動時設回）
   /* 副武器切換鈕（ver -410）：排隊中的切換不可以跨場留著。
      ⚠⚠ ver -1881 由上面挪到**這裡**：它要問 `storyMode()`（本篇 → 歸位編成的一順位、

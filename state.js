@@ -387,6 +387,7 @@ export const state = {
   hpLock: false,
   enterClipOverride: null,   // 這一場的出場片（戰鬥卡 enterClip，combat 開場寫、enemy.clipFor 讀；12-08）
   enemyExitDir: null,   // 擊退時往哪邊退場（'L'｜'R'｜'up'，ver -3167）：town 追擊戰開打前依龍要逃的方向寫，enemy.purgeEnemy 讀
+  brRule: null,          // 這一場的 BR 新規則（config.tuning.brNew；戰鬥卡 brRule:1 才有，combat.startGame 每場明確設一次，12-22）
   noSaint: false,        // 這一場不能聖徒化（讀者：saint / main 的手勢綁定）
   noPartner: false,      // 這一場不能用搭檔技（讀者：partner / weapon 的按鈕）
 

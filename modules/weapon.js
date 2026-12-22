@@ -99,8 +99,15 @@ function onCounterFired(){ /* 見上：判定已移到 defense 的判定等級 *
    · 走 `api.addEnergy`（combat 的那一支，鐵律 7）：聖徒化期間不累積、索菈娜的加速窗
      與九星「疾走」的加成全部自動吃到，這裡不重算。
    · 乘數在 `tuning.counterEnergyMul`（鐵律 1）。 */
-function counterEnergy(sum, full){
-  if(!(full>0) || !api.addEnergy) return;
+function counterEnergy(sum, full, grade){
+  if(!api.addEnergy) return;
+  const B=state.brRule;                        // BR 新規則（12-22 測試中）：照帶位給固定值，不看實傷；多圈每圈給滿
+  if(B && grade){
+    const w=weaponOf(state.equippedWeapon, storyMode());
+    api.addEnergy(grade==='counter' ? ((B.counter||{})[w && w.cat] || B.counterDef) : (B[grade]||0));
+    return;
+  }
+  if(!(full>0)) return;
   const T=GAME_CONFIG.tuning||{};
   const per=(T.energyPerHit!=null)?T.energyPerHit:2;
   const mul=(T.counterEnergyMul!=null)?T.counterEnergyMul:2;
@@ -358,14 +365,14 @@ export function weaponCounter(dmgScale, hitRate, dmgRoll, grade, opt){
        （counterFired＝「開火了」），紅點的收點與硬直在 resolveThreat 那端不受影響。 */
     if(!hits(0)){
       api.floatDmg(MISS, '46%','32%', false, 'snipernum');
-      addCounter(0); onCounterFired(); counterEnergy(0, base);
+      addCounter(0); onCounterFired(); counterEnergy(0, base, grade);
       flushPending();
       return;
     }
     const h=critHit(base, forceCrit);
     dealDmg(h.dmg, true, true, 'counter');   // 靜默扣血（含 overkill/擊殺判定）
     guard(0);
-    addCounter(h.dmg); onCounterFired(); counterEnergy(h.dmg, base);
+    addCounter(h.dmg); onCounterFired(); counterEnergy(h.dmg, base, grade);
     /* ⚠ 爆發型（陸戰萊福槍／船戰高爆砲，**同一條分支**）：一發大的 ＋ **大煙**
        （ver -1654 立、-1655 加大，Ray：「步槍跟高爆砲加大煙」）。 */
     mzHit(1.45, 0.35, 1.6);        // 爆發型：一發大的，收在圈心附近（精準射擊）
@@ -404,7 +411,7 @@ export function weaponCounter(dmgScale, hitRate, dmgRoll, grade, opt){
     if(sum>0) guard(0);
     addCounter(sum); onCounterFired();
     /* ⚠ `dmgRoll`（散彈黃圈的 [0,1] 那種）是絕對值清單，滿值＝清單最大值×發數。 */
-    counterEnergy(sum, roll ? w.hits*Math.max.apply(null, roll) : w.hits*base);
+    counterEnergy(sum, roll ? w.hits*Math.max.apply(null, roll) : w.hits*base, grade);
     flushPending();                            // 齊發：同上，一瞬間結束
     return;
   }
@@ -420,7 +427,7 @@ export function weaponCounter(dmgScale, hitRate, dmgRoll, grade, opt){
     const h=critHit(base, forceCrit); rolls.push(h); sum+=h.dmg;
   }
   addCounter(sum); onCounterFired();
-  counterEnergy(sum, roll ? w.hits*Math.max.apply(null, roll) : w.hits*base);
+  counterEnergy(sum, roll ? w.hits*Math.max.apply(null, roll) : w.hits*base, grade);
   /* 連射間隔：預設 90ms；場次可覆寫（ver -476（-893 前用詞），Ray：「船戰的速射砲連射速度
      調降50%」→ flight 船戰卡 counterGapMs:180）。同 weaponSound 的機制：
      覆寫的是**場次**不是武器卡。震動長度與 setTimeout 都讀這一個變數（鐵律 7）。 */
@@ -611,12 +618,50 @@ function spawnAim(){
     if(!api.dualShot || !api.dualShot(r.left+r.width/2, r.top+r.height/2)) return;
     el.classList.add('hit');
     setTimeout(()=>{ el.remove(); if(state.dualWield) spawnAim(); }, 220);
+    if(state.brRule) weakTick();
   };
   /* 兩種輸入各綁一次；`touchstart` 要 `passive:false` 才 preventDefault 得了
      （擋掉之後接著來的那一發合成 click）。 */
   el.addEventListener('touchstart', fire, {passive:false});
   el.addEventListener('mousedown',  fire);
   layer.appendChild(el);
+}
+
+/* ══ BR 弱點（12-22 A.L.「br加入優先格(弱點格) 只出現0.5秒 點下去就bullet time爆擊」→ 定 0.6 秒）══
+   開窗出第一個，之後每打掉 `every` 發再出一個；只留 `ms` 毫秒，沒點到就消失（不扣發數）。
+   ⚠ 放在 #brAim 的隔壁不放進去：那一層的子元素數＝一般瞄準點的數量（spawnAim 拿它算）。 */
+let weakEl=null, weakT=0, weakN=0;
+function clearWeak(){ if(weakEl){ weakEl.remove(); weakEl=null; } }
+function weakTick(){
+  const B=state.brRule, W=B && B.weak; if(!W || !state.dualWield || state.enemyHp<=0) return;
+  if((B.shots-state.dualShotsLeft) < weakN*W.every || state.dualShotsLeft<=0) return;
+  weakN++;
+  clearTimeout(weakT); weakT=setTimeout(()=>spawnWeak(W), 150+Math.random()*250);   // 不要跟上一發同時冒出來
+}
+function spawnWeak(W){
+  const layer=aimLayer(); if(!layer || !state.dualWield || state.enemyHp<=0 || state.dualShotsLeft<=0) return;
+  if(state.cutinPlaying){ weakT=setTimeout(()=>spawnWeak(W), 120); return; }
+  clearWeak();
+  const used=[...layer.children].map(e=>({ l:+e.dataset.l, t:+e.dataset.t }));
+  let best=null, bd=-1;                        // 身上隨機幾個點，取離一般瞄準點最遠的
+  for(let i=0;i<24;i++){
+    let p=api.enemyBodyPoint && api.enemyBodyPoint();
+    if(!p) p={ l:AIM_L[0]+Math.random()*(AIM_L[1]-AIM_L[0]), t:AIM_T[0]+Math.random()*(AIM_T[1]-AIM_T[0]) };
+    if(p.l<AIM_L[0]||p.l>AIM_L[1]||p.t<AIM_T[0]||p.t>AIM_T[1]) continue;
+    const d=Math.min(99, ...used.map(u=>Math.hypot(u.l-p.l,u.t-p.t))); if(d>bd){ bd=d; best=p; }
+  }
+  if(!best) best={ l:50, t:40 };
+  const el=weakEl=document.createElement('div'); el.className='braim weak';
+  el.style.left=best.l+'%'; el.style.top=best.t+'%'; el.style.setProperty('--weak-ms', W.ms+'ms'); el.innerHTML='<i></i><u></u>';
+  const fire=e=>{
+    e.preventDefault(); e.stopPropagation(); if(el.classList.contains('hit')) return;
+    const r=el.getBoundingClientRect(); if(!api.dualShot || !api.dualShot(r.left+r.width/2, r.top+r.height/2, W)) return;
+    el.classList.add('hit'); setTimeout(()=>el.remove(), 220); if(weakEl===el) weakEl=null;
+    weakTick();
+  };
+  el.addEventListener('touchstart', fire, {passive:false}); el.addEventListener('mousedown', fire);
+  layer.parentElement.appendChild(el);
+  setTimeout(()=>{ if(weakEl===el) clearWeak(); }, W.ms);
 }
 
 /* 群體敵人有人倒下（ver -2048）：落在空處、還沒打的瞄準點收掉，照數補回（補的只會落在站著的人身上）。 */
@@ -670,6 +715,7 @@ function fillAim(){
 
 /* 收掉所有瞄準點 —— 收窗、跨場、任何收尾路徑都走這一支（鐵律 8）。 */
 function clearAim(){
+  clearTimeout(weakT); clearWeak();
   const layer=aimLayer(); if(layer) layer.innerHTML='';
 }
 export function activateDual(){
@@ -738,9 +784,10 @@ export function startDualWindow(){
   /* ⚠ 退路跟著 config 的現值走（1）——寫 2 的話，哪天那一格被拿掉就會
      悄悄變成「兩倍次數」，而畫面上看不出來（鐵律 7）。 */
   { const per=(GAME_CONFIG.tuning||{}).dualTapsPerCell;
-    state.dualShotsLeft = Math.max(1, left * (per!=null ? per : 1)); }
+    state.dualShotsLeft = state.brRule ? state.brRule.shots : Math.max(1, left * (per!=null ? per : 1)); }
+  weakN = 0;
   $('grid').classList.add('dualwield');
-  clearAim(); fillAim();          // ver -1330：瞄準點一次放滿（最多 brAimMax 個）
+  clearAim(); fillAim(); if(state.brRule) weakTick();          // ver -1330：瞄準點一次放滿（最多 brAimMax 個）
   /* ⚠ **不要 `markNext()`**：那是「下一格點這裡」的游標，而這一段盤面根本不能點
      —— 指一格反而是在教玩家點錯地方。收窗時再標回來（endDual）。 */
   clearTimeout(state.dualTimer);

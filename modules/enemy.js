@@ -6759,7 +6759,8 @@ export function setEnemy(key, opts){ gasKill();
      全能力+20%」）—— 與 stage 加成同一個計算點（鐵律 7），卡上照舊存基準值。 */
   const _bm = (GAME_CONFIG.rating||{}).bossMul || {};
   const bossStat = (en.boss && _bm.stat > 0) ? _bm.stat : 1;
-  initEnemyHp(Math.round((en.hp||0) * stageMul * bossStat));   // 3.2：敵血基準（載入時 setter）
+  const vsHp = +(((GAME_CONFIG.battles||{})[state.scriptBattleId]||{}).hpMul) || 1;   // 戰鬥卡 hpMul（12-22 新 BR 測試：敵血倍率）
+  initEnemyHp(Math.round((en.hp||0) * stageMul * bossStat * vsHp));   // 3.2：敵血基準（載入時 setter）
   state.ASSAULT_DAMAGE = Math.round((en.attack||0) * stageMul * bossStat);   // 3.3：大絕單擊傷害
   /* 蓄力秒數。⚠ 卡上可以給**區間**（`[3,5]`，ver -423 的巨型蜈蚣）——
      那時候每次排程各自擲一次（見 `defense.scheduleAssault`），所以這裡存的是整個欄位。 */
