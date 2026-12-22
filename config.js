@@ -126,7 +126,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.22-3938';
+export const VERSION = 'ver 2026.12.22-3940';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2410,6 +2410,7 @@ export const GAME_CONFIG = {
        曲子先借尼莫戰那一首。 */
     test_misha: { enemy:'misha', allowLose:true, bg:'holyseedungeonwhole' },   // 曲子跟著敵人卡（Havoc）
     test_nemo_dream: { enemy:'nemo_dream', hpLock:1, bgm:'nemo', bg:'lake_shingle_battle_day' },   // 尼莫夢境戰測試（12-21）：待機＋左閃開槍 D＋右閃開槍 M＋雙手開火 A；鎖血；背景＝鏡湖碎石灘戰鬥版（12-21 A.L. 四宮格選 1，路中間那排石頭換成平石板）
+    test_nemo14: { enemy:'nemo14', hpLock:1, bgm:'nemo', bg:'lake_shingle_battle_day' },   // 14 歲尼莫（見習騎士）素材測試（12-22 A.L.「先進版，劇情還沒寫」）：剪好一支接一支；背景暫借夢境戰
     /* 羅賽爾廢城主祭壇（ver -1969，Ray 的「羅塞爾廢城_台詞差分」）：護衛戰 → 米夏戰。
        ⚠ 米夏戰**打不贏**（卡上 lastStand：血到 1 → NI → 劇情殺）⇒ `allowLose`，腳本 `onLose` 接後面的戲。
        曲子沒指定，走預設戰鬥曲。 */
@@ -3825,7 +3826,7 @@ export const GAME_CONFIG = {
                 ci_anya_dreambreaker:2813, ci_anya_lucid:1375,   /* ver -2096：清醒夢換 Ray 剪的 v3（片長 1.375 秒） */ cutin_return_nouvelle:2000,   // ver -2078：片長＝CI 長
                 ci_sorana_roar_renna:2000, ci_sorana_roar_anya:2000, ci_sorana_roar_nouvelle:2000,
                 cutin_nireload:2500,   // ver -2168：Ray「播 2.5 秒就要完成淡出」（撤出淡出吃在最後 0.25 秒內）；-2137 v4 是 2000
-                cutin_nemo_brt:875,   // 尼莫的 BR（BRT 對射用，12-22 A.L. 剪 nemocross_hw_oneshot_cut，21 格 24fps＝片長）
+                cutin_nemo_brt:1833, cutin_nemo14_brt:1375,   // 尼莫的 BR（BRT 對射用）＝A.L. 剪 nemocross_hw_oneshot_cut_2（44 格，尾巴加髮飄衣飄）；14 歲＝n14_br_v1_cut（33 格），都是 24fps＝片長
                 cutin_dual_torsten:1959,   // ver -2167：BR v7 片長（47 格 24fps；v5 是 1000）
                 cutin_cecilie_guard:1000, cutin_cecilie_return:1750,   /* ver -3036：生命歸還 v2＝原片＋尾格循環（42 格 24fps＝1.75 秒）；v1 是 1042 */   // ver -2103：賽西莉即死防禦／生命歸還（片長＝CI 長）
                 ci_misha_ni:4063 },   // ver -2617：米夏 NI v2（65 格 16fps＝片長，照 -2040「撤出時還在播」；同 cutinAnim 那一列）
@@ -3908,7 +3909,8 @@ export const GAME_CONFIG = {
                     Ray 的剪輯（tivot_wan/out/export/nr_blue77_cut，32 格 16fps）由程式端轉成 mp4（H.264 480×720 crf22 faststart）。 */
                  cutin_nireload:{ video:'resources/ci/video/cutin_nireload_v7.mp4' },   // ver -3036（Ray 交 cutin_nireload_v4_burst7_cut_2_cut）：v5 → v7（49 格 16fps＝3.06 秒，cutinDur 照 Ray 的 2.5 秒不動 ⇒ 撤出時還在播）；同時交的 cutin_nireload_v5_cut ＝ v6（48 格 24fps＝2.0 秒）備用 ／   // ver -2168：Ray 剪的 cutin_nireload_v4_burst7_cut（原 95 格 24fps，只壓前 66 格＝2.75 秒，比 cutinDur 多一點、撤出時還在動）；-2137：動畫 665f2c5b（Ray 剪 nr_A_body_5s_cut，48 格 24fps＝2 秒）；v1～v3 還在   // ver -2097：夢中夢換 Ray 剪的 ni_reload_auto24_cut（22 格 24fps＝0.917 秒，程式端轉 mp4）；v1/v2 還在
                  /* ver -2088（動畫交件，Ray 放行）：本篇破防 CI。VACE 釘關鍵格（Plan A）＋Ray 手剪，16 格 1 秒；靜態圖照舊當底。 */
-                 cutin_nemo_brt:{ video:'resources/ci/video/cutin_nemo_brt_v1.mp4' },   // 敵方尼莫的 BR
+                 cutin_nemo_brt:{ video:'resources/ci/video/cutin_nemo_brt_v2.mp4' },   // 敵方尼莫的 BR
+                 cutin_nemo14_brt:{ video:'resources/ci/video/cutin_nemo14_brt_v1.mp4' },   // 14 歲尼莫的 BR
                  cutin_dual_torsten:{ video:'resources/ci/video/cutin_dual_torsten_v7.mp4' } },   // ver -2167：BR v7（5 秒原片重剪、鎖下半臉、虹膜修正，1.959 秒）；-2098：BR v5（火星改金色線狀火花、往右上飄；人物同 v4）；-2094 v4（v3 眼睛抖已固定；v2 虹膜糊已修；23 格 24fps＝0.96 秒，cutinDur 仍 1000）
 
     voiceChain: {
@@ -4810,6 +4812,7 @@ export const ASSETS = {
        『它是不是尼莫的戰鬥立繪』」）—— 到現在還沒確認過。**不是的話換這一行就好。** */
   enemy_nemo:     "resources/enemy/man_nemo.webp",          // 尼莫（劇情戰）
   enemy_nemo_dream: "resources/enemy/man_nemo_dream.webp",   // 尼莫・夢境戰（12-21）
+  enemy_nemo14: "resources/enemy/man_nemo14.webp?v=03323f2f",   // 14 歲尼莫（12-22）
   /* 米夏（ver -1957，Ray：「用 fight 當初始立繪」）—— 兩張是 SI 的 fight／ni 複製過來的（man 編碼）。
      `misha_attack` 是大絕的殘影彈出圖（`HITFX.misha_attack`），不是立繪。 */
   enemy_misha:    "resources/enemy/man_misha.webp?v=89c56bd8",
@@ -5265,7 +5268,8 @@ export const ASSETS = {
   cutin_cecilie_return:  "resources/ci/ci_cecilie_lifereturn.webp",
   partner_cecilie:       "resources/si/cecilie_si_front.webp?v=d57dbd14",
   partner_nemo:          "resources/si/nemo_si_front.webp",   // ver -2335：西泊夢魘米夏戰的搭檔
-  cutin_nemo_brt:        "resources/ci/nemo_ci_brt.webp",   // 敵方尼莫的 BR（動檔的底圖）
+  cutin_nemo_brt:        "resources/ci/nemo_ci_brt_v2.webp?v=89152e62",   // 敵方尼莫的 BR（動檔的底圖）
+  cutin_nemo14_brt:      "resources/ci/nemo14_ci_brt.webp?v=e4ede9ac",   // 14 歲尼莫的 BR（動檔的底圖）
   cutin_nemo_dual:       "resources/ci/nemo_ci_dual.webp",
   partner_malzeno: "resources/partner/malzeno_si_01.webp",   // 馬季諾 立繪
   cutin_boss: "resources/enemy/belinda_ci_boss.jpg",   // v18d：Boss（貝琳妲）遭遇 cut-in 專屬圖
@@ -6201,6 +6205,7 @@ export const ENEMY_IDLE = {
   sorana_si_guard: 'resources/enemy/anim/sorana_guard_idle_v1/',   // 索菈娜待機（ver -2830，Ray 剪的 np_sorana_idle_wan7_cut 22 格 24fps：呼吸上下起伏＋乳搖）
   man_misha: 'resources/enemy/anim/man_misha_idle_v1/',   // ver -2079：人類用「明顯深呼吸」提示詞、不掛 LoRA（Live2D LoRA 兩輪測不出效果）
   man_nemo_dream: 'resources/enemy/anim/man_nemo_dream_idle_v1/',   // 尼莫・夢境戰待機（12-21，A.L. 剪，28 格）
+  man_nemo14: 'resources/enemy/anim/man_nemo14_idle_v1/',   // 14 歲尼莫待機（12-22，A.L. 剪 n14_I_cut，28 格）
   mon_arch_warden: 'resources/enemy/anim/mon_arch_warden_idle_v3/',   // ver -2939 Ray 剪的 tomb_mon_arch_warden_idle_cut（重畫：舊 v2 出框）
   mon_bear_husk: 'resources/enemy/anim/mon_bear_husk_idle_v3/',   // ver -2957 新 A（重去背）重跑的待機，Ray 剪的 sh_husk_idle_A_loop_cut
   mon_bear_nightmare: 'resources/enemy/anim/mon_bear_nightmare_idle_v2/',
@@ -6373,6 +6378,9 @@ export const ENEMY_ATK = {
     /* BRT 專用（12-22 A.L.）：雙臂交叉、左右輪流連射，BR CI 播完直接切進來一直繞；收尾接 join 進硬接。muzzle 那兩格＝牠開槍的那兩格 */
     brt:{ dir:'resources/enemy/anim/man_nemo_dream_xfire_v1/', hit:3, duel:{ loop:[0,9], exits:[2,7], tail:10, from:1, perSec:0, clawFx:'nemo_shot' }, fx:[{ frame:3, type:'muzzle', gun:'player', at:[0.726,0.15], k:1.4 }, { frame:8, type:'muzzle', gun:'player', at:[0.213,0.169], k:1.4 }], join:{ dir:'resources/enemy/anim/man_nemo_dream_xjoin_v1/' } },
     duel:{ loop:[7,30], exits:[11,15,19,23,27], tail:31, maxShots:4, from:1, perSec:0, claws:[7], clawDmg:5, clawFx:'nemo_shot', shake:0.006 }, fx:[{ frame:6, type:'actFx', key:'nemo_shot' }, { frame:7, type:'muzzle', gun:'player', at:[0.253,0.363], k:1.9 }, { frame:11, type:'muzzle', gun:'player', at:[0.365,0.478], k:2.2 }, { frame:11, type:'strike', key:'nemo_shot' }, { frame:15, type:'muzzle', gun:'player', at:[0.253,0.363], k:1.9 }, { frame:15, type:'strike', key:'nemo_shot' }, { frame:19, type:'muzzle', gun:'player', at:[0.365,0.478], k:2.2 }, { frame:19, type:'strike', key:'nemo_shot' }, { frame:23, type:'muzzle', gun:'player', at:[0.253,0.363], k:1.9 }, { frame:23, type:'strike', key:'nemo_shot' }, { frame:27, type:'muzzle', gun:'player', at:[0.365,0.478], k:2.2 }, { frame:27, type:'strike', key:'nemo_shot' }] },   // 尼莫 A＝雙槍左右輪射六槍（12-21 A.L.「連續左右射擊六槍 就位快一點」）：就位 7 格 → 每 4 格一槍（後手起、左右輪流）→ 收回 8 格；第一槍算打到，射擊段 12-21 重跑加大後座、槍火放大；後五槍各補一個彈孔＋槍聲；12-22 A.L.：不清盤，射擊段一直繞到清盤才收槍（duel，規則見 enemy.js），第二輪起每輪扣 5；人物縮回待機大小（v4）
+  /* 14 歲尼莫 A＝前手槍、後手槍各一發（12-22 A.L. 剪 n14_A_cut，26 格）：就位 5 格 → 5、10 開火 → 收回；射擊段繞兩輪＝四發（同成年那張），清盤就收。 */
+  man_nemo14: { dir:'resources/enemy/anim/man_nemo14_atk_v1/', hit:5,
+    duel:{ loop:[5,14], exits:[10], tail:15, maxShots:4, from:1, perSec:0, claws:[5], clawDmg:5, clawFx:'nemo_shot', shake:0.006 }, fx:[{ frame:4, type:'actFx', key:'nemo_shot' }, { frame:5, type:'muzzle', gun:'player', at:[0.381,0.419], k:2.2 }, { frame:10, type:'muzzle', gun:'player', at:[0.211,0.3], k:1.9 }, { frame:10, type:'strike', key:'nemo_shot' }] },
   /* 帝都追擊戰 教廷衛士（12-20）：只登記 A ⇒ D／M 由群戰遞補演同一支；都留在自己那一層（stay）。
      槍兵＝槍口上揚（格號照米夏親衛隊 miguards_cut_3），槍火程式畫在第 0 格槍口；劍士＝踏前刺（A.L. 剪的 capguards_cut_2，第 14 格刺到底），受擊是斬不是彈孔。 */
   cap_hotel1: { dir:'resources/enemy/anim/cap_hotel1_thrust_v1/', hit:14, stay:true, hitFx:'slash', fx:[{ frame:9, se:'se_sword_swing', vol:0.8 }] },
@@ -7687,6 +7695,7 @@ export const ASSET_VER = {
   'man_misha_guards': '5b0d73a9',
   'man_misha_ni': '1d6384ac',
   'man_misha_ni_body': '3063e67c',
+  'man_nemo14': '03323f2f',
   'man_skypirate_3': '33f9a349',
   'man_skypirate_7': '30bf8a26',
   'man_sorana': '11180f49',
@@ -7838,6 +7847,8 @@ export const ASSET_VER = {
   'mon_uglake_twinhead_side': '24b36d8a',
   'mon_uglake_wallroot_side': 'a123761d',
   'mon_vault_bat': '34f4b298',
+  'nemo14_ci_brt': 'e4ede9ac',
+  'nemo_ci_brt_v2': '89152e62',
   'nemo_si_bore_closed': 'ca06a22e',
   'nemo_si_bore_half': 'a75ee3fe',
   'nemo_si_bye_closed': 'c5cb258f',

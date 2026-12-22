@@ -12,7 +12,7 @@
 
 - BRT＝bullet rain tsubazeri：玩家放 BR → 對手跟著放 BR（CI）→ 對射到 BR 結束，雙方不扣血；BR 點超過 0.5 秒被對手奪走、扣玩家血；全部點完沒被奪 ⇒ 最後一發爆擊。
 - 做成卡片欄位：敵人卡 `brt:{ cutin, voice }`，數字在 `config.tuning.brt`。目前只有 `nemo_dream`；**尼莫二番戰、璐娜戰、貝琳妲戰都要用**（對射動作借該隻 A 片的 `duel` 段）。
-- 尼莫 BR CI＝`resources/ci/video/cutin_nemo_brt_v1.mp4`（834×1112、24fps、21 格＝0.875 秒，原片 nemocross_hw_oneshot_cut，全格無裁）。
+- 尼莫 BR CI＝`resources/ci/video/cutin_nemo_brt_v2.mp4`（834×1112、24fps、44 格＝1.833 秒，A.L. 剪 nemocross_hw_oneshot_cut_2：原 21 格換成新版收尾＋髮飄衣飄）。
 - 同版：尼莫 A 連射打四發就收（`duel.maxShots`，-3934 由 16 改）；BRT 對射改用專用片 `ENEMY_ATK.man_nemo_dream.brt`（交叉雙槍左右輪射 xfire_v1，收尾 xjoin_v1 接硬接）；連射中被暴擊／BRT 收尾會雙槍硬接；彈孔換 GPT 九格圖（B 細裂紋版，A.L. 挑；`ef_bullethole.webp`，翻轉共 36 種，全遊戲共用）。
 - ⚠ 暫定值等 A.L.：奪取一發扣 5、收尾爆擊＝整窗傷害 ×1.5、BRT 同時只出 1 個點。子彈互擊音＝11Labs 版（A.L. 挑的 A1～A4，`se_brt_clash1～4`）。
 
@@ -109,7 +109,7 @@
    - ⚠ 未做：背景只有日景，黃昏／夜晚要不要做未定；碎石灘的水和天從來沒做過動態，要動得另做；正式的鏡湖戰要不要一起換這張背景未定；手機沒測。
    - 關鍵格各版在 `resources/enemy/_proposals/nemo_dream/`（定稿待機是 v8）；背景候選在 `resources/background/_cand_lake_battle/`。
    - `resources/si/nemo_si_dualstand.webp`（雙槍站姿立繪）已收，還沒登記進 `script/speakers.js`；量好的值：`top:9, bot:1525, fx:0.442`。
-   - ⚠ 14 歲尼莫（見習騎士，長髮、死魚眼、沒有笑容）：立繪已入庫 `resources/si/nemo14_si_front.webp`、`script/speakers.js` 的 `nemo14`／`NEMO14`（身高 152 暫估）；戰鬥 KF 10 張＋BR 影片 KF 3 張在 `resources/enemy/_proposals/nemo14/`（`index.html`），等 A.L. 點頭才跑 Wan；還沒有戰鬥卡。
+   - ⚠ 14 歲尼莫（見習騎士，長髮、死魚眼、沒有笑容）：立繪已入庫 `resources/si/nemo14_si_front.webp`、`script/speakers.js` 的 `nemo14`／`NEMO14`（身高 152 暫估）；戰鬥 KF 10 張＋BR 影片 KF 3 張在 `resources/enemy/_proposals/nemo14/`（`index.html`），等 A.L. 點頭才跑 Wan；還沒有戰鬥卡。 **-3940 進版（A.L. 12-22「先進版，劇情還沒寫，之後會用到」）**：敵人卡 `nemo14`、測試戰 `test_nemo14`；已接 待機 idle_v1／A atk_v1（四發）／BR 影片 `cutin_nemo14_brt`。數值暫借 nemo_dream、沒有語音。⚠ 還沒接：左右閃射（補落地中）、左右閃避、硬接、交叉連射（BRT 對射暫用 A 片）——等 A.L. 剪；接了硬接要把 `clearGuard` 開回來。交件工具 `tools/anim/deliver_nemo14.py`。
 2. ⚠ 尼莫 鏡湖戰
 3. ⚠ 尼莫 最終戰
 4. ⚠ 空之主 四隻
