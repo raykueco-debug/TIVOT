@@ -4190,7 +4190,7 @@ function warmPartnerCutins(){
 const BATTLE_FX_IMGS=[
   'resources/effects/ef_claws.webp',   // #claw.on
   'resources/effects/ef_claw1.webp',   // #claw.on.one（單爪，ver -2652）
-  'resources/effects/ef_bullethole.webp',   // .bhole（九格彈孔，12-22）
+  'resources/effects/ef_bullethole.webp?v=458e256a',   // .bhole（九格彈孔，12-22）
   'resources/effects/ef_slash.webp',   // .fx-slash
   'resources/effects/ef_bite2.webp',   // .fx-bitei i
 ];

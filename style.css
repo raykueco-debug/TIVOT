@@ -1313,9 +1313,11 @@
   /* 彈痕：玻璃被擊碎（中心孔＋放射狀裂紋＋環裂），隨機位置。細節用內嵌 SVG 畫。 */
   .fx-bullet{width:120px;height:120px;margin:-60px 0 0 -60px;opacity:0;
     animation:bulletHole .5s ease-out forwards;}
-  .bhole{display:block;width:100%;height:100%;background:url(resources/effects/ef_bullethole.webp) 0 0/300% 300% no-repeat;}
-  @keyframes bulletHole{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.08)}
-    40%{transform:scale(1)}100%{opacity:.92}}
+  .bhole{display:block;width:100%;height:100%;background:url(resources/effects/ef_bullethole.webp?v=458e256a) 0 0/300% 300% no-repeat;
+    clip-path:circle(4.5% at 50% 50%);animation:bholeOut .28s cubic-bezier(.3,.5,.5,1) forwards;animation-delay:inherit;}
+  /* 出現方式（12-22 A.L.「應該從彈孔向外出現」）：第一格只有中間的黑洞，裂紋從洞口往外裂到底 */
+  @keyframes bholeOut{0%,14%{clip-path:circle(4.5% at 50% 50%)}100%{clip-path:circle(72% at 50% 50%)}}
+  @keyframes bulletHole{0%{opacity:1}100%{opacity:.92}}
   /* 鈍器受擊（ver -375）：**不見血**的悶擊 —— 一圈由白轉暗的衝擊環迅速擴散再散掉。
      ⚠ 刻意與彈痕（玻璃碎裂）不同質感：獵人是拿槍托招呼你，不是開槍。
      ⚠ 不留殘影（彈痕的 100%{opacity:.92} 是「洞留在畫面上」，鈍擊沒有洞）。 */
