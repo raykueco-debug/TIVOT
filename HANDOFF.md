@@ -1,4 +1,4 @@
-# HANDOFF — 截至 `ver 2026.12.22-3922`（底稿是 12-07 的九部盤點，之後逐項補寫）
+# HANDOFF — 截至 `ver 2026.12.22-3946`（底稿是 12-07 的九部盤點，之後逐項補寫）
 
 > ⚠⚠ **交接規則（Ray 10-04 定）**：開工讀這一份 → 逐項清點「完成／未完成」給 Ray 確認 → 生成新的一份、回收舊的（`tools/recycle.sh`）。**只留一份現況，不往下疊。**
 > 上一份（11-27，-3083）已回收到 `_recycle/HANDOFF.md.20261207-175640`，git 歷史也有。
@@ -103,13 +103,14 @@
 
 ### 敵人（tivot-enemy）
 **★ 接下來要做（A.L. 2026-12-21 交辦，照他列的順序；做完一項就把那一行改成 ✔）**
-1. ⚠ 尼莫 夢境戰 —— **進行中（12-22 停在 -3922）**，卡 `nemo_dream`（`script/enemies.js`）、測試戰 `test_nemo_dream`
+1. ⚠ 尼莫 夢境戰 —— **進行中（12-22 停在 -3946）**，卡 `nemo_dream`（`script/enemies.js`）、測試戰 `test_nemo_dream`
    - ✔ 已交件且接上：待機（拳擊墊步，A.L. 剪 28 格 24fps）、A 雙槍對射、D 左閃開槍、M 右閃開槍、左右閃避、雙槍硬接（清盤也放一次）、槍火／槍聲／彈孔；背景換鏡湖碎石灘戰鬥版（四宮格 1 號石板路，左上接縫已修）。閃 66%／擋 33%、A／D／M 都清盤、D +1 秒，都是 A.L. 定的。
-   - ⚠ 等 A.L.：交叉雙槍 CI 六張關鍵格（`resources/ci/_proposals/nemo_cross/`，頁面 `kf.html`）點頭才跑 Wan。要問：甩起那張槍口幾乎貼到左右邊，要不要縮小重出；架槍那張右腳後退要不要改回；近景三張是連成一支（低頭→4→2）還是各自動、用切鏡接。全身打算 低頭→甩起→架槍 連成一支。
+   - ✔ 交叉雙槍 BR 影片（12-22）：A.L. 剪的 44 格版已接（`cutin_nemo_brt_v2.mp4`，-3940），BRT 相殺對射用它開場；12-21 那六張關鍵格已換掉回收，過程檔在 `resources/ci/_proposals/nemo_cross/`。
    - ⚠ 未做：背景只有日景，黃昏／夜晚要不要做未定；碎石灘的水和天從來沒做過動態，要動得另做；正式的鏡湖戰要不要一起換這張背景未定；手機沒測。
    - 關鍵格各版在 `resources/enemy/_proposals/nemo_dream/`（定稿待機是 v8）；背景候選在 `resources/background/_cand_lake_battle/`。
    - `resources/si/nemo_si_dualstand.webp`（雙槍站姿立繪）已收，還沒登記進 `script/speakers.js`；量好的值：`top:9, bot:1525, fx:0.442`。
-   - ⚠ 14 歲尼莫（見習騎士，長髮、死魚眼、沒有笑容）：立繪已入庫 `resources/si/nemo14_si_front.webp`、`script/speakers.js` 的 `nemo14`／`NEMO14`（身高 152 暫估）；戰鬥 KF 10 張＋BR 影片 KF 3 張在 `resources/enemy/_proposals/nemo14/`（`index.html`），等 A.L. 點頭才跑 Wan；還沒有戰鬥卡。 **-3940 進版（A.L. 12-22「先進版，劇情還沒寫，之後會用到」）**：敵人卡 `nemo14`、測試戰 `test_nemo14`；已接 待機 idle_v1／A atk_v1（**只開兩槍**，A.L. -3941）／BR 影片 `cutin_nemo14_brt`／左右閃避／硬接／BRT 對射用交叉連射 xfire_v1／左閃射 delay_v2／右閃射 miss_v1（-3944）。數值暫借 nemo_dream、沒有語音。轉硬接的過渡 join_v1（3 格）／xjoin_v1（2 格）已接（-3945），動作到齊；欠語音與自己的數值。交件工具 `tools/anim/deliver_nemo14.py`。
+   - ⚠ 14 歲尼莫（見習騎士，長髮、死魚眼、沒有笑容）：立繪已入庫 `resources/si/nemo14_si_front.webp`、`script/speakers.js` 的 `nemo14`／`NEMO14`（身高 152 暫估）；戰鬥 KF 10 張＋BR 影片 KF 3 張在 `resources/enemy/_proposals/nemo14/`（`index.html`），已跑完並進版（見後）。 **-3940 進版（A.L. 12-22「先進版，劇情還沒寫，之後會用到」）**：敵人卡 `nemo14`、測試戰 `test_nemo14`；已接 待機 idle_v1／A atk_v1（**只開兩槍**，A.L. -3941）／BR 影片 `cutin_nemo14_brt`／左右閃避／硬接／BRT 對射用交叉連射 xfire_v1／左閃射 delay_v2／右閃射 miss_v1（-3944）。數值暫借 nemo_dream、沒有語音。轉硬接的過渡 join_v1（3 格）／xjoin_v1（2 格）已接（-3945），動作到齊；欠語音與自己的數值。交件工具 `tools/anim/deliver_nemo14.py`。
+   - ⚠ 成年尼莫背槍棺立繪（12-22 進行中，還沒定稿）：候選 `resources/si/_proposals_nemo_coffin/`。A.L. 要求：槍棺照旅店那張、是武器庫所以要有厚度；雙槍是 M1911；外套照 `nemo_si_front` 的短版，不是風衣。以前的立繪／動畫／BR 影片的槍要不要回頭改成 M1911，等他說。
 2. ⚠ 尼莫 鏡湖戰
 3. ⚠ 尼莫 最終戰
 4. ⚠ 空之主 四隻

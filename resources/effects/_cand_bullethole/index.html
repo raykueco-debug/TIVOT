@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>彈孔 資源頁</title>
+<style>body{background:#12101a;color:#eee;font:15px/1.6 "Microsoft JhengHei",sans-serif;max-width:1240px;margin:20px auto;padding:0 16px}h1{font-size:20px;color:#d8b66a;margin:0 0 6px}h2{font-size:17px;color:#d8b66a;margin:0 0 8px}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 0 16px}button,select{background:#2a2438;color:#eee;border:1px solid #5a4a2a;border-radius:6px;padding:8px 12px;font-size:14px}.W{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:22px}.S{background:#1c1828;border:1px solid #3a3020;border-radius:10px;padding:12px}
+.top{position:relative;height:400px;overflow:hidden;border-radius:6px;background:url(/resources/background/lake/lake_shingle_battle_day.webp) center/cover}.top img{position:absolute;left:50%;bottom:0;height:88%;transform:translateX(-50%)}
+.h{position:absolute;margin:0;animation:bh .5s ease-out forwards}@keyframes bh{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.08)}40%{transform:scale(1)}100%{opacity:.92}}.h i{display:block;width:100%;height:100%;background-size:300% 300%}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px;background:#5c6c70;border-radius:6px}.g i{aspect-ratio:1;background-size:300% 300%}</style>
+<h1>彈孔 資源頁</h1><div>上面＝疊在尼莫戰上、照遊戲的出現動畫連續播；下面＝九格原圖。每一發隨機一格＋左右／上下翻轉。</div>
+<div class="bar"><label>大小 <input type="range" id="sz" min="90" max="280" value="150"> <span id="sv">150</span>px（遊戲現在尼莫是 150）</label><label><input type="checkbox" id="run" checked> 連續播</label></div><div class="W" id="w"></div>
+<script>
+const G=[['a','A　現在遊戲裡的'],['b','B　細裂紋蛛網'],['c','C　厚玻璃凹坑'],['d','D　打擊特效（帶灼熱光邊）']];
+for(const [k,n] of G)w.insertAdjacentHTML('beforeend',`<div class="S"><h2>${n}</h2><div class="top" data-k="${k}"><img src="/resources/enemy/man_nemo_dream.webp"></div><div class="g">${[...Array(9)].map((_,i)=>`<i style="background-image:url(${k}.webp?3);background-position:${i%3*50}% ${(i/3|0)*50}%"></i>`).join('')}</div></div>`);
+sz.oninput=()=>sv.textContent=sz.value;
+setInterval(()=>{if(!run.checked)return;document.querySelectorAll('.top').forEach(t=>{const p=+sz.value,i=Math.random()*9|0,d=document.createElement('div');d.className='h';d.style.cssText=`width:${p}px;height:${p}px;left:calc(${22+Math.random()*56}% - ${p/2}px);top:calc(${24+Math.random()*46}% - ${p/2}px)`;d.innerHTML=`<i style="background-image:url(${t.dataset.k}.webp?3);background-position:${i%3*50}% ${(i/3|0)*50}%;transform:scale(${Math.random()<.5?-1:1},${Math.random()<.5?-1:1})"></i>`;t.append(d);setTimeout(()=>d.remove(),1400)})},330);
+</script>

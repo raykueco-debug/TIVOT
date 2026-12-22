@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>BRT 子彈互擊音 試聽</title>
+<style>body{background:#12101a;color:#eee;font:15px/1.6 "Microsoft JhengHei",sans-serif;max-width:860px;margin:24px auto;padding:0 16px}h1{font-size:20px;color:#d8b66a}h2{font-size:16px;margin:22px 0 8px;color:#d8b66a}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.c{background:#1c1828;border:1px solid #3a3020;border-radius:8px;padding:10px}.c.on{border-color:#d8b66a}.c b{font-size:18px}button{background:#2a2438;color:#eee;border:1px solid #5a4a2a;border-radius:6px;padding:8px 12px;font-size:14px;cursor:pointer}
+.c button{width:100%;margin:6px 0}.bar{position:sticky;top:0;background:#12101a;padding:10px 0;display:flex;gap:10px;align-items:center;border-bottom:1px solid #3a3020}#sub{background:#7a5a1e;border-color:#d9a441}textarea{width:100%;box-sizing:border-box;height:70px;background:#1c1828;color:#eee;border:1px solid #3a3020;border-radius:6px;padding:8px;margin-top:16px}</style>
+<h1>BRT 子彈互擊音：勾選要用的（可多支，遊戲裡輪播）</h1>
+<div class="bar"><button id="run">對射試聽（勾選的輪播＋槍聲）</button><button id="save">存檔</button><button id="sub">提交</button><span id="st"></span></div><div id="m"></div>
+<textarea id="t" placeholder="要再調的地方寫這裡（例：短一點、低一點）"></textarea>
+<script>
+const G={A:'A　兩顆子彈互撞',B:'B　彈飛、帶尾音',C:'C　清脆小顆',D:'D　厚重金屬',現在:'現在遊戲裡用的（自製）'};const src={};
+for(const k of 'ABCD')for(let i=1;i<5;i++)src[k+i]=k+i+'.m4a';for(let i=1;i<5;i++)src['現'+i]='../se_brt_clash'+i+'.m4a';
+const ac=new AudioContext(),buf={},K='brt_clash_pick';let S=JSON.parse(localStorage[K]||'{"pick":[],"note":""}');
+const load=async(n,u)=>buf[n]=await ac.decodeAudioData(await(await fetch(u)).arrayBuffer());
+const play=(n,g=1)=>{ac.resume();const s=ac.createBufferSource(),a=ac.createGain();a.gain.value=g;s.buffer=buf[n];s.connect(a).connect(ac.destination);s.start()};
+for(const g in G){const p=g==='現在'?'現':g;m.insertAdjacentHTML('beforeend',`<h2>${G[g]}</h2><div class="g">${[1,2,3,4].map(i=>`<div class="c" data-n="${p+i}"><b>${p+i}</b><button>▶ 播放</button><label><input type="checkbox"> 要用</label></div>`).join('')}</div>`)}
+document.querySelectorAll('.c').forEach(c=>{const n=c.dataset.n,x=c.querySelector('input');x.checked=S.pick.includes(n);c.classList.toggle('on',x.checked);c.querySelector('button').onclick=()=>play(n);x.onchange=()=>{S.pick=[...document.querySelectorAll('.c')].filter(q=>q.querySelector('input').checked).map(q=>q.dataset.n);c.classList.toggle('on',x.checked);keep()}});
+t.value=S.note;t.oninput=()=>{S.note=t.value;keep()};const keep=()=>localStorage[K]=JSON.stringify(S);
+const send=f=>fetch('/api/brt_pick',{method:'POST',body:JSON.stringify({...S,submit:f})}).then(r=>{if(!r.ok)throw 0;st.textContent=(f?'✔ 已提交：':'✔ 已存檔：')+(S.pick.join('、')||'（沒勾）')}).catch(()=>st.textContent='⚠ 沒存到');
+save.onclick=()=>send(false);sub.onclick=()=>send(true);
+run.onclick=()=>{const L=S.pick.length?S.pick:['A1','A2','A3','A4'];let l=-1;for(let i=0;i<16;i++)setTimeout(()=>{play('gun',.45);let k=Math.random()*L.length|0;if(k===l)k=(k+1)%L.length;l=k;setTimeout(()=>play(L[k],.9),40)},i*167)};
+Promise.all([load('gun','/resources/audio/se/se_enemy_shot.m4a').catch(()=>{}),...Object.entries(src).map(([n,u])=>load(n,u))]).then(()=>{window.ready=Object.keys(buf).length;st.textContent='載好了'});
+</script>

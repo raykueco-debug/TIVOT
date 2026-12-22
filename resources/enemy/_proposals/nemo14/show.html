@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>14 歲尼莫 動作播放</title>
+<style>body{margin:0;background:#1a1d26;color:#e8e2d0;font:15px sans-serif;padding:14px}h2{font-size:17px;margin:14px 0 8px;color:#d8b765}
+.g{display:grid;gap:10px}.a{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px}.b{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1400px}
+.c{background:#4a5468;border-radius:8px;overflow:hidden}.c canvas,.c video{width:100%;display:block;aspect-ratio:1100/1536;object-fit:contain}.c p{margin:0;padding:7px 9px;background:#262b38}.c i{float:right;font-style:normal;color:#8fd0a8}
+button{font-size:15px;padding:7px 14px;margin-right:8px;background:#333a4b;color:#fff;border:1px solid #667;border-radius:6px;cursor:pointer}button.on{background:#b08a3a}</style>
+<div id="bar"></div><h2>兩段過渡</h2><div class="g a" id="A"></div><h2>全部動作</h2><div class="g b" id="B"></div>
+<script>
+const D='/resources/enemy/anim/man_nemo14_';let sp=1,idle=['idle_v1',0,20];
+const L=[['A','開槍中 → 過渡 3 格 → 硬接',[['atk_v1',0,7],['join_v1'],['guard_v1',1],idle]],['A','BR 對射中 → 過渡 2 格 → 硬接',[['xfire_v1'],['xfire_v1',0,7],['xjoin_v1'],['guard_v1',1],idle]],
+['B','待機',[['idle_v1']]],['B','A 連射（兩槍）',[['atk_v1'],idle]],['B','左閃射',[['delay_v2'],idle]],['B','右閃射',[['miss_v1'],idle]],['B','左閃避',[['dodgel_v1'],idle]],['B','右閃避',[['dodger_v1'],idle]],['B','硬接',[['guard_v1'],idle]],['B','BR 對射連射',[['xfire_v1']]]];
+const C={};const load=n=>C[n]=C[n]||(async()=>{const j=await(await fetch(D+n+'/anim.json')).json();const f=await Promise.all([...Array(j.frames).keys()].map(i=>new Promise((ok,no)=>{const m=new Image;m.onload=()=>ok(m);m.onerror=no;m.src=D+n+'/frame_'+String(i).padStart(2,'0')+'.webp'})));return{j,f}})();
+const lab={atk_v1:'開槍',xfire_v1:'對射',join_v1:'過渡',xjoin_v1:'過渡',guard_v1:'硬接',idle_v1:'待機'};
+for(const[g,t,S]of L)(async()=>{const d=document.createElement('div');d.className='c';d.innerHTML='<canvas width=733 height=1024></canvas><p>'+t+'<i></i></p>';document.getElementById(g).append(d);const x=d.querySelector('canvas').getContext('2d'),I=d.querySelector('i');
+const Q=[];for(const[n,a,b]of S){const c=await load(n);for(let i=a||0;i<(b??c.j.frames);i++)Q.push([c.f[i],c.j,n])}
+let i=0;d.dataset.n=Q.length;const step=()=>{const[m,j,n]=Q[i];const k=2/3;x.clearRect(0,0,733,1024);x.drawImage(m,(j.box[0]+38)*k,j.box[1]*k,j.box[2]*k,j.box[3]*k);if(g=='A')I.textContent=lab[n];i=(i+1)%Q.length;setTimeout(step,1000/j.fps/sp)};step()})().catch(e=>document.title='錯 '+e);
+const v=document.createElement('div');v.className='c';v.innerHTML='<video src="/resources/ci/video/cutin_nemo14_brt_v1.mp4" muted loop autoplay playsinline></video><p>BR 影片</p>';document.getElementById('B').append(v);
+for(const[t,s]of[['原速',1],['1/2 速',.5],['1/5 速',.2]]){const b=document.createElement('button');b.textContent=t;b.className=s==1?'on':'';b.onclick=()=>{sp=s;v.firstChild.playbackRate=s;document.querySelectorAll('button').forEach(q=>q.className='');b.className='on'};bar.append(b)}
+</script>

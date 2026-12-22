@@ -3826,3 +3826,28 @@ when	from	to	reason
 20261222-003136	resources/enemy/anim/man_nemo_dream_guard_v1	_recycle/resources/enemy/anim/man_nemo_dream_guard_v1	尼莫右跳位移加大、硬接縮回待機大小，換新版
 20261222-003856	resources/enemy/anim/man_nemo_dream_join_v1	_recycle/resources/enemy/anim/man_nemo_dream_join_v1	尼莫連射→硬接過渡縮短，換 v2
 20261222-005733	resources/ci/_proposals/nemo_cross/nemocross_kf4.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_kf4.png	尼莫 CI KF4 用錯版本（v3 表情），改用 A.L. 選的 v2
+20261222-112719	resources/ci/_proposals/nemo_cross/nemocross_kf4.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_kf4.png.20261222-112719	尼莫 CI KF 舊版（裁太多／全身取景），已重出
+20261222-112719	resources/ci/_proposals/nemo_cross/nemocross_kf2.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_kf2.png	尼莫 CI KF 舊版（裁太多／全身取景），已重出
+20261222-112719	resources/ci/_proposals/nemo_cross/nemocross_bow.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_bow.png	尼莫 CI KF 舊版（裁太多／全身取景），已重出
+20261222-112719	resources/ci/_proposals/nemo_cross/nemocross_bow2.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_bow2.png	尼莫 CI KF 舊版（裁太多／全身取景），已重出
+20261222-112719	resources/ci/_proposals/nemo_cross/nemocross_fb1.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_fb1.png	尼莫 CI KF 舊版（裁太多／全身取景），已重出
+20261222-112719	resources/ci/_proposals/nemo_cross/nemocross_fb2.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_fb2.png	尼莫 CI KF 舊版（裁太多／全身取景），已重出
+20261222-112719	resources/ci/_proposals/nemo_cross/nemocross_fb3.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_fb3.png	尼莫 CI KF 舊版（裁太多／全身取景），已重出
+20261222-112719	resources/ci/_proposals/nemo_cross/nemocross_fb1b.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_fb1b.png	尼莫 CI KF 舊版（裁太多／全身取景），已重出
+20261222-114527	resources/ci/_proposals/nemo_cross/nemocross_bow0.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_bow0.png	尼莫 CI 0 號舊版（太正面），已重出
+20261222-115850	resources/ci/_proposals/nemo_cross/nemocross_bow0b.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_bow0b.png	尼莫 CI 0 號舊版（太側／縮小偏左），已重出
+20261222-115850	resources/ci/_proposals/nemo_cross/nemocross_bow0c.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_bow0c.png	尼莫 CI 0 號舊版（太側／縮小偏左），已重出
+20261222-124927	resources/ci/_proposals/nemo_cross/nemocross_bow0d.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_bow0d.png	尼莫 CI 0 號舊版（角度不對），已重出
+20261222-125229	resources/ci/_proposals/nemo_cross/nemocross_br3.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_br3.png	尼莫 CI 6 號張嘴舊版，已有閉齒版
+20261222-131318	resources/ci/_proposals/nemo_cross/nemocross_br3b.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_br3b.png	尼莫 CI 6 號頭太大版
+20261222-131712	resources/ci/_proposals/nemo_cross/nemocross_br3d.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_br3d.png	尼莫 CI 6 號手更離譜版
+20261222-133139	resources/ci/_proposals/nemo_cross/nemocross_br3gem3.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_br3gem3.png	Gemini 預覽小圖，已取原尺寸
+20261222-135748	resources/ci/_proposals/nemo_cross/nemocross_kf2b_bg.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_kf2b_bg.png	尼莫 CI 3 號去背中間檔（放大版／縮放對齊版不用）
+20261222-135748	resources/ci/_proposals/nemo_cross/nemocross_kf2b_bg3.png	_recycle/resources/ci/_proposals/nemo_cross/nemocross_kf2b_bg3.png	尼莫 CI 3 號去背中間檔（放大版／縮放對齊版不用）
+20261222-184049	resources/audio/se/se_brt_clash1.m4a	_recycle/resources/audio/se/se_brt_clash1.m4a	BRT 子彈互擊音換 11Labs 版（A.L. 挑 A1～A4）
+20261222-184049	resources/audio/se/se_brt_clash2.m4a	_recycle/resources/audio/se/se_brt_clash2.m4a	BRT 子彈互擊音換 11Labs 版（A.L. 挑 A1～A4）
+20261222-184049	resources/audio/se/se_brt_clash3.m4a	_recycle/resources/audio/se/se_brt_clash3.m4a	BRT 子彈互擊音換 11Labs 版（A.L. 挑 A1～A4）
+20261222-184049	resources/audio/se/se_brt_clash4.m4a	_recycle/resources/audio/se/se_brt_clash4.m4a	BRT 子彈互擊音換 11Labs 版（A.L. 挑 A1～A4）
+20261222-191034	resources/effects/ef_bullethole.webp	_recycle/resources/effects/ef_bullethole.webp	彈孔換 B 細裂紋版（A.L. 12-22）
+20261222-230717	resources/enemy/anim/man_nemo14_delay_v1	_recycle/resources/enemy/anim/man_nemo14_delay_v1	14 歲尼莫左閃射換 v2（A.L. 重剪 n14_D3_opt_cut）
+20261222-233041	resources/SI/_proposals_nemo_coffin/ref_nemo14.png	_recycle/resources/SI/_proposals_nemo_coffin/ref_nemo14.png	槍棺立繪只出成年尼莫

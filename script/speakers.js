@@ -1536,7 +1536,7 @@ export const ART = {
      —— 與諾薇兒同高。 */
   /* 14 歲的尼莫（見習騎士制服、死魚眼，12-22 A.L. 定稿入庫）。`cm` 152 是暫估，等 A.L. 給身高。 */
   nemo14:    { cm:152, eye:32, fx:0.493, top:5, bot:1526,
-           side:'R', alt:null, base:'resources/si/nemo14_si_front.webp', expr:{} },
+           side:'R', alt:null, base:'resources/si/nemo14_si_front.webp?v=1858cad6', expr:{} },
   nemo:      { cm:165, eye:32, fx:0.484, top:3, bot:1524,
            side:'R', alt:null, base:'resources/si/nemo_si_front.webp', expr:{
     /* 孤舟島（ver -2307 接，取景值照美術工單 _loneisle_si_worklist.md §三）。 */
