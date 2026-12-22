@@ -104,6 +104,7 @@
    - ⚠ 未做：背景只有日景，黃昏／夜晚要不要做未定；碎石灘的水和天從來沒做過動態，要動得另做；正式的鏡湖戰要不要一起換這張背景未定；手機沒測。
    - 關鍵格各版在 `resources/enemy/_proposals/nemo_dream/`（定稿待機是 v8）；背景候選在 `resources/background/_cand_lake_battle/`。
    - `resources/si/nemo_si_dualstand.webp`（雙槍站姿立繪）已收，還沒登記進 `script/speakers.js`；量好的值：`top:9, bot:1525, fx:0.442`。
+   - ⚠ 14 歲尼莫（見習騎士，長髮、死魚眼、沒有笑容）：立繪已入庫 `resources/si/nemo14_si_front.webp`、`script/speakers.js` 的 `nemo14`／`NEMO14`（身高 152 暫估）；戰鬥 KF 10 張＋BR 影片 KF 3 張在 `resources/enemy/_proposals/nemo14/`（`index.html`），等 A.L. 點頭才跑 Wan；還沒有戰鬥卡。
 2. ⚠ 尼莫 鏡湖戰
 3. ⚠ 尼莫 最終戰
 4. ⚠ 空之主 四隻

@@ -172,6 +172,7 @@ export const SPEAKERS = {
        賽西莉（Cecilie）在諾薇兒的台詞裡早就出現過，沿用那個寫法。 */
   NEMO:{      name:'尼莫',   art:'nemo' },
   NEMO_X:{    name:'？？？', art:'nemo' },
+  NEMO14:{    name:'尼莫',   art:'nemo14' },   // 14 歲、見習騎士（12-22 A.L.）
   CECILIE:{   name:'賽西莉', art:'cecilie' },
   CECILIE_X:{ name:'？？？', art:'cecilie' },
   LAURIE:{    name:'蘿芮',   art:'laurie' },
@@ -1533,6 +1534,9 @@ export const ART = {
        「我不要。」那兩拍改用 `nolook`（手撫側髮、不看人），圖到了再加一個鍵。 */
   /* ⚠ `cm` ver -1536 由我估的 174 改成 **165**（Ray：「他的身高跟諾差不多」）
      —— 與諾薇兒同高。 */
+  /* 14 歲的尼莫（見習騎士制服、死魚眼，12-22 A.L. 定稿入庫）。`cm` 152 是暫估，等 A.L. 給身高。 */
+  nemo14:    { cm:152, eye:32, fx:0.493, top:5, bot:1526,
+           side:'R', alt:null, base:'resources/si/nemo14_si_front.webp', expr:{} },
   nemo:      { cm:165, eye:32, fx:0.484, top:3, bot:1524,
            side:'R', alt:null, base:'resources/si/nemo_si_front.webp', expr:{
     /* 孤舟島（ver -2307 接，取景值照美術工單 _loneisle_si_worklist.md §三）。 */

@@ -126,7 +126,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.22-3934';
+export const VERSION = 'ver 2026.12.22-3935';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -7824,6 +7824,7 @@ export const ASSET_VER = {
   'mon_uglake_twinhead_side': '24b36d8a',
   'mon_uglake_wallroot_side': 'a123761d',
   'mon_vault_bat': '34f4b298',
+  'nemo14_si_front': '1858cad6',
   'nemo_si_bore_closed': 'ca06a22e',
   'nemo_si_bore_half': 'a75ee3fe',
   'nemo_si_bye_closed': 'c5cb258f',
