@@ -126,7 +126,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.22-3929';
+export const VERSION = 'ver 2026.12.22-3930';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -4173,7 +4173,7 @@ export const GAME_CONFIG = {
       se_enemy_slash:0.602, se_enemy_smack:1.173, se_crash_rocks:1.258, se_enemy_beast02:1.884, se_enemy_bug01:1.379, se_barkwasp_wing:3.94, se_barkwasp_dash:2.03, se_barkwasp_swarm:17.8, se_spider_gas:1.81, se_spider_roar:2.11, se_spider_death:0.93, se_spider_crawl:7.37, se_spider_knock:2.77, se_spider_charge:7.41 /* 12-14 ffmpeg ebur128 耳機／手機平均 −18.95／−20.3／−13.15／−31.15／−22.65／−31.2 LUFS */, se_enemy_beast01:1.530, se_enemy_beast04:1.584, se_enemy_shot:0.854,
       /* 劈落（ver -1957，米夏）：實測 −16.2 LUFS、峰值 0 dBFS —— 照目標要 ×1.57，
          被 `peakCeilDb`（+2 dB）夾在 1.259。⚠ 鄰居對照量的，不是 audio_scan 那一套；要精修就跑一次。 */
-      se_bulletguard:1.259, se_brt_clash1:1.0, se_brt_clash2:1.0, se_brt_clash3:1.0, se_brt_clash4:1.0,   // BRT 子彈互擊
+      se_bulletguard:1.259, se_brt_clash1:0.72, se_brt_clash2:1.26, se_brt_clash3:0.91, se_brt_clash4:0.97,   // BRT 子彈互擊（11Labs，12-22 A.L. 挑 A1～A4；音量四支拉齊）
       se_sword_swing:1.3, se_sword_flash:0.9, se_sword_block:1.25, se_flesh:1.0,   // 12-17 米夏（ebur128：swing −17.0／block −17.7，峰值 0 dBFS 夾住；flash 太短量不到，照峰值）
       se_slash:0.869,   // 米夏突刺（ver -2000；對齊 se_enemy_slash 換算）
       se_enemy_revolver:0.732, se_enemy_dagger:2.192, se_enemy_centipi:1.272,
@@ -5719,10 +5719,10 @@ export const ASSETS = {
   em_shot:           "resources/audio/se/se_enemy_shot.m4a",     // Boss：延時懲罰
   em_revolver:       "resources/audio/se/se_enemy_revolver.m4a", // Boss：大絕/不完美防禦（左輪）
   em_dagger:         "resources/audio/se/se_enemy_dagger.m4a?v=608c768c", // Boss：按錯（ver -899 換新音，同名覆蓋 → ?v）
-  se_brt_clash1:     "resources/audio/se/se_brt_clash1.m4a",
-  se_brt_clash2:     "resources/audio/se/se_brt_clash2.m4a",
-  se_brt_clash3:     "resources/audio/se/se_brt_clash3.m4a",
-  se_brt_clash4:     "resources/audio/se/se_brt_clash4.m4a",
+  se_brt_clash1:     "resources/audio/se/se_brt_clash1.m4a?v=1b4e028c",
+  se_brt_clash2:     "resources/audio/se/se_brt_clash2.m4a?v=1a294a3b",
+  se_brt_clash3:     "resources/audio/se/se_brt_clash3.m4a?v=92f09b4f",
+  se_brt_clash4:     "resources/audio/se/se_brt_clash4.m4a?v=32348973",
   se_bulletguard:    "resources/audio/se/se_bulletguard.m4a?v=f8c96a23",   // 劈落：普攻被刀光擋下（ver -1957，米夏；由 enemy.spawnParry 播）
   /* 櫻花受擊（ver -899，Ray：「櫻花受擊音效是 se_enemy_sakura，只在第一 hit 播」）。
      ⚠ 它**不掛在 `HITFX.sakura.se` 上** —— 那條路是每一擊都播，而這一招一波三顆。
@@ -8474,6 +8474,10 @@ export const ASSET_VER = {
   'ruins_vault_night': '3c27c264',
   'saint_gt_ci': '2c191ece',
   'saint_tr_ci': '1f885777',
+  'se_brt_clash1': '1b4e028c',
+  'se_brt_clash2': '1a294a3b',
+  'se_brt_clash3': '92f09b4f',
+  'se_brt_clash4': '32348973',
   'se_bulletsfly1': '7a3f47e9',
   'se_bulletsfly2': '0cf50f26',
   'se_bulletsfly3': '2cb3b08e',

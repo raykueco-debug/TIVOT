@@ -14,7 +14,7 @@
 - 做成卡片欄位：敵人卡 `brt:{ cutin, voice }`，數字在 `config.tuning.brt`。目前只有 `nemo_dream`；**尼莫二番戰、璐娜戰、貝琳妲戰都要用**（對射動作借該隻 A 片的 `duel` 段）。
 - 尼莫 BR CI＝`resources/ci/video/cutin_nemo_brt_v1.mp4`（834×1112、24fps、21 格＝0.875 秒，原片 nemocross_hw_oneshot_cut，全格無裁）。
 - 同版：尼莫 A 連射最多 16 發（`duel.maxShots`）；連射中被暴擊／BRT 收尾會雙槍硬接；彈孔換 GPT 九格圖（`ef_bullethole.webp`，翻轉共 36 種，全遊戲共用）。
-- ⚠ 暫定值等 A.L.：奪取一發扣 5、收尾爆擊＝整窗傷害 ×1.5、BRT 同時只出 1 個點。子彈互擊音暫用 `se_brt_clash1～4`（自製），等 11Labs 版挑定替換。
+- ⚠ 暫定值等 A.L.：奪取一發扣 5、收尾爆擊＝整窗傷害 ×1.5、BRT 同時只出 1 個點。子彈互擊音＝11Labs 版（A.L. 挑的 A1～A4，`se_brt_clash1～4`）。
 
 ## 一、現況與分工
 
