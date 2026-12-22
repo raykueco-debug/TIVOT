@@ -126,7 +126,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.22-3935';
+export const VERSION = 'ver 2026.12.22-3937';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -3696,10 +3696,13 @@ export const GAME_CONFIG = {
          三成命中率，那一次自然只拿到約三成。實作只有 weapon.counterEnergy 一支。 */
     counterEnergyMul:    2,
     /* ══ BR 新規則（12-22 A.L.，**測試中**：只有戰鬥卡 `brRule:1` 的場次吃，現在＝首頁「對戰」勾「新 BR」）══
-       tap＝普攻一下、clean＝完美清盤那一筆 ×、block／perfect＝黃／橘圈反擊開火就給、counter＝紅圈（逐武器類別）；
+       tap＝普攻一下、clean＝完美清盤（固定值）、cleanCrit＝清盤爆擊再加、block／perfect＝黃／橘圈反擊開火就給、counter＝紅圈（逐武器類別，沒寫＝counterDef）；
+       黃最多、橘次之、紅不給（A.L.「剛好跟D值的懲罰相反」）：紅的好處是傷害與增傷，黃的好處是存大招。
+       量是照「小怪一場集不滿、跨戰鬥慢慢存」抓的（模擬：220 血一場約 +44～52，全程專點黃約 +70）。
+       critPerCell＝清盤爆擊必中秒數（每格；九宮格 3.6 秒），蓋過 perfectCrit.time.perCell。
        一波多圈**每圈都給滿**（A.L.「高風險高報酬」）。shots＝固定發數（不看殘格）。
        weak＝弱點：每打 `every` 發出一個，只留 `ms` 毫秒，點中＝該發 ×mul＋子彈時間（沿用 perfectCrit.bulletTime）。 */
-    brNew: { tap:0.5, clean:0.5, block:6, perfect:12, counter:{ '霰彈槍':14, '重機槍':20, '萊福槍':26 }, counterDef:20,
+    brNew: { tap:0.5, clean:4, cleanCrit:12, block:8, perfect:4, counter:{}, counterDef:0, critPerCell:0.4,
              shots:16, weak:{ every:4, ms:600, mul:3 } },
     chargeSeconds:       3,     // 敵人大絕蓄力窗口（秒）；原 4，ver -3087 Ray「所有怪的縮圈速度減1秒」（卡上寫死的 atkInterval 也各減 1，見 script/enemies.js）
 
@@ -7824,7 +7827,6 @@ export const ASSET_VER = {
   'mon_uglake_twinhead_side': '24b36d8a',
   'mon_uglake_wallroot_side': 'a123761d',
   'mon_vault_bat': '34f4b298',
-  'nemo14_si_front': '1858cad6',
   'nemo_si_bore_closed': 'ca06a22e',
   'nemo_si_bore_half': 'a75ee3fe',
   'nemo_si_bye_closed': 'c5cb258f',

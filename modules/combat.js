@@ -898,7 +898,7 @@ function tap(num,cell,e){
     state.combo++; if(state.combo>state.maxCombo) state.maxCombo=state.combo;
     state.correctTaps++;
     partner.armMissGuard();              // 「點擊正確就重置」（引路星，ver -1014）
-    tapEaseDelay(); addEnergy(ENERGY_PER_HIT);
+    tapEaseDelay(); addEnergy(state.brRule ? state.brRule.tap : ENERGY_PER_HIT);
     let okDmg=hitDamage()+comboKeepDmg(); if(state.atkBuff) okDmg*=2;   // 連擊延續（ver -971）
     if(inOrder){
       okDmg*=OVERKILL_ORDER_MULT;
@@ -954,7 +954,7 @@ function tap(num,cell,e){
     };
     /* PERFECT CRITICAL（ver -3048，Ray：「開槍那一瞬間有子彈時間那種時間變慢的效果」）：
        開槍那一刻進子彈時間，子彈慢慢飛過去；打到那一刻時間恢復，同時扣血＋放大的槍火與火星飛濺＋字（-3051 起不用 critfx）。期間不能點下一格。 */
-    if(pShot==='crit') bulletTime(()=>{ perfectCritFx(hitPt); land(); if(state.enemyHp>0) enemy.playCritStagger(); });   // 被清盤爆擊打中（沒死）播踉蹌（ver -3175，Ray：「被清盤爆擊也要踉蹌」；卡在 ENEMY_DOWN 的 critStagger）
+    if(pShot==='crit') bulletTime(()=>{ perfectCritFx(hitPt); brCritClean=true; land(); brCritClean=false; if(state.enemyHp>0) enemy.playCritStagger(); });   // 被清盤爆擊打中（沒死）播踉蹌（ver -3175，Ray：「被清盤爆擊也要踉蹌」；卡在 ENEMY_DOWN 的 critStagger）
     else land();
   }else{
     // （overkill 免順序已在上方分支攔截；此處必為敵存活時的按錯）
@@ -1162,7 +1162,7 @@ function clearBoard(opts){
     if(!state.coopMode && !brClear){   // BR 清的盤不給破防值獎勵（ver -1829）
       const ideal=state.N*0.45;
       const speed=Math.max(0.4, Math.min(1.6, ideal/Math.max(elapsed,0.1)));
-      const gain=Math.round(state.N*1.8*speed*(state.brRule ? state.brRule.clean : 1));
+      const gain=state.brRule ? state.brRule.clean+(brCritClean ? state.brRule.cleanCrit : 0) : Math.round(state.N*1.8*speed);
       addEnergy(gain);
       floatDmg(fmt(L.battle.perfectClear,{n:gain}),'50%','30%',false);
     }
@@ -1217,7 +1217,7 @@ function perfectShotKind(num){
   return (pcTest==='crit' || Math.random() < ch) ? 'crit' : null;
 }
 /* 完美清盤爆擊的機率（ver -3166，參數 config.tuning.perfectCrit.time）：用時 ≤ 必中秒數＝100%，之後由 hi 平滑降到 lo。 */
-export function perfectChance(sec){ const T=(PC().time)||{}, sure=(state.N||9)*(T.perCell||2/9); if(sec<=sure) return 1;
+export function perfectChance(sec){ const T=(PC().time)||{}, sure=(state.N||9)*((state.brRule && state.brRule.critPerCell)||T.perCell||2/9); if(sec<=sure) return 1;
   const x=Math.min(1, (sec-sure)/(sure*(T.win||1))), sm=x*x*(3-2*x), hi=T.hi!=null?T.hi:0.5, lo=T.lo!=null?T.lo:0.2; return lo+(hi-lo)*(1-sm); }
 function perfectSe(){ const k=PC().se; if(k){ const src=asset(k); if(src){ try{ SFX.play(src, sfxGain(k)); }catch(_){} } } }
 /* 搭檔讚聲（ver -3055）：搭檔卡 `cheerVoice`（陣列＝洗牌輪播 SFX.pickShuffle，12-04 起不照固定順序、一輪不重複）；沒有搭檔或卡上沒寫就不出聲。 */
@@ -1240,6 +1240,7 @@ function perfectCritFx(pt, label){
    · 結束那一刻全部還原，再叫 done（扣血與命中特效）。期間 state.cutinPlaying＝不能點。 */
 function btCfg(){ return PC().bulletTime || {}; }
 let btLive=false;
+let brCritClean=false;   // 這一次清盤是不是清盤爆擊收的尾（BR 新規則 cleanCrit 用；land() 前後開關）
 /* ══ 子彈時間的敵窗全片效果（ver -3071 定案，Ray：「critical hit 要全畫面都感知得到」「要在敵窗全畫面」→ 速度線＋拉近；
    拖影 -3071 拿掉（Ray：「不用拖影，因為只有空戰會動來動去」）══ 只在敵窗（#top）裡：
    ① 放射速度線：整片從四邊往中心收、慢慢流動；打到那一刻往外炸散。
@@ -3901,6 +3902,7 @@ function win(){
   /* 車輪戰（`wheelSeq`，12-08 Ray「為什麼每次打完一個就結束」）：一隻倒下就直接開下一隻，名單輪完一圈才結算。 */
   if(wheelLeft>0 && ((GAME_CONFIG.battles||{})[state.scriptBattleId]||{}).wheelSeq){
     wheelLeft--; const id=state.scriptBattleId; state.over=true;
+    if(state.brRule) sessionSave();   // 新 BR 測試場：破防值帶到下一隻
     setTimeout(()=>{ wheelNext=true; try{ startScriptBattle(id); } finally { wheelNext=false; } }, 700);
     return;
   }

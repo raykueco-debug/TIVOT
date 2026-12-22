@@ -1828,7 +1828,7 @@ function vsBattleFor(key){
 function vsClearBtn(on){ const b=$('testClearBtn'); if(!b) return; b.textContent = on ? (state.hpLock ? '鎖血' : '不鎖') : '清盤'; }
 function startVs(key, lock, brNew){
   const B=GAME_CONFIG.battles, base=vsBattleFor(key)||{};
-  B.vs_battle=Object.assign({}, base, { enemy:key, hpLock:lock?1:0, story:false, sessionEnd:true, wheelSeq:0, brRule:brNew?1:0, hpMul:brNew?4:0 });   // 新 BR（12-22 測試）：敵血 ×4，一場才放得到好幾次 BR
+  B.vs_battle=Object.assign({}, base, { enemy:key, hpLock:lock?1:0, story:false, sessionEnd:true, wheelSeq:0 }, brNew ? { brRule:1, wheelSeq:1, enemy:Array(6).fill(key), session:'vs_br' } : null);   // 新 BR（12-22 測試）：同一隻連打 6 場，破防值跨戰鬥累積
   const spec={ dest:'battle', ses:battleAudioSet('vs_battle'), bgms:[battleBgmOf('vs_battle')] };
   story.loadScene(spec, ()=>{ story.close({ keepBgm:true }); combat.setBattleBg(null); vsLive=true; combat.startScriptBattle('vs_battle', { story:false, ship:!!base.ship });
       state.hpLock=!!lock; vsClearBtn(true); },
