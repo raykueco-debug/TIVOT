@@ -581,9 +581,9 @@ function aimLayer(){ return $('brAim'); }
 
 function spawnAim(){
   const layer=aimLayer(); if(!layer) return;
-  const max=(GAME_CONFIG.tuning||{}).brAimMax || 4;
-  if(layer.childElementCount>=max) return;
-  if(state.dualShotsLeft<=layer.childElementCount) return;   // 沒額度就不要再放點
+  const B=state.brt, max=B ? B.cfg.max : ((GAME_CONFIG.tuning||{}).brAimMax || 4);
+  if((B ? layer.querySelectorAll('.braim:not(.hit):not(.stolen)').length : layer.childElementCount)>=max) return;
+  if(state.dualShotsLeft<=(B ? layer.querySelectorAll('.braim:not(.hit):not(.stolen)').length : layer.childElementCount)) return;   // 沒額度就不要再放點
   const used=[...layer.children].map(el=>({l:parseFloat(el.dataset.l), t:parseFloat(el.dataset.t)}));
   const rnd=(a,b)=>a+Math.random()*(b-a);
   const inBand=(l,t)=>l>=AIM_L[0]&&l<=AIM_L[1]&&t>=AIM_T[0]&&t<=AIM_T[1];
@@ -610,22 +610,45 @@ function spawnAim(){
   el.innerHTML='<i></i><u></u>';
   const fire=(e)=>{
     e.preventDefault(); e.stopPropagation();       // 不要讓它同時算成「點在敵人區」
-    if(el.classList.contains('hit')) return;       // 同一個點只算一次
+    if(el.classList.contains('hit') || el.classList.contains('stolen')) return;       // 同一個點只算一次
     /* 槍火要打在**這個瞄準點**上（ver -1335）—— 把它的螢幕中心交過去。
        ⚠ 現算不要用 dataset 的百分比：那是相對 `#top` 的，而 `muzzleAtPoint` 吃的是
          視窗座標，兩者在有瀏海／安全區的機器上差一截。 */
     const r=el.getBoundingClientRect();
     if(!api.dualShot || !api.dualShot(r.left+r.width/2, r.top+r.height/2)) return;
     el.classList.add('hit');
-    setTimeout(()=>{ el.remove(); if(state.dualWield) spawnAim(); }, 220);
-    if(state.brRule) weakTick();
+    setTimeout(()=>{ el.remove(); if(!B && state.dualWield) spawnAim(); }, 220);
+    if(B) setTimeout(()=>{ if(state.dualWield && state.brt===B) spawnAim(); }, B.cfg.nextMs);
+    if(state.brRule && !B) weakTick();
   };
   /* 兩種輸入各綁一次；`touchstart` 要 `passive:false` 才 preventDefault 得了
      （擋掉之後接著來的那一發合成 click）。 */
   el.addEventListener('touchstart', fire, {passive:false});
   el.addEventListener('mousedown',  fire);
   layer.appendChild(el);
+  if(B) brtLife(el, B);
 }
+/* ══ BRT：點子的壽命 ══ 存在超過 stealMs ⇒ 被對手奪走（玩家吃一發、這一發作廢、這一窗沒有收尾爆擊）。
+   暫停（選單／對話，cutinPlaying）期間不倒數。 */
+function brtLife(el, B){
+  el.classList.add('brt'); el.style.setProperty('--brt-ms', B.cfg.stealMs+'ms');
+  let left=B.cfg.stealMs, last=performance.now();
+  const tick=now=>{
+    if(!el.isConnected || el.classList.contains('hit') || state.brt!==B || !state.dualWield) return;
+    el.classList.toggle('held', !!state.cutinPlaying);
+    if(!state.cutinPlaying) left-=Math.min(100, now-last);   // 分頁切走再回來不算一大段
+    last=now;
+    if(left>0){ requestAnimationFrame(tick); return; }
+    const r=el.getBoundingClientRect(); el.classList.add('stolen'); setTimeout(()=>el.remove(), 260);
+    B.lost++; state.dualShotsLeft--; pokeDual();
+    if(api.brtSteal) api.brtSteal(B.cfg, r.left+r.width/2, r.top+r.height/2);
+    if(state.over || !state.dualWield || state.brt!==B) return;
+    if(state.dualShotsLeft<=0) endDual(); else setTimeout(()=>{ if(state.dualWield && state.brt===B) spawnAim(); }, B.cfg.nextMs);
+  };
+  requestAnimationFrame(tick);
+}
+/* 這一隻會不會跟著放 BR（敵人卡 `brt`）：回合併好的設定，不會就 null。 */
+function brtCfg(){ const b=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).brt; return (b && !state.tutorialActive) ? { ...((GAME_CONFIG.tuning||{}).brt||{}), ...b } : null; }
 
 /* ══ BR 弱點（12-22 A.L.「br加入優先格(弱點格) 只出現0.5秒 點下去就bullet time爆擊」→ 定 0.6 秒）══
    開窗出第一個，之後每打掉 `every` 發再出一個；只留 `ms` 毫秒，沒點到就消失（不扣發數）。
@@ -754,6 +777,12 @@ export function activateDual(){
     if(state.over||state.saintMode) return;
     // cut-in 撤下瞬間 → 重置敵大絕與延時（間隔）懲罰倒數，避免發動瞬間被連段
     api.resetEnemyTimers();
+    const T=state.enemyHp>0 ? brtCfg() : null;
+    if(T){   // BRT：對手的 BR CI 接著播，播完才開始對射
+      if(T.voice) SFX.playVoice(asset(T.voice), sfxGain(T.voice));
+      api.playCutin(()=>{ if(state.over||state.saintMode) return; api.resetEnemyTimers(); api.scheduleAssault(); startDualWindow(T); },
+        L.cutins.dualBreak+'<span class="cutin-en">Bullets Rain</span>', T.cutin, { dim: GAME_CONFIG.tuning.brDim, cls:'br' });
+      return; }
     api.scheduleAssault();
     startDualWindow();
   }, L.cutins.dualBreak+'<span class="cutin-en">Bullets Rain</span>',   // ver -750，Ray：「Bullets Rain 彈雨傾洩」
@@ -767,7 +796,7 @@ export function activateDual(){
 // 進入破防射擊窗口（窗口本體）：activateDual 的 cut-in 撤下後呼叫；馬季諾「前線補給」
 // 的 cut-in 撤下後也經注入直接進窗（不吃破防值、不另播雙槍 cut-in）。
 // 聖徒化中不進（「聖徒化期間不能發動雙槍破防」原則的最後一道擋門）。
-export function startDualWindow(){
+export function startDualWindow(brt){   // brt：BRT 設定（只有 activateDual 帶；補給開的窗不對射）
   try{ SFX.play(asset('se_glasscrack'), sfxGain('se_glasscrack')); }catch(_){}   // 裂紋輻射音（ver -839，Ray：「破防/ovk…音效 se_glasscrack」）
   if(state.over||state.saintMode||state.dualWield||state.enemyHp<=0) return;   // overkill 中不開窗
   state.dualWield=true;
@@ -786,8 +815,10 @@ export function startDualWindow(){
   { const per=(GAME_CONFIG.tuning||{}).dualTapsPerCell;
     state.dualShotsLeft = state.brRule ? state.brRule.shots : Math.max(1, left * (per!=null ? per : 1)); }
   weakN = 0;
+  state.brt = brt ? { cfg:brt, bank:0, lost:0 } : null;
+  if(brt && api.brtStart) api.brtStart();
   $('grid').classList.add('dualwield');
-  clearAim(); fillAim(); if(state.brRule) weakTick();          // ver -1330：瞄準點一次放滿（最多 brAimMax 個）
+  clearAim(); fillAim(); if(state.brRule && !state.brt) weakTick();          // ver -1330：瞄準點一次放滿（最多 brAimMax 個）
   /* ⚠ **不要 `markNext()`**：那是「下一格點這裡」的游標，而這一段盤面根本不能點
      —— 指一格反而是在教玩家點錯地方。收窗時再標回來（endDual）。 */
   clearTimeout(state.dualTimer);
@@ -799,6 +830,8 @@ export function startDualWindow(){
 // 盤面點一半則重建、否則重標下一格。冪等（重複呼叫無害）。
 // ⚠ 敵死（enemyHp<=0＝overkill 窗口）不重建也不標記——重建會在敵已清空時
 //   憑空冒出一整盤新 overkill 盤面；殘盤保留原樣交給 overkill 免順序追打收尾。
+/* BRT 的帳收掉（收尾爆擊落下那一刻由 combat 叫，之後的傷害照一般算） */
+export function brtClear(){ state.brt=null; }
 export function endDual(){
   state.dualWield=false;
   state.dualShotsLeft=0;
@@ -813,6 +846,7 @@ export function endDual(){
      ⚠ **不再重建盤面**（-1329 的那一條）：舊版「點了一半就 buildGrid」是因為舊制
        會亂點盤面；現在盤面在窗口期間一格都不動。 */
   if(api.onDualClosed) api.onDualClosed();
+  state.brt=null;
   /* 掃不成的那幾條路（敵死／結束）盤面還在，游標要標回去 ——
      掃成功時整盤都 done、接著換新盤，這一行自然不會動它。 */
   if(!state.over && !state.saintMode && state.enemyHp>0 &&
@@ -1095,6 +1129,7 @@ export function restoreTutorialLoadout(){
 export function reset(){
   clearTimeout(state.dualTimer); state.dualTimer=null;
   state.dualWield=false;
+  state.brt=null;
   state.dualShotsLeft=0;              // ver -1329：額度也要歸零，不然跨場帶著上一場的
   $('grid').classList.remove('dualwield');
   clearAim();                         // ver -1330：同理，瞄準點也不可以跨場留著

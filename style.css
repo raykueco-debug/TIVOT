@@ -1313,6 +1313,7 @@
   /* 彈痕：玻璃被擊碎（中心孔＋放射狀裂紋＋環裂），隨機位置。細節用內嵌 SVG 畫。 */
   .fx-bullet{width:120px;height:120px;margin:-60px 0 0 -60px;opacity:0;
     animation:bulletHole .5s ease-out forwards;}
+  .bhole{display:block;width:100%;height:100%;background:url(resources/effects/ef_bullethole.webp) 0 0/300% 300% no-repeat;}
   @keyframes bulletHole{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.08)}
     40%{transform:scale(1)}100%{opacity:.92}}
   /* 鈍器受擊（ver -375）：**不見血**的悶擊 —— 一圈由白轉暗的衝擊環迅速擴散再散掉。
@@ -1583,6 +1584,18 @@
   /* 打中：整個往外炸開淡掉（由 JS 加上，動畫跑完才移除元素） */
   .braim.hit{pointer-events:none;animation:brHit .22s ease-out forwards;}
   .braim.hit i{animation:none;}
+  /* BRT 相殺對射（12-22，weapon.brtLife）：紅環在 --brt-ms 內縮完＝被對手奪走 */
+  .braim.brt{width:72px;height:72px;margin:-36px 0 0 -36px;}
+  .braim.brt i,.braim.brt u{animation-duration:.1s;}
+  .braim.brt::before{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid #ff5a4a;box-shadow:0 0 10px rgba(255,80,60,.8);animation:brWeak var(--brt-ms,500ms) linear both;}
+  .braim.brt.held::before{animation-play-state:paused;}
+  .braim.brt.hit::before{display:none;}
+  .braim.brt.stolen{pointer-events:none;animation:brStolen .26s ease-in forwards;}
+  .braim.brt.stolen i{border-color:#ff3b2f;box-shadow:0 0 18px #ff3b2f,inset 0 0 14px rgba(255,60,40,.7);}
+  @keyframes brStolen{0%{transform:scale(1);opacity:1;}40%{transform:scale(1.35);opacity:1;filter:brightness(1.8);}100%{transform:scale(.1);opacity:0;}}
+  .brt-clash{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;mix-blend-mode:screen;transform:rotate(var(--r));
+    background:radial-gradient(circle,#fff 0 8%,rgba(255,214,120,.95) 16%,rgba(255,150,50,.35) 34%,transparent 60%);animation:brtClash .18s ease-out forwards;}
+  @keyframes brtClash{from{transform:rotate(var(--r)) scale(1.1,.7);opacity:1;}to{transform:rotate(var(--r)) scale(1.7,.2);opacity:0;}}
   /* BR 弱點（12-22，weapon.spawnWeak）：金色、比一般瞄準點大；外環在 --weak-ms 內縮完＝剩多少時間 */
   .braim.weak{width:76px;height:76px;margin:-38px 0 0 -38px;z-index:6;}
   .braim.weak i{border:3px solid #ffd76a;background:radial-gradient(circle,rgba(255,225,130,.55),rgba(255,190,60,.12) 65%);

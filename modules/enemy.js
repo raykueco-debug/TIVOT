@@ -995,7 +995,7 @@ export function spawnBullets(count, randomPos, scale){
     d.style.width=px+'px'; d.style.height=px+'px';
     d.style.margin=(-px/2)+'px 0 0 '+(-px/2)+'px';
     d.style.animationDelay=(i*60)+'ms';
-    d.innerHTML = bulletSVG(px);
+    d.innerHTML = bulletHole();
     addFx(d,600);
   }
 }
@@ -1009,30 +1009,10 @@ export function spawnBlunt(scale){
   d.style.margin=(-px/2)+'px 0 0 '+(-px/2)+'px';
   addFx(d,520);
 }
-// 產生一個「玻璃被擊碎」的 SVG：中心暗孔、白色高光、放射狀與環狀裂紋（隨機化角度）。
-//   px＝輸出尺寸（viewBox 固定 120，內容等比放大）。
-export function bulletSVG(px){
-  const cx=60, cy=60;
-  let cracks='';
-  const spokes=7+Math.floor(Math.random()*3);
-  for(let i=0;i<spokes;i++){
-    const a=(360/spokes)*i + Math.random()*18;
-    const r1=10, r2=40+Math.random()*14;
-    const x1=cx+r1*Math.cos(a*Math.PI/180), y1=cy+r1*Math.sin(a*Math.PI/180);
-    const mx=cx+((r1+r2)/2)*Math.cos((a+ (Math.random()*10-5))*Math.PI/180);
-    const my=cy+((r1+r2)/2)*Math.sin((a+ (Math.random()*10-5))*Math.PI/180);
-    const x2=cx+r2*Math.cos(a*Math.PI/180), y2=cy+r2*Math.sin(a*Math.PI/180);
-    cracks+=`<path d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" stroke="rgba(255,255,255,.85)" stroke-width="1.4" fill="none"/>`;
-  }
-  cracks+=`<circle cx="${cx}" cy="${cy}" r="20" stroke="rgba(255,255,255,.5)" stroke-width="1" fill="none" stroke-dasharray="6 5"/>`;
-  cracks+=`<circle cx="${cx}" cy="${cy}" r="34" stroke="rgba(255,255,255,.35)" stroke-width="1" fill="none" stroke-dasharray="4 7"/>`;
-  const sz = px||120;
-  return `<svg viewBox="0 0 120 120" width="${sz}" height="${sz}" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="${cx}" cy="${cy}" r="7" fill="rgba(10,10,14,.92)"/>
-    <circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.5"/>
-    ${cracks}
-  </svg>`;
-}
+/* 彈孔（12-22 A.L.「彈孔太粗糙 給gpt生九格 上下左右翻轉就有四倍」）：九格圖隨機一格 × 左右／上下翻轉＝36 種，不連續同一種。大小跟著外層。 */
+let holeLast=-1;
+export function bulletHole(){ let k; do k=(Math.random()*36)|0; while(k===holeLast); holeLast=k; const t=(k/4)|0;
+  return `<i class="bhole" style="background-position:${(t%3)*50}% ${((t/3)|0)*50}%;transform:scale(${k&1?-1:1},${k&2?-1:1})"></i>`; }
 
 /* ---------- 每次點擊的兩個小特效（供 combat.tap 呼叫）---------- */
 // 破碎消失：任何被點掉的格子播放破碎動畫
@@ -2227,11 +2207,25 @@ function flyBackIn(el, base){ if(!el) return 0; const host=$('top'), hr=host && 
    loop:[a,b]＝射擊段一直繞；清盤（或被打死）⇒ 在 exits 的下一格收手，跳到 tail 收槍回待機。claws＝第二輪起扣血的那一格（每輪一次 clawDmg）。
    這一支不清盤、期間不出新圈、延時不另跑、玩家的普攻不會被閃掉（真的在對射）。A／D／M 輪替時不管哪一種觸發，看的都是**那一支片**。 */
 let clipDuel=false;
+/* ══ BRT 對射（12-22 A.L.）══ 借牠自己 A 片的 duel 那一段：循環到 brtStop；不扣玩家血、不留彈孔 —— 每一槍都在半路跟玩家的子彈相撞（combat.brtClash）。 */
+function brtClip(){ const c=ENEMY_ATK[imgStem(curCard()||{})]; return c && c.duel ? c : null; }
+export function duelFx(){ const c=brtClip(); return c ? c.duel.clawFx : null; }
+export function brtLoop(){ const c=brtClip(); if(!c) return;
+  if(!clipCache[c.dir] || !clipCache[c.dir].fr){ loadClip(c.dir); return; }
+  const shots=[...new Set([c.hit, ...(c.fx||[]).filter(f=>f.type==='strike').map(f=>f.frame)])];
+  dropActQ();
+  playActionClip('brt', null, { clip:{ ...c, duel:{ ...c.duel, claws:[], noGuard:1, maxShots:0 },
+    fx:[...(c.fx||[]).filter(f=>f.type==='muzzle'), ...shots.map(frame=>({ frame, type:'brtShot', se:(HITFX[c.duel.clawFx]||{}).se }))] } }); }
+/* 收：不帶＝打完手上這一槍照片子收槍；'freeze'＝定在當下那一格（收尾爆擊的子彈時間）；'cut'＝直接回待機 */
+export function brtStop(how){ if(clipKind!=='brt' || !clipT) return;
+  if(how==='freeze'){ clearTimeout(clipT); return; }   // clipT 留著＝還佔著位子，別的片不會插進來
+  if(how==='cut'){ clearTimeout(clipT); clipT=0; clipKind=null; clipDuel=false; duelEnd(); idleBack(); return; }
+  duelEnd(); }
 export function duelOn(){ return clipDuel && suckLooping(); }
 function duelEnd(){ suckOn=false; suckPushFn=null; suckClear(); state.suckHold=false; }
 let suckOn=false, suckCfg=null, suckTimers=[], suckSnd=null, suckIdleSnd=null, suckDrainT=0, suckPushFn=null;
 /* D 爪擊循環（suck.on==='delay'，骨蕨懸刺者）正在跑：期間延時不另外跑 D（combat 延時計時器問它，12-14 A.L.） */
-export function suckLooping(){ return !!(suckOn && suckCfg && clipT && clipKind===(suckCfg.on||'atk')); }   // 12-18 骨蕨懸刺者 A／D 對調後循環在 A：一樣擋住延時另跑一支
+export function suckLooping(){ if(duelGuard && dodgeBusy && suckOn) return true; return !!(suckOn && suckCfg && clipT && clipKind===(suckCfg.on||'atk')); }   // 12-18 骨蕨懸刺者 A／D 對調後循環在 A：一樣擋住延時另跑一支
 export function suckPush(){ return suckLooping() && suckPushFn ? suckPushFn() : false; }
 function suckSe(k){ return (suckCfg && suckCfg.se && suckCfg.se[k]) || null; }
 function suckPlay(k){ const key=suckSe(k); if(key) SFX.play(asset(key), sfxGain(key)); }
@@ -2251,6 +2245,7 @@ function topShake(amp, ms){ const t=$('top'); if(!t) return; const A=t.clientWid
   for(let k=0;k<n;k++){ const f=1-k/n; kf.push({ translate:`${((Math.random()*2-1)*A*f).toFixed(1)}px ${((Math.random()*2-1)*A*f).toFixed(1)}px` }); } kf.push({ translate:'0 0' });
   t.animate(kf, { duration:ms, easing:'linear' }); }
 function suckBegin(SU, tHit, tFrom){
+  if(!duelResume) duelShots=0; duelResume=false;
   suckCfg=SU; suckClear(); suckIdle(false); state.suckHold=true; suckPlay('dive');
   suckTimers.push(setTimeout(()=>suckPlay('stab'), tHit));
   suckTimers.push(setTimeout(()=>{ if(state.over) return; suckOn=true;
@@ -2422,11 +2417,12 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     el.style.transformOrigin=`${(SP.at[0]*100).toFixed(1)}% ${(SP.at[1]*100).toFixed(1)}%`; spunMs=Math.max(0, (SP.ms||900)-T);
     spinA=el.animate([{transform:'none'},{transform:`translate(${(dv[0]/dl*D).toFixed(0)}px, ${(dv[1]/dl*D).toFixed(0)}px) rotate(${SP.deg||-150}deg)`}],{duration:SP.ms||900,easing:'cubic-bezier(.4,0,.8,.6)',fill:'forwards'}); xformAnims.push(spinA); } const TBL=(c.topBurst && typeof c.topBurst==='object' && c.topBurst.leadFrames>0 && !(opts && opts.hold)) ? c.topBurst.leadFrames : 0;   // 光圈提早幾格發動（12-03 Ray：「光圈發動再早一點」）
   const step=()=>{ i++;
-    if(SU && SU.tail){ const go=!state.suckHold || !(state.enemyHp>0), end=i===SU.loop[1]+1;   // 對射：排在槍火之前，繞回第一格才會照樣開火
-      if(go && (end || SU.exits.indexOf(i)>=0 || ((curCard()||{}).clearGuard && i>SU.exits[0]-4))){ duelEnd();   // 清盤要硬接：不等這一槍收完，馬上接
-        if((curCard()||{}).clearGuard && state.enemyHp>0 && !state.over){ clipT=0; clipKind=null; clipDuel=false; guardJoin(); if(dodgeBusy) return; clipKind=kind; }
+    if(SU && SU.tail){ const full=SU.maxShots>0 && duelShots>=SU.maxShots, go=!state.suckHold || !(state.enemyHp>0) || full, end=i===SU.loop[1]+1;   // maxShots：打滿就自己收槍（12-22 A.L.「A連射最多16發」）   // 對射：排在槍火之前，繞回第一格才會照樣開火
+      if(go && (end || SU.exits.indexOf(i)>=0 || (!SU.noGuard && !full && (curCard()||{}).clearGuard && i>SU.exits[0]-4))){ duelEnd();   // 清盤要硬接：不等這一槍收完，馬上接
+        if(!SU.noGuard && !full && (curCard()||{}).clearGuard && state.enemyHp>0 && !state.over){ clipT=0; clipKind=null; clipDuel=false; guardJoin(); if(dodgeBusy) return; clipKind=kind; }
         t0-=tAt(SU.tail)-tAt(i); i=SU.tail; }
-      else if(end){ t0+=tAt(i)-tAt(SU.loop[0]); i=SU.loop[0]; suckPass++; } }
+      else if(end){ t0+=tAt(i)-tAt(SU.loop[0]); i=SU.loop[0]; suckPass++; }
+      if(i===SU.loop[0] || SU.exits.indexOf(i)>=0) duelShots++; }
     /* `leap:{from,ms,at,ang,scale}`（12-14 Ray：「往下跑的時候角度隨機在4~8點鐘方向」）：播到第 from 格起不再播片，停在上一格、由程式朝隨機方向（6 點鐘＝0°，ang 範圍，正＝往 4 點鐘）甩出敵窗，身體轉向行進方向；甩完跳到片尾 */
     if(c.leap && i===c.leap.from && !leapt){ leapt=true; if(c.leap.se){ const k=c.leap.se; SFX.play(asset(k), sfxGain(k)); } const LP=c.leap, host=$('top'), hw=host?host.clientWidth:800, hh=host?host.clientHeight:400;
       const a=leapAng, D=Math.hypot(hw,hh)+Math.max(r.width,r.height)*0.6, ms=LP.ms||240, rot=(-a*180/Math.PI).toFixed(1);
@@ -2627,14 +2623,26 @@ function guardJoin(){ const S=dodgeSpec(), h=S && S.guard && S.guard.heavy, J=h 
   if(J && !groupCard && playDodgeDir(J.dir, 0, true, ()=>{ if(state.over || state.enemyHp<=0){ idleBack(); return; } guardHeavy(0); if(dodgeBusy) guardSparks(); else idleBack(); })){ dodgePlaying=null; dodgeCur=null; dodgePend=null; return; }
   guardHeavy(0); }
 /* 玩家清盤 ⇒ 放一次硬接（卡上 `clearGuard`，12-22 A.L. 尼莫：「清盤要放一次硬接」）。對射中由片子自己接（step 的 duel 那一段：打完手上這一槍直接架槍，不走收槍）。 */
-export function clearGuard(){ if((curCard()||{}).clearGuard){ const n=guardN; guardHeavy(0); if(guardN!==n) guardSparks(); } }
+export function clearGuard(){ if((curCard()||{}).clearGuard) guardHit(); }
+/* 硬接一次＋槍上火花：清盤、BRT 收尾爆擊（12-22 A.L.「尼莫被暴擊要用硬接」）共用 */
+let duelShots=0, duelResume=false;   // 這一次連射打了幾發；硬接完接回來的不重算
+let duelKind='atk';   // 輪著出（admCycle）時對射可能是 D／M 觸發的
+let duelGuard=false;   // 連射對射中被暴擊、正在硬接（接完接回連射）
+export function critGuard(){ if(!(curCard()||{}).clearGuard) return guardHeavy(0);
+  if(duelOn() && clipKind!=='brt' && !duelGuard){ duelKind=clipKind; clearTimeout(clipT); clipT=0; clipKind=null; clipDuel=false; duelGuard=true; guardJoin(); if(!dodgeBusy){ duelGuard=false; guardBack(true); } return; }
+  guardHit(); }
+/* 硬接播完：連射還沒結束就重新架槍接回連射，不然回待機 */
+function guardBack(force){ const d=duelGuard||force===true; duelGuard=false; const c=brtClip();
+  if(d && c && state.suckHold && state.enemyHp>0 && !state.over){ duelResume=true; playActionClip(duelKind, null, { clip:c }); duelResume=false; return; }
+  idleBack(); }
+export function guardHit(){ const n=guardN; guardHeavy(0); if(guardN!==n) guardSparks(); }
 export function guardHeavy(ms, counter){
   if(groupCard){ groupGuard('heavy', ms); return; }
   const S=dodgeSpec(), g=S && S.guard; if(counter && S && S.catchGun){ catchGun(S.catchGun, +ms||0); return; } if(!g || !g.heavy || state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
   const until=performance.now()+(+ms||0)+GUARD_TAIL, on=dodgeBusy && dodgeHold, [a,b]=g.heavy.hold;
   if(on && dodgeHold.i<=b){ dodgeHold.until=Math.max(dodgeHold.until, until); return; }
   const from=on ? a : g.heavy.from!=null ? g.heavy.from : (S.dodge && dodgeBusy ? 2 : 0);   /* `from`（12-22 A.L.「前置幀太長就刪」）＝直接從架好的那一格起，跟子彈同一拍 */   // 閃到一半改硬接（尼莫）：跳過開頭的待機格
-  if(!playDodgeDir(g.heavy.dir, from, true, idleBack)) return; dodgePlaying=null; dodgeCur=null; dodgePend=null;
+  if(!playDodgeDir(g.heavy.dir, from, true, guardBack)) return; dodgePlaying=null; dodgeCur=null; dodgePend=null;
   dodgeHold={ a, b, until, i:from }; guardN++;
   for(const k of ['se_bulletguard', g.heavy.se]){ const se=k && asset(k); if(se) SFX.play(se, sfxGain(k)); }   // heavy.se＝架刀硬擋再疊一聲金屬（12-17 米夏）
 }
@@ -2674,7 +2682,7 @@ function guardSparks(){ for(let k=0;k<2;k++){ const p=guardPoint(); if(p && api.
 export function counterAim(){ const gp=guardPoint(); if(gp) return gp; const S=dodgeSpec(); if(!S || !S.catchGun || (clipT && !dodgeBusy)) return null; return catchSpot(S.catchGun.palm); }
 /* 甩回來的彈片（12-18 Ray：「不要太整齊 且要往pov飛去的感覺 擊中給彈孔特效」「要扣血但不多 機槍跟散彈回擲都一樣同時 再快倍點
    方向不是隨機 要偏畫面右側飛 要吻合甩手的方向 顏色改黑鐵色」）：接了幾發就甩幾片，一起甩出。
-   甩手是往畫面右邊甩 ⇒ 落點集中在畫面右半（略帶上下散開）；依透視走——離手時細短慢、逼近時粗長快；到位開彈孔（bulletSVG，與受擊彈孔同一支）。
+   甩手是往畫面右邊甩 ⇒ 落點集中在畫面右半（略帶上下散開）；依透視走——離手時細短慢、逼近時粗長快；到位開彈孔（bulletHole，與受擊彈孔同一支）。
    多發時有幾片擦過右緣飛出畫面、不留孔。扣血：一次結算在最後一片打到時（單發 3、多發最多 6）。 */
 function tossTracers(h, n, burst){
   const ar=($('app')||$('top')).getBoundingClientRect(), x0=h.x-ar.left, y0=h.y-ar.top, W=ar.width, H=ar.height, R=(a,b)=>a+Math.random()*(b-a);
@@ -2689,7 +2697,7 @@ function tossTracers(h, n, burst){
     const e=document.createElement('i'); e.className='fx-tosstracer'; box.appendChild(e);
     const a=e.animate(Array.from({length:11},(_,m)=>{ const t=m/10, p=P(t), L=Math.max(5, D*(p-P(t-tail))); return { transform:`translate(${x0+dx*p-100}px,${y0+dy*p}px) rotate(${g}deg) scale(${L/100},${(1.6+fat*p)/10})`, opacity:t<.05?.5:1 }; }), { duration:dur, delay, fill:'backwards' });
     a.onfinish=()=>{ e.remove(); if(out) return;
-      const px=Math.round(R(n===1?150:78, n===1?170:150)), b=document.createElement('div'); b.className='fx-bullet fx-tosshole'; b.style.cssText=`left:${x1}px;top:${y1}px;width:${px}px;height:${px}px;margin:${-px/2}px 0 0 ${-px/2}px;rotate:${R(0,360)|0}deg`; b.innerHTML=bulletSVG(px); box.appendChild(b); topShake(.006, 110);
+      const px=Math.round(R(n===1?150:78, n===1?170:150)), b=document.createElement('div'); b.className='fx-bullet fx-tosshole'; b.style.cssText=`left:${x1}px;top:${y1}px;width:${px}px;height:${px}px;margin:${-px/2}px 0 0 ${-px/2}px;rotate:${R(0,360)|0}deg`; b.innerHTML=bulletHole(); box.appendChild(b); topShake(.006, 110);
       if(a===last){ bfLast=0; bulletsFlySe(); if(api.tossHit) api.tossHit(dmg); } };
     e.style.opacity=0; if(!out && delay+dur>=end){ end=delay+dur; last=a; } }
   bulletsFlySe(); const se=asset('se_sword_swing'); if(se) SFX.play(se, sfxGain('se_sword_swing')*.6);
@@ -3533,6 +3541,7 @@ function clipFx(f, el){
   if(!f) return;
   if(f.se) SFX.play(asset(f.se), sfxGain(f.se)*(f.vol>0 ? f.vol : 1));   // vol：這一格的音量倍率（12-14 囊冠飛魘撞上畫面的小聲連播）   // 這一格順手放一支音效（ver -2700，巨像飛石：石塊音）
   /* `at:[u,v]`＝噴口在這一格畫面上的比例座標（ver -2700，巨像正拳：飛石從拳頭朝鏡頭飛來）；沒寫＝畫面下方中央的瓦礫堆（-2524 原行為） */
+  if(f.type==='brtShot'){ if(state.suckHold && api.brtClash) api.brtClash(); return; }   // BRT：牠這一槍跟玩家的子彈相撞
   if(f.type==='quake'){ if(api.coffinQuake) api.coffinQuake(f.on ? 'clip' : 'clipEnd'); return; }   // 動作全程連震（12-05 守墓者射棺：on 起手、off 收成大餘震）
   if(f.type==='rubble'){ let o=null;
     if(f.at && el){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect();

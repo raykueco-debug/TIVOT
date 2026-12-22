@@ -126,7 +126,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.22-3923';
+export const VERSION = 'ver 2026.12.22-3929';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -3818,11 +3818,18 @@ export const GAME_CONFIG = {
                 ci_anya_dreambreaker:2813, ci_anya_lucid:1375,   /* ver -2096：清醒夢換 Ray 剪的 v3（片長 1.375 秒） */ cutin_return_nouvelle:2000,   // ver -2078：片長＝CI 長
                 ci_sorana_roar_renna:2000, ci_sorana_roar_anya:2000, ci_sorana_roar_nouvelle:2000,
                 cutin_nireload:2500,   // ver -2168：Ray「播 2.5 秒就要完成淡出」（撤出淡出吃在最後 0.25 秒內）；-2137 v4 是 2000
+                cutin_nemo_brt:875,   // 尼莫的 BR（BRT 對射用，12-22 A.L. 剪 nemocross_hw_oneshot_cut，21 格 24fps＝片長）
                 cutin_dual_torsten:1959,   // ver -2167：BR v7 片長（47 格 24fps；v5 是 1000）
                 cutin_cecilie_guard:1000, cutin_cecilie_return:1750,   /* ver -3036：生命歸還 v2＝原片＋尾格循環（42 格 24fps＝1.75 秒）；v1 是 1042 */   // ver -2103：賽西莉即死防禦／生命歸還（片長＝CI 長）
                 ci_misha_ni:4063 },   // ver -2617：米夏 NI v2（65 格 16fps＝片長，照 -2040「撤出時還在播」；同 cutinAnim 那一列）
     /* BR（彈雨傾洩）的進場（ver -2091，Ray：「發動瞬間快速淡入蓋一層 70% 不透明度的黑遮罩當背景，再移入 CI」）：
        `alpha`＝黑遮罩不透明度、`ms`＝淡入多久（淡完才開始滑入 CI）。weapon.activateDual 傳給 playCutin 的 opts.dim。 */
+    /* ══ BRT（bullet rain tsubazeri，12-22 A.L.）：對手也會放 BR 的相殺對射 ══ 玩家的 BR CI 播完 → 對手的 BR CI → 對射。
+       對射中雙方不扣血；BR 點存在超過 stealMs 就被對手奪走、玩家吃 stealDmg；一個都沒被奪、全部點完 ⇒ 最後一發爆擊，傷害＝這一窗每一發加總 × critMul。
+       哪一隻會用＝敵人卡上的 `brt:{ cutin, voice }`（同名欄位可逐隻覆寫這裡的數字）；對射動作＝牠自己 A 片的 duel 那一段。之後尼莫二番戰、璐娜、貝琳妲都用這一套。
+       ⚠ stealDmg／critMul／max 是暫定值。max＝同時最多幾個點（限時 0.5 秒，照一般 BR 的四個同時出，手機點不完）。 */
+    brt: { stealMs:500, stealDmg:5, critMul:1.5, max:1, nextMs:60, clashGap:90,
+           clash:['se_brt_clash1','se_brt_clash2','se_brt_clash3','se_brt_clash4'] },
     brDim: { alpha:0.7, ms:120 },   // ver -2088：托爾斯滕彈雨傾洩（Ray：「拉到 1 秒就好」；16 格 16fps＝片長）   // ver -2079：安雅夢魘再臨（Ray 剪 nr_blue77_cut，32 格 2 秒）   // ver -2076：即死防禦／補給影片（片長＝CI 長，撤出時還在播；同 cutinAnim 那兩列）   // 索拉娜飛刀耗盡 ver -2051（26 格 16fps，撤出時還在播；同 cutinAnim 的 ms，兩處互指）
     /* ⚠ ver -2040（Ray：「秒數控制在每一個在撤出時都還在播放狀態，不要停」）：索拉娜共鬥／賽西莉聖徒化／賽西莉 OBE
        的 CI 長度＝那段動檔的實際長度（格數 ÷ 16fps）—— 最後一格剛出現就撤，不會停格。
@@ -3894,6 +3901,7 @@ export const GAME_CONFIG = {
                     Ray 的剪輯（tivot_wan/out/export/nr_blue77_cut，32 格 16fps）由程式端轉成 mp4（H.264 480×720 crf22 faststart）。 */
                  cutin_nireload:{ video:'resources/ci/video/cutin_nireload_v7.mp4' },   // ver -3036（Ray 交 cutin_nireload_v4_burst7_cut_2_cut）：v5 → v7（49 格 16fps＝3.06 秒，cutinDur 照 Ray 的 2.5 秒不動 ⇒ 撤出時還在播）；同時交的 cutin_nireload_v5_cut ＝ v6（48 格 24fps＝2.0 秒）備用 ／   // ver -2168：Ray 剪的 cutin_nireload_v4_burst7_cut（原 95 格 24fps，只壓前 66 格＝2.75 秒，比 cutinDur 多一點、撤出時還在動）；-2137：動畫 665f2c5b（Ray 剪 nr_A_body_5s_cut，48 格 24fps＝2 秒）；v1～v3 還在   // ver -2097：夢中夢換 Ray 剪的 ni_reload_auto24_cut（22 格 24fps＝0.917 秒，程式端轉 mp4）；v1/v2 還在
                  /* ver -2088（動畫交件，Ray 放行）：本篇破防 CI。VACE 釘關鍵格（Plan A）＋Ray 手剪，16 格 1 秒；靜態圖照舊當底。 */
+                 cutin_nemo_brt:{ video:'resources/ci/video/cutin_nemo_brt_v1.mp4' },   // 敵方尼莫的 BR
                  cutin_dual_torsten:{ video:'resources/ci/video/cutin_dual_torsten_v7.mp4' } },   // ver -2167：BR v7（5 秒原片重剪、鎖下半臉、虹膜修正，1.959 秒）；-2098：BR v5（火星改金色線狀火花、往右上飄；人物同 v4）；-2094 v4（v3 眼睛抖已固定；v2 虹膜糊已修；23 格 24fps＝0.96 秒，cutinDur 仍 1000）
 
     voiceChain: {
@@ -4165,7 +4173,7 @@ export const GAME_CONFIG = {
       se_enemy_slash:0.602, se_enemy_smack:1.173, se_crash_rocks:1.258, se_enemy_beast02:1.884, se_enemy_bug01:1.379, se_barkwasp_wing:3.94, se_barkwasp_dash:2.03, se_barkwasp_swarm:17.8, se_spider_gas:1.81, se_spider_roar:2.11, se_spider_death:0.93, se_spider_crawl:7.37, se_spider_knock:2.77, se_spider_charge:7.41 /* 12-14 ffmpeg ebur128 耳機／手機平均 −18.95／−20.3／−13.15／−31.15／−22.65／−31.2 LUFS */, se_enemy_beast01:1.530, se_enemy_beast04:1.584, se_enemy_shot:0.854,
       /* 劈落（ver -1957，米夏）：實測 −16.2 LUFS、峰值 0 dBFS —— 照目標要 ×1.57，
          被 `peakCeilDb`（+2 dB）夾在 1.259。⚠ 鄰居對照量的，不是 audio_scan 那一套；要精修就跑一次。 */
-      se_bulletguard:1.259,
+      se_bulletguard:1.259, se_brt_clash1:1.0, se_brt_clash2:1.0, se_brt_clash3:1.0, se_brt_clash4:1.0,   // BRT 子彈互擊
       se_sword_swing:1.3, se_sword_flash:0.9, se_sword_block:1.25, se_flesh:1.0,   // 12-17 米夏（ebur128：swing −17.0／block −17.7，峰值 0 dBFS 夾住；flash 太短量不到，照峰值）
       se_slash:0.869,   // 米夏突刺（ver -2000；對齊 se_enemy_slash 換算）
       se_enemy_revolver:0.732, se_enemy_dagger:2.192, se_enemy_centipi:1.272,
@@ -5250,6 +5258,7 @@ export const ASSETS = {
   cutin_cecilie_return:  "resources/ci/ci_cecilie_lifereturn.webp",
   partner_cecilie:       "resources/si/cecilie_si_front.webp?v=d57dbd14",
   partner_nemo:          "resources/si/nemo_si_front.webp",   // ver -2335：西泊夢魘米夏戰的搭檔
+  cutin_nemo_brt:        "resources/ci/nemo_ci_brt.webp",   // 敵方尼莫的 BR（動檔的底圖）
   cutin_nemo_dual:       "resources/ci/nemo_ci_dual.webp",
   partner_malzeno: "resources/partner/malzeno_si_01.webp",   // 馬季諾 立繪
   cutin_boss: "resources/enemy/belinda_ci_boss.jpg",   // v18d：Boss（貝琳妲）遭遇 cut-in 專屬圖
@@ -5710,6 +5719,10 @@ export const ASSETS = {
   em_shot:           "resources/audio/se/se_enemy_shot.m4a",     // Boss：延時懲罰
   em_revolver:       "resources/audio/se/se_enemy_revolver.m4a", // Boss：大絕/不完美防禦（左輪）
   em_dagger:         "resources/audio/se/se_enemy_dagger.m4a?v=608c768c", // Boss：按錯（ver -899 換新音，同名覆蓋 → ?v）
+  se_brt_clash1:     "resources/audio/se/se_brt_clash1.m4a",
+  se_brt_clash2:     "resources/audio/se/se_brt_clash2.m4a",
+  se_brt_clash3:     "resources/audio/se/se_brt_clash3.m4a",
+  se_brt_clash4:     "resources/audio/se/se_brt_clash4.m4a",
   se_bulletguard:    "resources/audio/se/se_bulletguard.m4a?v=f8c96a23",   // 劈落：普攻被刀光擋下（ver -1957，米夏；由 enemy.spawnParry 播）
   /* 櫻花受擊（ver -899，Ray：「櫻花受擊音效是 se_enemy_sakura，只在第一 hit 播」）。
      ⚠ 它**不掛在 `HITFX.sakura.se` 上** —— 那條路是每一擊都播，而這一招一波三顆。
@@ -6342,7 +6355,7 @@ export const SHIP_TRAIL = {
 /* 空戰撞擊組（12-03 Ray）：船被撞的那一下從這四支隨機挑一支放（clipFx 的 `shipCrash`、exitDive 的 `crash`） */
 export const SHIP_CRASH_SE = ['se_ship_crash_1','se_ship_crash_2','se_ship_crash_3','se_ship_crash_4'];
 export const ENEMY_ATK = {
-  man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_atk_v4/', hit:7, duel:{ loop:[7,30], exits:[11,15,19,23,27], tail:31, from:1, perSec:0, claws:[7], clawDmg:5, clawFx:'nemo_shot', shake:0.006 }, fx:[{ frame:6, type:'actFx', key:'nemo_shot' }, { frame:7, type:'muzzle', gun:'player', at:[0.253,0.363], k:1.9 }, { frame:11, type:'muzzle', gun:'player', at:[0.365,0.478], k:2.2 }, { frame:11, type:'strike', key:'nemo_shot' }, { frame:15, type:'muzzle', gun:'player', at:[0.253,0.363], k:1.9 }, { frame:15, type:'strike', key:'nemo_shot' }, { frame:19, type:'muzzle', gun:'player', at:[0.365,0.478], k:2.2 }, { frame:19, type:'strike', key:'nemo_shot' }, { frame:23, type:'muzzle', gun:'player', at:[0.253,0.363], k:1.9 }, { frame:23, type:'strike', key:'nemo_shot' }, { frame:27, type:'muzzle', gun:'player', at:[0.365,0.478], k:2.2 }, { frame:27, type:'strike', key:'nemo_shot' }] },   // 尼莫 A＝雙槍左右輪射六槍（12-21 A.L.「連續左右射擊六槍 就位快一點」）：就位 7 格 → 每 4 格一槍（後手起、左右輪流）→ 收回 8 格；第一槍算打到，射擊段 12-21 重跑加大後座、槍火放大；後五槍各補一個彈孔＋槍聲；12-22 A.L.：不清盤，射擊段一直繞到清盤才收槍（duel，規則見 enemy.js），第二輪起每輪扣 5；人物縮回待機大小（v4）
+  man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_atk_v4/', hit:7, duel:{ loop:[7,30], exits:[11,15,19,23,27], tail:31, maxShots:16, from:1, perSec:0, claws:[7], clawDmg:5, clawFx:'nemo_shot', shake:0.006 }, fx:[{ frame:6, type:'actFx', key:'nemo_shot' }, { frame:7, type:'muzzle', gun:'player', at:[0.253,0.363], k:1.9 }, { frame:11, type:'muzzle', gun:'player', at:[0.365,0.478], k:2.2 }, { frame:11, type:'strike', key:'nemo_shot' }, { frame:15, type:'muzzle', gun:'player', at:[0.253,0.363], k:1.9 }, { frame:15, type:'strike', key:'nemo_shot' }, { frame:19, type:'muzzle', gun:'player', at:[0.365,0.478], k:2.2 }, { frame:19, type:'strike', key:'nemo_shot' }, { frame:23, type:'muzzle', gun:'player', at:[0.253,0.363], k:1.9 }, { frame:23, type:'strike', key:'nemo_shot' }, { frame:27, type:'muzzle', gun:'player', at:[0.365,0.478], k:2.2 }, { frame:27, type:'strike', key:'nemo_shot' }] },   // 尼莫 A＝雙槍左右輪射六槍（12-21 A.L.「連續左右射擊六槍 就位快一點」）：就位 7 格 → 每 4 格一槍（後手起、左右輪流）→ 收回 8 格；第一槍算打到，射擊段 12-21 重跑加大後座、槍火放大；後五槍各補一個彈孔＋槍聲；12-22 A.L.：不清盤，射擊段一直繞到清盤才收槍（duel，規則見 enemy.js），第二輪起每輪扣 5；人物縮回待機大小（v4）
   /* 帝都追擊戰 教廷衛士（12-20）：只登記 A ⇒ D／M 由群戰遞補演同一支；都留在自己那一層（stay）。
      槍兵＝槍口上揚（格號照米夏親衛隊 miguards_cut_3），槍火程式畫在第 0 格槍口；劍士＝踏前刺（A.L. 剪的 capguards_cut_2，第 14 格刺到底），受擊是斬不是彈孔。 */
   cap_hotel1: { dir:'resources/enemy/anim/cap_hotel1_thrust_v1/', hit:14, stay:true, hitFx:'slash', fx:[{ frame:9, se:'se_sword_swing', vol:0.8 }] },

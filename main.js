@@ -353,6 +353,7 @@ function battleAudioSet(battleId){
              'se_ginclick');   // 空槍點圈（ver -1807）
   /* PERFECT CRITICAL／五連 MB 的音（ver -3055）：在 tuning 裡，掃描掃不到 —— 照設定收（槍聲、擊中、子彈時間）。 */
   { const P=(C.tuning||{}).perfectCrit||{}; names.push(P.se, P.hitSe, (P.bulletTime||{}).se); }
+  if([].concat(B.enemy||[]).some(id=>((C.enemies||{})[id]||{}).brt)) names.push(...(((C.tuning||{}).brt||{}).clash||[]));   // BRT 子彈互擊（12-22）
   names.push(B.bgm || 'bgm_battle'); if(B.bgmAfter) names.push(B.bgmAfter);
   names.push('bgm_result','bgm_missionfailed');   // 結算／失敗：打完馬上要用
   const out=[], seen={};

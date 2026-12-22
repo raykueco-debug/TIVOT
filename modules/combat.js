@@ -239,6 +239,7 @@ export function setup(){
     markNext, buildGrid, resetEnergy,
     addEnergy,                                    // 反擊給破防值（ver -880，見 weapon.counterEnergy）
     dualShot,                                     // 破防窗口開火（ver -1330：瞄準點點中時呼叫）
+    brtStart: enemy.brtLoop, brtSteal,             // BRT 相殺對射（12-22）
     onDualClosed,                                 // 破防收窗 → 掃殘磚／交還 overkill（ver -1336）
     enemyBodyPoint: enemy.randomBodyPoint,
     enemyOnBody: enemy.onStandingBody,          // 群體敵人倒下時清掉落在空處的瞄準點（ver -2048）        // 瞄準點要落在敵人身上（ver -1332）
@@ -338,7 +339,7 @@ export function setup(){
   // 敵人：換敵刷血條（updateBars）等注入（Boss 亂入的 startIntruderFight 已隨挑戰撤，ver -3133）。
   /* ⚠ `screenShake` 給「降臨」的著地那一拍用（ver -640）——
      震動的實作只有 combat 這一支（鐵律 8），enemy 不自己加 class。 */
-  enemy.init({ lifeSteal, floatDmg, muzzleAtPoint, clearThreat: defense.clearThreat, extRing: defense.resolveExtRing, extBand: defense.extBand, larvaHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); }, tossHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); _tossMute=true; try{ enemyAttack(d, 'assault', undefined, true); } finally { _tossMute=false; } },   /* 夢魘米夏甩回來的彈片打到（12-18）：扣一點血；受擊只有子彈飛行音＋彈孔（enemy.tossTracers 自己演），不出卡上的受擊特效與受擊音 */ clawHit:(d,fx)=>{ if(state.over) return; enemy.setActFx(fx||'claw1'); floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); },   /* 骨蕨懸刺者左右爪循環的每一爪（12-14）：單爪受擊＋扣血 */   /* 12-13 Ray「幼體被噴以後自爆增傷怎麼沒有」：爆幾隻扣幾倍，浮出扣血數字（鎖血測試也看得到） */   /* 囊冠飛魘幼體爆開扣血（12-13） */ stealFloat:n=>floatDmg('+'+n, '50%', '22%', false, 'heal'),   /* 吸血（12-12 吸根蚊） */ admBeam: ()=>coffin.veilBeamNow(), updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, goNextBoard: ()=>goNextBoard(), plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
+  enemy.init({ brtClash, lifeSteal, floatDmg, muzzleAtPoint, clearThreat: defense.clearThreat, extRing: defense.resolveExtRing, extBand: defense.extBand, larvaHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); }, tossHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); _tossMute=true; try{ enemyAttack(d, 'assault', undefined, true); } finally { _tossMute=false; } },   /* 夢魘米夏甩回來的彈片打到（12-18）：扣一點血；受擊只有子彈飛行音＋彈孔（enemy.tossTracers 自己演），不出卡上的受擊特效與受擊音 */ clawHit:(d,fx)=>{ if(state.over) return; enemy.setActFx(fx||'claw1'); floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); },   /* 骨蕨懸刺者左右爪循環的每一爪（12-14）：單爪受擊＋扣血 */   /* 12-13 Ray「幼體被噴以後自爆增傷怎麼沒有」：爆幾隻扣幾倍，浮出扣血數字（鎖血測試也看得到） */   /* 囊冠飛魘幼體爆開扣血（12-13） */ stealFloat:n=>floatDmg('+'+n, '50%', '22%', false, 'heal'),   /* 吸血（12-12 吸根蚊） */ admBeam: ()=>coffin.veilBeamNow(), updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, goNextBoard: ()=>goNextBoard(), plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
     /* ══ 放光（光砲）那一段的整套處理（ver -1449 清圈；-1666 補齊）══
        清畫面上的圈 ＋ 取消這一波還沒出的 ＋ 光退了才從頭算下一次攻擊 ——
        **三件事在 defense 那一支裡**（它才擁有 threats 與排程，鐵律 7/8），
@@ -673,7 +674,7 @@ export function dualShot(x, y, weak){
      ⚠ 沒帶座標（日後若從別處呼叫）才退回盤面那一套，不要整個不畫。 */
   if(x!=null && y!=null){
     enemy.ejectShellAt(x, y);
-    muzzleAtPoint(x, y);
+    if(!state.brt) muzzleAtPoint(x, y);   // BRT：子彈在半路被擊落，打不到牠身上
     /* ══ BR 的火線：**從演出畫面兩側隨機高度射出**（ver -1622，Ray 指定）══
        破防沒有格子可點，所以起點不是「哪一格」而是畫面兩側（見 `fireTracerSide`）。 */
     { const t=$('top').getBoundingClientRect();
@@ -689,6 +690,20 @@ export function dualShot(x, y, weak){
   const dmg=brShotDmg();
   SFX.gunshot(true);
   hap.shot();                          // 破防窗口：**每一發**都震（ver -398，Ray 指定）
+  /* ══ BRT 相殺對射（12-22）══ 每一發都被擊落（不扣血，傷害記帳）；一個點都沒被奪、打完最後一發 ⇒ 子彈時間＋爆擊，整筆帳 × critMul 一次打進去。 */
+  if(state.brt && state.enemyHp>0){
+    const B=state.brt; B.bank+=dmg; updateStatus();
+    if(state.dualShotsLeft>0 || B.lost){ brtClash(x, y); if(state.dualShotsLeft<=0) weapon.endDual(); return true; }
+    const t=$('top').getBoundingClientRect(), pt={ lx:(x!=null ? x-t.left : t.width/2), ly:(y!=null ? y-t.top : t.height*0.4) }, d=Math.round(B.bank*B.cfg.critMul);
+    enemy.brtStop('freeze');
+    bulletTime(()=>{
+      weapon.brtClear(); brtWon=true; enemy.brtStop('cut');
+      perfectCritFx(pt); enemyDamage(d, true, false, 'brt'); shotHeal(); updateStatus();
+      if(state.enemyHp>0) enemy.playCritStagger();
+      if(state.dualWield && state.dualShotsLeft<=0) weapon.endDual();
+    });
+    return true;
+  }
   if(weak && state.enemyHp>0 && x!=null){
     const t=$('top').getBoundingClientRect(), pt={ lx:x-t.left, ly:y-t.top }, d=Math.round(dmg*(weak.mul||3));
     updateStatus();
@@ -765,6 +780,21 @@ function barrageSweep(){
     defense.resetEnemyTimers(); defense.scheduleAssault();
   }, shots.length*GAP+220);
 }
+/* 兩發子彈相撞：火星＋擊落音（四個音高輪播、不連續同一支）。沒給座標＝敵窗中段隨機一點（對手那一側的連射）。 */
+let brtWon=false, brtClashAt=0, brtClashK=-1;
+function brtClash(x, y){
+  const top=$('top'), host=$('fxTop'), B=state.brt; if(!top || !host || !B) return;
+  const t=top.getBoundingClientRect(), lx=x!=null ? x-t.left : t.width*(0.22+Math.random()*0.56), ly=y!=null ? y-t.top : t.height*(0.3+Math.random()*0.42);
+  sparkSpray(host, lx, ly, 9, 0.8);
+  const f=document.createElement('div'); f.className='brt-clash'; f.style.left=lx+'px'; f.style.top=ly+'px'; f.style.setProperty('--r', (Math.random()*180|0)+'deg'); host.appendChild(f); setTimeout(()=>f.remove(), 200);
+  const now=performance.now(), L=B.cfg.clash||[]; if(!L.length || now-brtClashAt<B.cfg.clashGap) return;
+  brtClashAt=now; let k=(Math.random()*L.length)|0; if(k===brtClashK) k=(k+1)%L.length; brtClashK=k; SFX.play(asset(L[k]), sfxGain(L[k]));
+}
+/* BR 點被奪走：對手的那一發打到玩家（受擊特效照牠 A 片的 clawFx） */
+function brtSteal(cfg){
+  if(state.over) return; const d=cfg.stealDmg;
+  enemy.setActFx(cfg.stealFx || enemy.duelFx() || 'claw1'); floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true);
+}
 /* BR 一發的傷害（唯一的計算點：玩家那一發與尼莫跟的那一發都問它，鐵律 7）。 */
 function brShotDmg(){ return hitDamage()*DMG_DUAL_MULT*(1+prog.girlBonus(state.pickedPartner,'brDmgMul')); }
 /* ══ 尼莫「彈雨風暴」（被動，ver -2336，Ray：「玩家在 br 期間每開一槍的 0.1~0.3 秒後尼莫也會跟著開一槍，
@@ -772,7 +802,7 @@ function brShotDmg(){ return hitDamage()*DMG_DUAL_MULT*(1+prog.girlBonus(state.p
    ⚠ 跟的那一槍**不扣額度**、不推閒置計時、不收窗；槍火打在玩家那一槍旁邊一點。 */
 function brFollow(x, y){
   const p=((GAME_CONFIG.partners||{})[state.pickedPartner]||{}).passive;
-  if(!(p && p.key==='bulletStorm')) return;
+  if(!(p && p.key==='bulletStorm') || state.brt) return;
   const [a,b]=p.delay||[0.1,0.3];
   setTimeout(()=>{
     if(state.over) return;
@@ -1093,7 +1123,8 @@ function clearBoard(opts){
   SFX.clear();                      // 清盤：神聖鈴響
   enemy.clearFeathers();            // 羽蛇封窗的羽毛：清盤吹走（ver -2792）
   enemy.suckRelease();              // 吸根蚊吸血中：清盤＝擊退（放 R，12-12）
-  enemy.clearGuard();               // 清盤放一次硬接（12-22 尼莫）
+  if(!brtWon) enemy.clearGuard(); brtWon=false;   // BRT 收尾爆擊那一盤不硬接（牠剛被打穿）
+                                    // 清盤放一次硬接（12-22 尼莫）
   enemy.seedCleared();              // 寄生種子（12-15）：清盤＝花全開
   enemy.gasClear();                 // 毒氣（骨蕨懸刺者 A，12-14）：清盤＝毒霧左右散＋張嘴吼叫
   enemy.bwBoardClear();           // 樹皮巢蜂：清盤＝窗上的小蜂飛走（12-13 Ray）
@@ -2267,7 +2298,8 @@ function enemyDamage(dmg,isCrit,silent,src){
       if(src!=='perfmb') state.boardDmg=(state.boardDmg||0)+(state.enemyHp - Math.max(0,after));   // 五連完美清盤的底數（ver -3045）
       enemy.spawnAbsorb(state.enemyHp - Math.max(0,after));   // 點錯生出來的怪先吃傷害（ver -2980）
       state.enemyHp=Math.max(0,after);
-      if(state.enemyHp>0 && ['basic','dual'].includes(src||'basic')) enemy.guardHeavy(0);   // 打穿劈落的那一發（暴擊／BR；反擊由 weapon 整串叫一次，帶秒數）：雙手硬擋（12-16 米夏；沒有這一支的怪不動作）
+      if(state.enemyHp>0 && src==='brt') enemy.guardHit(); else
+      if(state.enemyHp>0 && ['basic','dual'].includes(src||'basic')) (isCrit ? enemy.critGuard() : enemy.guardHeavy(0));   // 打穿劈落的那一發（暴擊／BR；反擊由 weapon 整串叫一次，帶秒數）：雙手硬擋（12-16 米夏；沒有這一支的怪不動作）
       tutorial.onHpChange();          // 血量觸發的 talk 步驟（ver -599）
       updateBars();
       /* 卡上語音（ver -1967，米夏）：這一下真的打進去了 → 受創語音；跨過血量門檻 → 那一句。
@@ -3312,6 +3344,7 @@ function armOverkillLimit(){
    ⚠ 這裡是在 `endDual` 裡面被叫的（`dualWield` 已經是 false），所以
      `autoClearOverkill` 內那一行 `if(state.dualWield) weapon.endDual()` 不會再遞迴。 */
 export function onDualClosed(){
+  if(state.brt) enemy.brtStop();       // 對射收槍（12-22）
   brShotN=0; brVoiceOk=false;          // 受創語音的 BR 計數歸零（ver -1969）
   if(state.over) return;
   if(state.enemyHp>0){ brSweepBoard(); return; }
@@ -4157,6 +4190,7 @@ function warmPartnerCutins(){
 const BATTLE_FX_IMGS=[
   'resources/effects/ef_claws.webp',   // #claw.on
   'resources/effects/ef_claw1.webp',   // #claw.on.one（單爪，ver -2652）
+  'resources/effects/ef_bullethole.webp',   // .bhole（九格彈孔，12-22）
   'resources/effects/ef_slash.webp',   // .fx-slash
   'resources/effects/ef_bite2.webp',   // .fx-bitei i
 ];
@@ -4297,7 +4331,8 @@ export function startGame(){
      先 hold 住佇列，等敵人圖載完才放行；這一位還沒暖的話順手插旗（排在佇列最後）。
      setTimeout 0：這一行跑的時候怪還沒上場（下面才 setEnemy）。 */
   setTimeout(()=>{ saint.holdCiWarm(enemy.visualsReady());
-    saint.warmPartnerCi(state.pickedPartner); }, 0);   // ver -2258：沒有搭檔（null）也暖 —— 破防 CI 不分搭檔
+    saint.warmPartnerCi(state.pickedPartner);
+    { const b=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).brt; if(b && b.cutin) saint.warmCutinAnim(b.cutin); } }, 0);   // 對手的 BR CI（BRT，12-22）   // ver -2258：沒有搭檔（null）也暖 —— 破防 CI 不分搭檔
   /* ══⚠⚠⚠ **這一場的怪，只在這裡上場一次**（ver -1467，Ray：「打空戰怪的圖竟然是
      出地下聖徒？？？？這個東西改過好幾次了怎麼還是會出？？？？」）══
      這一行以前是 `startGame` 最上面那一句無條件的 `enemy.startLineup()` ——
