@@ -126,7 +126,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.22-3941';
+export const VERSION = 'ver 2026.12.22-3942';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6628,6 +6628,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_flap_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:48, type:'rubble', se:'se_rockimpact' }] },   // M＝大力振翅（81 格），下拍到底噴瓦礫（ver -2525）
 };
 export const ENEMY_DELAY = {
+  man_nemo14: { dir:'resources/enemy/anim/man_nemo14_delay_v1/', hit:2, fx:[{ frame:2, type:'muzzle', gun:'player', at:[0.181,0.326], k:1.9 }, { frame:2, type:'muzzle', gun:'player', at:[0.481,0.222], k:1.9 }, { frame:2, se:'em_shot' }, { frame:4, se:'em_shot' }] },   // 14 歲尼莫 D＝左閃開槍（12-22 A.L. 剪 n14_D3_cut，11 格）：空中 2 開火 → 落地 → 起身回待機
   man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_delay_v1/', hit:9, fx:[{ frame:9, type:'muzzle', gun:'player', at:[0.418,0.183], k:1.9 }, { frame:9, type:'muzzle', gun:'player', at:[0.115,0.328], k:1.9 }, { frame:9, se:'em_shot' }, { frame:11, se:'em_shot' }] },   // 尼莫 D＝左閃開槍：同上
   man_misha_ni_body: { dir:'resources/enemy/anim/man_misha_ni_dash_v1/', hit:5, preMul:1.7, blinkOut:{ ms:70, gapMs:110, slashMs:210, hold:120, fade:300, se:'se_clothes', slashSe:'se_sword_swing' }, fx:[{ frame:1, se:'se_sword_flash' }] },   // 夢魘米夏 D（M 借用）＝左閃（12-18 A.L. 剪 misha_ni_dashL_cut 6 格）：片尾瞬閃消失 → 刃光左掃到右跟 A 同一支，填白那一刻打到）→ 人在白光底下回站位，全由程式（enemy.js blinkOut）
   man_misha: { dir:'resources/enemy/anim/man_misha_stab_v2/', hit:18, invuln:1, wipe:1, fx:[{ frame:2, se:'se_sword_flash' }, { frame:6, se:'se_sword_flash' }, { frame:10, se:'se_sword_flash' }, { frame:13, se:'se_sword_flash' }, { frame:16, se:'se_slash' }, { frame:18, type:'shake', level:'heavy', se:'se_flesh' }, { frame:19, se:'se_clothes', vol:0.5 }, { frame:28, se:'se_land', vol:0.5 }] },   // 米夏 D＝左右閃逼近→刺向鏡頭（逐格放大）→後跳歸位，第 18 格刺中；血由 hitFx 的 misha_stab 噴。12-17 A.L.「D 開始播放後米夏不受傷害 刺下瞬間數字全清 不給米夏傷害」：invuln＝D 播放期間敵人不吃傷害、wipe＝打到那一格碎掉整盤換下一盤
