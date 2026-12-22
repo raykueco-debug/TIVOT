@@ -126,7 +126,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.22-3940';
+export const VERSION = 'ver 2026.12.22-3941';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6378,9 +6378,11 @@ export const ENEMY_ATK = {
     /* BRT 專用（12-22 A.L.）：雙臂交叉、左右輪流連射，BR CI 播完直接切進來一直繞；收尾接 join 進硬接。muzzle 那兩格＝牠開槍的那兩格 */
     brt:{ dir:'resources/enemy/anim/man_nemo_dream_xfire_v1/', hit:3, duel:{ loop:[0,9], exits:[2,7], tail:10, from:1, perSec:0, clawFx:'nemo_shot' }, fx:[{ frame:3, type:'muzzle', gun:'player', at:[0.726,0.15], k:1.4 }, { frame:8, type:'muzzle', gun:'player', at:[0.213,0.169], k:1.4 }], join:{ dir:'resources/enemy/anim/man_nemo_dream_xjoin_v1/' } },
     duel:{ loop:[7,30], exits:[11,15,19,23,27], tail:31, maxShots:4, from:1, perSec:0, claws:[7], clawDmg:5, clawFx:'nemo_shot', shake:0.006 }, fx:[{ frame:6, type:'actFx', key:'nemo_shot' }, { frame:7, type:'muzzle', gun:'player', at:[0.253,0.363], k:1.9 }, { frame:11, type:'muzzle', gun:'player', at:[0.365,0.478], k:2.2 }, { frame:11, type:'strike', key:'nemo_shot' }, { frame:15, type:'muzzle', gun:'player', at:[0.253,0.363], k:1.9 }, { frame:15, type:'strike', key:'nemo_shot' }, { frame:19, type:'muzzle', gun:'player', at:[0.365,0.478], k:2.2 }, { frame:19, type:'strike', key:'nemo_shot' }, { frame:23, type:'muzzle', gun:'player', at:[0.253,0.363], k:1.9 }, { frame:23, type:'strike', key:'nemo_shot' }, { frame:27, type:'muzzle', gun:'player', at:[0.365,0.478], k:2.2 }, { frame:27, type:'strike', key:'nemo_shot' }] },   // 尼莫 A＝雙槍左右輪射六槍（12-21 A.L.「連續左右射擊六槍 就位快一點」）：就位 7 格 → 每 4 格一槍（後手起、左右輪流）→ 收回 8 格；第一槍算打到，射擊段 12-21 重跑加大後座、槍火放大；後五槍各補一個彈孔＋槍聲；12-22 A.L.：不清盤，射擊段一直繞到清盤才收槍（duel，規則見 enemy.js），第二輪起每輪扣 5；人物縮回待機大小（v4）
-  /* 14 歲尼莫 A＝前手槍、後手槍各一發（12-22 A.L. 剪 n14_A_cut，26 格）：就位 5 格 → 5、10 開火 → 收回；射擊段繞兩輪＝四發（同成年那張），清盤就收。 */
+  /* 14 歲尼莫 A＝前手槍、後手槍各一發，只開兩槍（12-22 A.L. 剪 n14_A_cut，26 格；「14的a只會開兩槍」）：就位 5 格 → 5、10 開火 → 收回；清盤就提早收。 */
   man_nemo14: { dir:'resources/enemy/anim/man_nemo14_atk_v1/', hit:5,
-    duel:{ loop:[5,14], exits:[10], tail:15, maxShots:4, from:1, perSec:0, claws:[5], clawDmg:5, clawFx:'nemo_shot', shake:0.006 }, fx:[{ frame:4, type:'actFx', key:'nemo_shot' }, { frame:5, type:'muzzle', gun:'player', at:[0.381,0.419], k:2.2 }, { frame:10, type:'muzzle', gun:'player', at:[0.211,0.3], k:1.9 }, { frame:10, type:'strike', key:'nemo_shot' }] },
+    /* BRT 對射：交叉雙槍輪射（A.L. 剪 n14_crossL2_xa_cut，17 格循環）：左槍在 1、右槍在 8 開火 */
+    brt:{ dir:'resources/enemy/anim/man_nemo14_xfire_v1/', hit:1, duel:{ loop:[0,16], exits:[7], tail:17, from:1, perSec:0, clawFx:'nemo_shot' }, fx:[{ frame:1, type:'muzzle', gun:'player', at:[0.265,0.200], k:1.4 }, { frame:8, type:'muzzle', gun:'player', at:[0.731,0.202], k:1.4 }] },
+    duel:{ loop:[5,14], exits:[10], tail:15, maxShots:2, from:1, perSec:0, claws:[5], clawDmg:5, clawFx:'nemo_shot', shake:0.006 }, fx:[{ frame:4, type:'actFx', key:'nemo_shot' }, { frame:5, type:'muzzle', gun:'player', at:[0.381,0.419], k:2.2 }, { frame:10, type:'muzzle', gun:'player', at:[0.211,0.3], k:1.9 }, { frame:10, type:'strike', key:'nemo_shot' }] },
   /* 帝都追擊戰 教廷衛士（12-20）：只登記 A ⇒ D／M 由群戰遞補演同一支；都留在自己那一層（stay）。
      槍兵＝槍口上揚（格號照米夏親衛隊 miguards_cut_3），槍火程式畫在第 0 格槍口；劍士＝踏前刺（A.L. 剪的 capguards_cut_2，第 14 格刺到底），受擊是斬不是彈孔。 */
   cap_hotel1: { dir:'resources/enemy/anim/cap_hotel1_thrust_v1/', hit:14, stay:true, hitFx:'slash', fx:[{ frame:9, se:'se_sword_swing', vol:0.8 }] },
@@ -6539,6 +6541,10 @@ export const ENEMY_DODGE = {
     L:{ out:'resources/enemy/anim/man_nemo_dream_dodgel_v1/', chainFrom:3 },
     R:{ out:'resources/enemy/anim/man_nemo_dream_dodger_v2/', chainFrom:1 } },
     guard:{ heavy:{ dir:'resources/enemy/anim/man_nemo_dream_guard_v2/', hold:[7,12], from:3, guns:[[225,338],[315,380],[397,338]], join:{ dir:'resources/enemy/anim/man_nemo_dream_join_v2/' } } } },   // 雙槍交叉硬接（12-21 A.L. 剪 nemo_guard_v1_cut：擋→探頭→回待機）：副武反擊一律用它擋，架槍那幾格繞到那把槍打完才探頭（同米夏硬擋）；普攻／破防打進去的那一發也演這支
+  man_nemo14: { dodge:{   // 14 歲尼莫（12-22 A.L. 剪 n14_dodgeL／R_cut、n14_G_cut）：規則同成年那張
+    L:{ out:'resources/enemy/anim/man_nemo14_dodgel_v1/', chainFrom:1 },
+    R:{ out:'resources/enemy/anim/man_nemo14_dodger_v1/', chainFrom:1 } },
+    guard:{ heavy:{ dir:'resources/enemy/anim/man_nemo14_guard_v1/', hold:[6,11], from:1, guns:[[253,325],[357,380],[457,325]] } } },
   /* 帝都追擊戰 十個劍士（12-20，照米夏那一套）：普攻被擋＝劈落，被打穿／反擊＝雙手硬擋。群戰版的播放在 enemy.groupGuard（誰離彈著點近誰擋）。 */
   cap_hotel1: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_hotel1_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_hotel1_parry_v1/', f:3 }] } },
   cap_hotel2: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_hotel2_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_hotel2_parry_v1/', f:3 }] } },
@@ -7695,7 +7701,6 @@ export const ASSET_VER = {
   'man_misha_guards': '5b0d73a9',
   'man_misha_ni': '1d6384ac',
   'man_misha_ni_body': '3063e67c',
-  'man_nemo14': '03323f2f',
   'man_skypirate_3': '33f9a349',
   'man_skypirate_7': '30bf8a26',
   'man_sorana': '11180f49',
@@ -7847,8 +7852,6 @@ export const ASSET_VER = {
   'mon_uglake_twinhead_side': '24b36d8a',
   'mon_uglake_wallroot_side': 'a123761d',
   'mon_vault_bat': '34f4b298',
-  'nemo14_ci_brt': 'e4ede9ac',
-  'nemo_ci_brt_v2': '89152e62',
   'nemo_si_bore_closed': 'ca06a22e',
   'nemo_si_bore_half': 'a75ee3fe',
   'nemo_si_bye_closed': 'c5cb258f',
