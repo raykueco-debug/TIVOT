@@ -126,7 +126,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.22-3944';
+export const VERSION = 'ver 2026.12.22-3945';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6381,7 +6381,7 @@ export const ENEMY_ATK = {
   /* 14 歲尼莫 A＝前手槍、後手槍各一發，只開兩槍（12-22 A.L. 剪 n14_A_cut，26 格；「14的a只會開兩槍」）：就位 5 格 → 5、10 開火 → 收回；清盤就提早收。 */
   man_nemo14: { dir:'resources/enemy/anim/man_nemo14_atk_v1/', hit:5,
     /* BRT 對射：交叉雙槍輪射（A.L. 剪 n14_crossL2_xa_cut，17 格循環）：左槍在 1、右槍在 8 開火 */
-    brt:{ dir:'resources/enemy/anim/man_nemo14_xfire_v1/', hit:1, duel:{ loop:[0,16], exits:[7], tail:17, from:1, perSec:0, clawFx:'nemo_shot' }, fx:[{ frame:1, type:'muzzle', gun:'player', at:[0.265,0.200], k:1.4 }, { frame:8, type:'muzzle', gun:'player', at:[0.731,0.202], k:1.4 }] },
+    brt:{ dir:'resources/enemy/anim/man_nemo14_xfire_v1/', hit:1, duel:{ loop:[0,16], exits:[7], tail:17, from:1, perSec:0, clawFx:'nemo_shot' }, fx:[{ frame:1, type:'muzzle', gun:'player', at:[0.265,0.200], k:1.4 }, { frame:8, type:'muzzle', gun:'player', at:[0.731,0.202], k:1.4 }], join:{ dir:'resources/enemy/anim/man_nemo14_xjoin_v1/' } },
     duel:{ loop:[5,14], exits:[10], tail:15, maxShots:2, from:1, perSec:0, claws:[5], clawDmg:5, clawFx:'nemo_shot', shake:0.006 }, fx:[{ frame:4, type:'actFx', key:'nemo_shot' }, { frame:5, type:'muzzle', gun:'player', at:[0.381,0.419], k:2.2 }, { frame:10, type:'muzzle', gun:'player', at:[0.211,0.3], k:1.9 }, { frame:10, type:'strike', key:'nemo_shot' }] },
   /* 帝都追擊戰 教廷衛士（12-20）：只登記 A ⇒ D／M 由群戰遞補演同一支；都留在自己那一層（stay）。
      槍兵＝槍口上揚（格號照米夏親衛隊 miguards_cut_3），槍火程式畫在第 0 格槍口；劍士＝踏前刺（A.L. 剪的 capguards_cut_2，第 14 格刺到底），受擊是斬不是彈孔。 */
@@ -6544,7 +6544,7 @@ export const ENEMY_DODGE = {
   man_nemo14: { dodge:{   // 14 歲尼莫（12-22 A.L. 剪 n14_dodgeL／R_cut、n14_G_cut）：規則同成年那張
     L:{ out:'resources/enemy/anim/man_nemo14_dodgel_v1/', chainFrom:1 },
     R:{ out:'resources/enemy/anim/man_nemo14_dodger_v1/', chainFrom:1 } },
-    guard:{ heavy:{ dir:'resources/enemy/anim/man_nemo14_guard_v1/', hold:[6,11], from:1, guns:[[253,325],[357,380],[457,325]] } } },
+    guard:{ heavy:{ dir:'resources/enemy/anim/man_nemo14_guard_v1/', hold:[6,11], from:1, guns:[[253,325],[357,380],[457,325]], join:{ dir:'resources/enemy/anim/man_nemo14_join_v1/' } } } },   // join／xjoin＝開槍中、對射中轉硬接的過渡（A.L.「過渡用的越短越好」：3 格、2 格）
   /* 帝都追擊戰 十個劍士（12-20，照米夏那一套）：普攻被擋＝劈落，被打穿／反擊＝雙手硬擋。群戰版的播放在 enemy.groupGuard（誰離彈著點近誰擋）。 */
   cap_hotel1: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_hotel1_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_hotel1_parry_v1/', f:3 }] } },
   cap_hotel2: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_hotel2_block_v1/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_hotel2_parry_v1/', f:3 }] } },
