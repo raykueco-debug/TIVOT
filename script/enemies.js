@@ -6277,7 +6277,7 @@ ENEMIES.nemo_dream = Object.assign({}, ENEMIES.vf_nemo, { image:'enemy_nemo_drea
   delayPenalty:{ dmgScale:0.5, timeDelta:0 },   // D 間隔 +1 秒（12-21 A.L.「d+一秒 現在太快了」：九宮盤 1.2 → 2.2 秒）
   hitFx:{ delay:'nemo_dual', wrong:'nemo_dual', assault:'nemo_dual' } });
 /* 14 歲尼莫（見習騎士，12-22 A.L.「先進版，劇情還沒寫，之後會用到」）：素材先入庫，只有測試戰 test_nemo14 用。
-   ⚠ 數值整組暫借 nemo_dream；語音拿掉（那是成年的聲音）；左右閃射（D／M）的片子剪好才接，之前 D／M 沒有動作。
+   ⚠ 數值整組暫借 nemo_dream；語音拿掉（那是成年的聲音）；A／D／M 三支都接好了（-3944）。
    大小：立繪比成年那張佔得滿，0.628＝換算後身高比 152:165。 */
 ENEMIES.nemo14 = Object.assign({}, ENEMIES.nemo_dream, { image:'enemy_nemo14', fit:{ mode:'contain', pos:'50% 100%', scale:0.628, shiftY:-0.06 },
   hitVoice:null, loseVoice:null, winVoice:null, brt:{ cutin:'cutin_nemo14_brt' } });

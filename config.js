@@ -126,7 +126,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.22-3943';
+export const VERSION = 'ver 2026.12.22-3944';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6577,6 +6577,7 @@ export const ENEMY_DODGE = {
 /* ══ 點錯（M）的動作（ver -2524，Ray 的 IADMR：A 攻擊／D 延時／M 點錯）══ 沒寫的怪點錯照舊播 ENEMY_DELAY 那一支。
    鑰匙同 ENEMY_ATK（立繪檔名）。 */
 export const ENEMY_MISS = {
+  man_nemo14: { dir:'resources/enemy/anim/man_nemo14_miss_v1/', hit:4, fx:[{ frame:4, type:'muzzle', gun:'player', at:[0.547,0.566], k:2.2 }, { frame:4, type:'muzzle', gun:'player', at:[0.791,0.296], k:1.9 }, { frame:4, se:'em_shot' }, { frame:6, se:'em_shot' }] },   // 14 歲尼莫 M＝右閃開槍（12-22 A.L. 剪 n14_M3_opt_cut，21 格）：空中 4 開火 → 落地 → 起身回待機
   man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_miss_v3/', hit:7, fx:[{ frame:7, type:'muzzle', gun:'player', at:[0.525,0.616], k:2.2 }, { frame:7, type:'muzzle', gun:'player', at:[0.799,0.364], k:2 }, { frame:7, se:'em_shot' }, { frame:9, se:'em_shot' }] },   // 尼莫 M＝右閃開槍：跳到槍口對準那一格雙槍齊射；槍火＝玩家同一份（12-21 A.L.）
   man_misha: { dir:'resources/enemy/anim/man_misha_chop1h_v1/', hit:7, fx:[{ frame:2, se:'se_sword_swing', vol:0.8 }, { frame:6, se:'se_land', vol:0.4 }] },   // 米夏 M＝單手踏出劈落（海螺片，副理剪 20 拍，第 7 拍打到；A.L. 自己剪的 8 格版是 man_misha_delay_v1 hit:3）；不借 D 的刺擊
   mon_uglake_sewnwing_side: { dir:'resources/enemy/anim/mon_uglake_sewnwing_side_atk_v1/', hit:21, inPlace:true, cover:{ from:0 }, windupSe:'se_barkwasp_wing', windupMs:0, fx:[{ frame:21, se:'se_rootgnat_stab' }],   /* 起手昆蟲振翅、第 21 格尾針刺到＝刺擊音（12-14 A.L.，同掠飛者掛在片子上，ADM 一律響） */ flyBack:{ ms:1000, waitMs:300 } },   // 縫翅刃蟲 A＝邊轉身邊撲近→尾針螫→往下滑出畫面（12-11 Ray 剪 Kling 35 格，第 21 格尾針刺到最近＝打到；第 29 格起美術已烘進往下平移、末格空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「縫翅刃蟲也接上 注意不要裁邊」：cover 蓋滿敵窗，片框邊不露；D／M 還沒做，三支先共用 A
