@@ -1554,6 +1554,7 @@ export const ART = {
     dual:     { fxShift:0, yShift:72, cm:100, src:'resources/si/nemo_si_dual.webp',     top:0, bot:1535, fx:0.408 },
     /* 背槍棺、雙手 M1911 垂下（12-23 A.L. 選定 GPT 版）；還沒有腳本在用。 */
     coffin:   { src:'resources/si/nemo_si_coffin.webp',   top:6, bot:1509, fx:0.472 },
+    coffinheavy: { src:'resources/si/nemo_si_coffinheavy.webp', top:8, bot:1461, fx:0.462, rescale:true },   // 重裝版：右手 MG08（彈鍊接槍棺）、左手 Kar98k；人物畫得比 front 小一號
     dryfire:  { src:'resources/si/nemo_si_dryfire.webp',  top:2, bot:1527, fx:0.536 },   // ver -2273 美術交件：雙手舉 M1911、滑套後定、彈盡愣住（薇拉馮德夜襲戰後）
     dryfirebore:{ yShift:8, src:'resources/si/nemo_si_dryfirebore.webp', top:6, bot:1528, fx:0.537 },   // ver -2277 美術交件：同 dryfire 姿勢、無聊臉
   } },
