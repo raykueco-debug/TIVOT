@@ -1,0 +1,199 @@
+<!doctype html><meta charset="utf-8"><title>動檔播放器</title>
+<style>
+html,body{height:100%}
+/* 整頁不捲：控制列佔它自己折行後的高度，下面三欄填滿剩下的、各自捲（舊版控制列 sticky 蓋住播放區上緣） */
+body{margin:0;background:#15151b;color:#ccc;font:14px sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#top{flex:0 0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#1e1d25}
+select{max-width:420px;font-size:14px}button{padding:5px 12px;font-size:14px}
+#main{flex:1 1 auto;min-height:0;display:flex;gap:12px;padding:12px}
+#list{flex:0 0 236px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+#list h4{flex:0 0 100%;margin:8px 0 0;color:#fc6;font-size:13px}
+.c{width:112px;cursor:pointer;border:3px solid transparent;background:#222}.c.cur{border-color:#fc6}
+.c img{width:112px;height:150px;object-fit:cover;display:block;background:#2a2730}
+.c div{font:11px monospace;color:#bbb;padding:2px 3px;word-break:break-all;line-height:1.25}
+#view{flex:0 0 420px;display:flex;flex-direction:column;min-height:0;text-align:center}#vw{position:relative;flex:1 1 auto;min-height:0;width:420px;max-height:630px;height:630px;background:#2a2730;overflow:hidden}#vw{cursor:move;touch-action:none}#vw img{position:absolute;transform-origin:50% 100%;pointer-events:none;-webkit-user-drag:none}#gh{opacity:.4;pointer-events:none}#xfbar{font:12px monospace;color:#8cf;margin:4px 0}
+#info{font:15px monospace;color:#fc6;margin:6px 0}
+#strip{flex:1;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;overflow:auto}
+.t{position:relative;width:120px;cursor:pointer;user-select:none;touch-action:none;border:3px solid transparent}
+.t img{-webkit-user-drag:none;pointer-events:none;width:120px;height:180px;object-fit:cover;display:block}
+.t span{position:absolute;left:4px;top:2px;font:bold 15px monospace;color:#fff;text-shadow:0 0 4px #000}
+.t input{position:absolute;right:4px;top:4px;margin:0;width:26px;height:26px;pointer-events:none}
+.t.off::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:bold 64px sans-serif;color:#f44;text-shadow:0 0 6px #000;pointer-events:none}
+.t.off img{opacity:.25}.t.cur{border-color:#fc6}.t.sel{outline:4px solid #4af;outline-offset:-4px}.t.sel input{accent-color:#4af}
+.t i{position:absolute;right:6px;bottom:4px;font:11px monospace;color:#ccc;text-shadow:0 0 3px #000;font-style:normal;pointer-events:none}
+.t b{position:absolute;left:4px;bottom:4px;font:bold 18px monospace;color:#000;background:#9f9;padding:0 5px;border-radius:4px;pointer-events:none}.t b.h1{display:none}
+#kept{width:100%;font:12px monospace;background:#222;color:#9f9;border:1px solid #444}
+small{color:#888}
+#cats button{margin-right:2px}#cats button.on{background:#fc6;color:#000;font-weight:bold}
+</style>
+<div id=top>
+ <span id=cats></span>
+ <input id=q placeholder="篩選名稱…" style="width:160px;font-size:14px">
+ <button id=pv>◀</button><button id=pp>▶ 播放</button><button id=nx>▶|</button>
+ <label><input type=checkbox id=loop> 循環</label> <label title="順放到最後一格再倒放回第一格（攻擊 A＋R 倒放）；勾「循環」就一直來回"><input type=checkbox id=bounce> 回放</label>
+ 倍速 <input id=sp type=range min=0.1 max=3 step=0.05 value=1 style="width:160px"> <b id=spv></b>
+ 基準 <select id=base><option>24</option><option>16</option><option>12</option><option>8</option></select> fps
+ 停格 <button class=ha data-h=1>全×1</button><button class=ha data-h=2>全×2</button><button class=ha data-h=3>全×3</button> <button id=qc title="Ray 的剪法（cecilienemo_s7_mouthlock2_cut）：原片隔一抽一，每 4 張裡第 3 張停 ×2（1,1,2,1 循環），基準 24fps" style="background:#2a6;color:#fff;font-weight:bold">⚡ 一鍵快剪</button>
+ <button id=clr>取消選取</button><button id=clrx>全部取消打✕</button> <span id=dur style="font:bold 15px monospace;color:#9f9;margin-left:8px"></span> <button id=exp style="background:#c90;color:#000;font-weight:bold">⬇ 輸出</button>
+ <small>Enter＝播放/暫停・← →＝逐格・<b style="color:#f66">右鍵縮圖＝打✕／取消（✕ 的格不播，按住右鍵拖過去＝一次打多格）</b>・<b style="color:#4af">左鍵縮圖＝勾選／取消（按住拖過去＝一次勾多格）</b>・Ctrl+C 複製／Ctrl+X 剪下勾選的格・Ctrl+V 貼在勾選格（最後一格）後面，沒勾就貼在目前格後面（可跨片、跨分頁貼；別支片的格號顯示成黃字「片名#格」）・Ctrl+A 全選・Esc 取消選取・空白（或 X）＝目前格打✕・<b style="color:#9f9">停格：數字 1～9＝目前格凍結幾格（1＝不停）</b></small>
+</div>
+<div id=main><div id=list></div>
+ <div id=view><div id=vw><img id=gh><img id=im></div><div id=info></div>
+  <div id=xfbar><label style="color:#fc6"><input type=checkbox id=xfon> 編輯圖（勾了才能拖曳／滾輪縮放／WASDQERC）</label>　<label><input type=checkbox id=bmode> 底圖參照（選中幀半透明）</label> 底圖＝第 <b id=refv>第一幀</b> <button id=refset title="B">目前格當底圖</button><button id=refclr>回到第一幀</button>　<label><input type=checkbox id=ghon> 疊參考格</label> 第 <input id=ghk type=number value=0 style="width:48px"> 格　<span id=xfv></span><br><small>調大小位置（以腳底中心為支點）：預覽框拖曳＝移動、滾輪＝縮放（Shift 細調）・W A S D＝上左下右 1px（Shift 10px）・Q／E＝縮小／放大・R＝這一格歸零・C＝套用前一個調過的格・B＝目前格當底圖・Ctrl+Z 復原／Ctrl+Y 重做・輸出時會照調好的值輸出</small></div>
+  <div style="width:420px"><small>保留的格（給程式用）：</small><textarea id=kept rows=4 readonly></textarea></div></div>
+ <div id=strip></div>
+</div>
+<script src="player_list.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let refK=null;
+/* 格子序列（2026-11-26，Ray：「右鍵點是打x 左鍵選是勾選 並加入ctrl c v x 等功能 v會貼在選中格的後面」）：
+   seq＝可重排、可重複的格子，每一格 {k:原片第幾格, off:打✕不播, h:停幾格}；i＝目前在序列第幾個位置；sel＝勾選的位置（暫時的，不存檔）。
+   大小位置（xf）照舊跟著「原片格號」k 走 —— 同一張圖貼兩次，兩次一起調。 */
+let A=null,seq=[],sel=new Set(),clip=[],xf={},i=0,timer=null,playing=false,drag=null,left=0;
+const XF=k=>xf[k]||{s:1,dx:0,dy:0};
+const K=p=>seq[p]?seq[p].k:0;
+/* 跨檔剪貼（11-26，Ray：「為什麼我跨檔cp播不出來?」）：別支片貼過來的格帶著 d（來源資料夾）＋f（檔名），
+   本片的格只有 k。顯示、輸出、大小位置一律走下面三支，不要再直接拿 A.frames[k]。 */
+const SRC=e=>e.d?`${e.d}/${e.f}`:`${A.dir}/${A.frames[e.k]}`;
+const XK=p=>{const e=seq[p];return !e?0:e.d?(e.d+'/'+e.f):e.k};
+const LB=e=>e.d?`${e.d.split('/').pop()}#${e.k}`:e.k;
+const CLIPKEY='tivot_player_clip';
+const H=p=>(seq[p]&&seq[p].h)||1;
+const OFF=p=>!!(seq[p]&&seq[p].off);
+document.addEventListener('pointerup',()=>{drag=null});
+const key=()=>'tivot_player_off_'+A.dir;
+/* 復原（Ctrl+Z）／重做（Ctrl+Y、Ctrl+Shift+Z）：序列（含打✕、停格、剪貼）與大小位置都算 */
+let undoS=[],redoS=[],lastSt=null;const snap=()=>JSON.stringify({seq,xf});
+function restore(js){const o=JSON.parse(js);seq=o.seq;xf=o.xf;sel.clear();if(i>=seq.length)i=Math.max(0,seq.length-1);lastSt=js;persist();build();show()}
+function save(){const now=snap();if(lastSt!==null&&lastSt!==now){undoS.push(lastSt);if(undoS.length>300)undoS.shift();redoS=[]}lastSt=now;persist()}
+function persist(){try{localStorage.setItem(key()+'_seq',JSON.stringify(seq));localStorage.setItem(key()+'_xf',JSON.stringify(xf))}catch(e){}}
+function load(){undoS=[];redoS=[];lastSt=null;sel.clear();try{xf=JSON.parse(localStorage.getItem(key()+'_xf')||'{}')}catch(e){xf={}}
+ let sq=null;try{sq=JSON.parse(localStorage.getItem(key()+'_seq')||'null')}catch(e){}
+ if(Array.isArray(sq)&&sq.every(e=>e&&(e.d?!!e.f:A.frames[e.k]!==undefined)))seq=sq;
+ else{ /* 舊版存檔（只有打掉的集合＋停格表）轉成序列 */
+  let off=new Set(),hold=null;try{off=new Set(JSON.parse(localStorage.getItem(key())||'[]'))}catch(e){}
+  try{const sv=localStorage.getItem(key()+'_hold');if(sv)hold=JSON.parse(sv)}catch(e){}
+  if(!hold){hold={};(A.holds||[]).forEach((v,k)=>{if(v>1)hold[k]=v})}
+  seq=A.frames.map((_,k)=>({k,off:off.has(k),h:hold[k]||1}))}
+ lastSt=snap()}
+function setHold(p,v){if(!seq[p])return;seq[p].h=Math.max(1,v);save();mark()}
+function list(){const q=$('q').value.trim().toLowerCase(),L=$('list');L.innerHTML='';let g=null;
+ ANIMS.forEach((a,k)=>{if(q&&!q.split('|').some(t=>t.trim()&&t.trim().split(/\s+/).every(w=>(a.name+' '+a.group).toLowerCase().includes(w))))return;if(CAT==='新作'?!a.new:CAT==='空賊之後'?!a.after:(CAT!=='全部'&&(a.cat||'其他')!==CAT))return;if(a.group!==g){g=a.group;const h=document.createElement('h4');h.textContent=g;L.appendChild(h)}
+  const c=document.createElement('div');c.className='c'+(A===a?' cur':'');c.id='c'+k;c.innerHTML=`<img loading=lazy src="${a.dir}/${a.frames[0]}"><div>${a.name}（${a.frames.length}）</div>`;
+  c.onclick=()=>{open(k);location.hash=a.dir};L.appendChild(c)})}
+$('q').oninput=list;
+let CAT='全部';try{CAT=localStorage.getItem('tivot_player_cat')||'全部'}catch(e){}
+const QCAT=new URLSearchParams(location.search).get('cat');if(QCAT)CAT=QCAT;const QQ=new URLSearchParams(location.search).get('q');if(QQ){$('q').value=QQ;CAT='全部'}
+(function(){const C=$('cats');['全部','新作','效能剪幀','倒放R','KF第二輪','空賊之後','空賊A','背景','敵','CI','插畫','其他'].forEach(c=>{const b=document.createElement('button');const n=c==='全部'?ANIMS.length:c==='新作'?ANIMS.filter(a=>a.new).length:c==='空賊之後'?ANIMS.filter(a=>a.after).length:ANIMS.filter(a=>(a.cat||'其他')===c).length;b.textContent=c+'（'+n+'）';b.dataset.c=c;if(c===CAT)b.classList.add('on');
+ b.onclick=()=>{CAT=c;try{localStorage.setItem('tivot_player_cat',c)}catch(e){}C.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.c===c));list()};C.appendChild(b)})})();
+function open(k){stop();refK=null;A=ANIMS[k];if(A.fps){const s2=$('base');const v=String(Math.round(A.fps));if(![...s2.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;s2.appendChild(o)}s2.value=v}load();i=first();build();show();document.querySelectorAll('.c.cur').forEach(x=>x.classList.remove('cur'));const cc=$('c'+k);if(cc){cc.classList.add('cur');cc.scrollIntoView({block:'nearest'})}try{localStorage.setItem('tivot_player_last',A.dir)}catch(e){}}
+function kept(){return seq.map((_,p)=>p).filter(p=>!OFF(p))}
+function first(){return kept()[0]??0}
+function build(){const s=$('strip');s.innerHTML='';seq.forEach((e,p)=>{const f=SRC(e);const d=document.createElement('div');d.className='t';d.id='t'+p;
+ d.innerHTML=`<img loading=lazy src="${f}"><span${e.d?' style="color:#fc6"':''}>${LB(e)}</span><input type=checkbox title="勾＝選取（Ctrl+C／X／V 用）"><b></b><i>#${p}</i>`;
+ d.oncontextmenu=ev=>ev.preventDefault();
+ d.onpointerdown=ev=>{ev.preventDefault();stop();
+  if(ev.button===2){drag={m:'x',v:!OFF(p)};seq[p].off=drag.v;save();mark();return}
+  if(ev.button!==0)return;drag={m:'s',v:!sel.has(p)};drag.v?sel.add(p):sel.delete(p);i=p;show()};
+ d.onpointerenter=()=>{if(!drag)return;if(drag.m==='x'){if(OFF(p)!==drag.v){seq[p].off=drag.v;save();mark()}}else{drag.v?sel.add(p):sel.delete(p);mark()}};
+ s.appendChild(d);new Image().src=f});mark()}
+function tog(p,v){if(!seq[p])return;seq[p].off=v;save();mark()}
+function mark(){seq.forEach((_,p)=>{const d=$('t'+p);if(!d)return;d.classList.toggle('off',OFF(p));d.classList.toggle('cur',p===i);d.classList.toggle('sel',sel.has(p));d.querySelector('input').checked=sel.has(p);const b=d.querySelector('b');b.textContent='×'+H(p);b.className='h'+H(p)});keptText()}
+function outN(){return kept().reduce((s,p)=>s+H(p),0)}
+function ranges(a){const r=[];for(const k of a){if(r.length&&r[r.length-1][1]===k-1)r[r.length-1][1]=k;else r.push([k,k])}return r.map(([a,b])=>a===b?`${a}`:`${a}-${b}`).join(', ')}
+function durText(){const f=+$('base').value*+$('sp').value,n=A.frames.length,m=kept().length;
+ const o=outN();$('dur').textContent=`原始 ${n} 格 ${(n/f).toFixed(2)} 秒 → 保留 ${m} 張・停格後 ${o} 格 ${(o/f).toFixed(2)} 秒（${f.toFixed(1)} fps）`+(sel.size?`・已選 ${sel.size}`:'')+(clip.length?`・剪貼簿 ${clip.length}`:'')}
+function keptText(){durText();const k=kept();const hs=k.filter(p=>H(p)>1).map(p=>`${LB(seq[p])}×${H(p)}`).join(', ');
+ const mixed=seq.some(e=>e.d),RG=a=>mixed?a.join(', '):ranges(a);const offK=seq.map((e,p)=>p).filter(OFF).map(p=>LB(seq[p]));
+ $('kept').value=`${k.length} 張・輸出 ${outN()} 格（${(outN()/+$('base').value).toFixed(2)} 秒 @${$('base').value}fps）\n保留（原片格號，照播放順序）：${RG(k.map(p=>LB(seq[p])))}\n停格：${hs||'無（全×1）'}\n去掉：${RG(offK)||'無'}`}
+function place(el,src,t){el.onload=()=>{const W=el.naturalWidth,H=el.naturalHeight,bw=$('vw').clientWidth,bh=$('vw').clientHeight,r=Math.min(bw/W,bh/H);
+ el.style.width=W*r+'px';el.style.height=H*r+'px';el.style.left=(bw-W*r)/2+'px';el.style.top=(bh-H*r)/2+'px';el.dataset.r=r;tf(el,t)};if(el.getAttribute('src')!==src)el.src=src;else if(el.complete)el.onload()}
+function tf(el,t){const r=+el.dataset.r||1;el.style.transform=`translate(${t.dx*r}px,${t.dy*r}px) scale(${t.s})`}
+function drawXf(){const k=XK(i);tf($('im'),XF(k));const t=XF(k);$('xfv').textContent=`這一格：大小 ${t.s.toFixed(3)}　X ${t.dx}　Y ${t.dy}`+(xf[k]?'':'（原樣）')}
+function show(){if(!seq.length){$('info').textContent=`${A.dir}　（序列是空的，Ctrl+Z 復原）`;keptText();return}
+ const k=XK(i);place($('im'),SRC(seq[i]),XF(k));const bm=$('bmode').checked,gk=bm?(refK!==null&&A.frames[refK]?refK:K(first())):+$('ghk').value;$('refv').textContent=refK!==null?refK:'第一幀';$('gh').style.display=(bm||$('ghon').checked)&&A.frames[gk]?'':'none';$('gh').style.opacity=bm?1:.4;$('im').style.opacity=bm?.5:1;if(A.frames[gk])place($('gh'),`${A.dir}/${A.frames[gk]}`,XF(gk));drawXf();const fps=+$('base').value*+$('sp').value;
+ $('info').textContent=`${A.dir}　序列第 ${i} 格（${seq[i].d?'別支片 '+seq[i].d+' 第 '+seq[i].k+' 格':'原片 '+k+' / 0~'+(A.frames.length-1)}）${OFF(i)?'（已打✕）':''}　停 ×${H(i)}　${fps.toFixed(1)} fps`;mark();
+ const d=$('t'+i);if(d)d.scrollIntoView({block:'nearest'})}
+function nextIdx(d){const k=kept();if(!k.length)return null;
+ if(d>0){const n=k.find(x=>x>i);if(n!==undefined)return n;return $('loop').checked?k[0]:null}
+ const pr=[...k].reverse().find(x=>x<i);if(pr!==undefined)return pr;return $('loop').checked?k[k.length-1]:null}
+let pdir=1;
+function nextRaw(d){const k=kept();if(d>0){const n=k.find(x=>x>i);return n===undefined?null:n}const pr=[...k].reverse().find(x=>x<i);return pr===undefined?null:pr}
+function tick(){if(--left>0)return;let n;
+ if($('bounce').checked){n=nextRaw(pdir);if(n===null){if(pdir>0){pdir=-1;n=nextRaw(-1)}else if($('loop').checked){pdir=1;n=nextRaw(1)}}}
+ else n=nextIdx(1);
+ if(n===null){stop();return}i=n;left=H(i);show()}
+function play(){if(!kept().length)return;pdir=1;if($('bounce').checked||OFF(i)||nextIdx(1)===null&&!$('loop').checked)i=first();show();
+ left=H(i);playing=true;$('pp').textContent='⏸ 暫停';clearInterval(timer);timer=setInterval(tick,1000/(+$('base').value*+$('sp').value))}
+function stop(){playing=false;clearInterval(timer);timer=null;$('pp').textContent='▶ 播放'}
+function step(d){stop();const n=nextIdx(d);if(n!==null){i=n;show()}}
+/* 剪貼：複製／剪下的是勾選的位置（照序列順序）；貼上插在勾選格裡最後一格的後面，沒勾就插在目前格後面，貼上的那幾格變成新的勾選 */
+function selList(){return [...sel].filter(p=>p<seq.length).sort((a,b)=>a-b)}
+function toClip(e){return {k:e.k,off:!!e.off,h:e.h||1,d:e.d||A.dir,f:e.f||A.frames[e.k],xf:xf[e.d?(e.d+'/'+e.f):e.k]||null}}
+function putClip(){try{localStorage.setItem(CLIPKEY,JSON.stringify(clip))}catch(e){}}
+function getClip(){try{const c=JSON.parse(localStorage.getItem(CLIPKEY)||'null');if(Array.isArray(c))clip=c}catch(e){}return clip}
+function fromClip(c){const e={k:c.k,off:!!c.off,h:c.h||1};
+ if(c.d===A.dir&&A.frames[c.k]===c.f)return e;            /* 貼回同一支片：還原成本片格 */
+ e.d=c.d;e.f=c.f;const xk=c.d+'/'+c.f;if(c.xf&&!xf[xk])xf[xk]=c.xf;return e}
+function doCopy(){const ps=selList();if(!ps.length)return false;clip=ps.map(p=>toClip(seq[p]));putClip();keptText();return true}
+function doCut(){const ps=selList();if(!ps.length)return;clip=ps.map(p=>toClip(seq[p]));putClip();const del=new Set(ps);
+ const before=ps.filter(p=>p<i).length;const curGone=del.has(i);seq=seq.filter((_,p)=>!del.has(p));sel.clear();
+ i=Math.min(Math.max(0,seq.length-1),curGone?Math.max(0,ps[0]-before):i-before);save();build();show()}
+function doPaste(){getClip();if(!clip.length)return;const ps=selList();const at=seq.length?(ps.length?ps[ps.length-1]:i)+1:0;
+ seq.splice(at,0,...clip.map(fromClip));sel=new Set(clip.map((_,j)=>at+j));i=at;save();build();show()}
+$('pp').onclick=()=>playing?stop():play();$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
+$('sp').oninput=()=>{$('spv').textContent=(+$('sp').value).toFixed(2)+'×';show();if(playing)play()};
+$('base').onchange=()=>{show();keptText();if(playing)play()};
+$('exp').onclick=async()=>{const k=kept();if(!k.length){alert('沒有保留的格');return}
+ const name=prompt(`輸出 ${k.length} 張（停格後 ${outN()} 格），資料夾名稱：`,A.name+'_cut');if(!name)return;
+ const ex=k.flatMap(p=>Array(H(p)).fill(p));
+ const body={dir:A.dir,name,keep:k.map(p=>LB(seq[p])),holds:k.map(H),frames:ex.map(p=>seq[p].d?seq[p].f:A.frames[seq[p].k]),paths:ex.map(p=>SRC(seq[p])),xf:ex.map(p=>xf[XK(p)]||null),fps:+$('base').value*+$('sp').value};
+ if(location.protocol==='file:'){const b=new Blob([JSON.stringify(body,null,1)],{type:'application/json'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=name+'.json';a.click();alert('目前是直接開檔，只能下載清單 json。\n要直接輸出成資料夾，請用 http://localhost:8130/player.html 開');return}
+ try{const r=await (await fetch('/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+  alert(r.ok?`已輸出 ${r.count} 格：\n${r.path}`:'輸出失敗：'+r.error)}catch(e){alert('輸出失敗：'+e)}};
+$('clr').onclick=()=>{sel.clear();mark()};
+$('clrx').onclick=()=>{seq.forEach(e=>e.off=false);save();mark()};
+document.addEventListener('keydown',e=>{if(!A)return;const ctl=e.ctrlKey||e.metaKey,kk=e.key.toLowerCase();
+ if(ctl&&(kk==='z'||kk==='y')){e.preventDefault();
+  const redo=kk==='y'||e.shiftKey;const from=redo?redoS:undoS,to=redo?undoS:redoS;if(!from.length)return;to.push(snap());restore(from.pop());return}
+ if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+ if(ctl&&kk==='c'){if(sel.size){e.preventDefault();doCopy()}return}
+ if(ctl&&kk==='x'){if(sel.size){e.preventDefault();stop();doCut()}return}
+ if(ctl&&kk==='v'){if(getClip().length){e.preventDefault();stop();doPaste()}return}
+ if(ctl&&kk==='a'){e.preventDefault();sel=new Set(seq.map((_,p)=>p));mark();return}
+ if(ctl)return;
+ if(e.key==='Escape'){sel.clear();mark()}
+ else if(e.key==='Enter'){e.preventDefault();playing?stop():play()}
+ else if(e.key===' '||kk==='x'){e.preventDefault();tog(i,!OFF(i));show()}
+ else if(e.key==='ArrowRight'){e.preventDefault();step(1)}
+ else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}
+ else if(/^[1-9]$/.test(e.key)){setHold(i,+e.key);show()}
+ else if(kk==='b'){if(seq[i].d)return;refK=K(i);$('bmode').checked=true;show()}
+ else if($('xfon').checked&&'wasdqerc'.includes(kk)){e.preventDefault();const k=XK(i),st=e.shiftKey?10:1,t={...XF(k)},c=kk;
+  if(c==='w')t.dy-=st;else if(c==='s')t.dy+=st;else if(c==='a')t.dx-=st;else if(c==='d')t.dx+=st;else if(c==='q')t.s=+(t.s/(1+0.004*st)).toFixed(4);else if(c==='e')t.s=+(t.s*(1+0.004*st)).toFixed(4);
+  else if(c==='r'){delete xf[k];save();drawXf();return}else if(c==='c'){if(typeof k!=='number')return;const p=Object.keys(xf).map(Number).filter(x=>!isNaN(x)&&x<k).sort((a,b)=>b-a)[0];if(p===undefined)return;Object.assign(t,xf[p])}
+  xf[k]=t;save();drawXf()}});
+$('ghon').onchange=()=>show();
+/* 滑鼠：在預覽框拖曳＝移動這一格、滾輪＝縮放（以腳底中心為支點）；Shift＋滾輪＝細調 */
+let vd=null;
+$('vw').addEventListener('pointerdown',e=>{if(!A||!$('xfon').checked)return;stop();e.preventDefault();$('vw').setPointerCapture(e.pointerId);const t=XF(XK(i));vd={x:e.clientX,y:e.clientY,dx:t.dx,dy:t.dy,s:t.s}});
+$('vw').addEventListener('pointermove',e=>{if(!vd)return;const r=+$('im').dataset.r||1;xf[XK(i)]={s:vd.s,dx:Math.round(vd.dx+(e.clientX-vd.x)/r),dy:Math.round(vd.dy+(e.clientY-vd.y)/r)};drawXf()});
+$('vw').addEventListener('pointerup',()=>{if(vd){vd=null;save()}});
+$('vw').addEventListener('wheel',e=>{if(!A||!$('xfon').checked)return;e.preventDefault();const k=XK(i),t={...XF(k)},s2=e.shiftKey?0.002:0.01;t.s=+(t.s*(e.deltaY<0?1+s2:1/(1+s2))).toFixed(4);xf[k]=t;save();drawXf()},{passive:false});$('refset').onclick=()=>{if(seq[i].d)return;refK=K(i);$('bmode').checked=true;show()};$('refclr').onclick=()=>{refK=null;show()};$('bmode').onchange=()=>{try{localStorage.setItem('tivot_player_bmode',$('bmode').checked?'1':'')}catch(e){}show()};try{$('bmode').checked=!!localStorage.getItem('tivot_player_bmode')}catch(e){}$('ghk').onchange=()=>show();
+document.querySelectorAll('.ha').forEach(b=>b.onclick=()=>{const v=+b.dataset.h;kept().forEach(p=>seq[p].h=v);save();mark()});
+// ⚡ 一鍵快剪（Ray 的剪法，2026-10-18，照 out/export/cecilienemo_s7_mouthlock2_cut 歸納）：
+//   原片隔一抽一（0,2,4…，留最後一格），每 4 張裡第 3 張停 ×2（停格 1,1,2,1 循環），基準切到 24fps。⚠ 會把序列重設回原片順序。
+$('qc').onclick=()=>{if(!A)return;const n=A.frames.length,ks=[];for(let x=0;x<n;x+=2)ks.push(x);
+ seq=A.frames.map((_,k)=>{const j=ks.indexOf(k);return {k,off:j<0,h:(j>=0&&j%4===2)?2:1}});sel.clear();
+ $('base').value='24';try{localStorage.setItem('tivot_player_base','24')}catch(e){}
+ i=0;save();build();show()};
+try{const bs=localStorage.getItem('tivot_player_base');if(bs)$('base').value=bs}catch(e){}
+$('base').addEventListener('change',()=>{try{localStorage.setItem('tivot_player_base',$('base').value)}catch(e){}});
+$('spv').textContent='1.00×';
+let last=null;try{last=localStorage.getItem('tivot_player_last')}catch(e){}
+if(QCAT){const f=ANIMS.find(a=>(a.cat||'其他')===QCAT);const l=ANIMS.find(a=>a.dir===last);if(f&&(!l||(l.cat||'其他')!==QCAT))last=f.dir}
+const h=decodeURIComponent(location.hash.slice(1)).replace(/^dir=/,'');if(h)last=h;
+list();const k0=Math.max(0,ANIMS.findIndex(a=>a.dir===last));open(k0);
+</script>

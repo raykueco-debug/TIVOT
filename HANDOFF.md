@@ -1,4 +1,4 @@
-# HANDOFF — 截至 `ver 2026.12.22-3946`（底稿是 12-07 的九部盤點，之後逐項補寫）
+# HANDOFF — 截至 `ver 2026.12.23-3951`（底稿是 12-07 的九部盤點，之後逐項補寫）
 
 > ⚠⚠ **交接規則（Ray 10-04 定）**：開工讀這一份 → 逐項清點「完成／未完成」給 Ray 確認 → 生成新的一份、回收舊的（`tools/recycle.sh`）。**只留一份現況，不往下疊。**
 > 上一份（11-27，-3083）已回收到 `_recycle/HANDOFF.md.20261207-175640`，git 歷史也有。
@@ -308,6 +308,11 @@
 | animechk 剪格紀錄 | `tools/anim/animechk_marks_1123.json`（git） | 新機在 animechk 分頁 console 用 `localStorage.setItem` 灌回 |
 | Ray 手拉地形 | 只在畫它的那台瀏覽器 localStorage | 換機前在舊機開一次地圖編輯，確認已寫回 `map_edits.json` |
 | 副理筆記 | 共用筆記夾（每個 session 自己的） | 換機帶不走，重點抄進本檔 |
+| 記憶檔 | `%USERPROFILE%\.claude\projects\C--Users-Ray-Ku-Desktop-TIVOT\memory\`（約 77 支，1 MB） | 倉庫是公開的，沒放進來；自己複製到新機同一路徑 |
+| 露娜姿勢參考線稿 | `resources/enemy/_proposals/luna_ref/luna_pose_ref_AL_1221.png` | 有別的畫師簽名，刻意不入庫 |
+
+**12-23 換機收工（主 session）**：12-21 以前沒入庫的舊過程檔（地下古城背景、樹寄生龍、蜘蛛／囊冠／龍死亡音候選、slim_cmp 對照頁等，約 458 MB）這次全部入庫。ComfyUI 那邊 repo 沒有同內容副本的腳本收在 `tools/anim/_machine_3060_1223/`（含 `bg_layer`、`in_nemo` 與舊備份；`tivot_wan.py` 也在裡面，跟 `tools/anim/` 那支不同版，要用哪支先比對）。`tivot_wan/in_*`（472 MB）與 `out/` 沒入庫，要用就整個資料夾複製。本機另有兩筆 git stash（-3432 土屋撤回、-439 舊整理），沒動，換機帶不走。
+
 
 ## 五、規矩（沿用，不是進度）
 

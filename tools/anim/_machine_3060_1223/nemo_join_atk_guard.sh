@@ -1,0 +1,5 @@
+# 尼莫 夢境戰 連射 → 硬接 過渡（A.L. 12-22「連射到硬接沒接上」）：輪射待瞄格 JA → 交叉架槍循環頭 JG
+cd "/c/Users/Ray Ku/Desktop/ComfyUI-master/tivot_wan"; PY=../.venv/Scripts/python.exe
+export TIVOT_BG=cyan TIVOT_GEN=832x1104 TIVOT_FIT=1 TIVOT_LX2V=motionfix PYTHONIOENCODING=utf-8
+$PY -X utf8 tivot_wan.py --files in_nemo/nemo_dream_JA.png --end in_nemo/nemo_dream_JG.png --mode idle --fps 16 --width 832 --length 17 --seed 12301 --suffix _atkGuard_12301 --out out/enemy_atk --prompt "anime silver-haired young fighter with mint green hair tips in a black military coat with gold trim, a black M1911 pistol in each hand, red eyes on the camera. In one quick low hop he switches his feet: the front boot springs back while the other boot steps forward and stamps down into a low braced stance. At the same time both arms pull in and cross in front of him, the two pistols locking into an X shield that covers his nose and mouth, chin tucked. He stays low the whole time, coat flaring out behind him. plain solid cyan background, static camera, anime cel shading, clean lineart"
+ls -d out/enemy_atk/*atkGuard*; $PY -X utf8 edge_check.py out/enemy_atk/nemo_dream_JA_atkGuard_12301; echo ALLDONE

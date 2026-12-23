@@ -1,0 +1,7 @@
+cd /c/Users/User/Desktop/ComfyUI-master/tivot_wan
+H=in_gk/hailuo; C=in_gk/claw
+E="env TIVOT_GEN=960x544 TIVOT_FIT=1.0 TIVOT_LX2V=motionfix PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --mode idle --fps 16 --width 960"
+$E --files $H/gk_many_A_green.png --end $C/gk_many_clawraise_2_green.png --length 33 --seed 14201 --prompt "skeletal multi-headed bone dragon, rears up, one huge bone claw lifts high overhead, body leans closer and grows bigger, skull heads roar, wings spread wide, camera completely fixed, plain green background, anime cel shading, clean lineart" --suffix _AB --out out/gk_many_claw_wan
+$E --files $C/gk_many_clawraise_2_green.png --end $C/gk_many_clawslam_2_green.png --length 25 --seed 14202 --prompt "skeletal multi-headed bone dragon, raised bone claw slams down hard onto the ground toward the camera, powerful fast strike, dust bursts at impact, wings spread wide, camera completely fixed, plain green background, anime cel shading, clean lineart" --suffix _BC --out out/gk_many_claw_wan
+$E --files $C/gk_many_clawslam_2_green.png --end $H/gk_many_A_green.png --length 33 --seed 14203 --prompt "skeletal multi-headed bone dragon, lifts its claw off the ground, pulls back and settles into its battle stance, body gets smaller, wings fold, skull heads sway, camera completely fixed, plain green background, anime cel shading, clean lineart" --suffix _CA --out out/gk_many_claw_wan
+echo ALLDONE

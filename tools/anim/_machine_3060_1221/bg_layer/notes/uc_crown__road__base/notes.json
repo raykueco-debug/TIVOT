@@ -1,0 +1,19 @@
+{
+ "key": "uc_crown__road__base",
+ "map": "uc_crown",
+ "mapName": "深淵樹海",
+ "node": "road",
+ "name": "深淵樹海　石板古道",
+ "band": "base",
+ "file": "undercity/uc_crown_road.webp",
+ "general": "",
+ "submitted": false,
+ "colors": [
+  {
+   "name": "green",
+   "rgb": "#3ddc5a",
+   "text": "樹葉與灌木隨風搖曳",
+   "mask": "green.png"
+  }
+ ]
+}

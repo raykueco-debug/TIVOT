@@ -1,0 +1,2 @@
+env TIVOT_GEN=832x1104 TIVOT_LX2V=motionfix PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --mode ci --files in_nemo/nemo_brtail_s.png --fps 24 --length 33 --width 834 --seed ${1:-31} --out out/ci --suffix _w${1:-31} --prompt '強風從下方往上吹。銀白色蓬亂短髮、紅色眼睛、穿黑色金邊大衣與白襯衫的少年，仰角鏡頭，雙臂交叉穩穩舉著兩把手槍對準鏡頭，咬著牙笑，紅色眼睛盯著鏡頭，姿勢與槍口全程保持原位。頭髮一束一束被風吹得大幅飄動，大衣下擺與衣襬用力翻飛、像波浪一樣起伏，襯衫領口顫動，胸口隨呼吸起伏。背景全程是一片平整均勻的深黑色，光線與色調全程一致。鏡頭固定。動漫風格，賽璐珞上色，乾淨線稿。'
+python -X utf8 in_nemo/br_tail.py nemo_brtail_s_w${1:-31} nemocross_brtail_v${1:-31}

@@ -1,0 +1,5 @@
+# 囊冠飛魘幼蟲 9 款：idle（loop）＋爆炸，各 17 格（Ray 12-11：16+1F）
+idle(){ env TIVOT_GEN=640x640 TIVOT_FIT=0.70 PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --files in_uglake/uglake_larva$1.png --mode idle --loop --fps 16 --length 17 --seed 12113 --prompt "small jellyfish larva floating in place, translucent pink bell gently pulsing, tentacles softly drifting and swaying, camera completely fixed, plain green background, anime cel shading, clean lineart" --out out/enemy_atk/uglake_larva$1_idle > out/uglake_larva$1_idle.log 2>&1; }
+burst(){ env TIVOT_GEN=640x640 TIVOT_FIT=0.45 PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --files in_uglake/uglake_larva$1.png --mode idle --fps 16 --length 49 --seed 12115 --prompt "jellyfish larva explodes, body bursts apart into big red blood splash, body vanishes, blood droplets fly outward, fixed camera, green background, anime cel shading" --out out/enemy_atk/uglake_larva$1_burst49 > out/uglake_larva$1_burst49.log 2>&1; }
+for n in 2 3 4 5 6 7 8 9; do idle $n; burst $n; done
+echo ALLDONE > out/uglake_larva.done

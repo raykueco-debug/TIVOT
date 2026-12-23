@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>鏡湖戰 圈要改的地方</title>
+<style>
+body{margin:0;background:#1b1b22;color:#eee;font:16px "Microsoft JhengHei",sans-serif;display:flex;height:100vh;overflow:hidden}
+#w{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
+#s{position:relative;aspect-ratio:3/2;width:min(100%,calc(100vh*1.5));user-select:none}
+#s>*{position:absolute;left:0;top:0;width:100%;height:100%}
+#c{cursor:crosshair;touch-action:none}#n{pointer-events:none;opacity:.8}
+#f{pointer-events:none;left:19.2%!important;width:61.6%!important;outline:2px dashed #ffd76a;box-sizing:border-box}
+aside{width:330px;padding:14px;box-sizing:border-box;overflow:auto;background:#24242d}
+button{font:inherit;padding:7px 11px;margin:3px;border:1px solid #666;border-radius:7px;background:#34343f;color:#eee;cursor:pointer}
+button.on{outline:3px solid #ffd76a}
+textarea{width:100%;box-sizing:border-box;height:58px;margin:3px 0 10px;background:#15151a;color:#eee;border:1px solid #555;border-radius:6px;font:inherit;padding:6px}
+.col{border-left:8px solid;padding-left:8px;cursor:pointer}.col.on{background:#383846}
+#go{background:#2d7d46;font-size:18px}#msg{color:#8f8}
+</style>
+<div id="w"><div id="s"><img id="b" src="/bg/lake/lake_shingle_day.webp" draggable="false"><canvas id="c" width="1152" height="768"></canvas><canvas id="n" width="1152" height="768"></canvas><div id="f"></div></div></div>
+<aside><b>圈要改的地方，旁邊寫怎麼改</b><br><small>虛線框＝戰鬥畫面看得到的範圍</small>
+<div id="cols"></div>
+<div>筆粗 <input id="sz" type="range" min="4" max="90" value="26"><br><button id="er">橡皮擦</button><button id="un">復原</button><button id="cl">清掉這色</button></div>
+<div>疊尼莫：<button data-n="">不疊</button><button data-n="idle">待機</button><button data-n="dl">左閃</button><button data-n="dr">右閃</button><button data-n="guard">硬接</button></div>
+<p>整體想說的</p><textarea id="gen"></textarea>
+<button id="sv">存檔</button><button id="go">提交</button><div id="msg"></div></aside>
+<script>
+const $=q=>document.querySelector(q),KEY='mirrorlake__shingle__battlemark',C=[['red','紅','255,60,60'],['yellow','黃','255,215,40'],['blue','藍','70,150,255'],['green','綠','70,230,110']];
+let cur=0,er=false,undo=[];const L=C.map(()=>{const k=document.createElement('canvas');k.width=1152;k.height=768;return k}),v=$('#c').getContext('2d');
+$('#cols').innerHTML=C.map((c,i)=>`<div class="col" data-i="${i}" style="border-color:rgb(${c[2]})">${c[1]}色<textarea placeholder="這塊要怎麼改"></textarea></div>`).join('');
+const cols=[...document.querySelectorAll('.col')];
+function draw(){v.clearRect(0,0,1152,768);v.globalAlpha=.5;L.forEach(k=>v.drawImage(k,0,0));v.globalAlpha=1;cols.forEach((e,i)=>e.classList.toggle('on',i===cur));$('#er').classList.toggle('on',er)}
+cols.forEach((e,i)=>e.onpointerdown=()=>{cur=i;er=false;draw()});
+$('#er').onclick=()=>{er=!er;draw()};
+const snap=()=>{undo.push([cur,L[cur].getContext('2d').getImageData(0,0,1152,768)]);if(undo.length>25)undo.shift()};
+$('#un').onclick=()=>{const u=undo.pop();if(u){L[u[0]].getContext('2d').putImageData(u[1],0,0);draw()}};
+$('#cl').onclick=()=>{snap();L[cur].getContext('2d').clearRect(0,0,1152,768);draw()};
+onkeydown=e=>{if(e.ctrlKey&&e.key==='z'&&e.target.tagName!=='TEXTAREA')$('#un').click()};
+let p=null;const at=e=>{const r=$('#c').getBoundingClientRect();return[(e.clientX-r.left)*1152/r.width,(e.clientY-r.top)*768/r.height]};
+function line(a,b){const g=L[cur].getContext('2d');g.globalCompositeOperation=er?'destination-out':'source-over';g.strokeStyle=`rgb(${C[cur][2]})`;g.lineWidth=+$('#sz').value;g.lineCap='round';g.beginPath();g.moveTo(...a);g.lineTo(b[0]+.01,b[1]);g.stroke();draw()}
+$('#c').onpointerdown=e=>{snap();try{$('#c').setPointerCapture(e.pointerId)}catch(_){}p=at(e);line(p,p)};$('#c').onpointermove=e=>{if(p){const q=at(e);line(p,q);p=q}};$('#c').onpointerup=$('#c').onpointercancel=()=>p=null;
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-n]').forEach(x=>x.classList.toggle('on',x===b));const g=$('#n').getContext('2d');g.clearRect(0,0,1152,768);if(b.dataset.n){const i=new Image;i.onload=()=>{g.clearRect(0,0,1152,768);g.drawImage(i,260,-15,832*.6635,1104*.6635)};i.src='/lake_mark/'+b.dataset.n+'.webp'}});
+async function save(sub){const colors=[];L.forEach((k,i)=>{const d=k.getContext('2d').getImageData(0,0,1152,768),a=d.data;let n=0;for(let j=0;j<a.length;j+=4){const on=a[j+3]>40?255:0;n+=on;a[j]=a[j+1]=a[j+2]=on;a[j+3]=255}const t=cols[i].querySelector('textarea').value;if(!n&&!t)return;const o=document.createElement('canvas');o.width=1152;o.height=768;o.getContext('2d').putImageData(d,0,0);colors.push({name:C[i][0],rgb:C[i][2].split(',').map(Number),text:t,mask:o.toDataURL()})});
+ const r=await fetch('/api/save',{method:'POST',body:JSON.stringify({key:KEY,map:'mirrorlake',mapName:'鏡湖',node:'shingle',name:'鏡湖戰背景修改',band:'day',file:'lake/lake_shingle_day.webp',general:$('#gen').value,submitted:sub,time:new Date().toLocaleString(),colors})}).then(r=>r.json()).catch(e=>({err:e}));
+ $('#msg').textContent=r.ok?(sub?'已提交，跟我說一聲就開始改':'已存檔'):'沒存成功：'+r.err}
+$('#sv').onclick=()=>save(false);$('#go').onclick=()=>save(true);
+(async()=>{const r=await fetch('/notes/'+KEY+'/notes.json');if(r.ok){const j=await r.json();$('#gen').value=j.general||'';for(const c of j.colors){const i=C.findIndex(x=>x[0]===c.name);if(i<0)continue;cols[i].querySelector('textarea').value=c.text;const m=new Image;m.onload=()=>{const g=L[i].getContext('2d');g.drawImage(m,0,0);const d=g.getImageData(0,0,1152,768),a=d.data,q=C[i][2].split(',');for(let k=0;k<a.length;k+=4){const on=a[k]>128;a[k]=q[0];a[k+1]=q[1];a[k+2]=q[2];a[k+3]=on?255:0}g.putImageData(d,0,0);draw()};m.src='/notes/'+KEY+'/'+c.mask}}draw()})();
+</script>

@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深淵樹海 Wan 動畫 v1</title>
+<style>body{margin:0;padding:24px;background:#15101a;color:#eee;font:16px/1.6 "Microsoft JhengHei",sans-serif}h1{font-size:24px;margin:0 0 4px}p{margin:0 0 18px;color:#bbb}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:20px}figure{margin:0}video,img{width:100%;aspect-ratio:3/2;display:block;background:#000;cursor:pointer}figcaption{padding:6px 0}.hid{display:none}</style>
+<h1>深淵樹海　Wan 動畫 v1（六支）</h1><p>依路線排。自動循環播放；按住畫面＝看原本的靜態圖，放開＝回到動畫；雙擊＝全螢幕。</p><main id="m"></main>
+<script>
+[['lift','uc_crown_lift','石碑升降梯'],['rootarch','uc_crown_rootarch','樹根拱門'],['road','uc_crown_road','石板古道'],['clearing','uc_crown_clearing','林間空地'],['altarbare','uc_crown_altar_bare','祭壇（未亮）'],['altarlit','uc_crown_altar_lit','祭壇（點亮）']].forEach(([k,f,n],i)=>{
+const g=document.createElement('figure');g.innerHTML=`<video src="anim_${k}_v1.mp4" autoplay loop muted playsinline></video><img class="hid" draggable="false" src="../../undercity/${f}.webp" alt="${n} 原圖"><figcaption>${i+1}. ${n}</figcaption>`;
+const v=g.children[0],p=g.children[1],s=o=>{v.classList.toggle('hid',o);p.classList.toggle('hid',!o)};v.onpointerdown=()=>s(true);addEventListener('pointerup',()=>s(false));v.ondblclick=()=>v.requestFullscreen();document.getElementById('m').append(g)})
+</script></html>

@@ -1,0 +1,3 @@
+cd /c/Users/User/Desktop/ComfyUI-master/tivot_wan
+env TIVOT_GEN=960x544 TIVOT_LX2V=motionfix PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --mode ci --fps 16 --width 960 --files in_gk/kling_crash/lunge17_last_green.png --length 25 --seed 13322 --prompt "skeletal bone dragon with hollow empty eye sockets, pale bone white and grey stone colors only, fast forward charge at the camera, head thrusts closer, jaws snap shut in a powerful bite, strong impact, camera completely fixed, plain green background, anime cel shading, clean lineart" --suffix _bite2 --out out/gk_seal_crashR_wan
+echo ALLDONE
