@@ -110,7 +110,7 @@
    - 關鍵格各版在 `resources/enemy/_proposals/nemo_dream/`（定稿待機是 v8）；背景候選在 `resources/background/_cand_lake_battle/`。
    - `resources/si/nemo_si_dualstand.webp`（雙槍站姿立繪）已收，還沒登記進 `script/speakers.js`；量好的值：`top:9, bot:1525, fx:0.442`。
    - ⚠ 14 歲尼莫（見習騎士，長髮、死魚眼、沒有笑容）：立繪已入庫 `resources/si/nemo14_si_front.webp`、`script/speakers.js` 的 `nemo14`／`NEMO14`（身高 152 暫估）；戰鬥 KF 10 張＋BR 影片 KF 3 張在 `resources/enemy/_proposals/nemo14/`（`index.html`），已跑完並進版（見後）。 **-3940 進版（A.L. 12-22「先進版，劇情還沒寫，之後會用到」）**：敵人卡 `nemo14`、測試戰 `test_nemo14`；已接 待機 idle_v1／A atk_v1（**只開兩槍**，A.L. -3941）／BR 影片 `cutin_nemo14_brt`／左右閃避／硬接／BRT 對射用交叉連射 xfire_v1／左閃射 delay_v2／右閃射 miss_v1（-3944）。數值暫借 nemo_dream、沒有語音。轉硬接的過渡 join_v1（3 格）／xjoin_v1（2 格）已接（-3945），動作到齊；欠語音與自己的數值。交件工具 `tools/anim/deliver_nemo14.py`。
-   - ⚠ 成年尼莫背槍棺立繪（12-22 進行中，還沒定稿）：候選 `resources/si/_proposals_nemo_coffin/`。A.L. 要求：槍棺照旅店那張、是武器庫所以要有厚度；雙槍是 M1911；外套照 `nemo_si_front` 的短版，不是風衣。以前的立繪／動畫／BR 影片的槍要不要回頭改成 M1911，等他說。
+   - ✔ 成年尼莫背槍棺立繪入庫（12-23，A.L. 選 GPT 版）：`resources/si/nemo_si_coffin.webp`，角色表差分名 `coffin`，還沒有腳本在用。備選（白底、槍棺加大、槍重畫、鍊子接好）＝`resources/si/_proposals_nemo_coffin/gem4.png`。以前的立繪／動畫／BR 影片的槍要不要回頭改成 M1911，等他說。
 2. ⚠ 尼莫 鏡湖戰
 3. ⚠ 尼莫 最終戰
 4. ⚠ 空之主 四隻
