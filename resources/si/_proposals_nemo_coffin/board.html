@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>畫板：尼莫背槍棺</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;background:#5a6478;color:#eee;font:16px/1.5 "Microsoft JhengHei",sans-serif}
+#v{flex:1;overflow:auto;display:flex}#w{position:relative;margin:auto;flex:none}
+#w img{display:block;width:100%}#w canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#p{width:380px;padding:16px;background:#23262e;display:flex;flex-direction:column;gap:12px}
+.r{display:flex;gap:8px;flex-wrap:wrap}button{padding:9px 13px;font:inherit;color:#eee;background:#3a3f4b;border:2px solid transparent;border-radius:6px;cursor:pointer}
+button.on{border-color:#fff}textarea{flex:1;min-height:160px;padding:12px;font:inherit;background:#14161b;color:#eee;border:1px solid #555;border-radius:6px;resize:none}
+#ok{background:#b8862f}#s{min-height:24px;color:#f0c56a}
+</style>
+<div id="v"><div id="w"><img id="i"><canvas id="c"></canvas></div></div>
+<div id="p">
+<div class="r" id="col"></div><div class="r" id="wd"></div>
+<div class="r"><button id="un">復原一筆</button><button id="cl">全部清掉</button><button id="z">放大</button></div>
+<textarea id="t" placeholder="要改什麼寫在這裡"></textarea>
+<div class="r"><button id="sv">存檔</button><button id="ok">提交</button></div><div id="s"></div></div>
+<script>
+const $=x=>document.getElementById(x),IMG='ba0.png',cv=$('c'),g=cv.getContext('2d');
+let S=[],cur=null,col='#ff2020',wd=6,big=false,dirty=false,tm;
+const btns=(box,list,pick)=>list.forEach(([n,v],k)=>{const b=document.createElement('button');b.textContent=n;if(!k)b.className='on';
+ b.onclick=()=>{[...box.children].forEach(e=>e.className='');b.className='on';pick(v)};box.append(b)});
+btns($('col'),[['紅','#ff2020'],['黃','#ffe000'],['藍','#30a0ff']],v=>col=v);
+btns($('wd'),[['細',6],['粗',16]],v=>wd=v);
+function draw(){g.clearRect(0,0,cv.width,cv.height);g.lineCap=g.lineJoin='round';for(const s of S){g.strokeStyle=s.c;g.lineWidth=s.w;g.beginPath();s.p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));if(s.p.length==1)g.lineTo(s.p[0][0]+.1,s.p[0][1]);g.stroke()}}
+const at=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)*cv.width/r.width),Math.round((e.clientY-r.top)*cv.height/r.height)]};
+cv.onpointerdown=e=>{if(e.button)return;cv.setPointerCapture(e.pointerId);cur={c:col,w:wd,p:[at(e)]};S.push(cur);draw()};
+cv.onpointermove=e=>{if(cur){cur.p.push(at(e));draw()}};
+cv.onpointerup=cv.onpointercancel=()=>{if(cur){cur=null;touch()}};
+function touch(){dirty=true;$('s').textContent='';clearTimeout(tm);tm=setTimeout(()=>save(false,true),1500)}
+$('un').onclick=()=>{S.pop();draw();touch()};
+$('cl').onclick=()=>{if(S.length&&confirm('畫的全部清掉？')){S=[];draw();touch()}};
+$('t').oninput=touch;
+function fit(){const h=big?1536:innerHeight;$('w').style.width=h*2/3+'px';$('z').textContent=big?'縮回整張':'放大'}
+$('z').onclick=()=>{big=!big;fit()};onresize=fit;
+async function save(sub,auto){clearTimeout(tm);const n=new Date().toLocaleTimeString();
+ try{const r=await fetch('/api/save',{method:'POST',body:JSON.stringify({img:IMG,strokes:S,text:$('t').value,submit:sub,overlay:cv.toDataURL('image/png')})});if(!r.ok)throw 0;
+ dirty=false;$('s').textContent=(sub?'已提交 ':auto?'已自動存檔 ':'已存檔 ')+n}catch(e){$('s').textContent='沒存到，請再按一次「存檔」'}}
+$('sv').onclick=()=>save(false);$('ok').onclick=()=>save(true);
+onbeforeunload=e=>{if(dirty)e.preventDefault()};
+$('i').onload=async()=>{cv.width=$('i').naturalWidth;cv.height=$('i').naturalHeight;fit();try{const d=await(await fetch('/api/load')).json();if(d.img==IMG){S=d.strokes;$('t').value=d.text}}catch(e){}draw()};
+$('i').src=IMG;
+</script>
