@@ -6281,6 +6281,9 @@ ENEMIES.nemo_dream = Object.assign({}, ENEMIES.vf_nemo, { image:'enemy_nemo_drea
    大小：立繪比成年那張佔得滿，0.628＝換算後身高比 152:165。 */
 ENEMIES.nemo14 = Object.assign({}, ENEMIES.nemo_dream, { image:'enemy_nemo14', fit:{ mode:'contain', pos:'50% 100%', scale:0.628, shiftY:-0.06 },
   hitVoice:null, loseVoice:null, winVoice:null, brt:{ cutin:'cutin_nemo14_brt' } });
+/* 重裝尼莫（右手 MG08、左手 Kar98k、背槍棺，12-23）：素材先入庫，只有測試戰 test_nemo_heavy 用。數值暫借 nemo_dream；
+   硬接／BRT 是雙手槍的片子，這張沒有，先關；A／D／M 剪好再接。大小照身高 165 換算。 */
+ENEMIES.nemo_heavy = Object.assign({}, ENEMIES.nemo_dream, { image:'enemy_nemo_heavy', fit:{ mode:'contain', pos:'50% 100%', scale:0.709, shiftY:-0.06 }, clearGuard:0, brt:null });
 ENEMIES.valse_pirate = Object.assign({}, ENEMIES.pirate_ship, { name:'黑船洛爾夫', story:1,   // 名號 ver -2892（Ray 點頭的草稿）
   grapple: Object.assign({}, ENEMIES.pirate_ship.grapple, { to:[1,2,3,4,6,7,8].map(n=>'sky_pirate_'+n) }) });
 /* ══ 戰鬥船款對上飛行的 3D 款（ver -2950，Ray 11-23「戰鬥船款對上 3D」）══
