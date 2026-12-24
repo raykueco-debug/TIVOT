@@ -363,6 +363,7 @@ function landAssault(th){
        門檻波打中照樣算一次 assault。分開的是**受擊特效**，走 `state.lastAssaultUlt`
        —— 一個量一個計算點（鐵律 7），combat 的 fxKind 只讀不算。 */
   state.lastAssaultUlt = !!th.ult;
+  if(!th.ult && api.sweepAssault && api.sweepAssault(ringDamage(th))) return;   // 卡上 atkSweep（12-25 A.L. 重裝尼莫機槍掃射）：扣血改成逐格，由 combat 打
   api.enemyAttack(ringDamage(th), 'assault', undefined, true);   // 大絕那一波用 ult.atk（見 ringDamage）；第 4 個參數 true＝連擊／完美清盤在收圈那一刻已判過（breakCombo），結算不再判（12-03）
   /* 命中浮字（「被擊中」）全遊戲拿掉（12-21 A.L.「所有敵人都不要有大絕字樣 全遊戲都不要有」）：只剩受擊特效與掉血數字。 */
 }

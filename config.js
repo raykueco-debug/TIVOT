@@ -126,7 +126,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.23-3951';
+export const VERSION = 'ver 2026.12.25-3959';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6377,6 +6377,7 @@ export const SHIP_TRAIL = {
 /* 空戰撞擊組（12-03 Ray）：船被撞的那一下從這四支隨機挑一支放（clipFx 的 `shipCrash`、exitDive 的 `crash`） */
 export const SHIP_CRASH_SE = ['se_ship_crash_1','se_ship_crash_2','se_ship_crash_3','se_ship_crash_4'];
 export const ENEMY_ATK = {
+  man_nemo_heavy: { dir:'resources/enemy/anim/man_nemo_heavy_mg_v4/', hit:7, fx:[{ frame:2, se:'se_clothes' }, { frame:7, se:'em_shot' }, { frame:9, se:'em_shot' }, { frame:11, se:'em_shot' }, { frame:13, se:'em_shot' }, { frame:15, se:'em_shot' }, { frame:17, se:'em_shot' }, { frame:19, se:'em_shot' }, { frame:21, se:'em_shot' }, { frame:23, se:'em_shot' }, { frame:25, se:'em_shot' }, { frame:27, se:'em_shot' }, { frame:29, se:'em_shot' }, { frame:31, se:'em_shot' }, { frame:33, se:'em_shot' }, { frame:35, se:'em_shot' }, { frame:37, se:'em_shot' }] },   // 重裝尼莫 A＝機槍掃射 KF 版：右手甩起 MG08 腰射對鏡頭、左手舉步槍、左右微掃射（12-24 A.L. 剪 nemo_heavy_hw_mg_kf_1_cut，38 格；happywan 首尾格＝待機→B v5c）；第 7 格起開火，火光是片子自帶的；12-25 v4：後面接 Wan 生的 R（收槍回中立，不倒放；heavy_r.py 快剪 38+14＝52 格），收在待機第 0 格；計傷改 atkSweep 逐格（script/enemies.js）
   man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_atk_v4/', hit:7,
     /* BRT 專用（12-22 A.L.）：雙臂交叉、左右輪流連射，BR CI 播完直接切進來一直繞；收尾接 join 進硬接。muzzle 那兩格＝牠開槍的那兩格 */
     brt:{ dir:'resources/enemy/anim/man_nemo_dream_xfire_v1/', hit:3, duel:{ loop:[0,9], exits:[2,7], tail:10, from:1, perSec:0, clawFx:'nemo_shot' }, fx:[{ frame:3, type:'muzzle', gun:'player', at:[0.726,0.15], k:1.4 }, { frame:8, type:'muzzle', gun:'player', at:[0.213,0.169], k:1.4 }], join:{ dir:'resources/enemy/anim/man_nemo_dream_xjoin_v1/' } },
@@ -6581,6 +6582,7 @@ export const ENEMY_DODGE = {
    鑰匙同 ENEMY_ATK（立繪檔名）。 */
 export const ENEMY_MISS = {
   man_nemo14: { dir:'resources/enemy/anim/man_nemo14_miss_v1/', hit:4, fx:[{ frame:4, type:'muzzle', gun:'player', at:[0.547,0.566], k:2.2 }, { frame:4, type:'muzzle', gun:'player', at:[0.791,0.296], k:1.9 }, { frame:4, se:'em_shot' }, { frame:6, se:'em_shot' }] },   // 14 歲尼莫 M＝右閃開槍（12-22 A.L. 剪 n14_M3_opt_cut，21 格）：空中 4 開火 → 落地 → 起身回待機
+  man_nemo_heavy: { dir:'resources/enemy/anim/man_nemo_heavy_sg_v1/', hit:18, fx:[{ frame:1, se:'se_clothes' }, { frame:4, se:'se_chain_heavy', vol:0.7 }, { frame:18, type:'muzzle', gun:'player', at:[0.372,0.348], k:2.2 }, { frame:18, type:'muzzle', gun:'player', at:[0.513,0.348], k:2.2 }, { frame:18, type:'gunBlast', at:[0.44,0.348], wipe:true }, { frame:18, se:'se_shotgun_blast' }] },   // 重裝尼莫 M（12-25 A.L.「踏步散彈會一次清盤 加入特效槍火爆出覆蓋整個演出窗」：第 18 格 gunBlast 清盤）＝轉身突刺散彈：往左踏、單腳轉身甩槍棺藏槍、蓄勢、撲向鏡頭雙管散彈刺出齊射（12-25 A.L. 剪 nemo_heavy_hw_sg_ISAB_2_cut_3，21 格；轉身段本機加向左位移、刺出撲回原位）；第 18 格開火，火光用程式的
   man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_miss_v3/', hit:7, fx:[{ frame:7, type:'muzzle', gun:'player', at:[0.525,0.616], k:2.2 }, { frame:7, type:'muzzle', gun:'player', at:[0.799,0.364], k:2 }, { frame:7, se:'em_shot' }, { frame:9, se:'em_shot' }] },   // 尼莫 M＝右閃開槍：跳到槍口對準那一格雙槍齊射；槍火＝玩家同一份（12-21 A.L.）
   man_misha: { dir:'resources/enemy/anim/man_misha_chop1h_v1/', hit:7, fx:[{ frame:2, se:'se_sword_swing', vol:0.8 }, { frame:6, se:'se_land', vol:0.4 }] },   // 米夏 M＝單手踏出劈落（海螺片，副理剪 20 拍，第 7 拍打到；A.L. 自己剪的 8 格版是 man_misha_delay_v1 hit:3）；不借 D 的刺擊
   mon_uglake_sewnwing_side: { dir:'resources/enemy/anim/mon_uglake_sewnwing_side_atk_v1/', hit:21, inPlace:true, cover:{ from:0 }, windupSe:'se_barkwasp_wing', windupMs:0, fx:[{ frame:21, se:'se_rootgnat_stab' }],   /* 起手昆蟲振翅、第 21 格尾針刺到＝刺擊音（12-14 A.L.，同掠飛者掛在片子上，ADM 一律響） */ flyBack:{ ms:1000, waitMs:300 } },   // 縫翅刃蟲 A＝邊轉身邊撲近→尾針螫→往下滑出畫面（12-11 Ray 剪 Kling 35 格，第 21 格尾針刺到最近＝打到；第 29 格起美術已烘進往下平移、末格空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「縫翅刃蟲也接上 注意不要裁邊」：cover 蓋滿敵窗，片框邊不露；D／M 還沒做，三支先共用 A
@@ -6632,7 +6634,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_flap_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:48, type:'rubble', se:'se_rockimpact' }] },   // M＝大力振翅（81 格），下拍到底噴瓦礫（ver -2525）
 };
 export const ENEMY_DELAY = {
-  man_nemo_heavy: { dir:'resources/enemy/anim/man_nemo_heavy_rifle_v1/', hit:18, fx:[{ frame:3, se:'se_clothes' }, { frame:11, se:'se_land', vol:0.5 }, { frame:18, type:'muzzle', gun:'player', at:[0.785,0.443], k:1.7 }, { frame:18, se:'em_shot' }] },   // 重裝尼莫 D（M 沒寫＝借這支）＝側閃腰射：右腳小步踏前側身、左手單手步槍腰射一發（12-23 A.L. 剪 nemo_heavy_rifle_hw2_cut，26 格），第 18 格開火；火光用程式的
+  man_nemo_heavy: { dir:'resources/enemy/anim/man_nemo_heavy_rifle_v2/', hit:18, fx:[{ frame:3, se:'se_clothes' }, { frame:11, se:'se_land', vol:0.5 }, { frame:18, type:'muzzle', gun:'player', at:[0.785,0.443], k:1.7 }, { frame:18, se:'em_shot' }] },   // 重裝尼莫 D（12-25 起 M 有自己的散彈突刺 sg_v1；12-25 v2＝後面接 Wan 生的 R 收回待機，26+15＝41 格，不倒放）＝側閃腰射：右腳小步踏前側身、左手單手步槍腰射一發（12-23 A.L. 剪 nemo_heavy_rifle_hw2_cut，26 格），第 18 格開火；火光用程式的
   man_nemo14: { dir:'resources/enemy/anim/man_nemo14_delay_v2/', hit:4, fx:[{ frame:4, type:'muzzle', gun:'player', at:[0.093,0.327], k:1.9 }, { frame:4, type:'muzzle', gun:'player', at:[0.428,0.233], k:1.9 }, { frame:4, se:'em_shot' }, { frame:6, se:'em_shot' }] },   // 14 歲尼莫 D＝左閃開槍（12-22 A.L. 剪 n14_D3_opt_cut，19 格）：空中 4 開火 → 6 落地 → 起身回待機
   man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_delay_v1/', hit:9, fx:[{ frame:9, type:'muzzle', gun:'player', at:[0.418,0.183], k:1.9 }, { frame:9, type:'muzzle', gun:'player', at:[0.115,0.328], k:1.9 }, { frame:9, se:'em_shot' }, { frame:11, se:'em_shot' }] },   // 尼莫 D＝左閃開槍：同上
   man_misha_ni_body: { dir:'resources/enemy/anim/man_misha_ni_dash_v1/', hit:5, preMul:1.7, blinkOut:{ ms:70, gapMs:110, slashMs:210, hold:120, fade:300, se:'se_clothes', slashSe:'se_sword_swing' }, fx:[{ frame:1, se:'se_sword_flash' }] },   // 夢魘米夏 D（M 借用）＝左閃（12-18 A.L. 剪 misha_ni_dashL_cut 6 格）：片尾瞬閃消失 → 刃光左掃到右跟 A 同一支，填白那一刻打到）→ 人在白光底下回站位，全由程式（enemy.js blinkOut）

@@ -11,7 +11,7 @@ for i,x in enumerate(v):
   c=np.where(A>0,(a-(1-A)*B)/np.maximum(A,.05),0).clip(0,255); c[...,2]=np.minimum(c[...,2],c[...,:2].max(-1)+12)
   pm=Image.fromarray(np.dstack([c*A,al*255]).clip(0,255).astype('uint8'),'RGBA')
   if k is None: bb=pm.getchannel('A').point(lambda p:255*(p>60)).getbbox(); k=(ref[3]-ref[1])/(bb[3]-bb[1]); print('B',B,'bbox',bb,'ref',ref,'k',k)
-  y=np.array(pm.resize((round(w*k),round(h*k)),1)).astype(float); q=y[...,3:]/255; y[...,:3]=np.where(q>0,y[...,:3]/np.maximum(q,1e-3),0)
+  y=np.array(pm.resize((round(w*k),round(h*k)),1).resize((832,832),Image.LANCZOS)).astype(float); q=y[...,3:]/255; y[...,:3]=np.where(q>0,y[...,:3]/np.maximum(q,1e-3),0)  # 12-25 A.L.：chk 播 1383 會卡，一律出 832
   p=f'frame_{i:02d}.webp'; Image.fromarray(y.clip(0,255).astype('uint8'),'RGBA').save(f'{O}/{p}',quality=94,exact=True); F.append(p)
 json.dump({'name':N,'mode':'idle','fps':24,'frames':F,'duration_ms':n*1000/24},open(O+'/meta.json','w'),indent=1)
 C=12; idx=range(0,n,2); W0,H0=Image.open(f'{O}/{F[0]}').size; tw=230; th=round(tw*H0/W0); o=Image.new('RGB',(C*tw,-(-len(idx)//C)*th),(70,80,90))

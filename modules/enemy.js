@@ -2535,6 +2535,7 @@ export function adPlaying(){ return (!!clipT && (clipKind==='atk' || clipKind===
 const BOARD_FX={ shroudBind:1, boardBlank:1, shatterHalf:1, silkShot:1, seedHit:1 };   // seedHit＝寄生種子 A：藤蔓靠點掉這一盤的格子長，清盤換新盤會讓它一長出來就枯（12-19）
 export function adWipeSkip(kind){ const en=curCard(); if(!en || en.adWipe===false) return true;
   if(en.coffinSeal || en.coffinVeil || en.cryptRush || en.orbAssault) return true;
+  if(kind==='atk' && en.atkSweep) return true;   // 掃射逐格計傷的 A 不清盤（12-25 A.L.，由 combat.sweepAssault 一格一格打掉）
   if(kind==='delay' && (en.farD || en.delayVenom || en.seedDM)) return true;
   if(clipDuel && (clipT || kind==='atk')) return true;   // 對射那一支不清盤（A 是開播那一刻才問，clipDuel 已經是這一支）
   if(en.admCycle && kind!=='atk' && !(kind==='wrong' && (adBusy() || missPending()))){ const n=cycleClip(kind==='wrong' ? 'miss' : kind, clipT ? actQ.length : 0); if(n && n.duel) return true; }   // D／M：問接下來輪到的是不是對射
@@ -3599,6 +3600,31 @@ function clipFx(f, el){
     return; }
   /* 槍口火光（ver -2854，賞金獵人：片子沒畫火光，Ray 交代程式補）：`at`＝這一格畫面上槍口的比例座標，`r`＝半徑（框寬的比例）。
      樣子沿用空賊群戰那一顆（`.eg-muzzle`，鐵律 7：火光只有一份配方）。 */
+  /* 槍火爆出（12-25 A.L. 重裝尼莫 M「踏步散彈會一次清盤 加入特效槍火爆出覆蓋整個演出窗」）：從槍口（`at`）爆開一團白黃火光，0.12 秒漲滿整個演出區（#top）再淡掉；
+     `wipe:true`＝同一拍一口氣清掉整盤（這一支是明寫的例外：M 平常不清盤，12-19 那條照舊）。 */
+  if(f.type==='gunBlast'){ const top=$('top'); if(!top) return; const hr=top.getBoundingClientRect(), r=el && el.getBoundingClientRect();
+    /* 12-25 A.L.「槍火要有散彈的感覺 短暫致盲這樣就不用R」：① 槍口一團火球 ② 幾十顆彈丸拉成光痕朝鏡頭噴散（越飛越粗越長）③ 整個演出區白光致盲，撐住再慢慢褪（M 片尾回待機藏在白光裡） */
+    const W=hr.width, H=hr.height, x=(r && r.width && f.at) ? r.left-hr.left+f.at[0]*r.width : W/2, y=(r && r.width && f.at) ? r.top-hr.top+f.at[1]*r.height : H*0.45;
+    const dpr=Math.min(2, window.devicePixelRatio||1), cv=document.createElement('canvas'); cv.width=W*dpr; cv.height=H*dpr;
+    cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;'; top.appendChild(cv);
+    const cx=cv.getContext('2d'); cx.scale(dpr,dpr); const D=Math.hypot(W,H), N=f.n||46, P=[];
+    for(let k=0;k<N;k++){ const a=Math.random()*6.283, sp=0.35+Math.random()*0.9; P.push({ a, sp, w:1.2+Math.random()*2.2, d:Math.random()*25 }); }
+    const T0=performance.now(), FLY=f.flyMs||170, HOLD=f.holdMs||260, FADE=f.fadeMs||520, END=FLY+HOLD+FADE;
+    const tick=now=>{ const t=now-T0; cx.clearRect(0,0,W,H);
+      if(t<FLY+60){ const q=Math.min(1,t/FLY);   // 火球＋彈丸
+        const fr=D*0.12*(0.4+q), g=cx.createRadialGradient(x,y,0,x,y,fr); g.addColorStop(0,'rgba(255,255,235,1)'); g.addColorStop(0.4,'rgba(255,215,120,.95)'); g.addColorStop(1,'rgba(255,120,30,0)');
+        cx.globalCompositeOperation='lighter'; cx.fillStyle=g; cx.beginPath(); cx.arc(x,y,fr,0,6.283); cx.fill(); cx.lineCap='round';
+        for(const p of P){ const s=Math.max(0,(t-p.d)/FLY); if(s<=0) continue; const e=s*s, r1=D*p.sp*e, r0=r1*0.55, c=Math.cos(p.a), n=Math.sin(p.a);
+          cx.strokeStyle=`rgba(255,${200+((p.w*20)|0)},140,${(0.95-0.4*s).toFixed(2)})`; cx.lineWidth=p.w*(1+4*e);
+          cx.beginPath(); cx.moveTo(x+c*r0, y+n*r0); cx.lineTo(x+c*r1, y+n*r1); cx.stroke(); } }
+      cx.globalCompositeOperation='source-over';   // 致盲白光
+      const wa = t<FLY*0.5 ? 0 : t<FLY ? (t-FLY*0.5)/(FLY*0.5) : t<FLY+HOLD ? 1 : Math.max(0, 1-(t-FLY-HOLD)/FADE);   // 先看得到彈丸噴出，噴到臉上才白掉
+      if(wa>0){ const g2=cx.createRadialGradient(x,y,0,x,y,D); g2.addColorStop(0,`rgba(255,255,250,${wa})`); g2.addColorStop(0.6,`rgba(255,252,235,${(wa*0.97).toFixed(3)})`); g2.addColorStop(1,`rgba(255,240,210,${(wa*0.9).toFixed(3)})`); cx.fillStyle=g2; cx.fillRect(0,0,W,H); }
+      if(t<END) requestAnimationFrame(tick); else cv.remove(); };
+    requestAnimationFrame(tick);
+    if(api.screenShake) api.screenShake('heavy');
+    if(f.wipe && api.wipeBoard) setTimeout(()=>api.wipeBoard(undefined, { pause:true }), 40);
+    return; }
   if(f.type==='actFx'){ setActFx(f.key); return; }   // 指定「這支片打到那一下」的受擊特效與音效（寫在打到前一格；12-21 尼莫輪射）
   if(f.type==='strike'){ if(!state.over) strikeFx(f.key); return; }   // 打到之後再補一下受擊特效＋音效，不另外扣血（12-21 尼莫輪射後五槍）
   if(f.type==='muzzle'){ const top=$('top'); if(!top || !el || !f.at) return;

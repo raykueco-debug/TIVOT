@@ -140,7 +140,7 @@ export function setup(){
                  /* 重擊那一震（ver -1659）：演出的擁有者是 enemy（`#enemyImg`），
                     「什麼時候該震」的判斷在 defense —— 經此轉交（defense 不 import enemy）。 */
                  slamEnemy: enemy.slamEnemy,
-                 adWipe, roarWipe: enemy.roarWipe,   // Boss 大招前震盤（12-18 A.L.；唯一那一支在 enemy）
+                 adWipe, sweepAssault, roarWipe: enemy.roarWipe,   // Boss 大招前震盤（12-18 A.L.；唯一那一支在 enemy）
                  onAssaultLand: enemy.onAssaultLand, spawnStrike: enemy.spawnStrike, spawnBurst: ultSpawn, breakCombo,
                  larvaCounter: enemy.larvaeCounter, orbWave: enemy.orbWave, orbThreat: enemy.orbThreat, orbBeam: enemy.orbBeam, orbGone: enemy.orbGone,   // 光點攻擊（12-03 王座徘徊者空戰覺醒態 A）   // breakCombo：圈沒擋下來落下那一刻就斷連擊（12-03）
                  groupRingSources: enemy.groupRingSources, enemyRingPoint: enemy.enemyRingPoint, ringOwnerAlive: enemy.ringOwnerAlive, setRingActor: enemy.setRingActor,   // 群戰一人一圈（ver -3015）
@@ -1613,6 +1613,26 @@ function farDone(){ setFarPhase(false); state.farBeaming=false; resetIntervalDea
 /* ══ A／D 觸發清盤（12-19 A.L.「AD都改成觸發清盤 M不清」）══ 唯一的一支：A＝defense.releaseAssault 的 aStart、D＝enemyAttack 的 delay 入口。
    開關 `tuning.adWipe`；哪些招式不清問 enemy.adWipeSkip。新盤之後照平常的間隔排下一發（_adReload），不走「開盤 1～2 秒就出手」——不然 A 清盤會越打越密。 */
 let _adReload=false;
+/* 掃射計傷（12-25 A.L.「A的掃射計傷方式 每0.5秒打掉一格數字 由大到小 每打掉一格扣一次血」）：卡上 `atkSweep:{every}`（毫秒）。
+   A 打到那一刻起，每 every 毫秒把盤上還沒點掉、號碼最大的那一格打碎（同 plunderCell：不給傷害、不算連擊，這一盤沒有清盤獎勵），
+   每碎一格扣一次這發 A 的傷害；玩家同時由小往大點，兩邊搶。盤被掃光照 wipeBoard 的收法換下一盤；換盤／戰鬥結束／聖徒化就停。
+   回傳 false＝不歸這裡管（沒這一格、或上一輪還在掃），呼叫端照舊一次扣完。 */
+let _sweepT=null;
+function sweepAssault(dmg){
+  const cfg=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).atkSweep; if(!cfg || _sweepT) return false;
+  const cells=state.cells, every=cfg.every||500;
+  const step=()=>{ _sweepT=null;
+    if(state.over || !(state.enemyHp>0) || state.cells!==cells || state.transitioning || state.saintMode || state.niMode) return;
+    const live=cells.filter(c=>!c.classList.contains('done')); if(!live.length) return;
+    const c=live.reduce((a,b)=>(+b.dataset.num>+a.dataset.num ? b : a));
+    c.classList.add('done'); c.classList.remove('next'); enemy.shatterCell(c); glassShards(c);
+    state.boardClean=false; advanceExpectPastCleared(); markNext(); updateStatus();
+    enemyAttack(dmg, 'assault', undefined, true);
+    if(state.over) return;
+    if(live.length===1){ state.transitioning=true; stopIntervalTimer(); _adReload=true; setTimeout(()=>{ state.transitioning=false; goNextBoard(); }, 450); return; }
+    _sweepT=setTimeout(step, every); };
+  _sweepT=setTimeout(step, 0); return true;
+}
 function adWipe(kind){
   if(!T.adWipe || state.tutorialActive || state.timeAttack || state.coopMode || _scriptedAtk || !(state.enemyHp>0) || enemy.adWipeSkip(kind)) return;
   if(wipeBoard(kind==='wrong' ? ()=>enemy.adPlaying() || enemy.missPending() : enemy.adPlaying, { pause:true })) _adReload=true;

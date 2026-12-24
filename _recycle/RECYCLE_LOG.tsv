@@ -3851,3 +3851,12 @@ when	from	to	reason
 20261222-191034	resources/effects/ef_bullethole.webp	_recycle/resources/effects/ef_bullethole.webp	彈孔換 B 細裂紋版（A.L. 12-22）
 20261222-230717	resources/enemy/anim/man_nemo14_delay_v1	_recycle/resources/enemy/anim/man_nemo14_delay_v1	14 歲尼莫左閃射換 v2（A.L. 重剪 n14_D3_opt_cut）
 20261222-233041	resources/SI/_proposals_nemo_coffin/ref_nemo14.png	_recycle/resources/SI/_proposals_nemo_coffin/ref_nemo14.png	槍棺立繪只出成年尼莫
+20261224-185708	resources/enemy/anim/man_nemo_heavy_mg_v1	_recycle/resources/enemy/anim/man_nemo_heavy_mg_v1	交件漏帶 NH_OFF，重交
+20261224-190708	resources/enemy/_proposals/nemo_heavy/hw_mgB_end.png	_recycle/resources/enemy/_proposals/nemo_heavy/hw_mgB_end.png	改用槍托前景的 v4 重做尾格
+20261224-190708	resources/enemy/_proposals/nemo_heavy/mg2/mgB_gpt_v3_fix1.png	_recycle/resources/enemy/_proposals/nemo_heavy/mg2/mgB_gpt_v3_fix1.png	改用槍托前景的 v4 重做尾格
+20261224-190906	resources/enemy/_proposals/nemo_heavy/hw_mgB_end.png	_recycle/resources/enemy/_proposals/nemo_heavy/hw_mgB_end.png.20261224-190906	換成笑臉 v5 重做尾格
+20261224-191116	resources/enemy/_proposals/nemo_heavy/hw_mgB_end.png	_recycle/resources/enemy/_proposals/nemo_heavy/hw_mgB_end.png.20261224-191116	改用 kf2_v3 剪貼的笑臉 v5b
+20261224-191159	resources/enemy/_proposals/nemo_heavy/hw_mgB_end.png	_recycle/resources/enemy/_proposals/nemo_heavy/hw_mgB_end.png.20261224-191159	嘴縮小 v5c
+20261225-014856	nemo_heavy_hw_sg_IAB_1	_recycle/nemo_heavy_hw_sg_IAB_1	chk 播放卡：HappyWan 格 1383 重抽成 832（A.L. 12-25）
+20261225-014856	nemo_heavy_hw_sg_ISAB_1	_recycle/nemo_heavy_hw_sg_ISAB_1	chk 播放卡：HappyWan 格 1383 重抽成 832（A.L. 12-25）
+20261225-014857	nemo_heavy_hw_sg_ISAB_2	_recycle/nemo_heavy_hw_sg_ISAB_2	chk 播放卡：HappyWan 格 1383 重抽成 832（A.L. 12-25）
