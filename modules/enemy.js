@@ -2317,7 +2317,8 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     clipKind=kind; if(kind==='atk'||kind==='delay') adClipSeq++; clipEndAt=performance.now()+ms+clipHitMs(c,L);
     clipT=setTimeout(()=>{ try{ ap.cancel(); }catch(_){} el.style.transformOrigin=''; clipT=0; playActionClip(kind, onDone, { ...(opts||{}), approached:true, fromRatio:kMid/z.k }); }, ms);
     return (opts && opts.onHit) ? Math.max(1, Math.round(ms+clipHitMs(c,L))) : Math.round(ms+clipHitMs(c,L)); } }
-  if(dodgePlaying||dodgeCur) resetShift(); dodgeCur=null; dodgeBusy=false; dodgeHold=null; dodgePend=null; dodgePlaying=null; catchClear(); niBlind=false; niOn=false;   // 攻擊片接手：閃避狀態作廢（從待機重新起）
+  if(dodgePlaying||dodgeCur||[idleEl,clipEl].some(e=>e && e.style.translate)) resetShift(); dodgeCur=null;   // 12-25 重裝尼莫：歸位（back）途中被攻擊片接手時 dodgeCur 已清，位移要照樣收回
+  dodgeBusy=false; dodgeHold=null; dodgePend=null; dodgePlaying=null; catchClear(); niBlind=false; niOn=false;   // 攻擊片接手：閃避狀態作廢（從待機重新起）
   if(ACT_Q_KINDS[kind] && !(opts && opts.clip) && (curCard()||{}).admCycle) admTurn++;   // 真的開播才輪到下一支（排隊的不算）
   nearCommit();   // 低血貼近還在推：直接到位再開播（12-04）
   const eImg=$('enemyImg'); let r=canvasBoxInTop(eImg, L.j); if(!r) return 0;
@@ -2568,6 +2569,7 @@ function playDodgeDir(dir, from, hold, onDone, shift){   // shift：這一段播
     const top=$('top'), px=(top ? top.clientWidth : 0)*shift.to, n=Math.max(1,N-i), pk=Math.max(1,Math.min(n-1,(shift.peak|0)-i));
     el.style.transition=''; el.style.translate='';
     el.animate([{translate:'0px 0px'},{translate:px.toFixed(1)+'px 0px',offset:pk/n,easing:'ease-in-out'},{translate:'0px 0px'}],{duration:n*dt,easing:'linear'});
+  } else if(shift==null && el.style.translate){ resetShift();   // 硬接／劈落插進左右閃（有位移）時：收回原位（12-25 重裝尼莫）
   } else if(shift!=null){   // 左右閃的位移（ver -2811，Ray：「左右閃要有位移」）：整段播放期間平滑滑到目標位置
     const top=$('top'), px=(top ? top.clientWidth : 0)*shift, dur=Math.max(1,(N-i))*dt;
     el.style.transition='translate '+Math.round(dur)+'ms cubic-bezier(.2,.8,.3,1)'; el.style.translate=px.toFixed(1)+'px 0'; }
