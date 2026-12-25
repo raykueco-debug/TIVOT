@@ -2296,7 +2296,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   if(groupCard && groupCard.group && (kind==='delay' || kind==='miss')){ const w=groupAction(kind); if(w>0 && opts && opts.onHit) setTimeout(opts.onHit, w); return w; }   // 群戰：逐人的 D／M（ver -2623）
   const c=(opts && opts.clip) || cycleClip(kind) || clipFor(kind), L=c && clipCache[c.dir]; if(!L || !L.fr) return 0;   // opts.clip：指定播哪一支（ver -3167，倒地片的 pre／依方向的 exits）
   if(dodgePlaying==='parry') return 0;   // 格擋播完之前不切別的動畫（傷害照常、不演）
-  if(ACT_Q_KINDS[kind] && !(opts && opts.clip) && clipT && (ACT_Q_KINDS[clipKind] || clipKind==='retract' || introQ)){   // A／D／M 正在播：排隊，不打斷；R（含光束破棺片）播完才接（12-06 Ray：爪不准插進破棺的 R）
+  if(ACT_Q_KINDS[kind] && !(opts && opts.clip) && ((clipT && (ACT_Q_KINDS[clipKind] || clipKind==='retract' || introQ)) || (dodgeBusy && performance.now()<guardLockUntil))){   // 反擊硬接播放中（guardLockUntil）也排隊：硬接要完整播（12-25 A.L.）   // A／D／M 正在播：排隊，不打斷；R（含光束破棺片）播完才接（12-06 Ray：爪不准插進破棺的 R）
     actQ.push({ kind, onDone, opts }); if(window.__actDbg) window.__actDbg('排隊', kind, actQ.length);
     const est=Math.max(1, clipEndAt-performance.now()) + 400*actQ.length; return Math.round(est); }   // 回傳只是估計（真正扣血由 opts.onHit 在開播時排）
   if(!ACT_Q_KINDS[kind] && kind!=='retract' && !introQ) dropActQ();
@@ -2641,7 +2641,9 @@ export function critGuard(){ if(!(curCard()||{}).clearGuard) return guardHeavy(0
   if(duelOn() && clipKind!=='brt' && !duelGuard){ duelKind=clipKind; clearTimeout(clipT); clipT=0; clipKind=null; clipDuel=false; duelGuard=true; guardJoin(); if(!dodgeBusy){ duelGuard=false; guardBack(true); } return; }
   guardHit(); }
 /* 硬接播完：連射還沒結束就重新架槍接回連射，不然回待機 */
-function guardBack(force){ const d=duelGuard||force===true; duelGuard=false; const c=brtClip();
+let guardLockUntil=0;   // 反擊放的硬接要完整播（12-25 A.L.「反擊要完整播」）：播完之前 A／D／M 排隊，播完才接；自己會過期，漏收也不會卡死
+function guardBack(force){ const locked=guardLockUntil>0; guardLockUntil=0; if(locked && actQ.length && state.enemyHp>0 && !state.over && nextActQ()) return;
+  const d=duelGuard||force===true; duelGuard=false; const c=brtClip();
   if(d && c && state.suckHold && state.enemyHp>0 && !state.over){ duelResume=true; playActionClip(duelKind, null, { clip:c }); duelResume=false; return; }
   idleBack(); }
 export function guardHit(){ const J=performance.now()-brtCutAt<60 && ((brtClip()||{}).brt||{}).join; if(J){ brtCutAt=-1e9; return guardJoin(J); } const n=guardN; guardHeavy(0); if(guardN!==n) guardSparks(); }
@@ -2655,9 +2657,11 @@ export function guardHeavy(ms, counter){
   if(!g || !g.heavy || state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
   const until=performance.now()+(+ms||0)+GUARD_TAIL, on=dodgeBusy && dodgeHold, [a,b]=g.heavy.hold;
   if(on && dodgeHold.i<=b){ dodgeHold.until=Math.max(dodgeHold.until, until); return; }
-  const from=on ? a : g.heavy.from!=null ? g.heavy.from : (S.dodge && dodgeBusy ? 2 : 0);   /* `from`（12-22 A.L.「前置幀太長就刪」）＝直接從架好的那一格起，跟子彈同一拍 */   // 閃到一半改硬接（尼莫）：跳過開頭的待機格
+  const full=counter && !on && (curCard()||{}).clearGuard;   // 反擊：從第 0 格完整播（12-25 A.L.）
+  const from=on ? a : full ? 0 : g.heavy.from!=null ? g.heavy.from : (S.dodge && dodgeBusy ? 2 : 0);   /* `from`（12-22 A.L.「前置幀太長就刪」）＝直接從架好的那一格起，跟子彈同一拍 */   // 閃到一半改硬接（尼莫）：跳過開頭的待機格
   if(!playDodgeDir(g.heavy.dir, from, true, guardBack)) return; dodgePlaying=null; dodgeCur=null; dodgePend=null;
   dodgeHold={ a, b, until, i:from }; guardN++;
+  if(full){ const L=clipCache[g.heavy.dir], fps=(L && L.j && L.j.fps)||24, n=(L && L.fr && L.fr.length)||30; guardLockUntil=performance.now()+n*1000/fps+(+ms||0)+GUARD_TAIL+600; }
   for(const k of ['se_bulletguard', g.heavy.se]){ const se=k && asset(k); if(se) SFX.play(se, sfxGain(k)); }   // heavy.se＝架刀硬擋再疊一聲金屬（12-17 米夏）
 }
 /* ══ 接彈（12-18 夢魘米夏，A.L.：「伸手掌擋彈播多久取決於反擊武器的持續時間　機槍連射的話就繼續播　甩手同時將碎彈片灑向viewer」「反擊子彈會全往他手上打 有火花就好 甩出彈片用火線就好」）══
