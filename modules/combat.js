@@ -389,6 +389,7 @@ export function bootIdle(){
  * ========================================================================== */
 /* `hold`（12-17 A.L. 米夏 A：「等到米夏斬完復位才 reload 完成」）：回傳 true 的期間 RELOADING 一直撐著，新盤不出來（最多 6 秒，保險）。 */
 export function goNextBoard(hold){
+  stopSweep();   // 換盤就收掉上一盤的掃射計時（12-25 效能：原本靠下一拍自己發現 cells 換了才停）
   if(state.over) return;
   const nextIdx=state.boardIndex+1;
   state.transitioning=true;
@@ -1618,6 +1619,7 @@ let _adReload=false;
    每碎一格扣一次這發 A 的傷害；玩家同時由小往大點，兩邊搶。盤被掃光照 wipeBoard 的收法換下一盤；換盤／戰鬥結束／聖徒化就停。
    回傳 false＝不歸這裡管（沒這一格、或上一輪還在掃），呼叫端照舊一次扣完。 */
 let _sweepT=null;
+function stopSweep(){ if(_sweepT){ clearTimeout(_sweepT); _sweepT=null; } }
 function sweepAssault(dmg){
   const cfg=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).atkSweep; if(!cfg || _sweepT) return false;
   const cells=state.cells, every=cfg.every||500;
@@ -1634,6 +1636,7 @@ function sweepAssault(dmg){
   _sweepT=setTimeout(step, 0); return true;
 }
 function adWipe(kind){
+  if(_sweepT) return;   // 掃射逐格計傷進行中：別的 A／D／M 不准先清盤，掃射自己打到清盤才停（12-25 A.L.「掃射到清盤才停」）
   if(!T.adWipe || state.tutorialActive || state.timeAttack || state.coopMode || _scriptedAtk || !(state.enemyHp>0) || enemy.adWipeSkip(kind)) return;
   if(wipeBoard(kind==='wrong' ? ()=>enemy.adPlaying() || enemy.missPending() : enemy.adPlaying, { pause:true })) _adReload=true;
 }
@@ -3186,6 +3189,7 @@ function cryptTakenFx(who){
   setTimeout(()=>el.remove(), 1300);
 }
 function stopAll(){ owedMiss=null; prog.setBattleAllStars(null);
+  stopSweep();   // 掃射逐格計傷（12-25 效能：勝負／離戰當下就停，不等下一拍）
   coffin.clearAll();
   crypt.abort(); crPrevBoard=null; clearTimeout(enemyAttack._crT);
   document.body.classList.remove('timeattack');   // 棄權鈕：所有結束路徑的匯流點（ver -730）

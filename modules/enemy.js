@@ -1773,8 +1773,12 @@ function startCardIdle(en, dir){ applyFar(en); if(portraitOverride) return; cons
 const clipCache={};
 /* 回傳 Promise（ver -3064 預載計畫）：載完（或失敗）就 resolve 成那一筆 `{j,fr}`。
    待機（startIdleLoop）與戰前預載（preloadBattleCard）都走這一支 —— 同一個資料夾只抓一次、只解碼一次（鐵律 8）。 */
+/* 片上 fx 用到的貼圖（`imgs`，12-25 重裝尼莫 gunBlast 的 GPT 槍火）：片子開始載的那一刻一起預熱，打到那一格才畫得出來 */
+const fxImgCache={};
+function fxImg(src){ let im=fxImgCache[src]; if(!im){ im=new Image(); im.decoding='async'; im.src=src+assetVer(src); fxImgCache[src]=im; } return im; }
+function warmFxImgs(dir){ for(const T of [ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS]) for(const k in T){ const c=T[k]; if(c && c.dir===dir && c.fx) for(const f of c.fx) if(f.imgs) f.imgs.forEach(fxImg); } }
 function loadClip(dir){
-  if(clipCache[dir]) return clipCache[dir].p; const c={}; clipCache[dir]=c;
+  if(clipCache[dir]) return clipCache[dir].p; const c={}; clipCache[dir]=c; warmFxImgs(dir);
   c.blobs=[];   // 這一支自己縮出來的 blob（12-04 換卡放片 dropCardClips 用；閉棺照舊整批 revoke frameBlobs）
   c.p = fetch(dir+'anim.json', { cache:'no-cache' }).then(r=>r.ok?r.json():null).then(j=>{ if(!j) return c;   // no-cache：anim.json 常被同名覆蓋（重剪、裁透明邊），每次向伺服器驗一次（沒變只回 304），不吃舊快取
     return loadFrames(dir, j, frameScale(j, soloCssPerPx(j)), c.blobs).then(fr=>{ if(fr){ if(j.seq && !j.loop){ fr=j.seq.map(i=>fr[i]); if(j.rects) j.rects=j.seq.map(i=>j.rects[i]); j.frames=fr.length; delete j.seq; } /* 動作片的 seq（第幾拍播第幾格，停格共用同一張圖）在這裡攤平成一拍一格，播放端的格號一律＝拍；待機（loop）照舊由 runIdle 那一支讀 seq */ c.j=j; c.fr=fr; } return c; });
@@ -3603,23 +3607,45 @@ function clipFx(f, el){
   /* 槍火爆出（12-25 A.L. 重裝尼莫 M「踏步散彈會一次清盤 加入特效槍火爆出覆蓋整個演出窗」）：從槍口（`at`）爆開一團白黃火光，0.12 秒漲滿整個演出區（#top）再淡掉；
      `wipe:true`＝同一拍一口氣清掉整盤（這一支是明寫的例外：M 平常不清盤，12-19 那條照舊）。 */
   if(f.type==='gunBlast'){ const top=$('top'); if(!top) return; const hr=top.getBoundingClientRect(), r=el && el.getBoundingClientRect();
-    /* 12-25 A.L.「槍火要有散彈的感覺 短暫致盲這樣就不用R」：① 槍口一團火球 ② 幾十顆彈丸拉成光痕朝鏡頭噴散（越飛越粗越長）③ 整個演出區白光致盲，撐住再慢慢褪（M 片尾回待機藏在白光裡） */
-    const W=hr.width, H=hr.height, x=(r && r.width && f.at) ? r.left-hr.left+f.at[0]*r.width : W/2, y=(r && r.width && f.at) ? r.top-hr.top+f.at[1]*r.height : H*0.45;
+    /* 12-25 A.L.「槍火要有散彈的感覺 短暫致盲這樣就不用R」→「改成槍火跟無數彈孔」：① 槍火＝GPT 的兩張槍火圖（`imgs`，A.L. 挑九宮格第 2、9 張）：第一張在槍口爆開、第二張接著脹大罩住演出區，兩張交替閃（沒載到才退回程式畫的多瓣焰）
+       ② 幾十顆彈丸拉成光痕朝鏡頭噴散 ③ 彈丸打到鏡頭：整個演出區冒出無數彈孔（`holes` 個，預畫 4 種存成小畫布再貼，手機不逐顆重畫），撐住再一起褪掉 —— 致盲＝槍火＋滿畫面彈孔（M 片尾回待機藏在後面） */
+    const W=hr.width, H=hr.height, at2=pt=>(r && r.width && pt) ? [r.left-hr.left+pt[0]*r.width, r.top-hr.top+pt[1]*r.height] : [W/2, H*0.45];
+    const M=(f.ats||[f.at]).map(at2), x=M.reduce((s,m)=>s+m[0],0)/M.length, y=M.reduce((s,m)=>s+m[1],0)/M.length;
     const dpr=Math.min(2, window.devicePixelRatio||1), cv=document.createElement('canvas'); cv.width=W*dpr; cv.height=H*dpr;
     cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;'; top.appendChild(cv);
     const cx=cv.getContext('2d'); cx.scale(dpr,dpr); const D=Math.hypot(W,H), N=f.n||46, P=[];
     for(let k=0;k<N;k++){ const a=Math.random()*6.283, sp=0.35+Math.random()*0.9; P.push({ a, sp, w:1.2+Math.random()*2.2, d:Math.random()*25 }); }
-    const T0=performance.now(), FLY=f.flyMs||170, HOLD=f.holdMs||260, FADE=f.fadeMs||520, END=FLY+HOLD+FADE;
-    const tick=now=>{ const t=now-T0; cx.clearRect(0,0,W,H);
-      if(t<FLY+60){ const q=Math.min(1,t/FLY);   // 火球＋彈丸
-        const fr=D*0.12*(0.4+q), g=cx.createRadialGradient(x,y,0,x,y,fr); g.addColorStop(0,'rgba(255,255,235,1)'); g.addColorStop(0.4,'rgba(255,215,120,.95)'); g.addColorStop(1,'rgba(255,120,30,0)');
-        cx.globalCompositeOperation='lighter'; cx.fillStyle=g; cx.beginPath(); cx.arc(x,y,fr,0,6.283); cx.fill(); cx.lineCap='round';
+    const T0=performance.now(), FLY=f.flyMs||170, HOLD=f.holdMs||420, FADE=f.fadeMs||480, END=FLY+HOLD+FADE, PET=11;
+    const flame=(mx,my,R,al,heat)=>{ const g=cx.createRadialGradient(mx,my,0,mx,my,R);   // 一團多瓣槍口焰：火舌長短每幀亂數＝會抖
+      g.addColorStop(0,`rgba(255,248,205,${al})`); g.addColorStop(0.1,`rgba(255,222,105,${al})`); g.addColorStop(0.45,`rgba(255,${(130+40*heat)|0},35,${(al*0.95).toFixed(3)})`); g.addColorStop(1,`rgba(210,${(50+30*heat)|0},10,0)`);
+      cx.fillStyle=g; cx.beginPath(); const o=Math.random()*6.283;
+      for(let i=0;i<PET*2;i++){ const a=o+i*Math.PI/PET, L=i%2 ? R*(0.3+Math.random()*0.15) : R*(0.7+Math.random()*0.3); i ? cx.lineTo(mx+Math.cos(a)*L, my+Math.sin(a)*L) : cx.moveTo(mx+Math.cos(a)*L, my+Math.sin(a)*L); }
+      cx.closePath(); cx.fill(); };
+    const hole=sd=>{ const S=64, c=document.createElement('canvas'); c.width=c.height=S; const h=c.getContext('2d'), m=S/2;   // 一顆彈孔（中心黑洞＋破口亮緣＋放射裂痕＋一圈蛛網）
+      h.lineCap='round'; h.strokeStyle='rgba(235,240,250,.85)'; const K=5+(sd%4);
+      for(let i=0;i<K;i++){ const a=sd*1.7+i*6.283/K+Math.random()*0.5, L=m*(0.55+Math.random()*0.45); h.lineWidth=1.2; h.beginPath(); h.moveTo(m,m);
+        h.lineTo(m+Math.cos(a+0.15)*L*0.5, m+Math.sin(a+0.15)*L*0.5); h.lineTo(m+Math.cos(a)*L, m+Math.sin(a)*L); h.stroke(); }
+      h.lineWidth=0.9; h.beginPath(); for(let i=0;i<=K;i++){ const a=sd*1.7+i*6.283/K, L=m*0.38; i ? h.lineTo(m+Math.cos(a)*L, m+Math.sin(a)*L) : h.moveTo(m+Math.cos(a)*L, m+Math.sin(a)*L); } h.stroke();
+      h.fillStyle='rgba(230,235,245,.95)'; h.beginPath(); h.arc(m,m,m*0.2,0,6.283); h.fill();
+      h.fillStyle='#120c0a'; h.beginPath(); h.arc(m+0.8,m+0.8,m*0.14,0,6.283); h.fill(); return c; };
+    const HS=[0,1,2,3].map(hole), NH=f.holes||150, HL=[];
+    for(let k=0;k<NH;k++) HL.push({ x:Math.random()*W, y:Math.random()*H, s:10+Math.random()*Math.random()*44, i:k&3, r:Math.random()*6.283, t:FLY*0.55+Math.random()*FLY*0.9 });
+    const tick=now=>{ const t=now-T0; cx.clearRect(0,0,W,H); cx.globalCompositeOperation='source-over';
+      const grow=Math.min(1, t/FLY), cover = t<FLY*0.45 ? 0 : t<FLY ? (t-FLY*0.45)/(FLY*0.55) : t<FLY+HOLD ? 1 : Math.max(0, 1-(t-FLY-HOLD)/FADE);
+      const heat = t<FLY+HOLD ? 1 : cover;   // 褪的時候火色往暗紅走
+      const R = D*(0.08+0.4*grow) * (t<FLY+HOLD ? 1 : 1+0.3*(1-cover)), al = t<FLY+HOLD ? 1 : cover;
+      if(al>0.02){ const IM=(f.imgs||[]).map(fxImg).filter(im=>im.complete && im.naturalWidth);
+        if(IM.length){ const i = IM.length<2 ? 0 : t<FLY ? 0 : ((((t-FLY)/70)|0)%2 ? 0 : 1), im=IM[i];   // 噴出時第一張；撐住時兩張每 70ms 交替＝火在抖
+          const w = W*(0.35+1.25*grow) * (t<FLY+HOLD ? 1 : 1+0.25*(1-cover)), h = w*im.naturalHeight/im.naturalWidth;
+          cx.globalAlpha=al; cx.drawImage(im, x-w/2, y-h/2, w, h); cx.globalAlpha=1; }
+        else for(const m of M) flame(m[0], m[1], R, al, heat); }
+      if(t<FLY+60){ cx.globalCompositeOperation='lighter'; cx.lineCap='round';   // 彈丸
         for(const p of P){ const s=Math.max(0,(t-p.d)/FLY); if(s<=0) continue; const e=s*s, r1=D*p.sp*e, r0=r1*0.55, c=Math.cos(p.a), n=Math.sin(p.a);
           cx.strokeStyle=`rgba(255,${200+((p.w*20)|0)},140,${(0.95-0.4*s).toFixed(2)})`; cx.lineWidth=p.w*(1+4*e);
           cx.beginPath(); cx.moveTo(x+c*r0, y+n*r0); cx.lineTo(x+c*r1, y+n*r1); cx.stroke(); } }
-      cx.globalCompositeOperation='source-over';   // 致盲白光
-      const wa = t<FLY*0.5 ? 0 : t<FLY ? (t-FLY*0.5)/(FLY*0.5) : t<FLY+HOLD ? 1 : Math.max(0, 1-(t-FLY-HOLD)/FADE);   // 先看得到彈丸噴出，噴到臉上才白掉
-      if(wa>0){ const g2=cx.createRadialGradient(x,y,0,x,y,D); g2.addColorStop(0,`rgba(255,255,250,${wa})`); g2.addColorStop(0.6,`rgba(255,252,235,${(wa*0.97).toFixed(3)})`); g2.addColorStop(1,`rgba(255,240,210,${(wa*0.9).toFixed(3)})`); cx.fillStyle=g2; cx.fillRect(0,0,W,H); }
+      cx.globalCompositeOperation='source-over';   // 彈孔：一顆顆打上來，撐住，再跟著褪
+      const ha = t<FLY+HOLD ? 1 : cover;
+      if(ha>0.02){ cx.globalAlpha=ha; for(const q of HL){ if(t<q.t) continue; const s=q.s*(t-q.t<40 ? 1.25 : 1); cx.save(); cx.translate(q.x,q.y); cx.rotate(q.r); cx.drawImage(HS[q.i], -s/2, -s/2, s, s); cx.restore(); } cx.globalAlpha=1; }
       if(t<END) requestAnimationFrame(tick); else cv.remove(); };
     requestAnimationFrame(tick);
     if(api.screenShake) api.screenShake('heavy');
