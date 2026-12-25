@@ -93,6 +93,7 @@ export const HITFX = {
   bullet_big: { base:'bullet', se:'em_shot', count:1, pos:'random', scale:1.8 },
   hunter_shot: { base:'bullet', se:'em_revolver', count:1, pos:'random', scale:1.6 },   // 賞金獵人開槍（ver -2854，敵人線 TO_CODE：「受擊用槍擊那一套、左輪槍聲」）—— A／D／M 同一支開槍片，三格都用它  // 大彈孔
   nemo_dual: { base:'bullet', count:2, pos:'pair', scale:1.25 },   // 尼莫夢境戰雙槍齊射：左右各一個彈孔（12-21 A.L.「配兩個彈孔受擊」）；槍聲寫在動作片的 fx（隔 2 格＝83ms 兩聲，A.L.「兩聲極近的槍響」），這裡不再放一次
+  nemo_rifle: { base:'bullet', count:1, pos:'random', scale:1.8 },   // 重裝尼莫 D 步槍腰射一發：一顆大彈孔（12-25 A.L.「D給一顆大彈孔 不要給兩顆小的」）；槍聲在動作片 fx 第 18 格，這裡不放
   nemo_shot: { base:'bullet', se:'em_shot', count:1, pos:'random', scale:1.25 },   // 尼莫雙槍輪射的一發
   dagger: { base:'slash',  se:'em_dagger' },   // 匕首（貝琳妲語彙）：slash 視覺＋匕首音
   sorana_slash: { base:'slash', se:'em_dagger', deg:60 },   // 索菈娜撲斬（ver -2824，Ray：「A的刀痕要跟動畫一致」）：她從左上往右下斬，ef_slash 原圖約 -20°，轉 60° 落在約 40° 的右下斜
@@ -126,7 +127,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.25-3975';
+export const VERSION = 'ver 2026.12.25-3976';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6549,8 +6550,8 @@ export const ENEMY_DODGE = {
     R:{ out:'resources/enemy/anim/man_nemo_dream_dodger_v2/', chainFrom:1 } },
     guard:{ heavy:{ dir:'resources/enemy/anim/man_nemo_dream_guard_v2/', hold:[7,12], from:3, guns:[[225,338],[315,380],[397,338]], join:{ dir:'resources/enemy/anim/man_nemo_dream_join_v2/' } } } },   // 雙槍交叉硬接（12-21 A.L. 剪 nemo_guard_v1_cut：擋→探頭→回待機）：副武反擊一律用它擋，架槍那幾格繞到那把槍打完才探頭（同米夏硬擋）；普攻／破防打進去的那一發也演這支
   man_nemo_heavy: { dodge:{   // 重裝尼莫左右閃避（12-25 A.L.「閃你剪吧」我剪；v2＝A.L.「擋跟閃都太拖 來回都要有瞬時感」抽成 out 6 格／back 5 格）：out＝DL1/DR1 [0,10,12-16]（待機→衝出殘影，一拍一）＋DL2/DR2 [2,4,6,8,11,14,16]（落地蹲姿，末格停 3）；back＝倒放（DL2 [11,6,2]＋DL1 [16,14,12,10,0]，末格停 2）
-    L:{ out:'resources/enemy/anim/man_nemo_heavy_dodgel_v2/', back:'resources/enemy/anim/man_nemo_heavy_dodgel_back_v2/', chainFrom:1, shift:-0.12 },
-    R:{ out:'resources/enemy/anim/man_nemo_heavy_dodger_v2/', back:'resources/enemy/anim/man_nemo_heavy_dodger_back_v2/', chainFrom:1, shift:0.12 } },
+    L:{ out:'resources/enemy/anim/man_nemo_heavy_dodgel_v2/', back:'resources/enemy/anim/man_nemo_heavy_dodgel_back_v2/', chainFrom:1 },
+    R:{ out:'resources/enemy/anim/man_nemo_heavy_dodger_v2/', back:'resources/enemy/anim/man_nemo_heavy_dodger_back_v2/', chainFrom:1 } },   // 不平移（12-25 A.L.「閃不要平移」）
     guard:{ heavy:{ dir:'resources/enemy/anim/man_nemo_heavy_guard_v2/', hold:[2,5], from:0, guns:[[250,390],[320,480],[400,570]] } } },   // v2（12-25 瞬時感）＝v1 抽 [5,7,8-11,14,17,20,24,34] 11 格；重裝尼莫硬接＝槍棺斜擋（12-25 A.L.「nemo_dodge_idle_B1_cut 接上 用硬接的規則」）：B1_cut 11 格（甩棺→斜擋）＋Wan B2 原片 24 格收回待機，規則同夢境尼莫（副武反擊一律擋、清盤放一次）；guns＝棺面火花點
   man_nemo14: { dodge:{   // 14 歲尼莫（12-22 A.L. 剪 n14_dodgeL／R_cut、n14_G_cut）：規則同成年那張
     L:{ out:'resources/enemy/anim/man_nemo14_dodgel_v1/', chainFrom:1 },
