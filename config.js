@@ -126,7 +126,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.25-3968';
+export const VERSION = 'ver 2026.12.25-3969';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6548,6 +6548,7 @@ export const ENEMY_DODGE = {
     L:{ out:'resources/enemy/anim/man_nemo_dream_dodgel_v1/', chainFrom:3 },
     R:{ out:'resources/enemy/anim/man_nemo_dream_dodger_v2/', chainFrom:1 } },
     guard:{ heavy:{ dir:'resources/enemy/anim/man_nemo_dream_guard_v2/', hold:[7,12], from:3, guns:[[225,338],[315,380],[397,338]], join:{ dir:'resources/enemy/anim/man_nemo_dream_join_v2/' } } } },   // 雙槍交叉硬接（12-21 A.L. 剪 nemo_guard_v1_cut：擋→探頭→回待機）：副武反擊一律用它擋，架槍那幾格繞到那把槍打完才探頭（同米夏硬擋）；普攻／破防打進去的那一發也演這支
+  man_nemo_heavy: { guard:{ heavy:{ dir:'resources/enemy/anim/man_nemo_heavy_guard_v1/', hold:[8,11], from:4, guns:[[250,390],[320,480],[400,570]] } } },   // 重裝尼莫硬接＝槍棺斜擋（12-25 A.L.「nemo_dodge_idle_B1_cut 接上 用硬接的規則」）：B1_cut 11 格（甩棺→斜擋）＋Wan B2 原片 24 格收回待機，規則同夢境尼莫（副武反擊一律擋、清盤放一次）；guns＝棺面火花點
   man_nemo14: { dodge:{   // 14 歲尼莫（12-22 A.L. 剪 n14_dodgeL／R_cut、n14_G_cut）：規則同成年那張
     L:{ out:'resources/enemy/anim/man_nemo14_dodgel_v1/', chainFrom:1 },
     R:{ out:'resources/enemy/anim/man_nemo14_dodger_v1/', chainFrom:1 } },
