@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>甲板戰 3D 鏡位擺放</title>
+<style>
+  html,body{margin:0;height:100%;background:#111;color:#ddd;font:13px/1.5 "Microsoft JhengHei",sans-serif;overflow:hidden}
+  #side{position:absolute;left:0;top:0;bottom:0;width:270px;overflow:auto;background:#1a1720;border-right:1px solid #333;padding:10px;box-sizing:border-box}
+  #view{position:absolute;left:270px;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;background:#08070b}
+  canvas{display:block;outline:1px solid #555}
+  h1{font-size:15px;color:#d9a441;margin:0 0 6px}
+  h2{font-size:13px;color:#d9a441;margin:12px 0 4px;border-bottom:1px solid #333}
+  button{background:#2b2636;color:#eee;border:1px solid #555;border-radius:4px;padding:3px 7px;margin:2px;cursor:pointer;font:inherit}
+  button:hover{background:#3b3450}
+  button.on{background:#d9a441;color:#111}
+  label{display:block;margin:4px 0}
+  input[type=range]{width:100%}
+  select{background:#2b2636;color:#eee;border:1px solid #555;font:inherit}
+  #info{position:absolute;left:280px;top:8px;background:#000a;padding:6px 10px;border-radius:4px;pointer-events:none;white-space:pre}
+  .help{color:#999;font-size:12px}
+  #toast{position:absolute;right:12px;bottom:12px;background:#d9a441;color:#111;padding:6px 12px;border-radius:4px;display:none}
+</style>
+</head>
+<body>
+<div id="side">
+  <h1>甲板戰 3D 鏡位擺放</h1>
+  <div class="help">
+    左鍵拖空白處＝繞著轉鏡頭　右鍵拖＝平移　滾輪＝推近拉遠<br>
+    拖彩色小球＝擺姿勢（IK）：手、腳、骨盆、胸口、看的方向<br>
+    拖腳下的圓環＝移動人物；Shift＋拖圓環＝轉向<br>
+    Ctrl＋Z＝復原
+  </div>
+
+  <h2>人物</h2>
+  <div id="charBtns"></div>
+  <div>姿勢：
+    <button data-pose="stand">站</button><button data-pose="run">跑</button><button data-pose="reach">伸手</button><button data-pose="fall">被擊飛</button>
+  </div>
+  <label>朝向 <span id="yawV"></span>°<input id="yaw" type="range" min="-180" max="180" step="1"></label>
+  <label><input id="showHandles" type="checkbox" checked> 顯示控制點</label>
+
+  <h2>鏡頭</h2>
+  <label>繞安雅（12＝她正前方）<span id="clockV"></span> 點<input id="clock" type="range" min="0" max="12" step="0.25"></label>
+  <label>焦距 <span id="focalV"></span> mm<input id="focal" type="range" min="12" max="135" step="1"></label>
+  <label>傾斜（斜構圖）<span id="rollV"></span>°<input id="roll" type="range" min="-45" max="45" step="1"></label>
+  <div>
+    <button id="camLow">貼地</button><button id="camEye">平視</button><button id="camHigh">高處</button>
+  </div>
+
+  <h2>存鏡位</h2>
+  <select id="shot"></select>
+  <button id="save">存</button><button id="load">讀</button>
+  <div>
+    <button id="snap">輸出截圖 1536×1024</button>
+  </div>
+  <div>
+    <button id="exportJson">匯出全部 JSON</button>
+    <label style="display:inline">匯入 <input id="importJson" type="file" accept=".json" style="width:150px"></label>
+  </div>
+  <div class="help">截圖會下載到「下載」資料夾，檔名帶鏡位名稱。存檔放在這個瀏覽器裡（localStorage）。</div>
+</div>
+<div id="view"><canvas id="c"></canvas></div>
+<div id="info"></div>
+<div id="toast"></div>
+
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+
+/* ───────── 基本 ───────── */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07060c);
+scene.fog = new THREE.Fog(0x07060c, 25, 60);
+const camera = new THREE.PerspectiveCamera(50, 1.5, 0.05, 200);
+const ASPECT = 1.5;
+
+scene.add(new THREE.HemisphereLight(0x8a7bb5, 0x1a1408, 0.9));
+const moon = new THREE.DirectionalLight(0xbfc8ff, 0.8); moon.position.set(-10, 15, 5); scene.add(moon);
+scene.add(new THREE.AmbientLight(0x403850, 0.6));
+
+/* ───────── 甲板 ───────── */
+function plankTex(){
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  for(let i=0;i<8;i++){
+    const v = 70 + (i*37 % 25);
+    g.fillStyle = `rgb(${v+20},${v-5},${v-25})`; g.fillRect(i*64,0,64,512);
+    g.fillStyle = '#1a1008'; g.fillRect(i*64,0,3,512);
+    g.fillRect(i*64, (i*131)%512, 64, 3);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3.5, 15);
+  t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const DECK_W = 7, DECK_L = 30;
+const deck = new THREE.Mesh(new THREE.PlaneGeometry(DECK_W, DECK_L), new THREE.MeshLambertMaterial({map:plankTex()}));
+deck.rotation.x = -Math.PI/2; scene.add(deck);
+const woodM = new THREE.MeshLambertMaterial({color:0x4a3220});
+for(const s of [-1,1]){
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, DECK_L), woodM);
+  rail.position.set(s*DECK_W/2, 1.0, 0); scene.add(rail);
+  for(let z=-DECK_L/2; z<=DECK_L/2; z+=1.2){
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.0, 0.08), woodM);
+    p.position.set(s*DECK_W/2, 0.5, z); scene.add(p);
+  }
+}
+const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.38, 16, 16), new THREE.MeshLambertMaterial({color:0x5a4030}));
+mast.position.set(0, 8, -2); scene.add(mast);
+const sail = new THREE.Mesh(new THREE.PlaneGeometry(6, 7), new THREE.MeshLambertMaterial({color:0x6a6488, side:THREE.DoubleSide}));
+sail.position.set(0, 9, -1.6); scene.add(sail);
+const crateM = new THREE.MeshLambertMaterial({color:0x8a6a40});
+[[1.1,0.4,-2.2,0.8],[1.9,0.4,-1.9,0.8],[1.4,1.15,-2.1,0.7],[-1.3,0.35,-2.5,0.7]].forEach(([x,y,z,s])=>{
+  const b = new THREE.Mesh(new THREE.BoxGeometry(s,s,s), crateM); b.position.set(x,y,z); b.rotation.y = x*0.3; scene.add(b);
+});
+const cabin = new THREE.Mesh(new THREE.BoxGeometry(DECK_W-0.4, 2.6, 3), woodM);
+cabin.position.set(0, 1.3, DECK_L/2-1.5); scene.add(cabin);
+for(const [x,z] of [[-3.3,-6],[3.3,4],[-3.3,10]]){
+  const l = new THREE.Mesh(new THREE.SphereGeometry(0.1), new THREE.MeshBasicMaterial({color:0xffc060}));
+  l.position.set(x, 1.6, z); scene.add(l);
+  const pl = new THREE.PointLight(0xffb050, 3, 7); pl.position.copy(l.position); scene.add(pl);
+}
+{ // 胞子
+  const n = 400, pos = new Float32Array(n*3);
+  for(let i=0;i<n;i++){ pos[i*3]=(Math.random()-0.5)*12; pos[i*3+1]=Math.random()*7; pos[i*3+2]=(Math.random()-0.5)*DECK_L; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({color:0xffd25a, size:0.06})));
+}
+{ // 星
+  const n = 800, pos = new Float32Array(n*3);
+  for(let i=0;i<n;i++){ const v = new THREE.Vector3().randomDirection(); v.y = Math.abs(v.y); v.multiplyScalar(90); pos.set([v.x,v.y,v.z], i*3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({color:0xffffff, size:0.25, fog:false})));
+}
+
+/* ───────── 人偶 ───────── */
+const CHARS = [
+  {id:'anya',    name:'安雅',     h:1.62, skin:0xf2d8c8, hair:0xd6cde6, body:0x2a2230, limb:0x3a3040, skirt:{len:0.48, r:0.24, color:0x2a2230}, wings:true, pos:[0,-9], yaw:0,         pose:'stand'},
+  {id:'sorana',  name:'索菈娜',   h:1.76, skin:0xb07850, hair:0xf2f2f2, body:0xeeeeee, limb:0xb07850, skirt:{len:0.36, r:0.2, color:0xf4f0e6}, prop:'dagger', pos:[-0.7,3], yaw:Math.PI, pose:'run'},
+  {id:'torsten', name:'托爾斯坦', h:1.78, skin:0xe8cbb6, hair:0x111111, body:0x18181c, limb:0x202026, prop:'gun', pos:[0.7,4], yaw:Math.PI, pose:'run'},
+];
+const POSES = {
+  stand:h=>({pelvis:[0,.53*h,0], chest:[0,.74*h,0], head:[0,.92*h,.5], hL:[.14*h,.42*h,.02], hR:[-.14*h,.42*h,.02], fL:[.06*h,.03*h,0], fR:[-.06*h,.03*h,0]}),
+  run:  h=>({pelvis:[0,.5*h,0], chest:[0,.7*h,.08*h], head:[0,.88*h,1], hL:[.11*h,.58*h,.16*h], hR:[-.12*h,.45*h,-.12*h], fL:[.05*h,.06*h,.24*h], fR:[-.05*h,.22*h,-.22*h]}),
+  reach:h=>({pelvis:[0,.53*h,0], chest:[0,.74*h,.01*h], head:[0,.92*h,.5], hL:[.14*h,.42*h,.02], hR:[-.1*h,.76*h,.4*h], fL:[.06*h,.03*h,0], fR:[-.07*h,.03*h,-.05*h]}),
+  fall: h=>({pelvis:[0,.6*h,0], chest:[0,.72*h,-.18*h], head:[0,.75*h,-.8], hL:[.22*h,.75*h,.15*h], hR:[-.22*h,.7*h,.2*h], fL:[.08*h,.35*h,.3*h], fR:[-.08*h,.25*h,.35*h]}),
+};
+const HANDLE_COL = {pelvis:0xffffff, chest:0xffd25a, head:0x40e0ff, hL:0x60a0ff, hR:0xff6060, fL:0x60a0ff, fR:0xff6060};
+
+const handles = [];   // {mesh, ch, key}
+const bodyMeshes = [];
+const V = (a)=>new THREE.Vector3(...a);
+
+function seg(parent, r, color){
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 10), new THREE.MeshLambertMaterial({color}));
+  parent.add(m); return m;
+}
+function ball(parent, r, color){
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), new THREE.MeshLambertMaterial({color}));
+  parent.add(m); return m;
+}
+const UP = new THREE.Vector3(0,1,0);
+function placeSeg(m, a, b){
+  const d = b.clone().sub(a), L = d.length();
+  m.position.copy(a).addScaledVector(d, .5);
+  m.quaternion.setFromUnitVectors(UP, d.normalize());
+  m.scale.set(1, Math.max(L, 1e-3), 1);
+}
+function ik2(A, T, l1, l2, pole){
+  const d = T.clone().sub(A); let L = d.length();
+  const u = L > 1e-5 ? d.divideScalar(L) : new THREE.Vector3(0,-1,0);
+  L = THREE.MathUtils.clamp(L, Math.abs(l1-l2)+1e-3, (l1+l2)*0.999);
+  const cosA = (l1*l1 + L*L - l2*l2) / (2*l1*L), sinA = Math.sqrt(Math.max(0, 1-cosA*cosA));
+  let p = pole.clone().addScaledVector(u, -u.dot(pole));
+  if(p.lengthSq() < 1e-8) p = new THREE.Vector3(1,0,0).addScaledVector(u, -u.x);
+  p.normalize();
+  const E = A.clone().addScaledVector(u, l1*cosA).addScaledVector(p, l1*sinA);
+  return [E, A.clone().addScaledVector(u, L)];
+}
+function wingShape(){
+  const s = new THREE.Shape();
+  s.moveTo(0,0);
+  s.bezierCurveTo(0.3,0.5, 0.8,0.9, 1.5,1.25);
+  s.lineTo(1.2,0.95); s.bezierCurveTo(1.5,0.9, 1.8,0.75, 2.0,0.55);
+  s.lineTo(1.55,0.45); s.bezierCurveTo(1.8,0.25, 1.9,0.0, 1.95,-0.25);
+  s.lineTo(1.4,0.0); s.bezierCurveTo(1.3,-0.3, 1.0,-0.55, 0.9,-0.85);
+  s.bezierCurveTo(0.6,-0.4, 0.3,-0.15, 0,0);
+  return new THREE.ShapeGeometry(s, 24);
+}
+function textSprite(t){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const g = c.getContext('2d'); g.font = 'bold 36px Microsoft JhengHei'; g.fillStyle = '#fff'; g.textAlign = 'center';
+  g.strokeStyle = '#000'; g.lineWidth = 6; g.strokeText(t,128,44); g.fillText(t,128,44);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), depthTest:false}));
+  s.scale.set(0.8,0.2,1); return s;
+}
+
+for(const ch of CHARS){
+  const h = ch.h, root = new THREE.Group(); scene.add(root); ch.root = root;
+  root.position.set(ch.pos[0], 0, ch.pos[1]); root.rotation.y = ch.yaw;
+  ch.P = POSES[ch.pose](h);
+  const L = ch.len = {spine:.2*h, neck:.1*h, ua:.18*h, fa:.16*h, th:.245*h, sh:.245*h, sw:.115*h, hw:.06*h, head:.065*h};
+  const m = ch.m = {};
+  m.abd = seg(root, .07*h, ch.body); m.neck = seg(root, .025*h, ch.skin);
+  m.torso = new THREE.Group(); root.add(m.torso);
+  const chestBox = new THREE.Mesh(new THREE.BoxGeometry(.2*h, .16*h, .11*h), new THREE.MeshLambertMaterial({color:ch.body}));
+  chestBox.position.y = .04*h; m.torso.add(chestBox);
+  if(ch.wings){
+    const wm = new THREE.MeshBasicMaterial({color:0x9a2cff, transparent:true, opacity:.75, side:THREE.DoubleSide, depthWrite:false});
+    const g = wingShape();
+    for(const s of [1,-1]){
+      const w = new THREE.Mesh(g, wm); w.scale.set(s*.6*h/1.62, .6*h/1.62, 1);
+      w.position.set(s*.04*h, .05*h, -.07*h); w.rotation.y = s*0.35; m.torso.add(w);
+    }
+  }
+  m.head = new THREE.Group(); root.add(m.head);
+  ball(m.head, L.head, ch.skin);
+  const hair = ball(m.head, L.head*1.08, ch.hair); hair.position.set(0, L.head*.15, -L.head*.15);
+  if(ch.id==='anya'){ const lh = new THREE.Mesh(new THREE.BoxGeometry(.2*h,.38*h,.04*h), new THREE.MeshLambertMaterial({color:ch.hair})); lh.position.set(0,-.2*h,-.08*h); m.head.add(lh); }
+  m.visor = new THREE.Mesh(new THREE.BoxGeometry(L.head*1.3, L.head*.35, L.head*.3), new THREE.MeshBasicMaterial({color:0x222222}));
+  m.visor.position.set(0, L.head*.1, L.head*.9); m.head.add(m.visor);
+  const lab = textSprite(ch.name); lab.position.y = L.head*2.6; m.head.add(lab);
+  for(const k of ['uaL','faL','uaR','faR']) m[k] = seg(root, .03*h, ch.limb);
+  for(const k of ['thL','shL','thR','shR']) m[k] = seg(root, .045*h, ch.id==='sorana'?ch.skin:ch.limb);
+  for(const k of ['handL','handR']) m[k] = ball(root, .03*h, ch.id==='torsten'?0x111111:ch.skin);
+  for(const k of ['footL','footR']){ m[k] = new THREE.Mesh(new THREE.BoxGeometry(.06*h,.05*h,.15*h), new THREE.MeshLambertMaterial({color:ch.id==='sorana'?ch.skin:0x2a1a10})); root.add(m[k]); }
+  if(ch.skirt){
+    m.skirt = new THREE.Mesh(new THREE.CylinderGeometry(.08*h, ch.skirt.r*h, ch.skirt.len*h, 20, 1, true),
+      new THREE.MeshLambertMaterial({color:ch.skirt.color, side:THREE.DoubleSide, transparent:true, opacity:.9}));
+    root.add(m.skirt);
+  }
+  if(ch.prop){
+    m.prop = new THREE.Mesh(ch.prop==='gun' ? new THREE.BoxGeometry(.03*h,.07*h,.13*h) : new THREE.BoxGeometry(.01*h,.01*h,.16*h),
+      new THREE.MeshLambertMaterial({color: ch.prop==='gun'?0x333333:0xdddddd}));
+    root.add(m.prop);
+  }
+  root.traverse(o=>{ if(o.isMesh){ o.userData.ch = ch; bodyMeshes.push(o); } });
+  // 控制點
+  for(const k of Object.keys(HANDLE_COL)){
+    const hm = new THREE.Mesh(new THREE.SphereGeometry(.035*h), new THREE.MeshBasicMaterial({color:HANDLE_COL[k], depthTest:false, transparent:true, opacity:.9}));
+    hm.renderOrder = 10; root.add(hm); handles.push({mesh:hm, ch, key:k}); hm.userData.handle = handles[handles.length-1];
+  }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.35, .02, 6, 40), new THREE.MeshBasicMaterial({color:0xd9a441, depthTest:false, transparent:true}));
+  ring.rotation.x = Math.PI/2; ring.position.y = .01; ring.renderOrder = 9; root.add(ring);
+  handles.push({mesh:ring, ch, key:'root'}); ring.userData.handle = handles[handles.length-1];
+}
+
+function updateChar(ch){
+  const P = ch.P, L = ch.len, m = ch.m;
+  const pel = V(P.pelvis);
+  const chest = pel.clone().add(V(P.chest).sub(pel).normalize().multiplyScalar(L.spine));
+  const up = chest.clone().sub(pel).normalize();
+  const fwd0 = new THREE.Vector3(0,0,1);
+  const side = new THREE.Vector3().crossVectors(up, fwd0).normalize();    // +x＝人物的左手邊
+  const fwd = new THREE.Vector3().crossVectors(side, up).normalize();
+  m.torso.position.copy(chest);
+  m.torso.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, up, fwd));
+  const neck = chest.clone().addScaledVector(up, L.neck*.9);
+  placeSeg(m.abd, pel, chest); placeSeg(m.neck, chest, neck);
+  const headC = neck.clone().addScaledVector(up, L.head*1.1);
+  m.head.position.copy(headC);
+  ch.root.updateMatrixWorld(true);
+  m.head.lookAt(ch.root.localToWorld(V(P.head)));   // Object3D.lookAt 自己會扣掉父層的旋轉
+  const shY = chest.clone().addScaledVector(up, .06*ch.h);
+  const arms = [['L',1],['R',-1]];
+  for(const [s,sg] of arms){
+    const sh = shY.clone().addScaledVector(side, sg*L.sw);
+    const pole = fwd.clone().multiplyScalar(-1).addScaledVector(UP,-.4).addScaledVector(side, sg*.6);
+    const [E,H] = ik2(sh, V(P['h'+s]), L.ua, L.fa, pole);
+    placeSeg(m['ua'+s], sh, E); placeSeg(m['fa'+s], E, H); m['hand'+s].position.copy(H);
+    const hp = pel.clone().addScaledVector(side, sg*L.hw);
+    const [K,F] = ik2(hp, V(P['f'+s]), L.th, L.sh, fwd.clone().addScaledVector(side, sg*.1));
+    placeSeg(m['th'+s], hp, K); placeSeg(m['sh'+s], K, F);
+    m['foot'+s].position.copy(F).add(new THREE.Vector3(0,0,.04*ch.h));
+    m['foot'+s].quaternion.identity();
+  }
+  if(m.skirt){ m.skirt.position.copy(pel).addScaledVector(up, -ch.skirt.len*ch.h*.5 + .05*ch.h); m.skirt.quaternion.setFromUnitVectors(UP, up); }
+  if(m.prop){ m.prop.position.copy(m.handR.position).add(new THREE.Vector3(0,0,.06*ch.h)); m.prop.quaternion.identity(); }
+  for(const hd of handles){ if(hd.ch!==ch || hd.key==='root') continue;
+    hd.mesh.position.copy(V(P[hd.key]));
+  }
+}
+
+/* ───────── 鏡頭 ───────── */
+const cam = {target:new THREE.Vector3(0,1,-4), theta:Math.PI, phi:1.35, r:5, roll:0, focal:28};
+const anya = CHARS[0];
+function anyaChest(){ return anya.root.localToWorld(V(anya.P.chest)); }
+function applyCam(){
+  const sp = new THREE.Spherical(cam.r, cam.phi, cam.theta);
+  camera.position.copy(cam.target).add(new THREE.Vector3().setFromSpherical(sp));
+  if(camera.position.y < 0.05) camera.position.y = 0.05;
+  camera.lookAt(cam.target);
+  camera.rotateZ(THREE.MathUtils.degToRad(cam.roll));
+  camera.fov = THREE.MathUtils.radToDeg(2*Math.atan(24/(2*cam.focal)));
+  camera.updateProjectionMatrix();
+}
+function clockOfCamera(){
+  const loc = anya.root.worldToLocal(camera.position.clone());
+  let a = Math.atan2(-loc.x, loc.z);  // 順時針、由前方起算（人物右手邊＝ -x）
+  if(a < 0) a += Math.PI*2;
+  return a / (Math.PI*2) * 12;
+}
+function setClock(hr){
+  const a = hr/12*Math.PI*2;
+  const dirLocal = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
+  const dirW = dirLocal.applyQuaternion(anya.root.quaternion);
+  cam.target.copy(anyaChest());
+  cam.theta = Math.atan2(dirW.x, dirW.z);
+  if(cam.r > 6) cam.r = 4;
+}
+
+/* ───────── 版面 ───────── */
+function resize(){
+  const v = document.getElementById('view'); let w = v.clientWidth - 20, h = v.clientHeight - 20;
+  if(w/h > ASPECT) w = h*ASPECT; else h = w/ASPECT;
+  renderer.setSize(Math.floor(w), Math.floor(h)); camera.aspect = ASPECT; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+
+/* ───────── 互動 ───────── */
+let sel = anya;
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let drag = null, undo = [];
+function snapshot(){ return JSON.stringify({chars:CHARS.map(c=>({id:c.id, P:c.P, pos:[c.root.position.x,c.root.position.z], yaw:c.root.rotation.y})), cam:{t:cam.target.toArray(), theta:cam.theta, phi:cam.phi, r:cam.r, roll:cam.roll, focal:cam.focal}}); }
+function restore(s){
+  const o = typeof s==='string' ? JSON.parse(s) : s;
+  for(const c of o.chars){ const ch = CHARS.find(x=>x.id===c.id); if(!ch) continue; ch.P = c.P; ch.root.position.set(c.pos[0],0,c.pos[1]); ch.root.rotation.y = c.yaw; }
+  if(o.cam){ cam.target.fromArray(o.cam.t); Object.assign(cam, {theta:o.cam.theta, phi:o.cam.phi, r:o.cam.r, roll:o.cam.roll, focal:o.cam.focal}); }
+  syncUI();
+}
+function pick(e, list){
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc, camera);
+  return ray.intersectObjects(list, false)[0];
+}
+canvas.addEventListener('contextmenu', e=>e.preventDefault());
+canvas.addEventListener('pointerdown', e=>{
+  canvas.setPointerCapture(e.pointerId);
+  const hv = document.getElementById('showHandles').checked;
+  const hit = hv && e.button===0 ? pick(e, handles.map(h=>h.mesh)) : null;
+  if(hit){
+    const hd = hit.object.userData.handle; sel = hd.ch; syncUI();
+    undo.push(snapshot());
+    const wp = new THREE.Vector3(); hit.object.getWorldPosition(wp);
+    const plane = hd.key==='root' ? new THREE.Plane(UP.clone(), 0)
+      : new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), wp);
+    drag = {type:'handle', hd, plane, rotate:e.shiftKey};
+    return;
+  }
+  const b = e.button===0 ? pick(e, bodyMeshes) : null;
+  if(b){ sel = b.object.userData.ch; syncUI(); }
+  drag = {type: e.button===2 || e.button===1 ? 'pan' : 'orbit', x:e.clientX, y:e.clientY};
+});
+canvas.addEventListener('pointermove', e=>{
+  if(!drag) return;
+  if(drag.type==='handle'){
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+    ray.setFromCamera(ndc, camera);
+    const w = new THREE.Vector3(); if(!ray.ray.intersectPlane(drag.plane, w)) return;
+    const ch = drag.hd.ch;
+    if(drag.hd.key==='root'){
+      if(drag.rotate){ ch.root.rotation.y = Math.atan2(w.x-ch.root.position.x, w.z-ch.root.position.z); }
+      else { ch.root.position.set(THREE.MathUtils.clamp(w.x,-DECK_W/2+.3,DECK_W/2-.3), 0, w.z); }
+      syncUI();
+    } else {
+      const loc = ch.root.worldToLocal(w.clone());
+      if(drag.hd.key==='pelvis'){
+        const d = loc.clone().sub(V(ch.P.pelvis));
+        for(const k of ['pelvis','chest','head','hL','hR']) ch.P[k] = V(ch.P[k]).add(d).toArray();
+      } else ch.P[drag.hd.key] = loc.toArray();
+    }
+    return;
+  }
+  const dx = e.clientX-drag.x, dy = e.clientY-drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  if(drag.type==='orbit'){ cam.theta -= dx*.006; cam.phi = THREE.MathUtils.clamp(cam.phi - dy*.006, .05, Math.PI-.05); }
+  else {
+    const s = cam.r * .0018;
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+    cam.target.addScaledVector(right, -dx*s).addScaledVector(up, dy*s);
+  }
+  syncUI();
+});
+canvas.addEventListener('pointerup', ()=>{ drag = null; });
+canvas.addEventListener('wheel', e=>{ e.preventDefault(); cam.r = THREE.MathUtils.clamp(cam.r * Math.pow(1.1, e.deltaY/100), .3, 40); syncUI(); }, {passive:false});
+addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && e.key==='z' && undo.length){ restore(undo.pop()); } });
+
+/* ───────── 側欄 ───────── */
+const $ = id=>document.getElementById(id);
+$('charBtns').innerHTML = CHARS.map(c=>`<button data-ch="${c.id}">${c.name}</button>`).join('');
+$('charBtns').onclick = e=>{ const id = e.target.dataset.ch; if(id){ sel = CHARS.find(c=>c.id===id); syncUI(); } };
+document.querySelectorAll('[data-pose]').forEach(b=>b.onclick=()=>{ undo.push(snapshot()); sel.P = POSES[b.dataset.pose](sel.h); });
+$('yaw').oninput = e=>{ sel.root.rotation.y = THREE.MathUtils.degToRad(+e.target.value); syncUI(); };
+$('clock').oninput = e=>{ setClock(+e.target.value); syncUI(); };
+$('focal').oninput = e=>{ cam.focal = +e.target.value; syncUI(); };
+$('roll').oninput = e=>{ cam.roll = +e.target.value; syncUI(); };
+$('camLow').onclick = ()=>{ cam.target.y = .25; cam.phi = 1.55; syncUI(); };
+$('camEye').onclick = ()=>{ cam.target.y = 1.5; cam.phi = Math.PI/2; syncUI(); };
+$('camHigh').onclick = ()=>{ cam.phi = .7; syncUI(); };
+
+const SHOTS = ['s1_a','s1_b','s2_a','s2_b','s3_a','s3_b','s4_a','s4_b','s5_a','s5_b','s6_a','s7_a','s7_b','s8_a','s8_b','s9_a','s9_b','自由1','自由2','自由3'];
+const KEY = 'tivot_deck3d_v1';
+const store = ()=>JSON.parse(localStorage.getItem(KEY)||'{}');
+function fillShots(){ const st = store(); $('shot').innerHTML = SHOTS.map(s=>`<option value="${s}">${s}${st[s]?' ✔':''}</option>`).join(''); }
+$('save').onclick = ()=>{ const v = $('shot').value, st = store(); st[v] = JSON.parse(snapshot()); localStorage.setItem(KEY, JSON.stringify(st)); fillShots(); $('shot').value = v; toast('已存 '+v); };
+$('load').onclick = ()=>{ const st = store()[$('shot').value]; if(!st) return toast('這一格還沒存'); undo.push(snapshot()); restore(st); };
+$('exportJson').onclick = ()=>{ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(store(),null,1)],{type:'application/json'})); a.download = 'deck3d_shots.json'; a.click(); };
+$('importJson').onchange = async e=>{ const f = e.target.files[0]; if(!f) return; const o = JSON.parse(await f.text()); localStorage.setItem(KEY, JSON.stringify({...store(), ...o})); fillShots(); toast('已匯入'); };
+$('snap').onclick = ()=>{
+  const hv = $('showHandles').checked; handles.forEach(h=>h.mesh.visible=false);
+  const sz = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio();
+  renderer.setPixelRatio(1); renderer.setSize(1536, 1024, false); applyCam(); renderer.render(scene, camera);
+  const url = canvas.toDataURL('image/png');
+  renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y); handles.forEach(h=>h.mesh.visible=hv);
+  const a = document.createElement('a'); a.href = url; a.download = `deck3d_${$('shot').value}.png`; a.click();
+  toast('已輸出 '+a.download);
+};
+$('showHandles').onchange = e=>handles.forEach(h=>h.mesh.visible=e.target.checked);
+function toast(t){ const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(()=>el.style.display='none', 1800); }
+
+function syncUI(){
+  document.querySelectorAll('[data-ch]').forEach(b=>b.classList.toggle('on', b.dataset.ch===sel.id));
+  const yd = Math.round(THREE.MathUtils.radToDeg(Math.atan2(Math.sin(sel.root.rotation.y), Math.cos(sel.root.rotation.y))));
+  $('yaw').value = yd; $('yawV').textContent = yd;
+  $('focal').value = cam.focal; $('focalV').textContent = cam.focal;
+  $('roll').value = cam.roll; $('rollV').textContent = cam.roll;
+}
+
+/* ───────── 迴圈 ───────── */
+CHARS.forEach(c=>{ c.root.position.set(c.pos[0],0,c.pos[1]); });
+cam.target.set(0, .9, -2); cam.theta = Math.PI*0.85; cam.phi = 1.25; cam.r = 10;
+fillShots(); syncUI(); resize();
+function loop(){
+  CHARS.forEach(updateChar);
+  applyCam();
+  const hr = clockOfCamera();
+  $('clock').value = hr; $('clockV').textContent = hr.toFixed(1);
+  const loc = anya.root.worldToLocal(camera.position.clone());
+  $('info').textContent = `鏡位：安雅的 ${hr.toFixed(1)} 點鐘方向　距安雅 ${Math.hypot(loc.x,loc.z).toFixed(1)} m　鏡高 ${camera.position.y.toFixed(2)} m\n焦距 ${cam.focal} mm　傾斜 ${cam.roll}°　選取：${sel.name}`;
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

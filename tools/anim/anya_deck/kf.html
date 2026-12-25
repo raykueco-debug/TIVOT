@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>甲板戰 KF 資源頁</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;background:#15131c;color:#ddd;font:14px/1.6 sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:12px 16px}
+  h1{font-size:18px;margin:6px 0;color:#d9a441}
+  h2{margin:22px 0 8px;font-size:16px;color:#d9a441;border-bottom:1px solid #333;padding-bottom:4px}
+  .note{color:#aaa;font-size:13px}
+  .shot{background:#1f1c29;border:1px solid #333;border-radius:8px;padding:10px;margin:12px 0}
+  .shot h3{margin:0 0 4px;font-size:15px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .meta{color:#9ab;font-size:12px;font-weight:normal}
+  .kfs{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+  .kf{width:440px;max-width:100%}
+  .kf .lab{font-size:12px;color:#ccc;display:flex;justify-content:space-between}
+  .tag{font-size:12px;padding:0 8px;border-radius:10px;background:#5a4a2a;color:#fd9}
+  .tag.has{background:#2f5a35;color:#cfc}
+  .slot{aspect-ratio:3/2;background:#0c0a10;border:1px dashed #444;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#666;overflow:hidden}
+  .slot img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+  .file{color:#777;font-size:11px}
+  textarea{width:100%;box-sizing:border-box;margin-top:8px;min-height:44px;background:#121019;color:#eee;border:1px solid #444;border-radius:4px;font:13px/1.5 sans-serif;padding:6px;resize:vertical}
+  button{background:#3a3150;color:#eee;border:1px solid #777;border-radius:6px;padding:4px 12px;cursor:pointer}
+  .bar{position:sticky;top:0;background:#15131cee;padding:8px 0;z-index:2;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  #zoom{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+  #zoom img{max-width:96vw;max-height:96vh}
+</style></head>
+<body><div class="wrap">
+<h1>甲板戰：主角＋索菈娜 vs 雙紫炎翼安雅 —— KF 資源頁</h1>
+<div class="note">分鏡 v2（12-25，A.L. 11 格版；嚴禁正面平拍）。KF 放進 <code>resources/ci/_anya_wings/deck_kf/</code> 後重新整理就會出現。點圖放大；意見自動存在這個瀏覽器，按「複製全部意見」貼給我。</div>
+<div class="bar"><span class="note" id="sum"></span><button id="copy">複製全部意見</button><span class="note" id="cst"></span></div>
+<div id="main"></div>
+</div>
+<div id="zoom"><img></div>
+<script>
+const KF='../../../resources/ci/_anya_wings/deck_kf/';
+const RES='../../../resources/';
+const ASSETS=[
+  ['安雅（boss v9，已定稿）', RES+'SI/anya_si_nightmareboss.webp'],
+  ['主角 托爾斯坦（正面）', KF+'asset_hero.png'],
+  ['主角武器 迦尼米德（大槍，30cm 以上）', KF+'asset_gun.png'],
+  ['索菈娜底圖（待 A.L. 指定）', KF+'asset_sorana.png'],
+  ['甲板主場景（木甲板、主桅＋木箱、外圍全黑）', KF+'asset_deck.png'],
+];
+const SHOTS=[
+  [1,'索的腳','斜 8 點・低角貼地特寫','索菈娜的腳踏上木甲板起跑','貼地跟拍（一鏡到底起點）','Wan 首尾幀',[['A 踏地','k01_a'],['B 起跑','k01_b']]],
+  [2,'主的腳','斜 4 點・低角貼地特寫','鐘擺搖到 4 點：主角的腳；索已跑遠；左至右 索・安・主','鐘擺搖鏡（一鏡到底）','Wan 首尾幀',[['A 主角的腳','k02_a']]],
+  [3,'POV 接近安雅','前左 45°・仰角・荷蘭角','主角 POV 接近安雅上身，微左側身；畫面不出現主角','快速推近（一鏡到底）','Wan 首尾幀',[['A 上身','k03_a']]],
+  [4,'安雅看 viewer','前左 45°・近景','安雅看著 viewer，眼睛往左瞥','推近停住（一鏡到底終點）','Wan 首尾幀',[['A 眼往左','k04_a']]],
+  [5,'索撲上來（慢動作）','側面 70°・低角・荷蘭角','索菈娜騰空撲向安雅，慢動作；右緣安雅肩與翼','固定','Kling 只鎖首幀',[['A 騰空','k05_a']]],
+  [6,'安一挑・索擊飛','同 #5 機位','安雅手輕輕一挑，索被擊飛','固定','鎖首尾（A＝#5）',[['B 索擊飛','k06_b']]],
+  [7,'安俯角・無表情','俯角（鏡頭在上往下拍）・右前 40°','安雅表情無起伏','固定','只鎖首幀',[['A 俯角','k07_a']]],
+  [8,'大槍入框','前左 50°・荷蘭角','主角大槍（30cm+）從畫面外伸入，指向安雅；看不到主角','固定','鎖首尾',[['A 槍入框前','k08_a'],['B 槍口抵太陽穴','k08_b']]],
+  [9,'安不懂・眼移 viewer','同 #8 機位','安雅不懂，眼睛移向 viewer','固定','只鎖首幀',[['A 眼移 viewer','k09_a']]],
+  [10,'主角咬牙','左側 60°・仰角・荷蘭角','主角下半臉咬牙','固定','只鎖首幀',[['A 咬牙','k10_a']]],
+  [11,'主角被轟飛','遠景・側面','主角被轟飛撞進木箱','固定','Kling 只鎖首幀',[['A 飛行中','k11_a'],['B 撞箱（參考）','k11_b']]],
+];
+const LS='anya_deck_kf_notes_v2';
+let notes=JSON.parse(localStorage.getItem(LS)||'{}');
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function slot(label,src,key){
+  return `<div class="kf"><div class="lab"><span>${esc(label)}</span><span class="tag" data-for="${key}">待產</span></div>
+    <div class="slot"><img data-key="${key}" src="${src}?t=${Date.now()}" onload="okImg(this)" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'待產'}))"></div>
+    <div class="file">${esc(src.replace(/^(\.\.\/)+/,''))}</div></div>`;
+}
+let has=0,total=0;
+window.okImg=img=>{const t=document.querySelector(`.tag[data-for="${img.dataset.key}"]`);if(t){t.textContent='已產';t.classList.add('has')}has++;upd()};
+function upd(){document.getElementById('sum').textContent=`KF ${has}/${total} 張已到`}
+let h='<h2>素材</h2><div class="shot"><div class="kfs">'+ASSETS.map((a,i)=>{total++;return slot(a[0],a[1],'asset'+i)}).join('')+'</div>'+
+  `<textarea data-n="assets" placeholder="素材的意見">${esc(notes.assets||'')}</textarea></div><h2>鏡頭</h2>`;
+for(const [n,t,shot,what,cam,how,kfs] of SHOTS){
+  h+=`<div class="shot"><h3>#${n}　${esc(t)}<span class="meta">${esc(shot)}・運鏡：${esc(cam)}・做法：${esc(how)}</span></h3>
+    <div>${esc(what)}</div><div class="kfs">`+
+    kfs.map(([k,f])=>{total++;return slot(k,`${KF}${f}.png`,f)}).join('')+
+    `</div><textarea data-n="s${n}" placeholder="#${n} 的意見">${esc(notes['s'+n]||'')}</textarea></div>`;
+}
+document.getElementById('main').innerHTML=h; upd();
+document.querySelectorAll('textarea').forEach(ta=>ta.addEventListener('input',()=>{notes[ta.dataset.n]=ta.value;localStorage.setItem(LS,JSON.stringify(notes))}));
+document.getElementById('copy').onclick=async()=>{
+  const txt=Object.entries(notes).filter(([,v])=>v.trim()).map(([k,v])=>`${k==='assets'?'素材':'#'+k.slice(1)}：${v.trim()}`).join('\n');
+  try{await navigator.clipboard.writeText(txt||'（沒有意見）');document.getElementById('cst').textContent='已複製'}catch(e){document.getElementById('cst').textContent='複製失敗'}
+};
+const z=document.getElementById('zoom');
+document.addEventListener('click',e=>{if(e.target.matches('.slot img')){z.querySelector('img').src=e.target.src;z.style.display='flex'}else if(e.target.closest('#zoom'))z.style.display='none'});
+</script>
+</body></html>

@@ -1,0 +1,6 @@
+# HappyWan 一鏡到底 第一次（12-25）
+- 模式：Omni reference／HappyWan／720P／16:9／8 秒／1 支／48 點（送出後剩 806）
+- 參考圖：01–11（12_opening_frame＝1A 被站方判定擋下，沒送進去）
+- 主角的腳、槍：沒有定稿，提示詞寫通用的（深色皮靴、黑色左輪）
+
+One continuous shot, no cuts, all camera movement. Anime style, cel shading, clean lineart. Anya = Images 1-5 (silver hair, red eyes, dark gloves, huge purple flame wings as in Image 4). Sorana = Images 6-9 (tan skin, short silver hair, white dancer skirt, bare feet with gold anklets and bells). Location = Images 10-11: wooden ship deck at night, black sky, warm yellow glowing spores. 0-1.5s: low-angle dutch-angle close-up from behind Sorana's bare feet on the deck planks, she pushes off and sprints toward Anya, camera skims low behind her. 1.5-3s: camera orbits around Anya from her rear-right to her rear-left while Sorana charges; at the start of the orbit a man's dark leather boots pass through the foreground. 3-4s: camera whips up to Anya's upper body, she reaches one gloved hand toward the camera, face still, eyes glance left. 4-5s: camera swings over Anya's shoulder, her hand flicks upward, purple shockwave, Sorana blasted backward through the air. 5-8s: slow motion, camera pushes into a close-up of Anya's face, a dark revolver muzzle slides in from the left edge to her temple, Anya slowly turns her head to look at it, hair drifting.
