@@ -2647,7 +2647,12 @@ function guardBack(force){ const d=duelGuard||force===true; duelGuard=false; con
 export function guardHit(){ const J=performance.now()-brtCutAt<60 && ((brtClip()||{}).brt||{}).join; if(J){ brtCutAt=-1e9; return guardJoin(J); } const n=guardN; guardHeavy(0); if(guardN!==n) guardSparks(); }
 export function guardHeavy(ms, counter){
   if(groupCard){ groupGuard('heavy', ms); return; }
-  const S=dodgeSpec(), g=S && S.guard; if(counter && S && S.catchGun){ catchGun(S.catchGun, +ms||0); return; } if(!g || !g.heavy || state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
+  const S=dodgeSpec(), g=S && S.guard; if(counter && S && S.catchGun){ catchGun(S.catchGun, +ms||0); return; }
+  /* 反擊一律硬接（12-25 A.L. 尼莫「反擊也放硬接」）：卡上 clearGuard 的怪，反擊打中時 A／D／M 片還在播就切掉改架槍（同 critGuard 切對射的作法）；傷害照舊 */
+  if(counter && g && g.heavy && (curCard()||{}).clearGuard && clipT && !dodgeBusy && clipKind!=='brt' && clipKind!=='down' && state.enemyHp>0 && !state.over){
+    if(duelOn() && !duelGuard){ critGuard(); if(dodgeHold) dodgeHold.until=Math.max(dodgeHold.until, performance.now()+(+ms||0)+GUARD_TAIL); return; }
+    clearTimeout(clipT); clipT=0; clipKind=null; clipDuel=false; }
+  if(!g || !g.heavy || state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
   const until=performance.now()+(+ms||0)+GUARD_TAIL, on=dodgeBusy && dodgeHold, [a,b]=g.heavy.hold;
   if(on && dodgeHold.i<=b){ dodgeHold.until=Math.max(dodgeHold.until, until); return; }
   const from=on ? a : g.heavy.from!=null ? g.heavy.from : (S.dodge && dodgeBusy ? 2 : 0);   /* `from`（12-22 A.L.「前置幀太長就刪」）＝直接從架好的那一格起，跟子彈同一拍 */   // 閃到一半改硬接（尼莫）：跳過開頭的待機格

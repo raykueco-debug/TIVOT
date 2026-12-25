@@ -127,7 +127,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.25-3976';
+export const VERSION = 'ver 2026.12.25-3977';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6513,6 +6513,10 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
 /* ══ 倒地（E，ver -2858，敵人線 TO_CODE：賞金獵人「E也要跑」）══ 鑰匙＝立繪檔名（同其他動畫表）。
    擊敗時（enemy.purgeEnemy，「一隻怪倒下」的唯一入口）播一次、**停在最後一格**接結算，不切回待機；有這一支就不走淨化／其他死法。 */
 export const ENEMY_DOWN = {
+  /* 尼莫被擊敗＝放一次硬接、停在最後一格（12-25 A.L.「尼莫被擊敗都放硬接」）：片子同 ENEMY_DODGE 的 guard.heavy，改那邊要改這邊 */
+  man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_guard_v2/' },
+  man_nemo_heavy: { dir:'resources/enemy/anim/man_nemo_heavy_guard_v2/' },
+  man_nemo14: { dir:'resources/enemy/anim/man_nemo14_guard_v1/' },
   mon_uglake_spider_front: { dir:'resources/enemy/anim/mon_uglake_spider_front_death_v1/', hit:0, inPlace:true },   // 骨蕨懸刺者死亡（12-14 A.L. 剪 uglake_spider_hailuo_cut_43_cut 14 格：原地往下掉出畫面）；由卡上 deathFx:'drop' 播（enemy.purgeEnemy），背景凍住
   mon_uglake_rootgnat_side: { dir:'resources/enemy/anim/mon_uglake_rootgnat_burst_e_v1/', windupSe:'se_rootgnat_burst', windupMs:157 },   // windupMs：音效峰值 0.51 秒對上第 16 格炸開（0.667 秒）   // 吸根蚊 E（12-12 Ray 剪的 uglake_rootgnat_kling40_burst_v1_cut 30 格：吸飽血肚子脹破爆開）：擊敗時播、停最後一格（空畫面）
   mon_gravekeeper_many: { dir:'resources/enemy/anim/mon_gravekeeper_many_down_v1/' },   // 數不清 倒地（12-06 Ray 剪的 gk_many_down_wan_cut 16 格：聖印失效倒地，Wan 同爪擊生成空間 960×544，box 同 claw_v1）；擊敗時播、停最後一格
