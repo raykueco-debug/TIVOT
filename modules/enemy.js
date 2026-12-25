@@ -3631,14 +3631,12 @@ function clipFx(f, el){
     const HS=[0,1,2,3].map(hole), NH=f.holes||150, HL=[];
     for(let k=0;k<NH;k++) HL.push({ x:Math.random()*W, y:Math.random()*H, s:10+Math.random()*Math.random()*44, i:k&3, r:Math.random()*6.283, t:FLY*0.55+Math.random()*FLY*0.9 });
     const tick=now=>{ const t=now-T0; cx.clearRect(0,0,W,H); cx.globalCompositeOperation='source-over';
-      const grow=Math.min(1, t/FLY), cover = t<FLY*0.45 ? 0 : t<FLY ? (t-FLY*0.45)/(FLY*0.55) : t<FLY+HOLD ? 1 : Math.max(0, 1-(t-FLY-HOLD)/FADE);
-      const heat = t<FLY+HOLD ? 1 : cover;   // 褪的時候火色往暗紅走
-      const R = D*(0.08+0.4*grow) * (t<FLY+HOLD ? 1 : 1+0.3*(1-cover)), al = t<FLY+HOLD ? 1 : cover;
-      if(al>0.02){ const IM=(f.imgs||[]).map(fxImg).filter(im=>im.complete && im.naturalWidth);
-        if(IM.length){ const i = IM.length<2 ? 0 : t<FLY ? 0 : ((((t-FLY)/70)|0)%2 ? 0 : 1), im=IM[i];   // 噴出時第一張；撐住時兩張每 70ms 交替＝火在抖
-          const w = W*(0.35+1.25*grow) * (t<FLY+HOLD ? 1 : 1+0.25*(1-cover)), h = w*im.naturalHeight/im.naturalWidth;
-          cx.globalAlpha=al; cx.drawImage(im, x-w/2, y-h/2, w, h); cx.globalAlpha=1; }
-        else for(const m of M) flame(m[0], m[1], R, al, heat); }
+      const cover = t<FLY+HOLD ? 1 : Math.max(0, 1-(t-FLY-HOLD)/FADE);   // 彈孔撐住再褪
+      const F1=f.imgMs||42, fi=(t/F1)|0;   // 12-25 A.L.「槍火各一F就好 直接消失」：兩張槍火各閃一格（24fps 一格＝42ms），之後直接沒有，不淡出
+      if(fi<2){ const IM=(f.imgs||[]).map(fxImg).filter(im=>im.complete && im.naturalWidth);
+        if(IM.length){ const im=IM[Math.min(fi, IM.length-1)], w=W*(fi ? 1.6 : 1.0), h=w*im.naturalHeight/im.naturalWidth;
+          cx.drawImage(im, x-w/2, y-h/2, w, h); }
+        else for(const m of M) flame(m[0], m[1], D*(fi ? 0.48 : 0.3), 1, 1); }
       if(t<FLY+60){ cx.globalCompositeOperation='lighter'; cx.lineCap='round';   // 彈丸
         for(const p of P){ const s=Math.max(0,(t-p.d)/FLY); if(s<=0) continue; const e=s*s, r1=D*p.sp*e, r0=r1*0.55, c=Math.cos(p.a), n=Math.sin(p.a);
           cx.strokeStyle=`rgba(255,${200+((p.w*20)|0)},140,${(0.95-0.4*s).toFixed(2)})`; cx.lineWidth=p.w*(1+4*e);
