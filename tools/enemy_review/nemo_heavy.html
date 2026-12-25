@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>重裝尼莫 資源頁</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;background:#15131c;color:#ddd;font:14px/1.6 sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:12px 16px}
+  h1{font-size:18px;color:#d9a441;margin:6px 0}
+  h2{margin:22px 0 8px;font-size:16px;color:#d9a441;border-bottom:1px solid #333;padding-bottom:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+  .card{background:#1f1c29;border:1px solid #333;border-radius:8px;padding:8px}
+  .card.live{border-color:#d9a441}
+  .card h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+  .tag{font-size:12px;font-weight:normal;padding:0 8px;border-radius:10px;background:#2f5a35;color:#cfc}
+  .tag.wait{background:#5a4a2a;color:#fd9}
+  .tag.no{background:#5a2a2a;color:#fbb}
+  .file{color:#888;font-size:12px;word-break:break-all}
+  canvas,img{width:100%;height:auto;display:block;background:#302c3c;border-radius:4px}
+  img{cursor:zoom-in}
+  .note{color:#aaa;font-size:13px}
+</style></head><body><div class="wrap">
+<h1>重裝尼莫（man_nemo_heavy）資源頁</h1>
+<div class="note">金框＝遊戲裡現在用的。KF 待審＝還沒跑 Wan，等 A.L. 點頭。</div>
+
+<h2>已交件（遊戲內）</h2>
+<div class="grid" id="live"></div>
+
+<h2>槍火（M 用 2 和 9，各閃一格）</h2>
+<div class="grid">
+  <div class="card live"><h4>nemo_gunfire_2<span class="tag">使用中</span></h4><img src="../../resources/enemy/fx/nemo_gunfire_2.webp"></div>
+  <div class="card live"><h4>nemo_gunfire_9<span class="tag">使用中</span></h4><img src="../../resources/enemy/fx/nemo_gunfire_9.webp"></div>
+</div>
+
+<h2>KF 待審</h2>
+<div class="grid" id="kf"></div>
+
+<h2>已退件 KF（留著對照）</h2>
+<div class="grid" id="old"></div>
+</div>
+<script>
+const A='../../resources/enemy/anim/', K='../../resources/enemy/_proposals/nemo_heavy/kf_dodge/';
+const LIVE=[
+  ['I 待機','man_nemo_heavy_idle_v1',true],
+  ['A 機槍掃射','man_nemo_heavy_mg_v4'],
+  ['M 散彈突進','man_nemo_heavy_sg_v1'],
+  ['D 步槍（R 待重做：機槍會斷）','man_nemo_heavy_rifle_v2'],
+];
+const KF=[
+  ['D 的 R 中段 v2（Wan 排隊中）','nemo_kf_rifleR_mid_v2.png',''],
+  ['左閃 KF（已點頭）','nemo_kf_dodgeL_v1.png',''],
+  ['左閃中間格 v3（Wan 已跑完，待剪）','nemo_kf_dodgeL_mid_v3.png',''],
+  ['右閃 KF（已點頭）','nemo_kf_dodgeR_v2.png',''],
+  ['右閃中間格 v3（Wan 已跑完，待剪）','nemo_kf_dodgeR_mid_v3.png',''],
+  ['格擋 v9（已點頭，Wan 排隊中）','nemo_kf_block_v9.png',''],
+  ['參考：待機定稿','ref_idle.png',''],
+  ['參考：索菈娜閃身殘影','ref_sorana_dodge_blur.png',''],
+];
+const OLD=['nemo_kf_block_v8b.png','nemo_kf_block_v8a.png','nemo_kf_block_v7.png','nemo_kf_block_v6.png','nemo_kf_block_v5.png','nemo_kf_block_v4.png','nemo_kf_block_v3.png','nemo_kf_block_v2.png','nemo_kf_block_v1.png','nemo_kf_dodgeL_mid_v2b.png','nemo_kf_dodgeR_mid_v2.png','nemo_kf_dodgeL_mid_v1.png','nemo_kf_dodgeR_mid_v1.png','nemo_kf_rifleR_mid_v1.png','nemo_kf_dodgeR_v1.png'];
+const bust='?t='+Date.now();
+function imgCard(box,title,file,tag){
+  const d=document.createElement('div'); d.className='card';
+  const t=tag==='wait'?'<span class="tag wait">待審</span>':tag==='no'?'<span class="tag no">退件</span>':'';
+  d.innerHTML=`<h4>${title}${t}</h4><a href="${K+file}" target="_blank"><img loading="lazy" src="${K+file+bust}"></a><div class="file">${file}</div>`;
+  box.appendChild(d);
+}
+KF.forEach(k=>imgCard(document.getElementById('kf'),k[0],k[1],k[2]));
+OLD.forEach(f=>imgCard(document.getElementById('old'),f.replace('.png',''),f,'no'));
+async function liveCard(title,dir,loop){
+  const d=document.createElement('div'); d.className='card live';
+  d.innerHTML=`<h4>${title}<span class="tag">使用中</span></h4><canvas></canvas><div class="file">${dir}</div>`;
+  document.getElementById('live').appendChild(d);
+  const j=await (await fetch(A+dir+'/anim.json'+bust)).json();
+  const n=j.frames, fr=[];
+  for(let i=0;i<n;i++){ const im=new Image(); im.src=A+dir+'/frame_'+String(i).padStart(2,'0')+'.webp'+bust; fr.push(im); }
+  await Promise.all(fr.map(im=>im.decode().catch(()=>{})));
+  const cv=d.querySelector('canvas'), R=j.rects, W=j.px?j.px[0]:fr[0].naturalWidth, H=j.px?j.px[1]:fr[0].naturalHeight; cv.width=W; cv.height=H;
+  const cx=cv.getContext('2d'), holds=j.holds||[], ms=1000/(j.fps||24);
+  let i=0;
+  const tick=()=>{ cx.clearRect(0,0,W,H); if(R&&R[i]){ const r=R[i]; cx.drawImage(fr[i],r[0],r[1],r[2]-r[0],r[3]-r[1]); } else cx.drawImage(fr[i],0,0); const h=(holds[i]||1)*ms; i=(i+1)%n; setTimeout(tick, i===0&&!j.loop?h+600:h); };
+  tick();
+}
+LIVE.forEach(l=>liveCard(l[0],l[1],l[2]));
+</script></body></html>
