@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>安雅雙紫燄翼：程式混合版樣本</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#ccc;font:13px sans-serif;overflow:hidden}
+#stage{position:absolute;inset:0 0 120px 0;display:flex;align-items:center;justify-content:center}
+#wrap{position:relative}
+#wrap canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#ui{position:absolute;left:0;right:0;bottom:0;height:120px;padding:6px 10px;box-sizing:border-box;background:#111;display:flex;flex-wrap:wrap;gap:4px 14px;align-content:flex-start}
+#ui label{display:flex;align-items:center;gap:4px}
+#ui input[type=range]{width:110px}
+#ver{position:absolute;right:8px;top:6px;color:#666}
+</style></head><body>
+<div id="stage"><div id="wrap"><canvas id="gl"></canvas><canvas id="fx"></canvas></div></div>
+<canvas id="ref" style="position:absolute;left:8px;top:8px;width:300px;border:1px solid #333;background:#0b0b10"></canvas><div id="refcap" style="position:absolute;left:12px;top:8px;color:#888;font-size:12px">對照：紫黑之爪 待機（mon_np_anyawings_idle_v1）</div>
+<div id="ver">sample v4 · 12-25</div>
+<div id="ui"></div>
+<script>
+/* 安雅雙紫燄翼 —— 混合版樣本（12-25 A.L.「做混合版樣本」）
+   B：GPT 定稿的翼拆成圖層（split_layers.py），WebGL 依「離翼根的距離」逐漸加大的流動扭曲，往右吹；
+      翼緣用 alpha 門檻跟著雜訊走，邊緣保持硬邊（cel）在舔動；亮紋沿著翼往外一波一波亮。
+   A：程式補的部分 —— 從翼緣竄出、往右飄散的勾狀碎燄（兩階平塗＋亮邊）。
+   圖層順序：後翼 → 後翼亮紋 → 身體（不動）→ 前翼 → 前翼亮紋 → 碎燄 */
+const IMG_W=1536, IMG_H=1024, ROOT=[600,300];   // 翼根＝背後（圖片像素）
+/* v4（12-25 A.L.「不行 火燄的動法參考紫黑之翼」）：紫黑之爪待機片的燄舌是「一條一條自己捲、伸、縮、翻騰」，
+   形狀一直在變 —— 所以改成三種大幅度的變形疊在一起：
+   ① 甩鞭捲曲（curl）：繞翼根轉，轉角隨離根距離延遲 ⇒ 波從根部傳到尖端，尖端捲起來
+   ② 伸縮（ext）：沿徑向拉長／收短，各方向相位不同 ⇒ 燄舌輪流竄出、縮回
+   ③ 翻騰（amp）：雜訊再扭雜訊（domain warp），跟著時間演化（不是平移捲動）⇒ 燄塊自己翻滾 */
+const P={ amp:34, freq:2.2, speed:.8, curl:.07, ext:.07, edge:.3, pulse:.9, shards:16, ref:1 };
+const UI=[['amp','翻騰幅度',0,80,1],['freq','翻騰密度',.5,6,.1],['speed','速度',0,2.5,.05],['curl','甩鞭捲曲',0,.2,.005],['ext','伸縮',0,.2,.005],['edge','翼緣舔動',0,.8,.01],['pulse','亮紋脈動',0,2,.05],['shards','碎燄數量',0,80,1]];
+const ui=document.getElementById('ui');
+for(const [k,n,a,b,s] of UI){ const l=document.createElement('label'); l.innerHTML=n+' <input type=range min='+a+' max='+b+' step='+s+' value='+P[k]+'> <span>'+P[k]+'</span>'; const i=l.querySelector('input'), o=l.querySelector('span'); i.oninput=()=>{P[k]=+i.value;o.textContent=i.value}; ui.appendChild(l); }
+const LAY={}; for(const k of ['back','front','veinsB','veinsF','body']){ const l=document.createElement('label'); l.innerHTML='<input type=checkbox checked> '+({back:'後翼',front:'前翼',veinsB:'後亮紋',veinsF:'前亮紋',body:'身體'})[k]; const i=l.querySelector('input'); LAY[k]=true; i.onchange=()=>LAY[k]=i.checked; ui.appendChild(l); }
+{ const l=document.createElement('label'); l.innerHTML='<input type=checkbox checked> 對照紫黑之爪'; const i=l.querySelector('input'); i.onchange=()=>{ for(const id of ['ref','refcap']) document.getElementById(id).style.display=i.checked?'':'none'; }; ui.appendChild(l); }
+/* 對照片：紫黑之爪待機 48 格、24fps 循環 */
+{ const RF=[], rc=document.getElementById('ref'), rx=rc.getContext('2d'); rc.width=415; rc.height=263;
+  for(let i=0;i<48;i++){ const im=new Image(); im.src='../../../resources/enemy/anim/mon_np_anyawings_idle_v1/frame_'+String(i).padStart(2,'0')+'.webp'; RF.push(im); }
+  setInterval(()=>{ const f=RF[Math.floor(performance.now()/1000*24)%48]; if(f.complete){ rx.clearRect(0,0,415,263); rx.drawImage(f,0,0); } },1000/24); }
+{ const l=document.createElement('label'); l.innerHTML='<input type=checkbox> 靜態原圖對照'; const i=l.querySelector('input'); P.still=false; i.onchange=()=>P.still=i.checked; ui.appendChild(l); }
+
+const wrap=document.getElementById('wrap'), gl=document.getElementById('gl').getContext('webgl',{premultipliedAlpha:true,alpha:true}), fxc=document.getElementById('fx'), fx=fxc.getContext('2d');
+function fit(){ const st=document.getElementById('stage'), W=st.clientWidth, H=st.clientHeight, s=Math.min(W/IMG_W,H/IMG_H); wrap.style.width=IMG_W*s+'px'; wrap.style.height=IMG_H*s+'px';
+  const dpr=Math.min(2,devicePixelRatio||1); for(const c of [gl.canvas,fxc]){ c.width=Math.round(IMG_W*s*dpr); c.height=Math.round(IMG_H*s*dpr); } }
+addEventListener('resize',fit); fit();
+
+const VS=`attribute vec2 p; varying vec2 uv; void main(){ uv=vec2(p.x*.5+.5,.5-p.y*.5); gl_Position=vec4(p,0,1); }`;
+const FS=`precision highp float; varying vec2 uv; uniform sampler2D tex; uniform float t,amp,freq,speed,edge,warp,add,pulse,curl,ext; uniform vec2 root,res;
+vec2 h2(vec2 p){ p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))); return -1.+2.*fract(sin(p)*43758.5453); }
+float n2(vec2 p){ vec2 i=floor(p), f=fract(p), u=f*f*(3.-2.*f); return mix(mix(dot(h2(i),f),dot(h2(i+vec2(1,0)),f-vec2(1,0)),u.x),mix(dot(h2(i+vec2(0,1)),f-vec2(0,1)),dot(h2(i+vec2(1,1)),f-vec2(1,1)),u.x),u.y); }
+float fbm(vec2 p){ return n2(p)*.65+n2(p*2.1+7.3)*.35; }
+void main(){
+  vec2 px=uv*res, v=px-root; float d=length(v)/res.x, ang=atan(v.y,v.x);   // 離翼根多遠（0～1）、在哪個方向
+  float w=warp*smoothstep(.03,.40,d);                          // 根部不動、越往外越大
+  float T=t*speed;
+  vec2 q=uv*freq*vec2(1.4,1.);
+  // ③ 翻騰：雜訊扭雜訊，跟著時間演化
+  vec2 r1=vec2(fbm(q+vec2(0.,T*.35)), fbm(q+vec2(3.7,-T*.3)));
+  vec2 o=vec2(fbm(q+2.2*r1+vec2(T*.5,0.)), fbm(q+2.2*r1+vec2(1.9,T*.45)))*amp*w;
+  // ① 甩鞭捲曲：繞翼根轉，角度隨距離延遲傳到尖端
+  float th=curl*w*(sin(T*1.7-d*9.+fbm(q*.7)*2.)+.5*sin(T*2.9-d*15.+ang*3.));
+  // ② 伸縮：沿徑向拉長／收短，各方向輪流
+  float e=1.-ext*w*sin(T*2.3+ang*5.+fbm(q*.9+T*.2)*3.);
+  float cs=cos(-th), sn=sin(-th);
+  vec2 sp=root+vec2(cs*v.x-sn*v.y, sn*v.x+cs*v.y)*e - o;
+  vec4 c=texture2D(tex,sp/res);
+  if(warp>0.){                                                 // 翼緣：門檻跟著雜訊動，留硬邊
+    float tq=.5+edge*w*fbm(q*2.6+vec2(T*.6,1.3));
+    float a=smoothstep(tq-.04,tq+.04,c.a);
+    c=c*(c.a>0.001?a/c.a:0.);
+  }
+  if(add>0.){                                                  // 亮紋：沿翼往外一波一波亮
+    float wave=.55+.45*sin(T*3.2-d*14.+fbm(q*1.7)*3.);
+    c*=add*(.35+pulse*wave);
+  }
+  gl_FragColor=c;
+}`;
+function sh(type,src){ const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; }
+const pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(pr); gl.useProgram(pr);
+const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const U={}; for(const k of ['tex','t','amp','freq','speed','edge','warp','add','pulse','curl','ext','root','res']) U[k]=gl.getUniformLocation(pr,k);
+gl.enable(gl.BLEND); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+
+const load=s=>new Promise((ok,ng)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=ng; i.src=s+'?v=1'; });
+function tex(img){ const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,k,v); return t; }
+
+/* 碎燄的出生點＝翼緣（從後翼 alpha 取樣，只取右半往外的邊） */
+function edgePts(img){ const c=document.createElement('canvas'), s=4; c.width=IMG_W/s; c.height=IMG_H/s; const x=c.getContext('2d'); x.drawImage(img,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height).data, A=(i,j)=>d[(j*c.width+i)*4+3], pts=[];
+  for(let j=1;j<c.height-1;j++) for(let i=1;i<c.width-1;i++){ if(A(i,j)<128) continue; if(A(i+1,j)<128||A(i,j-1)<128||A(i,j+1)<128){ const X=i*s, Y=j*s; if(Math.hypot(X-ROOT[0],Y-ROOT[1])>260) pts.push([X,Y]); } }
+  return pts; }
+const R=(a,b)=>a+Math.random()*(b-a);
+let S=[], EP=[];
+function spawn(){ const p=EP[(Math.random()*EP.length)|0]; return { x:p[0], y:p[1], vx:R(140,320), vy:R(-70,20), r:R(-.4,.2), vr:R(-1.5,1.5), sz:R(22,46), life:R(.7,1.5), t:0, hook:Math.random()<.5?1:-1 }; }
+function shard(c,s,k){ // 勾狀碎燄：兩階平塗＋亮邊，縮小消失（不用半透明淡出）
+  const z=s.sz*(1-Math.pow(s.t/s.life,1.6)); if(z<.8) return;
+  c.save(); c.translate(s.x*k,s.y*k); c.rotate(s.r); c.scale(z*k/10,z*k/10);
+  // 細長、尾端勾起的火舌（同翼的配色：深紫底＋亮紫內芯，沒有淺色描邊）
+  const g=s.hook;
+  c.beginPath(); c.moveTo(-14,0); c.quadraticCurveTo(-4,-2.6*g,8,-1.2*g); c.quadraticCurveTo(13,-1.4*g,15,-4.5*g); c.quadraticCurveTo(12,.4*g,6,1.4*g); c.quadraticCurveTo(-4,1.6*g,-14,0); c.closePath();
+  c.fillStyle='#4a0f99'; c.fill();
+  c.beginPath(); c.moveTo(-8,-.2*g); c.quadraticCurveTo(0,-1.3*g,8,-.6*g); c.lineWidth=1.3; c.strokeStyle='#c45cff'; c.stroke();
+  c.restore(); }
+
+Promise.all(['wing_back.png','wing_front.png','veins.png','body.png','../../../resources/ci/_anya_wings/anya_ni_wings_nogold_v2.png'].map(load)).then(([wb,wf,vn,bd,orig])=>{
+  /* 亮紋分前後兩張：同一張 veins 用前／後翼的 alpha 遮 */
+  const split=(mask)=>{ const c=document.createElement('canvas'); c.width=IMG_W; c.height=IMG_H; const x=c.getContext('2d'); x.drawImage(vn,0,0); x.globalCompositeOperation='destination-in'; x.drawImage(mask,0,0); return c; };
+  const T={ back:tex(wb), front:tex(wf), veinsB:tex(split(wb)), veinsF:tex(split(wf)), body:tex(bd), orig:tex(orig) };
+  EP=edgePts(wb);
+  let last=performance.now();
+  function draw(texKey,warp,add){ gl.bindTexture(gl.TEXTURE_2D,T[texKey]); gl.uniform1f(U.warp,warp); gl.uniform1f(U.add,add);
+    gl.blendFunc(gl.ONE, add>0?gl.ONE:gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
+  function frame(now){ requestAnimationFrame(frame); const dt=Math.min(.05,(now-last)/1000); last=now; const t=now/1000;
+    gl.viewport(0,0,gl.canvas.width,gl.canvas.height); gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1i(U.tex,0); gl.uniform1f(U.t,t); for(const k of ['amp','freq','speed','edge','pulse','curl','ext']) gl.uniform1f(U[k],P[k]);
+    gl.uniform2f(U.root,ROOT[0],ROOT[1]); gl.uniform2f(U.res,IMG_W,IMG_H);
+    const k=fxc.width/IMG_W; fx.clearRect(0,0,fxc.width,fxc.height);
+    if(P.still){ draw('orig',0,0); return; }
+    if(LAY.back) draw('back',1,0); if(LAY.veinsB) draw('veinsB',1,1);
+    if(LAY.body) draw('body',0,0);
+    if(LAY.front) draw('front',1,0); if(LAY.veinsF) draw('veinsF',1,1);
+    while(S.length<P.shards && EP.length) S.push(spawn()); if(S.length>P.shards) S.length=P.shards;
+    for(let i=S.length-1;i>=0;i--){ const s=S[i]; s.t+=dt; s.x+=s.vx*dt; s.y+=s.vy*dt; s.vy-=30*dt; s.r+=s.vr*dt; if(s.t>=s.life){ S[i]=spawn(); continue; } shard(fx,s,k); }
+  }
+  requestAnimationFrame(frame);
+});
+</script></body></html>
