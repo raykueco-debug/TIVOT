@@ -3860,3 +3860,4 @@ when	from	to	reason
 20261225-014856	nemo_heavy_hw_sg_IAB_1	_recycle/nemo_heavy_hw_sg_IAB_1	chk 播放卡：HappyWan 格 1383 重抽成 832（A.L. 12-25）
 20261225-014856	nemo_heavy_hw_sg_ISAB_1	_recycle/nemo_heavy_hw_sg_ISAB_1	chk 播放卡：HappyWan 格 1383 重抽成 832（A.L. 12-25）
 20261225-014857	nemo_heavy_hw_sg_ISAB_2	_recycle/nemo_heavy_hw_sg_ISAB_2	chk 播放卡：HappyWan 格 1383 重抽成 832（A.L. 12-25）
+20261225-190100	resources/enemy/anim/man_nemo_heavy_rifle_v2	_recycle/resources/enemy/anim/man_nemo_heavy_rifle_v2	12-25 A.L. 核准回收：被 rifle_v3（D 倒放 R）取代
