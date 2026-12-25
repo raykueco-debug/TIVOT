@@ -126,7 +126,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.25-3969';
+export const VERSION = 'ver 2026.12.25-3970';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6638,7 +6638,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_flap_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:48, type:'rubble', se:'se_rockimpact' }] },   // M＝大力振翅（81 格），下拍到底噴瓦礫（ver -2525）
 };
 export const ENEMY_DELAY = {
-  man_nemo_heavy: { dir:'resources/enemy/anim/man_nemo_heavy_rifle_v2/', hit:18, fx:[{ frame:3, se:'se_clothes' }, { frame:11, se:'se_land', vol:0.5 }, { frame:18, type:'muzzle', gun:'player', at:[0.785,0.443], k:1.7 }, { frame:18, se:'em_shot' }] },   // 重裝尼莫 D（12-25 起 M 有自己的散彈突刺 sg_v1；12-25 v2＝後面接 Wan 生的 R 收回待機，26+15＝41 格，不倒放）＝側閃腰射：右腳小步踏前側身、左手單手步槍腰射一發（12-23 A.L. 剪 nemo_heavy_rifle_hw2_cut，26 格），第 18 格開火；火光用程式的
+  man_nemo_heavy: { dir:'resources/enemy/anim/man_nemo_heavy_rifle_v3/', hit:18, fx:[{ frame:3, se:'se_clothes' }, { frame:11, se:'se_land', vol:0.5 }, { frame:18, type:'muzzle', gun:'player', at:[0.785,0.443], k:1.7 }, { frame:18, se:'em_shot' }] },   // 重裝尼莫 D（12-25 起 M 有自己的散彈突刺 sg_v1；12-25 v3＝Wan 的 R 斷槍作廢，改用 D 倒放：A.L. 剪 man_nemo_heavy_DR_reverse_v1_cut（第 25 格→第 8~0 格），接在原 26 格後、去掉重複的第 25 格，26+9＝35 格）＝側閃腰射：右腳小步踏前側身、左手單手步槍腰射一發（12-23 A.L. 剪 nemo_heavy_rifle_hw2_cut，26 格），第 18 格開火；火光用程式的
   man_nemo14: { dir:'resources/enemy/anim/man_nemo14_delay_v2/', hit:4, fx:[{ frame:4, type:'muzzle', gun:'player', at:[0.093,0.327], k:1.9 }, { frame:4, type:'muzzle', gun:'player', at:[0.428,0.233], k:1.9 }, { frame:4, se:'em_shot' }, { frame:6, se:'em_shot' }] },   // 14 歲尼莫 D＝左閃開槍（12-22 A.L. 剪 n14_D3_opt_cut，19 格）：空中 4 開火 → 6 落地 → 起身回待機
   man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_delay_v1/', hit:9, fx:[{ frame:9, type:'muzzle', gun:'player', at:[0.418,0.183], k:1.9 }, { frame:9, type:'muzzle', gun:'player', at:[0.115,0.328], k:1.9 }, { frame:9, se:'em_shot' }, { frame:11, se:'em_shot' }] },   // 尼莫 D＝左閃開槍：同上
   man_misha_ni_body: { dir:'resources/enemy/anim/man_misha_ni_dash_v1/', hit:5, preMul:1.7, blinkOut:{ ms:70, gapMs:110, slashMs:210, hold:120, fade:300, se:'se_clothes', slashSe:'se_sword_swing' }, fx:[{ frame:1, se:'se_sword_flash' }] },   // 夢魘米夏 D（M 借用）＝左閃（12-18 A.L. 剪 misha_ni_dashL_cut 6 格）：片尾瞬閃消失 → 刃光左掃到右跟 A 同一支，填白那一刻打到）→ 人在白光底下回站位，全由程式（enemy.js blinkOut）
