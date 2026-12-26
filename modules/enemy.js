@@ -1776,7 +1776,7 @@ const clipCache={};
 /* 片上 fx 用到的貼圖（`imgs`，12-25 重裝尼莫 gunBlast 的 GPT 槍火）：片子開始載的那一刻一起預熱，打到那一格才畫得出來 */
 const fxImgCache={};
 function fxImg(src){ let im=fxImgCache[src]; if(!im){ im=new Image(); im.decoding='async'; im.src=src+assetVer(src); fxImgCache[src]=im; } return im; }
-function warmFxImgs(dir){ for(const T of [ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS]) for(const k in T){ const c=T[k]; if(c && c.dir===dir && c.fx) for(const f of c.fx) if(f.imgs) f.imgs.forEach(fxImg); } }
+function warmFxImgs(dir){ for(const T of [ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS]) for(const k in T){ const c=T[k]; if(c && c.dir===dir && c.fx) for(const f of c.fx){ if(f.imgs) f.imgs.forEach(fxImg); if(f.img) fxImg(f.img); } } }
 function loadClip(dir){
   if(clipCache[dir]) return clipCache[dir].p; const c={}; clipCache[dir]=c; warmFxImgs(dir);
   c.blobs=[];   // 這一支自己縮出來的 blob（12-04 換卡放片 dropCardClips 用；閉棺照舊整批 revoke frameBlobs）
@@ -3699,6 +3699,16 @@ function clipFx(f, el){
   /* 扣破防值（ver -2925，Ray 顱石堆：「攻擊會減 15% 破防值 HP 也會扣」）：`pct`＝扣掉滿表的幾 %；HP 照一般攻擊扣（不在這裡）。破防值的擁有者是 combat，走它的 setEnergy。 */
   if(f.type==='shatterHalf'){ if(api.shatterHalf) api.shatterHalf(); return; }   // 隨機碎掉一半的格子（12-03 王座徘徊者覺醒態 M）
   if(f.type==='drainBR'){ if(api.setEnergy) api.setEnergy((state.energy||0) - (f.pct||15)); return; }
+  /* 貼圖爆光（`burstImg:{img, at:[[u,v]…], flip:[0|1…], size, pivot:[u,v], ms}`，12-27 A.L.「火花的方式不對 換一版更有動漫感」「9號 水平鏡像左右相對」）：
+     GPT 畫的硬邊星爆貼在片框比例位置（pivot＝爆心在圖上的位置），flip 的那一顆水平鏡像；彈出放大再淡掉。 */
+  if(f.type==='burstImg'){ const top=$('top'); if(!top || !el || !f.img) return; const im=fxImg(f.img), hr=top.getBoundingClientRect(), r=el.getBoundingClientRect(); if(!r.width) return;
+    const pv=f.pivot||[0.5,0.5], ms=f.ms||240, w=r.width*(f.size||0.3), h=w*(im.naturalWidth ? im.naturalHeight/im.naturalWidth : (f.aspect||1));
+    (f.at||[]).forEach((a,k)=>{ const fl=f.flip && f.flip[k], d=document.createElement('img'); d.className='eg-magspin'; d.alt=''; d.src=im.src;
+      const px=fl ? 1-pv[0] : pv[0];
+      d.style.cssText=`width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;left:${(r.left-hr.left+a[0]*r.width-px*w).toFixed(1)}px;top:${(r.top-hr.top+a[1]*r.height-pv[1]*h).toFixed(1)}px;transform-origin:${(px*100).toFixed(1)}% ${(pv[1]*100).toFixed(1)}%;`;
+      top.appendChild(d); const sx=fl ? -1 : 1;
+      d.animate([{transform:`scale(${0.45*sx},0.45)`,opacity:1},{transform:`scale(${1.15*sx},1.15)`,opacity:1,offset:0.3},{transform:`scale(${1.05*sx},1.05)`,opacity:0}],{duration:ms,easing:'ease-out',fill:'forwards'});
+      setTimeout(()=>d.remove(), ms+30); }); return; }
   if(f.type==='magSpin') return magSpin(f, el);   // 聖徒尼莫換彈 D：空中高速旋轉的彈匣（12-26 A.L.）
   if(f.type==='reloadSnap'){ if(clipKind==='miss') return;   // 甩回上彈那一格：清盤＋破防值歸零（M 借這支時不清，同 M 不清盤的通則）
     if(api.setEnergy) api.setEnergy(0); if(api.wipeBoard) setTimeout(()=>api.wipeBoard(undefined, { pause:true }), 40); return; }
