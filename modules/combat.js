@@ -1353,6 +1353,7 @@ function gunHitOnEnemy(cell, pierce, slowMs){
     enemy.spawnHexShield(imp.x, imp.y);
     return;
   }
+  enemy.shootStance();   // 擊落型（聖徒尼莫）：打進去的那一發也擺射擊架勢（12-27 A.L.）
   enemy.hitBlood(imp.x, imp.y);   // 命中濺血（卡上 hitBlood，12-27 聖徒尼莫）
   if(!slowMs) muzzleBurst(fxTop, imp.x, imp.y);   // PERFECT CRITICAL：按下去那一刻不炸（子彈還在路上，ver -3051 Ray），打到那一刻才炸
   /* ══ 子彈的火線（ver -1622，Ray 指定）══ 從**點到的那一格**射向那個落點。

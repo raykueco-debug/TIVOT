@@ -2624,19 +2624,21 @@ function guardSlash(g){ if(!g.cuts) return;
   if(c.arc) setTimeout(()=>{ if(guardN===n && dodgeBusy && !state.over) guardArc(c.arc, L.j); }, c.f*dt);
 }
 /* 擊落型（12-27 聖徒尼莫，A.L.「他的效果不是劈落 是擊落 所以是槍火 動畫是雙手射擊那一個」）：表上 `guard:{ shoot:{ dir, hold:[a,b], guns:[[x,y]…], holdMs, se } }`。
-   被擋下的每一發：還沒在開火就播 X（I→B→交叉開火循環→R，A.L. 剪的三段接成一支），已在循環裡就把循環延長 holdMs；在循環那幾格時兩把槍口各噴一團槍火（他開槍把子彈打下來）。
+   被擋下的每一發（打得進去的那一發也擺同一個架勢，見 shootStance）：還沒在開火就播 X（I→B→交叉開火循環→R，A.L. 剪的三段接成一支），已在循環裡就把循環延長 holdMs；在循環那幾格時兩把槍口各噴一團槍火（他開槍把子彈打下來）。
    收槍那幾格又被擋＝從循環頭重新架起來。攻擊／延時片在播（clipT 有、dodgeBusy 沒有）就不搶，只剩命中點的槍火（combat 那邊照噴）。擋不擋得住照卡上 parryBasic（12-27 A.L.「擊落率是66%」）。 */
 function shootMuzzles(g){ const L=clipCache[g.dir], r=L && L.j && idleBox(L.j), top=$('top'); if(!r || !top || !api.muzzleAtPoint) return;
   const t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1, k=r.width/L.j.px[0];
   for(const p of g.guns||[]) api.muzzleAtPoint(t.left+(r.left+p[0]*k)*z, t.top+(r.top+p[1]*k)*z, g.muzzleK||0.9);
   const se=g.se && asset(g.se); if(se) SFX.play(se, sfxGain(g.se)); }
-function guardShoot(g){
+function guardShoot(g, fire){ if(fire===undefined) fire=true;
   if(state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
-  const [a,b]=g.hold, until=performance.now()+(g.holdMs||420), H=dodgeBusy && dodgeHold && dodgeHold.shoot ? dodgeHold : null;
-  if(H && H.i<=b){ H.until=Math.max(H.until, until); if(H.i>=a) shootMuzzles(g); else H.pend=1; return; }
-  if(!playDodgeDir(g.dir, H ? a : 0, true, idleBack)) return; dodgePlaying=null; dodgeCur=null; dodgePend=null;
-  dodgeHold={ a, b, until, i:H ? a : 0, shoot:1, pend:H ? 0 : 1, onFrame:i=>{ if(i>=a && i<=b && dodgeHold && dodgeHold.pend){ dodgeHold.pend=0; shootMuzzles(g); } return i; } };
-  if(H) shootMuzzles(g); }
+  const [a,b]=g.hold, f0=g.from||0, until=performance.now()+(g.holdMs||420), H=dodgeBusy && dodgeHold && dodgeHold.shoot ? dodgeHold : null;
+  if(H && H.i<=b){ H.until=Math.max(H.until, until); if(fire){ if(H.i>=a) shootMuzzles(g); else H.pend=1; } return; }
+  if(!playDodgeDir(g.dir, H ? a : f0, true, idleBack)) return; dodgePlaying=null; dodgeCur=null; dodgePend=null;
+  dodgeHold={ a, b, until, i:H ? a : f0, shoot:1, pend:(!H && fire) ? 1 : 0, onFrame:i=>{ if(i>=a && i<=b && dodgeHold && dodgeHold.pend){ dodgeHold.pend=0; shootMuzzles(g); } return i; } };
+  if(H && fire) shootMuzzles(g); }
+/* 打得進去的普攻也擺射擊架勢（12-27 A.L.「不管有沒命中都是用射擊架勢」）：同一支 guardShoot，只是槍口不噴火（子彈沒被他打下來）。 */
+export function shootStance(){ const S=dodgeSpec(), g=S && S.guard && S.guard.shoot; if(g) guardShoot(g, false); }
 /* 命中濺血（12-27 聖徒尼莫，A.L.「命中的話會在角色邊緣飛濺少許血」）：卡上 `hitBlood:1`。普攻真的打進去的那一發，在命中那一高度、身體靠近落點的那一側邊緣噴一小團（bloodSpray 縮小版）。 */
 export function hitBlood(x, y){ const c=curCard(); if(!c || !c.hitBlood || state.enemyHp<=0) return; const host=$('fxTop'), el=$('enemyImg'), top=$('top'); if(!host || !top) return;
   const W=host.clientWidth, H=host.clientHeight; if(!W || !H) return;
