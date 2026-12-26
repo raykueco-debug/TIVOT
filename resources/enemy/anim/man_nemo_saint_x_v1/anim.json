@@ -1,0 +1,23 @@
+{
+ "canvas": [
+  1024,
+  1536
+ ],
+ "box": [
+  -40,
+  15,
+  1222,
+  1492
+ ],
+ "frames": 31,
+ "fps": 24,
+ "loop": false,
+ "px": [
+  1222,
+  1492
+ ],
+ "cut": {
+  "from": "sd_I_x12_cut ＋ sd_X12c_xhold_cut ＋ sd_X12c_xback12_cut",
+  "note": "12-27 X 擊落整支：腳底錨到待機第 0 格；第 7～24 格＝交叉開火循環（guard.shoot.hold）"
+ }
+}

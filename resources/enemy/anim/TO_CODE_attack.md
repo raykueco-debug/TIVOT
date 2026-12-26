@@ -474,6 +474,7 @@ Ray：「把I跟A分開來 I是0到20 A是到120為止 然後一直loop 118 119 
   · **-3921（12-22 A.L.）**：「右跳位移不夠」→ 右閃開槍 miss_v3、純右閃 dodger_v2 往右多推（最遠離待機約 280 單位，與左邊對稱）；「硬接的大小沒接上」→ guard_v2 縮回待機大小；「連射到硬接沒接上」→ 兩邊前後腳相反，補過渡片 `man_nemo_dream_join_v2`（本機 Wan `nemo_join_atk_guard.sh`，接在 `guard.heavy.join`）。
   · **-3922（12-22 A.L.）**：「火花落在他的槍上、跟射擊同一拍，前置幀太長就刪」→ 硬擋從第 3 格起播（`from`，槍已交叉），每一發的火花隨機落在兩把槍上（`guns` 折線）；清盤那次架上時自己迸火花；過渡片剪成 5 格（原片 2～6 格，0.13 秒）。
 
+- **聖徒尼莫・X 擊落普攻**（12-27，A.L. 剪 `sd_I_x12_cut` 7／`sd_X12c_xhold_cut` 18／`sd_X12c_xback12_cut` 6）：✔ 已接（12-27 -3987）。接成一支 `man_nemo_saint_x_v1`（31 格，腳底錨到待機、整支同一個縮放），`ENEMY_DODGE.man_nemo_saint.guard.shoot`：被擋下的普攻播 X、交叉開火循環 7～24 撐 420ms、循環格兩把槍口各噴槍火＋`em_shot`。擊落率＝卡上 parryBasic 0.66（A.L.「擊落率是66%」）；命中＝卡上 `hitBlood` 在身體邊緣濺少許血（A.L.「命中的話會在角色邊緣飛濺少許血」）。工具 `tivot_wan/nemo_saint_x_anchor.py`。
 - **聖徒尼莫・換彈 D（交叉段＋定格循環）**（12-26，A.L. 剪 `sd_I_cross_sm_cut`／`sd_Bk_hold_cut`，24fps；同一個生成空間對位，canvas 1024×1536 同待機 `man_nemo_saint_idle_v1`）：
   · **交叉＝`man_nemo_saint_rlcross_v1`**：5 格、holds `[1,1,2,1]`、`loop:false`。第 3 格＝GPT smear（kime 前一格），最後一格＝kime（雙槍交叉）。
   · **定格循環＝`man_nemo_saint_rlhold_v1`**：10 格、`loop:true`（髮飄衣飄，手與槍不動），接在交叉段最後一格後面繞。**程式畫彈匣在交叉的雙手上方旋轉**（A.L.：「彈匣大概跑不出來 後製處理」）。

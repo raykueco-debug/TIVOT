@@ -4,7 +4,7 @@
    bloodField(W,H,at,opts) 回傳 draw(ctx,t)：同一組亂數、任何時刻都畫得出來（調樣子時直接畫指定的毫秒）。
    at＝噴出點（敵窗比例）、opts.n 血珠數、opts.life 總長 ms。 */
 export function bloodField(W, H, at, opts){
-  const o=opts||{}, LIFE=o.life||680, N=o.n||78, R=Math.random, ox=at[0]*W, oy=at[1]*H, S=Math.min(W,H), rnd=(a,b)=>a+R()*(b-a);
+  const o=opts||{}, LIFE=o.life||680, N=o.n||78, R=Math.random, ox=at[0]*W, oy=at[1]*H, S=Math.min(W,H)*(o.k||1), rnd=(a,b)=>a+R()*(b-a);
   const ang=()=>(-78+(R()<.7 ? rnd(-85,85) : rnd(-180,180)))*Math.PI/180;
   const drops=Array.from({length:N},(_,i)=>{ const big=i<14, r=(big ? rnd(.0125,.0225) : .0026+Math.pow(R(),1.9)*.0105)*S;
     return { a:ang(), r, sp:(.09+Math.pow(R(),1.15)*.78)*S*(big?.82:1), tau:rnd(55,120), dly:rnd(0,40), g:rnd(.10,.26)*S, dk:R(), spin:rnd(-2.2,2.2),

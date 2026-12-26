@@ -623,7 +623,7 @@ function parrySvgList(){
 }
 export function spawnParry(px, py){
   const host=$('fxTop'); if(!host) return;
-  const gS=dodgeSpec(); let own=!!(gS && gS.guard); if(own) guardSlash(gS.guard); else if(groupCard) own=groupGuard('cut');   // 劈落型：本人揮刀（12-16 米夏），刀光由 guardArc 照刀路畫，這裡不再補隨機角度的那一道
+  const gS=dodgeSpec(); let own=!!(gS && gS.guard); if(own){ if(gS.guard.shoot) guardShoot(gS.guard.shoot); else guardSlash(gS.guard); } else if(groupCard) own=groupGuard('cut');   // 劈落型：本人揮刀（12-16 米夏），刀光由 guardArc 照刀路畫，這裡不再補隨機角度的那一道
   if(!own){
   const d=document.createElement('div');
   d.className='fx-parry';
@@ -1853,7 +1853,7 @@ function actionClipDirs(en){ const out=[]; if(!en) return out; const add=d=>{ if
   { const fu=en.farD && en.farD.upClip, fb=en.farD && en.farD.backClip; [].concat(fu||[]).forEach(c=>{ if(c && c.dir) add(c.dir); }); if(fb) add(fb.dir); if(en.farD) add(farSilDir(en.farD)); }   // 遠影 D 的飛離片＋遠方黑影（12-04）
   for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.brt){ add(c.brt.dir); if(c.brt.join) add(c.brt.join.dir); } if(c.pre) add(c.pre.dir); if(c.lead) add(c.lead.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
   return out; }
-function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...(S.guard.cuts||[]).map(c=>c.dir)); if(S.catchGun) out.push(S.catchGun.dir); if(S.guard && S.guard.heavy){ out.push(S.guard.heavy.dir); if(S.guard.heavy.join) out.push(S.guard.heavy.join.dir); } return out; }
+function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...(S.guard.cuts||[]).map(c=>c.dir)); if(S.catchGun) out.push(S.catchGun.dir); if(S.guard && S.guard.shoot) out.push(S.guard.shoot.dir); if(S.guard && S.guard.heavy){ out.push(S.guard.heavy.dir); if(S.guard.heavy.join) out.push(S.guard.heavy.join.dir); } return out; }
 function idleDirsOf(en){ if(!en || en.group || en.idle===false) return []; const v=(typeof en.idle==='string') ? en.idle : ENEMY_IDLE[imgStem(en)]; return [].concat(v||[]).map(d=>typeof d==='string' ? d : d && d.dir).filter(Boolean); }
 function preloadActionClips(en){ for(const d of actionClipDirs(en)) loadClip(d);
   for(const k of ['atk','delay','miss','down']){ const c=clipFor(k,en); for(const f of (c && c.fx)||[]) if(f.src) (new Image()).src=f.src; }   // 片子用到的單張圖（爪痕）
@@ -2623,6 +2623,26 @@ function guardSlash(g){ if(!g.cuts) return;
   const dt=1000/(L.j.fps||24), n=++guardN; guardCut++; guardFree=now+Math.max(g.minMs||120, (c.f+1)*dt+20);   // 還沒劈中之前不換下一支
   if(c.arc) setTimeout(()=>{ if(guardN===n && dodgeBusy && !state.over) guardArc(c.arc, L.j); }, c.f*dt);
 }
+/* 擊落型（12-27 聖徒尼莫，A.L.「他的效果不是劈落 是擊落 所以是槍火 動畫是雙手射擊那一個」）：表上 `guard:{ shoot:{ dir, hold:[a,b], guns:[[x,y]…], holdMs, se } }`。
+   被擋下的每一發：還沒在開火就播 X（I→B→交叉開火循環→R，A.L. 剪的三段接成一支），已在循環裡就把循環延長 holdMs；在循環那幾格時兩把槍口各噴一團槍火（他開槍把子彈打下來）。
+   收槍那幾格又被擋＝從循環頭重新架起來。攻擊／延時片在播（clipT 有、dodgeBusy 沒有）就不搶，只剩命中點的槍火（combat 那邊照噴）。擋不擋得住照卡上 parryBasic（12-27 A.L.「擊落率是66%」）。 */
+function shootMuzzles(g){ const L=clipCache[g.dir], r=L && L.j && idleBox(L.j), top=$('top'); if(!r || !top || !api.muzzleAtPoint) return;
+  const t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1, k=r.width/L.j.px[0];
+  for(const p of g.guns||[]) api.muzzleAtPoint(t.left+(r.left+p[0]*k)*z, t.top+(r.top+p[1]*k)*z, g.muzzleK||0.9);
+  const se=g.se && asset(g.se); if(se) SFX.play(se, sfxGain(g.se)); }
+function guardShoot(g){
+  if(state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
+  const [a,b]=g.hold, until=performance.now()+(g.holdMs||420), H=dodgeBusy && dodgeHold && dodgeHold.shoot ? dodgeHold : null;
+  if(H && H.i<=b){ H.until=Math.max(H.until, until); if(H.i>=a) shootMuzzles(g); else H.pend=1; return; }
+  if(!playDodgeDir(g.dir, H ? a : 0, true, idleBack)) return; dodgePlaying=null; dodgeCur=null; dodgePend=null;
+  dodgeHold={ a, b, until, i:H ? a : 0, shoot:1, pend:H ? 0 : 1, onFrame:i=>{ if(i>=a && i<=b && dodgeHold && dodgeHold.pend){ dodgeHold.pend=0; shootMuzzles(g); } return i; } };
+  if(H) shootMuzzles(g); }
+/* 命中濺血（12-27 聖徒尼莫，A.L.「命中的話會在角色邊緣飛濺少許血」）：卡上 `hitBlood:1`。普攻真的打進去的那一發，在命中那一高度、身體靠近落點的那一側邊緣噴一小團（bloodSpray 縮小版）。 */
+export function hitBlood(x, y){ const c=curCard(); if(!c || !c.hitBlood || state.enemyHp<=0) return; const host=$('fxTop'), el=$('enemyImg'), top=$('top'); if(!host || !top) return;
+  const W=host.clientWidth, H=host.clientHeight; if(!W || !H) return;
+  const j=idleJ, r=(j && idleBox(j)) || (el && el.getBoundingClientRect()); if(!r) return;
+  const cx=r.left+r.width/2, half=r.width*(c.hitBlood.edge||0.2), ex=cx+(x<cx ? -half : half)*(0.8+Math.random()*0.3);
+  bloodSpray(host, [ex/W, y/H], { n:c.hitBlood.n||16, life:c.hitBlood.life||520, k:c.hitBlood.k||0.32 }); }
 /* 雙手硬擋（12-16 A.L. 剪的 misha_guard2h_full_cut）：劈落擋不掉、真的扣到血時播 `guard.heavy`。傷害不變，只是演出。
    「一次反擊只放一次防禦動畫 依秒數延長防禦幀」：ms＝這次攻擊從第一發到最後一發的長度（weapon 算好交過來），架著刀的那幾格（`hold:[起,迄]`）撐到那時候才收刀。
    架著刀時又挨一發（連續暴擊／BR）＝只把架刀延長，不重播；已經在收刀才重新架起來。播的期間劈落不插進來。 */
