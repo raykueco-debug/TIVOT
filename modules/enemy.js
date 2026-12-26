@@ -3555,17 +3555,25 @@ function groundSparks(pts, n){
 /* ══ 動作段掛的程式特效（ver -2524）══ `fx:[{frame,type}]`，播到那一格觸發。
    · `rubble` ＝ 瓦礫噴襲（Ray：「振翅下拍到底，碎石從瓦礫堆往鏡頭噴」）：畫面下方中央（瓦礫堆）噴出一把碎石，
      由小變大、往四周散開飛出畫面 —— 讀起來是朝鏡頭砸過來。一張 canvas，約 0.9 秒拆掉。 */
-/* 空中旋轉的彈匣（`magSpin:{ats:[[u,v]…], imgs, size, ms, stepMs, to, dropMs}`，12-26 A.L.「第4f接入高速轉動的彈匣」）：
-   GPT 四格（0/90/180/270°＋速度線）每 stepMs 換一格＝高速旋轉；位置跟著這支片的框（at＝片框比例）；
-   ms 到了沿 to 往手上一甩（dropMs）就收掉＝上彈。兩顆錯開半圈。 */
+/* 空中旋轉的彈匣（`magSpin:{from, ats, to, imgs, size, thin, ms, upMs, hangMs, stepMs, dropMs}`，12-26 A.L.「第4f接入高速轉動的彈匣」「細一點 要有上拋 滯空 落下的位移」）：
+   GPT 四格（0/90/180/270°＋旋轉模糊）每 stepMs 換一格＝高速旋轉；位置都是這支片框的比例：
+   from（手上）→ 上拋 upMs（減速）到 ats（頂點）→ 滯空 hangMs（微浮）→ 落下（加速）到 to（甩回的手），ms＝落到手上那一刻；之後 dropMs 淡掉。
+   thin＝彈匣橫向變細（直的那兩格壓寬、橫的那兩格壓高）。兩顆錯開半圈。 */
 function magSpin(f, el){ const top=$('top'); if(!top || !el) return;
-  const IM=(f.imgs||[]).map(fxImg), ats=f.ats||[f.at], to=f.to||[], ms=f.ms||1000, step=f.stepMs||35, dropMs=f.dropMs||90, sz=f.size||0.25, t0=performance.now();
+  const IM=(f.imgs||[]).map(fxImg), ats=f.ats||[f.at], from=f.from||ats, to=f.to||ats, ms=f.ms||1000, up=f.upMs||ms*0.3, hang=f.hangMs||ms*0.35,
+    step=f.stepMs||35, dropMs=f.dropMs||60, sz=f.size||0.25, thin=f.thin||1, t0=performance.now();
+  const lerp=(p,q,u)=>[p[0]+(q[0]-p[0])*u, p[1]+(q[1]-p[1])*u];
   const nodes=ats.map(()=>{ const d=document.createElement('img'); d.className='eg-magspin'; d.alt=''; top.appendChild(d); return d; });
   const tick=()=>{ const t=performance.now()-t0;
     if(t>=ms+dropMs || state.over || !el.isConnected){ nodes.forEach(n=>n.remove()); return; }
     const hr=top.getBoundingClientRect(), r=el.getBoundingClientRect(), s=r.width*sz;
-    nodes.forEach((d,k)=>{ const im=IM[(Math.floor(t/step)+k*2)%IM.length]; if(im && d.src!==im.src) d.src=im.src;
-      let a=ats[k]; if(t>ms && to[k]){ const u=Math.min(1,(t-ms)/dropMs); a=[a[0]+(to[k][0]-a[0])*u, a[1]+(to[k][1]-a[1])*u]; d.style.opacity=(1-0.7*u).toFixed(2); }
+    nodes.forEach((d,k)=>{ const fi=(Math.floor(t/step)+k*2)%IM.length, im=IM[fi]; if(im && d.src!==im.src) d.src=im.src;
+      let a;
+      if(t<up){ const u=t/up; a=lerp(from[k], ats[k], 1-(1-u)*(1-u)); }
+      else if(t<up+hang){ const u=(t-up)/hang; a=[ats[k][0], ats[k][1]-0.012*Math.sin(Math.PI*u)]; }
+      else { const u=Math.min(1,(t-up-hang)/Math.max(1,ms-up-hang)); a=lerp(ats[k], to[k], u*u); }
+      d.style.opacity=t>ms ? (1-(t-ms)/dropMs).toFixed(2) : '1';
+      d.style.transform=fi%2 ? `scale(1,${thin})` : `scale(${thin},1)`;
       d.style.width=d.style.height=s.toFixed(1)+'px'; d.style.left=(r.left-hr.left+a[0]*r.width-s/2).toFixed(1)+'px'; d.style.top=(r.top-hr.top+a[1]*r.height-s/2).toFixed(1)+'px'; });
     requestAnimationFrame(tick); };
   tick(); }
