@@ -127,7 +127,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.26-3983';
+export const VERSION = 'ver 2026.12.27-3984';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6649,7 +6649,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_flap_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:48, type:'rubble', se:'se_rockimpact' }] },   // M＝大力振翅（81 格），下拍到底噴瓦礫（ver -2525）
 };
 export const ENEMY_DELAY = {
-  man_nemo_saint: { dir:'resources/enemy/anim/man_nemo_saint_reload_v1/', hit:28, fx:[{ frame:0, se:'se_clothes' }, { frame:3, type:'magSpin', from:[[0.40,0.29],[0.66,0.27]], ats:[[0.30,0.01],[0.74,0.0]], to:[[0.12,0.48],[0.90,0.48]], size:0.25, thin:0.65, ms:1042, upMs:300, hangMs:400, stepMs:35, dropMs:60, imgs:['resources/enemy/fx/nemo_mag_spinb_0.webp','resources/enemy/fx/nemo_mag_spinb_1.webp','resources/enemy/fx/nemo_mag_spinb_2.webp','resources/enemy/fx/nemo_mag_spinb_3.webp'] }, { frame:28, type:'reloadSnap' }, { frame:28, type:'sparks', at:[[0.10,0.52],[0.91,0.52]], n:16 }, { frame:28, se:'se_weapon_reload' }] },   // 聖徒尼莫 D＝換彈（12-26 A.L.）：交叉 rlcross 5 ＋ 定格 rlhold 10×2 ＋ 甩回 rlsnap 10＝35 格，腳底逐格錨到待機第 0 格；第 3 格起程式畫兩顆高速旋轉的彈匣（GPT 四格），第 28 格（smear）甩進手裡＝上彈：兩把槍各爆一團火花＋清盤＋破防值歸零（12-26 A.L.「手甩下裝彈的瞬間加火花特效」）
+  man_nemo_saint: { dir:'resources/enemy/anim/man_nemo_saint_reload_v1/', hit:28, fx:[{ frame:0, se:'se_clothes' }, { frame:3, type:'magSpin', from:[[0.40,0.29],[0.66,0.27]], ats:[[0.30,0.01],[0.74,0.0]], to:[[0.12,0.48],[0.90,0.48]], size:0.25, thin:0.65, ms:1042, upMs:300, hangMs:400, stepMs:35, dropMs:60, imgs:['resources/enemy/fx/nemo_mag_spinb_0.webp','resources/enemy/fx/nemo_mag_spinb_1.webp','resources/enemy/fx/nemo_mag_spinb_2.webp','resources/enemy/fx/nemo_mag_spinb_3.webp'] }, { frame:28, type:'reloadSnap' }, { frame:28, type:'sparks', at:[[0.10,0.52],[0.91,0.52]], n:45, k:1.7 }, { frame:29, type:'sparks', at:[[0.09,0.53],[0.92,0.53]], n:25, k:1.3 }, { frame:28, se:'se_weapon_reload' }] },   // 聖徒尼莫 D＝換彈（12-26 A.L.）：交叉 rlcross 5 ＋ 定格 rlhold 10×2 ＋ 甩回 rlsnap 10＝35 格，腳底逐格錨到待機第 0 格；第 3 格起程式畫兩顆高速旋轉的彈匣（GPT 四格），第 28 格（smear）甩進手裡＝上彈：兩把槍各爆一團火花＋清盤＋破防值歸零（12-26 A.L.「手甩下裝彈的瞬間加火花特效」）
   man_nemo_heavy: { dir:'resources/enemy/anim/man_nemo_heavy_rifle_v3/', hit:18, fx:[{ frame:3, se:'se_clothes' }, { frame:11, se:'se_land', vol:0.5 }, { frame:18, type:'muzzle', gun:'player', at:[0.785,0.443], k:1.7 }, { frame:18, se:'em_shot' }] },   // 重裝尼莫 D（12-25 起 M 有自己的散彈突刺 sg_v1；12-25 v3＝Wan 的 R 斷槍作廢，改用 D 倒放：A.L. 剪 man_nemo_heavy_DR_reverse_v1_cut（第 25 格→第 8~0 格），接在原 26 格後、去掉重複的第 25 格，26+9＝35 格）＝側閃腰射：右腳小步踏前側身、左手單手步槍腰射一發（12-23 A.L. 剪 nemo_heavy_rifle_hw2_cut，26 格），第 18 格開火；火光用程式的
   man_nemo14: { dir:'resources/enemy/anim/man_nemo14_delay_v2/', hit:4, fx:[{ frame:4, type:'muzzle', gun:'player', at:[0.093,0.327], k:1.9 }, { frame:4, type:'muzzle', gun:'player', at:[0.428,0.233], k:1.9 }, { frame:4, se:'em_shot' }, { frame:6, se:'em_shot' }] },   // 14 歲尼莫 D＝左閃開槍（12-22 A.L. 剪 n14_D3_opt_cut，19 格）：空中 4 開火 → 6 落地 → 起身回待機
   man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_delay_v1/', hit:9, fx:[{ frame:9, type:'muzzle', gun:'player', at:[0.418,0.183], k:1.9 }, { frame:9, type:'muzzle', gun:'player', at:[0.115,0.328], k:1.9 }, { frame:9, se:'em_shot' }, { frame:11, se:'em_shot' }] },   // 尼莫 D＝左閃開槍：同上

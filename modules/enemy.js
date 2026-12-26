@@ -3525,7 +3525,7 @@ function spawnBones(o, n){
    亮白黃的拖尾火花，貼地往兩側＋往鏡頭（畫面下方）噴出，受重力落下、0.25～0.45 秒燒完。
    一張共用的畫布（#top 裡、攻擊圈之下），火花燒完就拆，不常駐（鐵律 10）。 */
 let sparkCv=null, sparkP=[], sparkRaf=0;
-function groundSparks(pts, n){
+function groundSparks(pts, n, k){ k=k||1;   // k＝火花放大（粗細、速度、壽命；12-27 聖徒尼莫上彈火花）
   const top=$('top'); if(!top || !pts.length) return;
   const W=top.clientWidth, H=top.clientHeight;
   if(!sparkCv){ sparkCv=document.createElement('canvas'); sparkCv.className='ground-sparks';
@@ -3533,9 +3533,9 @@ function groundSparks(pts, n){
   const dpr=Math.min(2, window.devicePixelRatio||1); if(sparkCv.width!==Math.round(W*dpr)){ sparkCv.width=Math.round(W*dpr); sparkCv.height=Math.round(H*dpr); }
   const now=performance.now();
   for(const o of pts) for(let i=0;i<n;i++){
-    const side=Math.random()<0.5?-1:1, sp=W*(0.6+Math.random()*1.4)/1000;   // 每毫秒移動
+    const side=Math.random()<0.5?-1:1, sp=k*W*(0.6+Math.random()*1.4)/1000;   // 每毫秒移動
     sparkP.push({ x:o.x+(Math.random()-0.5)*W*0.03, y:o.y, vx:side*sp*(0.5+Math.random()*0.8), vy:sp*(0.1+Math.random()*0.6)*(Math.random()<0.7?1:-0.6),
-                  t0:now+Math.random()*60, life:250+Math.random()*200, w:1+Math.random()*1.6 });
+                  t0:now+Math.random()*60, life:(250+Math.random()*200)*Math.sqrt(k), w:(1+Math.random()*1.6)*k });
   }
   if(sparkRaf) return;
   const g=sparkCv.getContext('2d');
@@ -3716,7 +3716,7 @@ function clipFx(f, el){
     el.animate(kf, { duration:ms, easing:'linear', composite:'add' }); return; }   // 船被撞（12-03 空戰撞擊組，隨機一支）
   if(f.type==='sparks'){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el && el.getBoundingClientRect();   // 刮地火花（12-07）
     const pts=(f.at||[]).map(a=> (hr && r && r.width) ? { x:r.left-hr.left+a[0]*r.width, y:r.top-hr.top+a[1]*r.height } : null).filter(Boolean);
-    return groundSparks(pts, f.n||10); }
+    return groundSparks(pts, f.n||10, f.k); }
   if(f.type==='bloodHand') return stickHand();   // 血手印（12-07 守墓者墓穴突襲型 M）
   if(f.type==='bloodVeil') return bloodVeil();   // 鐵處女血濺（ver -2939）
   if(f.type==='bones'){ let o=null;   // 散骨（ver -2917）
