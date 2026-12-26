@@ -2637,8 +2637,8 @@ function guardShoot(g, fire){ if(fire===undefined) fire=true;
   if(!playDodgeDir(g.dir, H ? a : f0, true, idleBack)) return; dodgePlaying=null; dodgeCur=null; dodgePend=null;
   dodgeHold={ a, b, until, i:H ? a : f0, shoot:1, pend:(!H && fire) ? 1 : 0, onFrame:i=>{ if(i>=a && i<=b && dodgeHold && dodgeHold.pend){ dodgeHold.pend=0; shootMuzzles(g); } return i; } };
   if(H && fire) shootMuzzles(g); }
-/* 打得進去的普攻也擺射擊架勢（12-27 A.L.「不管有沒命中都是用射擊架勢」）：同一支 guardShoot，只是槍口不噴火（子彈沒被他打下來）。 */
-export function shootStance(){ const S=dodgeSpec(), g=S && S.guard && S.guard.shoot; if(g) guardShoot(g, false); }
+/* 打得進去的普攻也擺射擊架勢、照樣交叉開火（12-27 A.L.「不管有沒命中都是用射擊架勢」「玩家開火尼莫也要交叉開火」）：同一支 guardShoot。破防彈雨（dualShot）也叫它。 */
+export function shootStance(){ const S=dodgeSpec(), g=S && S.guard && S.guard.shoot; if(g) guardShoot(g, true); }
 /* 命中濺血（12-27 聖徒尼莫，A.L.「命中的話會在角色邊緣飛濺少許血」）：卡上 `hitBlood:1`。普攻真的打進去的那一發，在命中那一高度、身體靠近落點的那一側邊緣噴一小團（bloodSpray 縮小版）。 */
 export function hitBlood(x, y){ const c=curCard(); if(!c || !c.hitBlood || state.enemyHp<=0) return; const host=$('fxTop'), el=$('enemyImg'), top=$('top'); if(!host || !top) return;
   const W=host.clientWidth, H=host.clientHeight; if(!W || !H) return;

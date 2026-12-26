@@ -662,6 +662,7 @@ export function dualShot(x, y, weak){
   brShotN++;
   /* 閃避／格擋型的怪（索菈娜）BR 也會閃（ver -2828，Ray：「BR她也會閃」）：只是演出 —— BR 照舊打穿（parryOpen 排除 dualWield，同米夏），
      比例照普攻那條：有效率（1−parryBasic）演格擋、其餘演閃避；格擋播完之前不搶（enemyEvade 自己擋）。 */
+  enemy.shootStance();   // 擊落型（聖徒尼莫）：玩家開火他也交叉開火（12-27 A.L.）
   if(enemy.hasEvade() && !enemy.hasHeavyGuard() && state.enemyHp>0) enemy.enemyEvade(Math.random() < (state.enemyParry||0) ? 'dodge' : 'parry');
   brVoiceOk = (brShotN===1 || state.dualShotsLeft<=0);
   weapon.pokeDual();          // 閒置逾時往後推（ver -1434）：還在打就不收窗
