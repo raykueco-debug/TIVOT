@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-Hant"><head>
+<meta http-equiv="Cache-Control" content="no-store"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>甲板戰 KF 資源頁</title>
 <style>
   :root{color-scheme:dark}
@@ -12,12 +13,12 @@
   .shot h3{margin:0 0 4px;font-size:15px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
   .meta{color:#9ab;font-size:12px;font-weight:normal}
   .kfs{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
-  .kf{width:440px;max-width:100%}
+  .kf{width:720px;max-width:100%}
   .kf .lab{font-size:12px;color:#ccc;display:flex;justify-content:space-between}
   .tag{font-size:12px;padding:0 8px;border-radius:10px;background:#5a4a2a;color:#fd9}
   .tag.has{background:#2f5a35;color:#cfc}
-  .slot{aspect-ratio:3/2;background:#0c0a10;border:1px dashed #444;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#666;overflow:hidden}
-  .slot img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+  .slot{min-height:200px;background:#0c0a10;border:1px dashed #444;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#666;overflow:hidden}
+  .slot img{width:100%;height:auto;display:block;cursor:zoom-in}
   .file{color:#777;font-size:11px}
   textarea{width:100%;box-sizing:border-box;margin-top:8px;min-height:44px;background:#121019;color:#eee;border:1px solid #444;border-radius:4px;font:13px/1.5 sans-serif;padding:6px;resize:vertical}
   button{background:#3a3150;color:#eee;border:1px solid #777;border-radius:6px;padding:4px 12px;cursor:pointer}
@@ -28,7 +29,7 @@
 <body><div class="wrap">
 <h1>甲板戰：主角＋索菈娜 vs 雙紫炎翼安雅 —— KF 資源頁</h1>
 <div class="note">分鏡 v2（12-25，A.L. 11 格版；嚴禁正面平拍）。KF 放進 <code>resources/ci/_anya_wings/deck_kf/</code> 後重新整理就會出現。點圖放大；意見自動存在這個瀏覽器，按「複製全部意見」貼給我。</div>
-<div class="bar"><span class="note" id="sum"></span><button id="copy">複製全部意見</button><span class="note" id="cst"></span></div>
+<div class="bar"><span class="note" id="sum"></span><button id="submit" style="background:#2f5a35;font-weight:bold">提交意見</button> <button id="copy">複製全部意見</button><span class="note" id="cst"></span></div>
 <div id="main"></div>
 </div>
 <div id="zoom"><img></div>
@@ -46,16 +47,16 @@ const SHOTS=[
   [1,'索的腳','斜 8 點・低角貼地特寫','索菈娜的腳踏上木甲板起跑','貼地跟拍（一鏡到底起點）','Wan 首尾幀',[['A 踏地','k01_a'],['B 起跑','k01_b']]],
   [2,'主的腳','斜 4 點・低角貼地特寫','鐘擺搖到 4 點：主角的腳；索已跑遠；左至右 索・安・主','鐘擺搖鏡（一鏡到底）','Wan 首尾幀',[['A 主角的腳','k02_a']]],
   [3,'POV 接近安雅','前左 45°・仰角・荷蘭角','主角 POV 接近安雅上身，微左側身；畫面不出現主角','快速推近（一鏡到底）','Wan 首尾幀',[['A 上身','k03_a']]],
-  [4,'安雅看 viewer','前左 45°・近景','安雅看著 viewer，眼睛往左瞥','推近停住（一鏡到底終點）','Wan 首尾幀',[['A 眼往左','k04_a']]],
-  [5,'索撲上來（慢動作）','側面 70°・低角・荷蘭角','索菈娜騰空撲向安雅，慢動作；右緣安雅肩與翼','固定','Kling 只鎖首幀',[['A 騰空','k05_a']]],
-  [6,'安一挑・索擊飛','同 #5 機位','安雅手輕輕一挑，索被擊飛','固定','鎖首尾（A＝#5）',[['B 索擊飛','k06_b']]],
-  [7,'安俯角・無表情','俯角（鏡頭在上往下拍）・右前 40°','安雅表情無起伏','固定','只鎖首幀',[['A 俯角','k07_a']]],
+  [4,'安雅眼往左略移','前左 45°・近景','安雅表情不變，眼睛往左略移','推近停住（一鏡到底終點）','Wan 首尾幀',[['A 眼往左','k04_a']]],
+  [5,'索撲上來（慢動作）','安雅 POV・仰角・荷蘭角','安雅第一人稱：索菈娜正對鏡頭撲來，手伸到最近；右下是安雅自己的手套手','#1～#6 同一鏡','Kling（待定）',[['A 撲來 甲案','k05_a_sq_v3'],['A 撲來 乙案（二選一）','k05_a_sq_v4']]],
+  [6,'安一挑・索擊飛','同 #5 安雅 POV','安雅手輕輕一挑，索被擊飛，整個人飛出畫面左上角','#1～#6 同一鏡（終點）','Kling（待定）',[['A 挑飛瞬間','k06_a'],['B 已飛出畫面','k06_b']]],
+  [7,'安俯角・無表情','俯角（鏡頭在上往下拍）・右前 40°','安雅表情無起伏','固定','只鎖首幀',[['前置 無槍','k07_p'],['A 俯角','k07_a']]],
   [8,'大槍入框','前左 50°・荷蘭角','主角大槍（30cm+）從畫面外伸入，指向安雅；看不到主角','固定','鎖首尾',[['A 槍入框前','k08_a'],['B 槍口抵太陽穴','k08_b']]],
   [9,'安不懂・眼移 viewer','同 #8 機位','安雅不懂，眼睛移向 viewer','固定','只鎖首幀',[['A 眼移 viewer','k09_a']]],
-  [10,'主角咬牙','左側 60°・仰角・荷蘭角','主角下半臉咬牙','固定','只鎖首幀',[['A 咬牙','k10_a']]],
+  [10,'主角咬牙','左側 60°・仰角・荷蘭角','主角下半臉咬牙','固定','只鎖首幀',[['前置 抿嘴','k10_p'],['A 咬牙','k10_a']]],
   [11,'主角被轟飛','遠景・側面','主角被轟飛撞進木箱','固定','Kling 只鎖首幀',[['A 飛行中','k11_a'],['B 撞箱（參考）','k11_b']]],
 ];
-const LS='anya_deck_kf_notes_v2';
+const LS='anya_deck_kf_notes_v3';  // 每批意見處理完換一把鑰匙，舊意見不再出現
 let notes=JSON.parse(localStorage.getItem(LS)||'{}');
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function slot(label,src,key){
@@ -68,18 +69,40 @@ window.okImg=img=>{const t=document.querySelector(`.tag[data-for="${img.dataset.
 function upd(){document.getElementById('sum').textContent=`KF ${has}/${total} 張已到`}
 let h='<h2>素材</h2><div class="shot"><div class="kfs">'+ASSETS.map((a,i)=>{total++;return slot(a[0],a[1],'asset'+i)}).join('')+'</div>'+
   `<textarea data-n="assets" placeholder="素材的意見">${esc(notes.assets||'')}</textarea></div><h2>鏡頭</h2>`;
-for(const [n,t,shot,what,cam,how,kfs] of SHOTS){
+(async()=>{
+// 版本自動列出：讀 deck_kf/ 的目錄清單（不吃快取），同一個 key 開頭的檔全部排出來，F5 就看到新檔
+let files=[];
+try{const r=await fetch(KF+'?t='+Date.now(),{cache:'no-store'});const d=new DOMParser().parseFromString(await r.text(),'text/html');
+  files=[...d.querySelectorAll('a')].map(a=>decodeURIComponent(a.getAttribute('href'))).filter(f=>/\.(png|webp|jpg)$/i.test(f)&&!f.startsWith('_'));}catch(e){}
+const rank=f=>{const m=f.match(/_sq_v(\d+)/);if(m)return 300+ +m[1];if(/_si_v\d+_56/.test(f))return 150;if(/_si_v/.test(f))return 100;return 0};
+const DROP=[8,9];  // A.L. 12-26 廢棄的鏡頭，不顯示（檔案沒動）
+for(const [n,t,shot,what,cam,how,kfs] of SHOTS.filter(s=>!DROP.includes(s[0]))){
   h+=`<div class="shot"><h3>#${n}　${esc(t)}<span class="meta">${esc(shot)}・運鏡：${esc(cam)}・做法：${esc(how)}</span></h3>
-    <div>${esc(what)}</div><div class="kfs">`+
-    kfs.map(([k,f])=>{total++;return slot(k,`${KF}${f}.png`,f)}).join('')+
-    `</div><textarea data-n="s${n}" placeholder="#${n} 的意見">${esc(notes['s'+n]||'')}</textarea></div>`;
+    <div>${esc(what)}</div><div class="kfs">`;
+  for(const [k,f] of kfs){
+    const vers=files.filter(x=>x.startsWith(f+'.')||x.startsWith(f+'_')).sort((a,b)=>rank(b)-rank(a)||b.localeCompare(a));
+    // 只排「這一批」（最高的那一級版本，例如 sq_v1/sq_v2）；舊批次不出現
+    const top=vers.length?Math.floor(rank(vers[0])/100):0;
+    const cur=vers.filter(v=>Math.floor(rank(v)/100)===top);
+    if(!cur.length){total++;h+=slot(k,`${KF}${f}.png`,f);continue}
+    // 每格只放最新那一張，舊版一律不出現
+    const PICK={k03_a:'k03_a_sq_v3_169.png'};  // A.L. 12-26 採用的那一張優先
+    {const v=PICK[f]&&cur.includes(PICK[f])?PICK[f]:cur[0];total++;h+=slot(`${k}｜${v.replace(/\.(png|webp|jpg)$/i,'')}`,KF+v,f)}
+  }
+  h+=`</div><textarea data-n="s${n}" placeholder="#${n} 的意見">${esc(notes['s'+n]||'')}</textarea></div>`;
 }
 document.getElementById('main').innerHTML=h; upd();
 document.querySelectorAll('textarea').forEach(ta=>ta.addEventListener('input',()=>{notes[ta.dataset.n]=ta.value;localStorage.setItem(LS,JSON.stringify(notes))}));
+})();
 document.getElementById('copy').onclick=async()=>{
   const txt=Object.entries(notes).filter(([,v])=>v.trim()).map(([k,v])=>`${k==='assets'?'素材':'#'+k.slice(1)}：${v.trim()}`).join('\n');
   try{await navigator.clipboard.writeText(txt||'（沒有意見）');document.getElementById('cst').textContent='已複製'}catch(e){document.getElementById('cst').textContent='複製失敗'}
 };
+document.getElementById('submit').onclick=()=>{
+  const hist=JSON.parse(localStorage.getItem(LS+'_hist')||'[]');hist.push({at:new Date().toISOString(),notes});
+  localStorage.setItem(LS+'_hist',JSON.stringify(hist));localStorage.setItem(LS+'_last',JSON.stringify(notes));
+  notes={};localStorage.setItem(LS,'{}');document.querySelectorAll('textarea').forEach(ta=>ta.value='');
+  document.getElementById('cst').textContent='已提交（'+new Date().toLocaleTimeString()+'），意見已清空，跟我說一聲我就讀'};
 const z=document.getElementById('zoom');
 document.addEventListener('click',e=>{if(e.target.matches('.slot img')){z.querySelector('img').src=e.target.src;z.style.display='flex'}else if(e.target.closest('#zoom'))z.style.display='none'});
 </script>
