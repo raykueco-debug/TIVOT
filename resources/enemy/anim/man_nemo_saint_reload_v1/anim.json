@@ -1,0 +1,23 @@
+{
+ "canvas": [
+  1024,
+  1536
+ ],
+ "box": [
+  0,
+  2,
+  1006,
+  1505
+ ],
+ "frames": 35,
+ "fps": 24,
+ "loop": false,
+ "px": [
+  1006,
+  1505
+ ],
+ "cut": {
+  "from": "man_nemo_saint_rlcross_v1 ＋ rlhold_v1×2 ＋ rlsnap_v1",
+  "note": "12-26 換彈 D 整支：每格腳底錨到待機第 0 格（鞋底 y／中心／寬），holds 已展開；第 3 格起程式畫旋轉彈匣、smear 那一格清盤＋清破防值"
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "canvas": [
+  1024,
+  1536
+ ],
+ "box": [
+  -6,
+  5,
+  993,
+  1500
+ ],
+ "frames": 5,
+ "fps": 24.0,
+ "loop": false,
+ "px": [
+  632,
+  954
+ ],
+ "holds": [
+  1,
+  1,
+  2,
+  1
+ ],
+ "cut": {
+  "from": "sd_I_cross_sm",
+  "kept_index": [
+   2,
+   10,
+   16,
+   17
+  ],
+  "note": "12-26 換彈 D 交叉段；第 3 格（kept 16）＝GPT smear pre-kime；最後一格＝kime（之後接 hold 循環）"
+ }
+}

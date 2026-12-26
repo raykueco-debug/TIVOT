@@ -3555,6 +3555,20 @@ function groundSparks(pts, n){
 /* ══ 動作段掛的程式特效（ver -2524）══ `fx:[{frame,type}]`，播到那一格觸發。
    · `rubble` ＝ 瓦礫噴襲（Ray：「振翅下拍到底，碎石從瓦礫堆往鏡頭噴」）：畫面下方中央（瓦礫堆）噴出一把碎石，
      由小變大、往四周散開飛出畫面 —— 讀起來是朝鏡頭砸過來。一張 canvas，約 0.9 秒拆掉。 */
+/* 空中旋轉的彈匣（`magSpin:{ats:[[u,v]…], imgs, size, ms, stepMs, to, dropMs}`，12-26 A.L.「第4f接入高速轉動的彈匣」）：
+   GPT 四格（0/90/180/270°＋速度線）每 stepMs 換一格＝高速旋轉；位置跟著這支片的框（at＝片框比例）；
+   ms 到了沿 to 往手上一甩（dropMs）就收掉＝上彈。兩顆錯開半圈。 */
+function magSpin(f, el){ const top=$('top'); if(!top || !el) return;
+  const IM=(f.imgs||[]).map(fxImg), ats=f.ats||[f.at], to=f.to||[], ms=f.ms||1000, step=f.stepMs||35, dropMs=f.dropMs||90, sz=f.size||0.25, t0=performance.now();
+  const nodes=ats.map(()=>{ const d=document.createElement('img'); d.className='eg-magspin'; d.alt=''; top.appendChild(d); return d; });
+  const tick=()=>{ const t=performance.now()-t0;
+    if(t>=ms+dropMs || state.over || !el.isConnected){ nodes.forEach(n=>n.remove()); return; }
+    const hr=top.getBoundingClientRect(), r=el.getBoundingClientRect(), s=r.width*sz;
+    nodes.forEach((d,k)=>{ const im=IM[(Math.floor(t/step)+k*2)%IM.length]; if(im && d.src!==im.src) d.src=im.src;
+      let a=ats[k]; if(t>ms && to[k]){ const u=Math.min(1,(t-ms)/dropMs); a=[a[0]+(to[k][0]-a[0])*u, a[1]+(to[k][1]-a[1])*u]; d.style.opacity=(1-0.7*u).toFixed(2); }
+      d.style.width=d.style.height=s.toFixed(1)+'px'; d.style.left=(r.left-hr.left+a[0]*r.width-s/2).toFixed(1)+'px'; d.style.top=(r.top-hr.top+a[1]*r.height-s/2).toFixed(1)+'px'; });
+    requestAnimationFrame(tick); };
+  tick(); }
 function clipFx(f, el){
   if(!f) return;
   if(f.se) SFX.play(asset(f.se), sfxGain(f.se)*(f.vol>0 ? f.vol : 1));   // vol：這一格的音量倍率（12-14 囊冠飛魘撞上畫面的小聲連播）   // 這一格順手放一支音效（ver -2700，巨像飛石：石塊音）
@@ -3677,6 +3691,9 @@ function clipFx(f, el){
   /* 扣破防值（ver -2925，Ray 顱石堆：「攻擊會減 15% 破防值 HP 也會扣」）：`pct`＝扣掉滿表的幾 %；HP 照一般攻擊扣（不在這裡）。破防值的擁有者是 combat，走它的 setEnergy。 */
   if(f.type==='shatterHalf'){ if(api.shatterHalf) api.shatterHalf(); return; }   // 隨機碎掉一半的格子（12-03 王座徘徊者覺醒態 M）
   if(f.type==='drainBR'){ if(api.setEnergy) api.setEnergy((state.energy||0) - (f.pct||15)); return; }
+  if(f.type==='magSpin') return magSpin(f, el);   // 聖徒尼莫換彈 D：空中高速旋轉的彈匣（12-26 A.L.）
+  if(f.type==='reloadSnap'){ if(clipKind==='miss') return;   // 甩回上彈那一格：清盤＋破防值歸零（M 借這支時不清，同 M 不清盤的通則）
+    if(api.setEnergy) api.setEnergy(0); if(api.wipeBoard) setTimeout(()=>api.wipeBoard(undefined, { pause:true }), 40); return; }
   if(f.type==='choirChant'){ let o=null;   // 詠唱：音波＋數字淡出慢淡入（ver -2939）
     if(f.at && el){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect();
       if(hr && r.width) o={ x:r.left-hr.left+f.at[0]*r.width, y:r.top-hr.top+f.at[1]*r.height }; }

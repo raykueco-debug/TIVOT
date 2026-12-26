@@ -473,3 +473,10 @@ Ray：「把I跟A分開來 I是0到20 A是到120為止 然後一直loop 118 119 
   · **-3919（12-22 A.L.）**：A、M 跳起開槍那幾格人物畫得比待機大 ⇒ 逐格縮回待機大小（腳底為軸，`tools/anim/rescale_nemo_dream.py`），檔名進到 atk_v4／miss_v2。**雙射（A 片）不清盤**：片上 `duel`＝射擊段（7～30 格）一直繞，清盤後打完手上那一槍直接接硬接（卡上 `clearGuard`：玩家每次清盤都放一次硬接；打死才走第 31 格收槍）；期間不出攻擊圈、延時不另跑、普攻不會被閃掉，第二輪起每輪扣 5（未定）。D／M 照舊清盤。
   · **-3921（12-22 A.L.）**：「右跳位移不夠」→ 右閃開槍 miss_v3、純右閃 dodger_v2 往右多推（最遠離待機約 280 單位，與左邊對稱）；「硬接的大小沒接上」→ guard_v2 縮回待機大小；「連射到硬接沒接上」→ 兩邊前後腳相反，補過渡片 `man_nemo_dream_join_v2`（本機 Wan `nemo_join_atk_guard.sh`，接在 `guard.heavy.join`）。
   · **-3922（12-22 A.L.）**：「火花落在他的槍上、跟射擊同一拍，前置幀太長就刪」→ 硬擋從第 3 格起播（`from`，槍已交叉），每一發的火花隨機落在兩把槍上（`guns` 折線）；清盤那次架上時自己迸火花；過渡片剪成 5 格（原片 2～6 格，0.13 秒）。
+
+- **聖徒尼莫・換彈 D（交叉段＋定格循環）**（12-26，A.L. 剪 `sd_I_cross_sm_cut`／`sd_Bk_hold_cut`，24fps；同一個生成空間對位，canvas 1024×1536 同待機 `man_nemo_saint_idle_v1`）：
+  · **交叉＝`man_nemo_saint_rlcross_v1`**：5 格、holds `[1,1,2,1]`、`loop:false`。第 3 格＝GPT smear（kime 前一格），最後一格＝kime（雙槍交叉）。
+  · **定格循環＝`man_nemo_saint_rlhold_v1`**：10 格、`loop:true`（髮飄衣飄，手與槍不動），接在交叉段最後一格後面繞。**程式畫彈匣在交叉的雙手上方旋轉**（A.L.：「彈匣大概跑不出來 後製處理」）。
+  · **甩回＝`man_nemo_saint_rlsnap_v1`**（12-26，A.L. 剪 `sd_Bk_fling_join_cut`）：10 格、holds `[1,1,1,2,1,1,1,1,1]`、`loop:false`，接在定格循環之後播。內容＝蓄勢（雙槍交叉擋臉）→B→smear（kept 48，×2）→甩開→歸位 I。**甩開那一下（smear 格）程式同時清盤＋清 BR 值**（上彈）；播完接回待機。
+  · 整段預覽：`tivot_wan/out/enemy_atk/nemo_saint_reload_full_v1`（交叉 5＋循環 10×3＋甩回 10）。
+  · ✔ 已接（12-26 -3981，敵人副理）：三段合成 `man_nemo_saint_reload_v1`（35 格，腳底逐格錨到待機第 0 格）登記 `ENEMY_DELAY.man_nemo_saint`；第 3 格起 `magSpin` 畫兩顆旋轉彈匣（`resources/enemy/fx/nemo_mag_spinb_0~3.webp`，GPT 旋轉模糊四格），第 28 格 `reloadSnap`＝清盤＋破防值歸零（M 借用時不清）。實測 test_nemo_saint 通過。
