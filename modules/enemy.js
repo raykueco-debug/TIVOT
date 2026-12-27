@@ -215,6 +215,40 @@ export function missStare(){ const key=(curCard()||{}).missStare, src=key && ass
    動作片的 fx `{ frame, type:'riseSlash', ms, hold, fade, from:[u,u2] }`：從演出窗（#top）下緣刺出一道銳三角刃光，尖端衝到上緣外（from＝底／頂的橫向位置比例），
    最後三成時間往兩側張開把演出窗填白，停 hold 再淡出 fade。「a的刃光跟全屏效果都限演出窗內」⇒ 整層掛在 #top 裡、被它裁掉，數字盤不蓋。片尾回待機就藏在全白底下。自己拆，不看片子有沒有被打斷。 */
 let riseEl=null;
+/* 槍棺掃過（12-27 A.L.「出一個槍棺掃過畫面的素材 快速模糊不用細節 用程式接上 進入角度同鐵鍊」）：
+   `img`＝橫向、頭朝右的模糊槍棺圖；`deg`＝行進方向（畫面角度，負＝往右上）；`size`＝棺長／敵窗寬；`ms`＝掃過整個敵窗的時間。
+   從敵窗外左下沿 deg 直線穿到右上窗外，不另放受擊特效（打到那一下由片子的 shake 負責）。 */
+/* 程式鐵鍊（12-27 A.L.「鍊條被裁了 改成用程式 斜跨全景」）：片子裡的鍊條在生成框邊緣被切掉，改由程式沿同一條線畫、一路畫出敵窗。
+   每一格寫一筆 { frame, type:'chainLines', lines:[[u1,v1,u2,v2,w,full]] }（座標＝這一格畫面上的比例，w＝鍊寬／畫面寬）：
+   full＝1 兩端都延伸到敵窗外（前景那條，蓋住片子裡被切的那段）；0＝從 (u1,v1) 經 (u2,v2) 往外延伸的射線（被框切掉的那一頭）。
+   同一張畫布跨格沿用，下一筆來就換線；`speed`＝捲動速度（畫面寬／秒，沿 u1→u2 方向）。片子播完（或換片）就收。 */
+let chainCv=null;
+function chainLines(f, el){ const top=$('top'); if(!top || !el || !f.img) return; const im=fxImg(f.img);
+  let cv=chainCv; if(!cv || !cv.isConnected){ cv=document.createElement('canvas'); cv.className='fx-chainlines';
+    Object.assign(cv.style,{ position:'absolute', left:'0', top:'0', width:'100%', height:'100%', pointerEvents:'none', zIndex:29 }); top.appendChild(cv); chainCv=cv; cv._t0=performance.now();
+    const tick=()=>{ if(chainCv!==cv) return; if(performance.now()>cv._end || state.over || !el.isConnected){ cv.remove(); if(chainCv===cv) chainCv=null; return; } drawChains(cv); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+  cv._end=performance.now()+(f.ms||1500); cv._f=f; cv._im=im; cv._el=el; drawChains(cv); }
+function drawChains(cv){ const top=$('top'), f=cv._f, im=cv._im, el=cv._el; if(!top || !f || !im.naturalWidth) return;
+  const dpr=Math.min(2, window.devicePixelRatio||1), W=top.clientWidth, H=top.clientHeight; if(cv.width!==Math.round(W*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+  const x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
+  const hr=top.getBoundingClientRect(), r=el.getBoundingClientRect(), P=(u,v)=>[r.left-hr.left+u*r.width, r.top-hr.top+v*r.height];
+  const fill=f.fill||0.6, sp=(f.speed!=null?f.speed:5)*r.width, t=(performance.now()-cv._t0)/1000, far=Math.hypot(W,H)*1.2;
+  for(const L of f.lines||[]){ const [a,b]=[P(L[0],L[1]), P(L[2],L[3])], dx=b[0]-a[0], dy=b[1]-a[1], n=Math.hypot(dx,dy)||1, ux=dx/n, uy=dy/n;
+    const wpx=L[4]*r.width, th=wpx/fill, tw=th*im.naturalWidth/im.naturalHeight;
+    const s0=L[5] ? -far : 0, s1=L[5] ? far : far;   // 沿線從 a 起算的距離區間
+    x.save(); x.translate(a[0],a[1]); x.rotate(Math.atan2(uy,ux));
+    if(!L[5]){ x.beginPath(); x.rect(0,-th,far,th*2); x.clip(); }   // 射線：只畫 a 往外那一側
+    const off=((t*sp)%tw+tw)%tw; for(let s=Math.floor((s0-off)/tw)*tw+off; s<s1; s+=tw) x.drawImage(im, s, -th/2, tw+1, th);
+    x.restore(); } }
+function coffinSweep(f){ const top=$('top'); if(!top || !f.img) return; const im=fxImg(f.img);
+  const W=top.clientWidth, H=top.clientHeight, a=(f.deg!=null?f.deg:-31)*Math.PI/180, L=W*(f.size||1.7), asp=(im.naturalWidth&&im.naturalHeight)?im.naturalHeight/im.naturalWidth:0.563, Hh=L*asp;
+  const ux=Math.cos(a), uy=Math.sin(a), cx=W/2, cy=H*(f.y!=null?f.y:0.55), reach=(Math.hypot(W,H)+L)/2+20;
+  const el=document.createElement('img'); el.src=im.src; el.className='fx-coffinsweep'; el.alt='';
+  Object.assign(el.style,{ position:'absolute', left:(cx-L/2)+'px', top:(cy-Hh/2)+'px', width:L+'px', height:Hh+'px', pointerEvents:'none', zIndex:30, willChange:'transform' });
+  top.appendChild(el);
+  const tf=k=>`translate(${(ux*reach*k).toFixed(1)}px,${(uy*reach*k).toFixed(1)}px) rotate(${(a*180/Math.PI).toFixed(2)}deg)`;
+  const an=el.animate([{transform:tf(-1)},{transform:tf(1)}],{duration:f.ms||200,easing:'linear',fill:'forwards'});
+  an.onfinish=()=>el.remove(); setTimeout(()=>el.remove(), (f.ms||200)+400); }
 function riseSlash(f){ const top=$('top'); if(!top) return; if(riseEl) riseEl.remove();
   const ms=f.ms||210, hold=f.hold!=null?f.hold:150, fade=f.fade||450, R=0.75, W=top.clientWidth*R, H=top.clientHeight*R, side=f.dir==='right';   // side＝由左往右（12-18 A.L.「橫向刃光跟A同模式」）：同一套三角／張開／全白，軸轉成橫的
   const cv=document.createElement('canvas'); cv.className='fx-riseslash'; cv.width=Math.round(W); cv.height=Math.round(H); top.appendChild(cv); riseEl=cv;
@@ -3769,6 +3803,8 @@ function clipFx(f, el){
   if(f.type==='seedHit') return seedHit();
   if(f.type==='seedRain') return seedRain(f);
   if(f.type==='figNeg'){ const t=el; if(t){ t.classList.add('fig-neg'); const end=performance.now()+(f.ms||42), iv=setInterval(()=>{ if(!clipT || performance.now()>=end){ clearInterval(iv); t.classList.remove('fig-neg'); } }, 16); } return; }   // 人物也翻負片（12-17 A.L.「斬中那一瞬人物也都負片 直到88格」）；片子被打斷就一起收
+  if(f.type==='chainLines') return chainLines(f, el);   // 程式畫的鐵鍊（斜跨全景、捲動；12-27 A.L.「鍊條被裁了 改成用程式 斜跨全景」）
+  if(f.type==='coffinSweep') return coffinSweep(f);   // 槍棺沿鐵鍊角度高速掃過敵窗（12-27 A.L. 聖徒尼莫甩鍊 D）
   if(f.type==='riseSlash') return riseSlash(f);   // 刃光由下往上掃過整個畫面 → 全白（12-17 A.L. 夢魘米夏衝臉）
   if(f.type==='bgNeg') return bgNegative(f.ms);   // 敵窗背景紫紅負片（12-17 A.L. 米夏袈裟斬）
   if(f.type==='biteShock') return biteShock.play(f);   // 咬合的水平衝擊（12-15 A.L.，樹寄生龍突襲）
