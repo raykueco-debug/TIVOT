@@ -481,3 +481,7 @@ Ray：「把I跟A分開來 I是0到20 A是到120為止 然後一直loop 118 119 
   · **甩回＝`man_nemo_saint_rlsnap_v1`**（12-26，A.L. 剪 `sd_Bk_fling_join_cut`）：10 格、holds `[1,1,1,2,1,1,1,1,1]`、`loop:false`，接在定格循環之後播。內容＝蓄勢（雙槍交叉擋臉）→B→smear（kept 48，×2）→甩開→歸位 I。**甩開那一下（smear 格）程式同時清盤＋清 BR 值**（上彈）；播完接回待機。
   · 整段預覽：`tivot_wan/out/enemy_atk/nemo_saint_reload_full_v1`（交叉 5＋循環 10×3＋甩回 10）。
   · ✔ 已接（12-26 -3981，敵人副理）：三段合成 `man_nemo_saint_reload_v1`（35 格，腳底逐格錨到待機第 0 格）登記 `ENEMY_DELAY.man_nemo_saint`；第 3 格起 `magSpin` 畫兩顆旋轉彈匣（`resources/enemy/fx/nemo_mag_spinb_0~3.webp`，GPT 旋轉模糊四格），第 28 格 `reloadSnap`＝清盤＋破防值歸零（M 借用時不清）。實測 test_nemo_saint 通過。
+- **聖徒尼莫・甩鍊攻擊**（12-27，A.L. 剪 `nemo_saint_holster_v2_cut` 7／`nemo_saint_whip_join_v1_cut` 16，24fps）：交件 `man_nemo_saint_chain_v1`（23 格、`loop:false`，同一空間對位、腳底錨到待機 `man_nemo_saint_idle_v1` 第 0 格，canvas 1024×1536）。
+  · 0～6＝收槍蹲下（蹲下的瞬間雙手往後把槍收回腰後，A.L.：「槍是收在腰後」）；7～22＝抓鍊→扭腰甩鍊→前景鍊條持續捲動。
+  · ⚠ **第 6→7 格之間要程式補**：鍊條從地面沙土中被拉出來（遮罩＋揚塵，A.L.：「前置到 V5 是從地面沙土中拉出鐵鍊 這個應該用程式能解決」）。目前第 7 格鍊條是直接出現的。
+  · 攻擊判定、槍棺從畫面外橫掃入（速度模糊）、滿板後本體維持 I 大小：⬜ 未接。
