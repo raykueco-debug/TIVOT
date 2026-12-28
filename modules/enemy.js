@@ -227,7 +227,8 @@ function chainLines(f, el){ const top=$('top'); if(!top || !el || !f.img) return
   let cv=chainCv; if(!cv || !cv.isConnected){ cv=document.createElement('canvas'); cv.className='fx-chainlines';
     Object.assign(cv.style,{ position:'absolute', left:'0', top:'0', width:'100%', height:'100%', pointerEvents:'none', zIndex:29 }); top.appendChild(cv); chainCv=cv; cv._t0=performance.now();
     const tick=()=>{ if(chainCv!==cv) return; if(performance.now()>cv._end || state.over || !el.isConnected){ cv.remove(); if(chainCv===cv) chainCv=null; return; } drawChains(cv); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
-  cv._end=performance.now()+(f.ms||1500); cv._f=f; cv._im=im; cv._el=el; drawChains(cv); }
+  /* 分頁在背景時 rAF 不跑 ⇒ 另用計時器保證收掉 */
+  cv._end=performance.now()+(f.ms||1500); clearTimeout(cv._kill); cv._kill=setTimeout(()=>{ cv.remove(); if(chainCv===cv) chainCv=null; }, (f.ms||1500)+50); cv._f=f; cv._im=im; cv._el=el; drawChains(cv); }
 function drawChains(cv){ const top=$('top'), f=cv._f, im=cv._im, el=cv._el; if(!top || !f || !im.naturalWidth) return;
   const dpr=Math.min(2, window.devicePixelRatio||1), W=top.clientWidth, H=top.clientHeight; if(cv.width!==Math.round(W*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
   const x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
