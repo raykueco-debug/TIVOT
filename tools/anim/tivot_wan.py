@@ -25,6 +25,8 @@ BG_CYAN = os.environ.get('TIVOT_BG', '') == 'cyan'
 BG_MAG = os.environ.get('TIVOT_BG', '') == 'magenta'   # 洋紅幕：一身金色＋紫紅的禍魘祭司（染到也偏暖，不會變青綠）
 if BG_CYAN: GREEN = (0, 255, 255)
 if BG_MAG: GREEN = (255, 0, 255)
+BG_BLUE = os.environ.get('TIVOT_BG', '') == 'blue'   # 藍幕（12-22 尼莫 14 歲）：薄荷綠長髮＋金邊，青幕會吃掉髮尾、洋紅幕會把髮緣染彩虹
+if BG_BLUE: GREEN = (30, 50, 235)
 # 4 步加速 LoRA：預設原版；TIVOT_LX2V=motionfix 換成 rzgar 的 Slow-Mo Fix（原版會把動作壓成慢動作、頭髮飄不起來，10-13 下載）
 _LX2V = {'': ('wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors', 'wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors'),
          # 1022＝lightx2v 官方 Wan2.2 I2V 4 步 LoRA 1022 版（rank64，HF lightx2v/Wan2.2-Distill-Loras，12-12 敵人動畫 session 下載；社群說動作幅度比 v1 好）
@@ -134,6 +136,15 @@ def graph(img_name, prefix, length, pos, seed, mode):
     if END_IMG:      # A to B：首尾不同張
         g['21'] = {'class_type': 'LoadImage', 'inputs': {'image': END_IMG}}
         g['12'] = {'class_type': 'WanFirstLastFrameToVideo', 'inputs': {**common, 'start_image': ['11', 0], 'end_image': ['21', 0]}}
+        if os.environ.get('TIVOT_FLF_AMP'):   # 12-28：PainterFLF2V（首尾格動作加大，1.0＝原版、作者建議 1.2~1.3、上限 2.0）
+            g['12']['class_type'] = 'PainterFLF2V'; g['12']['inputs']['motion_amplitude'] = float(os.environ['TIVOT_FLF_AMP'])
+    if os.environ.get('TIVOT_KFS'):   # 12-28：一支裡鎖多張 KF（custom_nodes/tivot_multi_kf.py）；值＝「格號:input 裡的檔名,…」，只寫中間那幾張，頭尾照 --files／--end
+        mid = [x.split(':', 1) for x in os.environ['TIVOT_KFS'].split(',')]
+        g['12'] = {'class_type': 'TivotMultiKF', 'inputs': {k: v for k, v in common.items() if k != 'batch_size'}}
+        g['12']['inputs'].update(frames=','.join(['0'] + [f for f, _ in mid] + [str(length - 1)]), kf1=['11', 0])
+        for i, (_, nm) in enumerate(mid):
+            g[str(70 + i)] = {'class_type': 'LoadImage', 'inputs': {'image': nm}}; g['12']['inputs'][f'kf{i + 2}'] = [str(70 + i), 0]
+        g['12']['inputs'][f'kf{len(mid) + 2}'] = ['21', 0]
     def chain(lst, base, start_id):   # 多個 LoRA 串接（--lora／--lora-low 可用逗號分隔「檔名:強度,檔名:強度」）
         cur, nid = base, start_id
         for nm, st in lst:
@@ -188,6 +199,7 @@ def to_green(src, mode):
 def fg_mask(a):
     if BG_CYAN: return (np.minimum(a[..., 1], a[..., 2]) - a[..., 0]) < 40
     if BG_MAG: return (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) < 60
+    if BG_BLUE: return (a[..., 2] - np.maximum(a[..., 0], a[..., 1])) < 60
     return (a[..., 1] - np.maximum(a[..., 0], a[..., 2])) < 40
 
 def deflicker(arrs):
@@ -211,6 +223,15 @@ def key(a):
         al = 1 - np.clip((m - g - 40) / 70, 0, 1)
         ex = np.clip(m - g - 30, 0, None)
         return Image.fromarray(np.dstack([r - ex, g, b - ex, al * 255]).clip(0, 255).astype(np.uint8))
+    if BG_BLUE:   # 藍幕：b 超出 max(r,g) 的比例＝背景佔比，再把背景色從邊緣像素裡解掉
+        bgc = np.median(np.concatenate([a[:12].reshape(-1, 3), a[:, :8].reshape(-1, 3), a[:, -8:].reshape(-1, 3)]), axis=0).astype(np.float32)
+        E = max(60.0, float(bgc[2] - max(bgc[0], bgc[1])))
+        e = b - np.maximum(r, g)
+        al = 1 - np.clip((e - 10) / (E * 0.86 - 10), 0, 1)
+        k = np.clip(al, 0.15, 1)[..., None]
+        F = ((np.dstack([r, g, b]) - (1 - k) * bgc) / k).clip(0, 255)
+        F[..., 2] = np.minimum(F[..., 2], np.maximum(F[..., 0], F[..., 1]) + 8)
+        return Image.fromarray(np.dstack([F, al * 255]).clip(0, 255).astype(np.uint8))
     if BG_CYAN:   # 青幕：min(g,b) 明顯高過 r 才算背景；去溢色＝把 g、b 超出 r 的那一截壓回來
         m = np.minimum(g, b)
         al = 1 - np.clip((m - r - 25) / 70, 0, 1)
@@ -257,6 +278,7 @@ def process(src, args, out_root):
     pos = args.prompt or tpl.format(desc=desc.rstrip('。') + '，')
     if BG_CYAN: pos = pos.replace('純綠色', '純青色')
     if BG_MAG: pos = pos.replace('純綠色', '純洋紅色')
+    if BG_BLUE: pos = pos.replace('純綠色', '純藍色')
     od = os.path.join(out_root, name); os.makedirs(od, exist_ok=True)
 
     print(f'▶ {name}  mode={mode} seed={seed}', flush=True)

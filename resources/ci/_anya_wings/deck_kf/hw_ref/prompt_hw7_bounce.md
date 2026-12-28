@@ -1,0 +1,6 @@
+# HappyWan 砸地彈跳翻滾（草稿，2026-12-28，待 A.L. 確認才送）
+
+- 首格 `anim_1228/input/hw7_bounce_first.png`（＝k06_roll5/kf1，接 v9 頭下腳上掉下來）；尾格 `anim_1228/input/hw7_bounce_last.png`（＝k06_roll4/kf4）
+- 設定：1:1／3 秒／1 支；點數看頁面實價
+
+2D anime action, night ship deck, cel shading, clean lineart, one continuous shot, camera locked in place with a hard shake on each impact. Fast, heavy and violent, like a ragdoll thrown at high speed. 0-0.3s: her shoulders and back smash into the planks, body compressing with the impact, legs whipping over. 0.3-0.9s: she bounces up off the deck, clearly airborne, spinning sideways, limbs flung loose, already moving fast away from the camera. 0.9-1.3s: second heavy impact on her side, a lower and shorter bounce, still spinning. 1.3-2.2s: she tumbles over and over like a barrel along the deck toward the far end, each roll fast and heavy, getting smaller, arms, hair and white skirt whipping with inertia. 2.2-3s: friction drags her to a sudden sliding stop on her side, one arm flopping down last, hair and skirt settling. Eyes shut, teeth clenched, completely limp. Smear frames on the fastest moves. The wooden deck stays smooth, clean and intact with wet reflections. Same face, short white hair, brown skin, gold jewelry and white dancer costume.

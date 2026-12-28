@@ -250,6 +250,7 @@
 
 ### 動畫（tivot-anim）
 **⚠ 甲板戰（安雅 vs 索菈娜，12-28 停在這裡，未交件）**：素材全在 `resources/ci/_anya_wings/deck_kf/`；KF 頁 `tools/anim/anya_deck/kf.html`、文字版 `kf_text.md`；影片原檔、chk 拆格、首尾格在 `deck_kf/anim_1228/`（`video/`、`chk/`、`input/`）。換機要看 chk：把 `chk/*` 複製到 `tivot_wan/out/ci/` 再跑 `make_player.py`。
+- ⭐ **12-29 現行版＝`deck_kf/anim_1228/video/deck_onetake_v13_cut.mp4`**（237 格 9.9 秒，A.L. 剪、「先這版吧」；還沒交件）。來源組成與退過的作法見 `deck_kf/anim_1228/STATUS.md`。下面幾行是 v5 時的紀錄。
 - #1～#6 同一鏡到底，目前全長版＝`chk/kling45_k01-k06_onetake_v5`（321 格）：0–72 seg1、73–144 seg2、145–176 安雅轉眼（Wan）、177–248 穿瞳孔、249–296 擊飛（Kling）、297–320 舊的滑地落地（要換掉）。
 - **等 A.L. ①滾摔落地（#6 尾）兩案**：甲＝自己剪 `chk/k06_fall_roll_v1`（0～9 格是 Wan tumble2，A.L. 已說可用；10 格起是不鎖尾格的 HappyWan）。毛病：11～19 格往鏡頭滑、變大，23～27 格像撐手，約 21 格起胸帶變黑，約 60 格後幾乎不動；可試拿掉 10～26 格（沒試過順不順）。乙＝HappyWan 重跑一支（18 點，首格 `input/hw2_first_t2f009.png`，不鎖尾格，提示詞寫一開始就往遠處翻＋白胸帶）。要求：不能受身、往遠處飛、不往上飛。
 - **等 A.L. ②擊飛剪點**：擊飛那段前面由他在 chk 剪，後面接落地；定了再組全長 v6（＝v5 的 0～296 格＋新落地）。
