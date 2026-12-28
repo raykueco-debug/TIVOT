@@ -2665,6 +2665,8 @@ function shootMuzzles(g){ const L=clipCache[g.dir], r=L && L.j && idleBox(L.j), 
   const t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1, k=r.width/L.j.px[0];
   for(const p of g.guns||[]) api.muzzleAtPoint(t.left+(r.left+p[0]*k)*z, t.top+(r.top+p[1]*k)*z, g.muzzleK||0.9);
   const se=g.se && asset(g.se); if(se) SFX.play(se, sfxGain(g.se)); }
+/* 掃射逐格計傷的那一槍（combat.sweepAssault 每打掉一格叫一次，12-28 聖徒尼莫 BR）：動作片上的 `sweepGuns` 左右輪流噴槍火；槍聲由受擊特效出 */
+export function sweepShot(n){ const c=ENEMY_ATK[imgStem(curCard()||{})], G=c && c.sweepGuns; if(!G || clipKind!=='atk') return; shootMuzzles({ dir:c.dir, guns:[G[n%G.length]], muzzleK:c.sweepK||1.4 }); }
 function guardShoot(g, fire){ if(fire===undefined) fire=true;
   if(state.over || state.enemyHp<=0 || (clipT && !dodgeBusy)) return;
   const [a,b]=g.hold, f0=g.from||0, until=performance.now()+(g.holdMs||420), H=dodgeBusy && dodgeHold && dodgeHold.shoot ? dodgeHold : null;

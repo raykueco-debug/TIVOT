@@ -321,6 +321,7 @@ export function releaseAssault(th){
     return; }
   removeThreat(th);
   if(state.over||state.cutinPlaying) return;
+  if(!th.ult && !th.ciDone && api.atkCutin && api.atkCutin(()=>releaseAssault(th))){ th.ciDone=true; return; }   // 卡上 atkCutin：先播牠的 CI，播完再回來走同一條（12-28 聖徒尼莫 BR）
   /* 收圈＝攻擊落下 ⇒ 空戰怪的攻擊演出（ver -2445／-2446，Ray：「攻擊圈沒點掉就刷一根近樹，近樹掃過龍就消失，然後龍從左下往右上衝出，玩家受擊」）：
      演出回傳「還要幾毫秒才撞到玩家」—— 扣血延到那一刻（沒有演出的怪回 0 ＝當場）。 */
   /* 分離怪的圈（12-18 A.L.「子機怎麼不會攻了」）：由那一隻分離怪自己出手（撲抓片），打到那一格才扣血；

@@ -6284,8 +6284,11 @@ ENEMIES.nemo14 = Object.assign({}, ENEMIES.nemo_dream, { image:'enemy_nemo14', f
 /* 重裝尼莫（右手 MG08、左手 Kar98k、背槍棺，12-23）：素材先入庫，只有測試戰 test_nemo_heavy 用。數值暫借 nemo_dream；
    BRT 是雙手槍的片子，這張沒有，先關；硬接＝槍棺斜擋（12-25 接上）；A／D／M 剪好再接。大小照身高 165 換算。 */
 ENEMIES.nemo_heavy = Object.assign({}, ENEMIES.nemo_dream, { image:'enemy_nemo_heavy', fit:{ mode:'contain', pos:'50% 100%', scale:0.709, shiftY:-0.06 }, clearGuard:1, brt:null, atkSweep:{ every:500 }, admCycle:0, mWipe:0, hitFx:Object.assign({}, ENEMIES.nemo_dream.hitFx, { delay:'nemo_rifle' }) });   // atkSweep：A 機槍掃射每 0.5 秒由大到小打掉一格、每格扣一次血（12-25 A.L.）；admCycle:0＝A／D／M 綁觸發不輪播（掃射與散彈清盤要對得上觸發）；mWipe:0＝M 不在觸發時清，改在第 18 格開火那一下清（config ENEMY_MISS 的 gunBlast）
-/* 聖徒尼莫（雙 M1911、無槍棺，12-25）：只有待機（金眼＋氣浪，niaura），A／D／M 片未做 —— 數值暫借 nemo_dream，測試戰 test_nemo_saint。 */
-ENEMIES.nemo_saint = Object.assign({}, ENEMIES.nemo_dream, { image:'enemy_nemo_saint', fit:{ mode:'contain', pos:'50% 100%', scale:0.709, shiftY:-0.06 }, clearGuard:0, brt:null,
+/* 聖徒尼莫（雙 M1911、無槍棺，12-25）：A＝BR 交叉開火（12-28）、D＝甩鍊、M＝換彈，三支綁觸發不輪播（admCycle:0，掃射要對得上攻擊圈）。
+   ⚠ atkCutin 暫用夢境版的 BR 影片，金眼 CI v4 到了換成 cutin_nemo_saint_brt —— 數值暫借 nemo_dream，測試戰 test_nemo_saint。 */
+ENEMIES.nemo_saint = Object.assign({}, ENEMIES.nemo_dream, { image:'enemy_nemo_saint', fit:{ mode:'contain', pos:'50% 100%', scale:0.709, shiftY:-0.06 }, clearGuard:0, brt:null, admCycle:0,
+  atkCutin:{ cutin:'cutin_nemo_brt', voice:'vo_nemo_bulletrain' }, atkSweep:{ every:500, max:16, dmg:1 },
+  hitFx:Object.assign({}, ENEMIES.nemo_dream.hitFx, { assault:'nemo_shot', wrong:'nemo_reload' }),
   hitBlood:{ n:16, k:0.32, life:520, edge:0.2 } });   // 擊落率照 nemo_dream 的 parryBasic 0.66（12-27 A.L.「擊落率是66%」）；命中＝身體邊緣濺少許血
 /* 安雅夢魘 Boss（12-25 A.L.「連卡一起開」）：素材先入庫，只有測試戰 test_anya_nightmareboss 用。數值暫借 nightmare_natalia（⚠ 暫定，等 A.L. 給）；A／D／M 還沒做。 */
 ENEMIES.anya_nightmareboss = Object.assign({}, ENEMIES.nightmare_natalia, { name:'夢魘安雅', story:0, boss:1, image:'enemy_anya_nightmareboss', fit:{ mode:'contain', pos:'50% 100%', scale:1.2, shiftY:-0.05 } });

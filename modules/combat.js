@@ -140,7 +140,7 @@ export function setup(){
                  /* 重擊那一震（ver -1659）：演出的擁有者是 enemy（`#enemyImg`），
                     「什麼時候該震」的判斷在 defense —— 經此轉交（defense 不 import enemy）。 */
                  slamEnemy: enemy.slamEnemy,
-                 adWipe, sweepAssault, roarWipe: enemy.roarWipe,   // Boss 大招前震盤（12-18 A.L.；唯一那一支在 enemy）
+                 adWipe, sweepAssault, atkCutin, roarWipe: enemy.roarWipe,   // Boss 大招前震盤（12-18 A.L.；唯一那一支在 enemy）
                  onAssaultLand: enemy.onAssaultLand, spawnStrike: enemy.spawnStrike, spawnBurst: ultSpawn, breakCombo,
                  larvaCounter: enemy.larvaeCounter, orbWave: enemy.orbWave, orbThreat: enemy.orbThreat, orbBeam: enemy.orbBeam, orbGone: enemy.orbGone,   // 光點攻擊（12-03 王座徘徊者空戰覺醒態 A）   // breakCombo：圈沒擋下來落下那一刻就斷連擊（12-03）
                  groupRingSources: enemy.groupRingSources, enemyRingPoint: enemy.enemyRingPoint, ringOwnerAlive: enemy.ringOwnerAlive, setRingActor: enemy.setRingActor,   // 群戰一人一圈（ver -3015）
@@ -1622,21 +1622,33 @@ let _adReload=false;
    每碎一格扣一次這發 A 的傷害；玩家同時由小往大點，兩邊搶。盤被掃光照 wipeBoard 的收法換下一盤；換盤／戰鬥結束／聖徒化就停。
    回傳 false＝不歸這裡管（沒這一格、或上一輪還在掃），呼叫端照舊一次扣完。 */
 let _sweepT=null;
-function stopSweep(){ if(_sweepT){ clearTimeout(_sweepT); _sweepT=null; } }
+function stopSweep(){ if(_sweepT){ clearTimeout(_sweepT); _sweepT=null; enemy.suckRelease(); } }   // 片子若是循環開火（duel，聖徒尼莫）一起收槍
 function sweepAssault(dmg){
   const cfg=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).atkSweep; if(!cfg || _sweepT) return false;
-  const cells=state.cells, every=cfg.every||500;
+  const cells=state.cells, every=cfg.every||500; let shots=0;   // `max`＝最多打幾發、`dmg`＝每格扣多少（沒寫照這發 A 的傷害）：聖徒尼莫的 BR（12-28 A.L.「交叉開火16發」）
+  const end=()=>{ enemy.suckRelease(); };
   const step=()=>{ _sweepT=null;
-    if(state.over || !(state.enemyHp>0) || state.cells!==cells || state.transitioning || state.saintMode || state.niMode) return;
-    const live=cells.filter(c=>!c.classList.contains('done')); if(!live.length) return;
+    if(state.cutinPlaying && !state.over && state.cells===cells){ _sweepT=setTimeout(step, 100); return; }   // CI／暫停中不開槍
+    if(state.over || !(state.enemyHp>0) || state.cells!==cells || state.transitioning || state.saintMode || state.niMode) return end();
+    const live=cells.filter(c=>!c.classList.contains('done')); if(!live.length) return end();
     const c=live.reduce((a,b)=>(+b.dataset.num>+a.dataset.num ? b : a));
     c.classList.add('done'); c.classList.remove('next'); enemy.shatterCell(c); glassShards(c);
     state.boardClean=false; advanceExpectPastCleared(); markNext(); updateStatus();
-    enemyAttack(dmg, 'assault', undefined, true);
-    if(state.over) return;
-    if(live.length===1){ state.transitioning=true; stopIntervalTimer(); _adReload=true; setTimeout(()=>{ state.transitioning=false; goNextBoard(); }, 450); return; }
+    enemy.sweepShot(shots++);
+    enemyAttack(cfg.dmg!=null ? cfg.dmg : dmg, 'assault', undefined, true);
+    if(state.over) return end();
+    if(live.length===1){ end(); state.transitioning=true; stopIntervalTimer(); _adReload=true; setTimeout(()=>{ state.transitioning=false; goNextBoard(); }, 450); return; }
+    if(cfg.max>0 && shots>=cfg.max) return end();
     _sweepT=setTimeout(step, every); };
   _sweepT=setTimeout(step, 0); return true;
+}
+/* A 出手前先播牠的 CI（卡上 `atkCutin:{cutin,voice}`，12-28 聖徒尼莫的 BR）：播完才開始這發 A。回傳 false＝這隻沒有。 */
+function atkCutin(go){
+  const a=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).atkCutin; if(!a || !a.cutin || !(state.enemyHp>0) || state.saintMode || state.niMode) return false;
+  if(a.voice) SFX.playVoice(asset(a.voice), sfxGain(a.voice));
+  const key=state.currentEnemyKey;
+  saint.playCutin(()=>{ if(!state.over && state.enemyHp>0 && state.currentEnemyKey===key) go(); }, L.cutins.dualBreak+'<span class="cutin-en">Bullets Rain</span>', a.cutin, { dim:T.brDim, cls:'br' });
+  return true;
 }
 function adWipe(kind){
   if(_sweepT) return;   // 掃射逐格計傷進行中：別的 A／D／M 不准先清盤，掃射自己打到清盤才停（12-25 A.L.「掃射到清盤才停」）
@@ -4361,7 +4373,8 @@ export function startGame(){
      setTimeout 0：這一行跑的時候怪還沒上場（下面才 setEnemy）。 */
   setTimeout(()=>{ saint.holdCiWarm(enemy.visualsReady());
     saint.warmPartnerCi(state.pickedPartner);
-    { const b=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).brt; if(b && b.cutin) saint.warmCutinAnim(b.cutin); } }, 0);   // 對手的 BR CI（BRT，12-22）   // ver -2258：沒有搭檔（null）也暖 —— 破防 CI 不分搭檔
+    { const b=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).brt; if(b && b.cutin) saint.warmCutinAnim(b.cutin); }
+    { const a=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).atkCutin; if(a && a.cutin) saint.warmCutinAnim(a.cutin); } }, 0);   // 對手的 BR CI（BRT，12-22）   // ver -2258：沒有搭檔（null）也暖 —— 破防 CI 不分搭檔
   /* ══⚠⚠⚠ **這一場的怪，只在這裡上場一次**（ver -1467，Ray：「打空戰怪的圖竟然是
      出地下聖徒？？？？這個東西改過好幾次了怎麼還是會出？？？？」）══
      這一行以前是 `startGame` 最上面那一句無條件的 `enemy.startLineup()` ——

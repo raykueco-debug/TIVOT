@@ -34,7 +34,7 @@
   | 效能（tivot-perf） | 資源預算、過門釋放（鐵律 13）、手機發熱與 fps |
   | 行銷（tivot-mkt） | 試玩版發布計畫、itch 頁、巴哈／Penana 貼文 |
 
-- 版號 `py -X utf8 tools/bust.py --bump`；lint `py -X utf8 tools/script_lint.py`（12-07 現況 117 個錯誤，全部是素材路徑有大寫，如 `charm_C0x`，非新問題）。
+- 版號 `py -X utf8 tools/bust.py --bump`；lint `py -X utf8 tools/script_lint.py`（12-07 12-28 現況 195 個錯誤，全部是素材路徑有大寫，如 `charm_C0x`，非新問題）。
 - 測試伺服器：遊戲 `tivot-claude` **8202**、animechk **8130**。**8200 是 Ray 的，不碰**。
 - ⚠ 內建瀏覽器窗格隱藏時遊戲跑不動（rAF 停）。驗收前先 `tabs_context`；臨時替代：`window.requestAnimationFrame=cb=>setTimeout(()=>cb(performance.now()),16)`。
 - ⚠ **挑戰模式已撤**（-3131～-3133，憲法檔頭有標註）：首頁挑戰／教學、出擊整備頁、連戰、亂入、監察官、蕾妮／馬季諾都拿掉了。文件裡寫到這些的段落視為歷史。
@@ -115,7 +115,11 @@
    - ⚠ **聖徒尼莫 `man_nemo_saint`（12-28 停在 -3994，commit 見 git log「聖徒尼莫」）**：測試戰 `test_nemo_saint`
      - ✔ 已接：待機、X 擊落普攻（66%、命中邊緣濺血、舉槍第 3 格）、玩家開火他交叉開火、M＝換彈（reload_v1＋彈匣旋轉＋星爆火花，M 不清盤不清 BR）、D＝甩鍊（`man_nemo_saint_chain_v3`＝A.L. 剪 chain_v1_cut_2＋重播捲動段；程式鐵鍊 `chainLines` 第 12 格斜跨全景跑 0.7 秒 → 第 29 格槍棺 `coffinSweep` size 2.4 掃過 → 第 30 格打到）。設定：聖徒尼莫＝短風衣（就是現稿那件）、槍收在腰後。
      - ⚠ 甩鍊重跑中（A.L. 12-28「重跑一次WAN 從拾起到甩出 要有動漫的力量感 本體大小不變 全畫面不會裁切」）：全畫幅 KF 已核可＝`_proposals/nemo_saint/chain_kf/nemo_chaingrab_full_v1.png` → `nemo_chainswing_full_v3.png`（後手鍊照 A.L. 畫板路徑）；Wan 原片 `_proposals/nemo_saint/swing_full_v1_raw/`（768² 25 格，chk `enemy_atk/nemo_saint_swing_full_v1`）。自評問題：粗大鍊第 24 格才突然出現、第 18～20 格鍊子軟得像繩子。**等 A.L.：要不要在約第 16 格加中間 KF 重跑，或直接剪這支。** 全畫幅畫布＝正方形，片框在遊戲裡要蓋住整個敵窗（量法：敵窗 410×444 時片框 235×347 @ (77,37)）。
-     - ⚠ 等 A.L.：金眼 CI v4 樣本（整支 44 格要不要換、檔名用 `cutin_nemo_saint_brt_v1.mp4` 不覆蓋夢境版）；A＝BR 未實裝（金眼 CI → 最多 16 發左右連射從大號清到小號、一格 0.5 秒、每格扣玩家 1 血、可普攻互射、不擊落、命中噴血）；反擊要不要也交叉、換彈白彈孔要不要留、`fx/nemo_mag_spin_0~3.webp`（舊版彈匣，已一併推上）要不要回收、鍊條出土遮罩未做（暫用揚塵）。
+     - ✔ A＝BR（12-28 A.L.「就是交叉開火16發」）：攻擊圈沒擋掉 → CI → 交叉開火循環，每 0.5 秒左右輪流一發、從最大號打掉一格、每發扣 1，最多 16 發；盤空或打滿收槍，期間玩家普攻打得進去。欄位＝卡上 `atkCutin`／`atkSweep{every,max,dmg}`、動作片 `sweepGuns`。A／D／M 改成綁觸發不輪播（`admCycle:0`）。電腦版驗過，手機沒測。
+     - ✔ 換彈（M）不出白彈孔；反擊不交叉開火（A.L. 12-28 定，維持現狀）。
+     - ⚠ 金眼 CI v4：A.L. 12-28 定「整支換」，**但影片沒有推上來**（repo 與這台的 tivot_wan 都沒有）。現在 `atkCutin.cutin` 暫用夢境版 `cutin_nemo_brt`；檔案到了存成 `resources/ci/video/cutin_nemo_saint_brt_v1.mp4`，登記 `cutin_nemo_saint_brt`（ASSETS 底圖、cutinDur 1833、cutinAnim）後換掉那一個字。
+     - ⚠ 未定：`fx/nemo_mag_spin_0~3.webp`（舊版彈匣）要不要回收、鍊條出土遮罩未做（暫用揚塵）。
+     - 資源頁（12-28）：甩鍊 `tools/enemy_review/rp_nemo_chain.html`、甲板戰 `rp_deck.html`（`rp_1228.py` 產生；repo 根目錄開 8135、chk 開 8130）。
      - 過程檔：`_proposals/nemo_saint/chain_kf/`（KF 各版、畫板路徑圖、Wan 用 A/B 圖）；`ref_dmc_dante_v1.jpg` 是外部版權參考圖，**不入庫**（只在本機）。
    - ⚠ 重裝尼莫過程檔 `_proposals/nemo_heavy/{sg,mg2,kf_dodge,gunfire}/`、`anim/man_nemo_heavy_mg_v1~v2/`、樹龍 `_tree_dragon/lift_entry/` 12-28 依 A.L.「全進度推上 包括未完成的」一併推上（未定稿）。
 2. ⚠ 尼莫 鏡湖戰
