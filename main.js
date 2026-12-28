@@ -346,11 +346,16 @@ function battleAudioSet(battleId){
   for(const k of pks) if(C.partners && C.partners[k]) scanAudioNames(C.partners[k], names, 0);
   /* 動作片的起手音（`windupSe`，ver -2657）：群戰成員是哪幾隻要開打才知道，所以整張表的起手音都收（每支只有幾十 KB）。 */
   const clipSe=c=>{ if(!c) return; if(c.windupSe) names.push(c.windupSe); if(c.retractSe) names.push(c.retractSe); if(c.stepSe && c.stepSe.se) names.push(c.stepSe.se); (c.fx||[]).forEach(f=>{ if(f && f.se) names.push(f.se); }); if(c.exits) Object.values(c.exits).forEach(clipSe); };   // 12-03：連撤離片（ENEMY_DOWN 與它的左右 exits）的起手音／腳步音一起收（王座徘徊者振翅飛走、拖鐵鍊走離）
-  for(const T of [ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS, ENEMY_ENTER, ENEMY_DOWN]) for(const k of Object.keys(T||{})) clipSe(T[k]);   // ENEMY_ENTER：出場片的起手音（ver -2992，訓練用聖徒出場吼）
+  /* 卡上 `seOwn:1`（12-29 效能副理，尼莫全系列）＝這隻只用自己立繪那幾支片，起手音只收自己的 —— 不寫就照舊整張表收
+     （有些怪的音是程式直接點名的，靠整張表才載得到；要替別的怪開，先打一場確認沒有漏音）。 */
+  const ens=[].concat(B.enemy||[]).map(id=>(C.enemies||{})[id]), own=ens.length && ens.every(e=>e && e.seOwn && !e.group) ? new Set(ens.map(e=>String(asset(e.image)||'').split('?')[0].split('/').pop().replace(/\.\w+$/,''))) : null;
+  for(const T of [ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS, ENEMY_ENTER, ENEMY_DOWN]) for(const k of Object.keys(T||{})) if(!own || own.has(k)) clipSe(T[k]);   // ENEMY_ENTER：出場片的起手音（ver -2992，訓練用聖徒出場吼）
   for(const k of Object.keys(ENEMY_DODGE||{})){ const h=((ENEMY_DODGE[k]||{}).guard||{}).heavy; if(h && h.se) names.push(h.se); }   // 架刀硬擋（12-17 米夏）；動作片逐格的 fx.se 在 clipSe 一起收
   /* 戰鬥共用的那幾支（UI／升級／回復／碎裂）＋ 這一場的曲子。 */
   names.push('se_general_click','se_lvup','se_healing','se_bulletpiece','se_glasscrack','se_crypt_glassbreak','sfx_saint',
              'se_ginclick');   // 空槍點圈（ver -1807）
+  /* 程式直接點名、掃描掃不到的那幾支（12-29）：換彈、擋子彈、子彈飛過、主角破防語音 —— 以前要播了才抓，第一聲會遲到。 */
+  names.push('se_weapon_reload','se_bulletguard','se_bulletsfly1','se_bulletsfly2','se_bulletsfly3','se_bulletsfly4','vo_dual_torsten','vo_dual_torsten2');
   /* PERFECT CRITICAL／五連 MB 的音（ver -3055）：在 tuning 裡，掃描掃不到 —— 照設定收（槍聲、擊中、子彈時間）。 */
   { const P=(C.tuning||{}).perfectCrit||{}; names.push(P.se, P.hitSe, (P.bulletTime||{}).se); }
   if([].concat(B.enemy||[]).some(id=>((C.enemies||{})[id]||{}).brt)) names.push(...(((C.tuning||{}).brt||{}).clash||[]));   // BRT 子彈互擊（12-22）

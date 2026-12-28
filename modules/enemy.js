@@ -5542,6 +5542,7 @@ export function releaseBattleMemory(){ stopSkyBattle(true); gasKill();
   for(const u of frameBlobs) URL.revokeObjectURL(u); frameBlobs=[];   // 縮過的動畫格（frameScale）
   larvaeClear(); for(const k of Object.keys(larvaImgs)) delete larvaImgs[k];   // 囊冠飛魘的幼體 68 格（12-16：以前打過一次就一直留著，約 75 MB）
   warmImgs=[];   // 戰前預載的參照（ver -3064）
+  for(const k of Object.keys(fxImgCache)) delete fxImgCache[k];   // 片上 fx 的貼圖（槍棺、彈匣、槍火；12-29：以前打過一次就一直留著）—— 下一場 loadClip 會重新暖
   stopIdleLoop();
   clearInterval(groupAnimT); groupAnimT=0;
   singleFall=null;
@@ -5550,10 +5551,10 @@ export function releaseBattleMemory(){ stopSkyBattle(true); gasKill();
   groupCard=null; groupMasks={}; lastImpact=null;
 }
 /* 現在握著幾支動畫格（ver -2945，效能副理）：過門／閉棺之後應該是 0。驗鐵律 13 用（量出來，不是讀程式推論）。 */
-export function heldStats(){ let n=0, fr=0, mb=0;
-  for(const k of Object.keys(clipCache)){ const c=clipCache[k]; n++; for(const f of (c.fr||[])){ fr++; mb+=(f.naturalWidth*f.naturalHeight*4)/1048576; } }
+export function heldStats(){ let n=0, fr=0, mb=0, ld=0;
+  for(const k of Object.keys(clipCache)){ const c=clipCache[k]; n++; if(!c.fr) ld++; for(const f of new Set(c.fr||[])){ fr++; mb+=(f.naturalWidth*f.naturalHeight*4)/1048576; } }   // 停格共用同一張圖（seq）只算一次；loading＝還在載的支數
   let mmb=0; for(const c of memberHeld.values()) for(const f of c.fr) mmb+=(f.naturalWidth*f.naturalHeight*4)/1048576;
-  return { clips:n, frames:fr, mb:Math.round(mb), members:memberClips.size, memberMb:Math.round(mmb), idle:(idleFr||[]).length, lowSpec:lowSpec() }; }
+  return { clips:n, loading:ld, fx:Object.keys(fxImgCache).length, frames:fr, mb:Math.round(mb), members:memberClips.size, memberMb:Math.round(mmb), idle:(idleFr||[]).length, lowSpec:lowSpec() }; }
 const MASK_W=192;
 function groupEl(){
   let g=$('enemyGroup');
@@ -6025,7 +6026,8 @@ export function enemyRingPoint(){
   const layer=$('redDots'); if(!layer) return null;
   const vis=e=>{ if(!e || !e.isConnected) return false; const s=getComputedStyle(e); return s.visibility!=='hidden' && s.display!=='none' && +s.opacity>0.05; };
   const el=[clipEl, idleEl, $('enemyImg')].find(e=>vis(e) && (e.naturalWidth||e.width)); if(!el) return null;
-  const lr=layer.getBoundingClientRect(), r=el.getBoundingClientRect(); if(!lr.width || !lr.height || !r.width || !r.height) return null;
+  const lr=layer.getBoundingClientRect(), r=groundShadow.pictureRect(el);   // 逐格裁邊的格要扣掉 padding（不然圈會偏離身體，12-29）
+  if(!lr.width || !lr.height || !r.width || !r.height) return null;
   const K=ringCellsOf(el); if(!K) return null;                       // 沒去背的整張畫：照舊隨機帶
   const c=K.cells[(Math.random()*K.cells.length)|0], cs=getComputedStyle(el);
   /* object-fit 換算（同 randomBodyPoint 那把尺）；外框用實際畫出來的 rect ⇒ 縮放、漂移都算進去 */

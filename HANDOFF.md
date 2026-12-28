@@ -113,6 +113,7 @@
    - ✔ 成年尼莫背槍棺立繪入庫（12-23，A.L. 選 GPT 版）：`resources/si/nemo_si_coffin.webp`，角色表差分名 `coffin`，還沒有腳本在用。備選（白底、槍棺加大、槍重畫、鍊子接好）＝`resources/si/_proposals_nemo_coffin/gem4.png`。以前的立繪／動畫／BR 影片的槍要不要回頭改成 M1911，等他說。
    - ✔ 成年尼莫重裝版立繪入庫（12-23）：右手 MG08 重機槍（彈鍊接槍棺）、左手 Kar98k，`resources/si/nemo_si_coffinheavy.webp`，差分名 `coffinheavy`，還沒有腳本在用。待機進版（12-23，A.L. 剪 nemo_heavy_I_v2_c_cut，17 格）：立繪 `man_nemo_heavy`、敵人卡 `nemo_heavy`、測試戰 `test_nemo_heavy`；交件用 `tools/anim/deliver_nemo_heavy.py`。✔ D 進版（12-23，A.L. 剪 nemo_heavy_rifle_hw2_cut，26 格）：側閃腰射 `man_nemo_heavy_rifle_v1`，M 借同一支，第 18 格開火；片子自帶的火光已去掉、由程式補。⚠ 欠：D 的回待機 R（現在直接切回待機）、A（重機槍掃射：12-23 尾格 `mg_g3b.png` A.L. 退了，還沒說哪裡不行，happy wan 沒送），接手先讀 `resources/enemy/_proposals/nemo_heavy/README.md`；腳本與剪好的 26 格在 `tools/anim/nemo_heavy/`。
    - ⚠ **聖徒尼莫 `man_nemo_saint`（12-28 停在 -3994，commit 見 git log「聖徒尼莫」）**：測試戰 `test_nemo_saint`
+     - ✔ -3998 起程式吃的是瘦身版 `<片名>_slim/`（畫面拍數相同）；重剪從沒有 `_slim` 的原片開始，做法見「效能」節。
      - ✔ **D 甩鍊已換新片（-3997，12-28 A.L.）**：`man_nemo_saint_chain_v5`（39 格）＝收槍蹲下 7 格＋Kling 甩鍊；槍棺 6 倍大、380ms 蓋滿敵窗，換回待機藏在後面（不做 R）；棺擊中＝`se_crush_deepmetal`。手機實機未測；中間關鍵格退稿在 `_proposals/nemo_saint/chain_kf/`（未推，要不要回收等 A.L.）。以下寫到 D＝chain_v2／v3 的是舊的
      - ✔ 已接：待機、X 擊落普攻（66%、命中邊緣濺血、舉槍第 3 格）、玩家開火他交叉開火、M＝換彈（reload_v1＋彈匣旋轉＋星爆火花，M 不清盤不清 BR）、D＝甩鍊（`man_nemo_saint_chain_v3`＝A.L. 剪 chain_v1_cut_2＋重播捲動段；程式鐵鍊 `chainLines` 第 12 格斜跨全景跑 0.7 秒 → 第 29 格槍棺 `coffinSweep` size 2.4 掃過 → 第 30 格打到）。設定：聖徒尼莫＝短風衣（就是現稿那件）、槍收在腰後。
      - ⚠ 甩鍊重跑中（A.L. 12-28「重跑一次WAN 從拾起到甩出 要有動漫的力量感 本體大小不變 全畫面不會裁切」）：全畫幅 KF 已核可＝`_proposals/nemo_saint/chain_kf/nemo_chaingrab_full_v1.png` → `nemo_chainswing_full_v3.png`（後手鍊照 A.L. 畫板路徑）；Wan 原片 `_proposals/nemo_saint/swing_full_v1_raw/`（768² 25 格，chk `enemy_atk/nemo_saint_swing_full_v1`）。自評問題：粗大鍊第 24 格才突然出現、第 18～20 格鍊子軟得像繩子。**等 A.L.：要不要在約第 16 格加中間 KF 重跑，或直接剪這支。** 全畫幅畫布＝正方形，片框在遊戲裡要蓋住整個敵窗（量法：敵窗 410×444 時片框 235×347 @ (77,37)）。
@@ -277,6 +278,12 @@
 **✔ 不欠（12-18 -3827，米夏戰負載評估，A.L.「四項都做」；桌機驗過，手機沒量）**：NI 換立繪（`swapPortrait`）時放掉一般態動檔，峰值推算約 330→170 MB（手機非低階機；低階機約 120→60）；米夏／夢魘米夏換掉的 42 支舊片進 `tools/offline_list.py` 的 DEAD_CLIPS（-78 MB 下載，檔案沒刪）。`man_misha_delay_v1`／`chop2h_v1` 只在註解裡、沒載。
 **✔ 不欠（12-18 -3828）**：米夏大片 0.7 倍烘進檔案（袈裟斬、刺擊、夢魘六支，A.L.「換上」），原檔在 `_originals`（本機、gitignore）。⚠ 等 A.L. 手機打米夏戰到 NI，看插入動畫／劈落有沒有頓。
 **✔ 不欠（12-18 -3829，A.L.「三件都做」「查所有固定演出的煙霧都改成畫布」；桌機驗過，手機沒量）**：enemy.js 七種 DOM 煙（groundDust／topSmoke／smokeBurst／dustRush／毒氣團／火燒黑煙／香爐煙）全改走 `modules/smokefx.js` 畫布（模糊照「DOM 固定 px÷團寬」換成比例烘進貼圖），樹寄生龍擊敗同時 DOM 煙團 118→0；`tools/perf/dust_compare.html` 加樹寄生龍擊敗／落爪對照。出場片逐格裁邊（`tools/perf/crop_only.py`，解碼 137→113 MB，PSNR ≥37.7）；有 `entryFilm` 的怪動作片等片子播完才載（`lateLoad`，主動攻擊押到動作片到齊、最多 3 秒），開場峰值推算 304→約 170 MB。樹寄生龍二番戰 `entryFilm.reload`＝片子一開播跑一次 RELOADING、`hold.wipe`＝大吼震掉盤面換新盤（A.L. 直接下的演出指示）。
+**✔ 不欠（12-29 -3998，尼莫戰鬥全系列，A.L.「尼莫戰鬥全系列給效能副理優化」；桌機窗格前景驗過，手機沒量）**：`nemo`／`vf_nemo`／`nemo_dream`／`nemo14`／`nemo_heavy`／`nemo_saint`＋米夏戰（尼莫當搭檔）。拍數、停格、時序、判定、數值都沒動。
+- 動檔 22 支換成 `<原片>_slim/`（停格併檔＋逐格裁邊；聖徒四支與 `heavy_idle` 另把「載入時縮 0.7」搬進檔案 ⇒ 載入不再卡）。⚠ **重剪一律從沒有 `_slim` 的原片開始**，剪完跑 `py -X utf8 tools/perf/slim_seq.py [--scale 0.7] <動檔資料夾>`，config 再指新的 `_slim`。動畫格（模擬 dpr 3）：聖徒 422→246 MB、夢境 373→255、14 歲 363→277、重裝 276→243；聖徒開場動檔到齊 4.9→1.5 秒、載入段 41→60 fps。
+- 音效：背景音樂混進音效那一批時不再解碼（全部戰鬥都少 26 MB）；敵人卡 `seOwn:1`＝動作音只載自己的（現在只有尼莫系列；要給別隻開先打一場驗漏音）。戰鬥中解碼後音效 99→約 48 MB。換彈／擋子彈／子彈飛過／主角破防語音補進預載（後三種以前第一聲會遲到）。
+- 閉棺會放掉片上特效貼圖（以前留 6～8 張）；裁過邊的格，攻擊圈落點改問 `groundShadow.pictureRect`；惡夢光環 `niaura` 不再逐點配陣列。
+- 量法：`tools/perf/battle_bench.js`（遊戲頁 console 跑，檔頭有用法）。沒人引用的尼莫舊片 38 支（約 62 MB，含 `_slim` 的原片）只是不進下載清單，檔案沒刪。
+- ⚠ 待查：每一場 BR 起手有一格約 100 ms（全部敵人共用的插入影片，主執行緒不忙），這次沒動。
 **⚠ 等 A.L.**：手機打樹寄生龍平台戰到擊敗，看還卡不卡。
 **⚠ 等 Ray**：手機更新後打一場地下古城空戰，截左上 HUD 那一行（真機 fps／發熱）。
 
