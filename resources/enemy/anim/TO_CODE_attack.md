@@ -488,5 +488,6 @@ Ray：「把I跟A分開來 I是0到20 A是到120為止 然後一直loop 118 119 
 
 ### 聖徒尼莫 D＝甩鍊（12-27 已接）
 - `ENEMY_DELAY.man_nemo_saint` → `man_nemo_saint_chain_v2`（A.L. 剪 chain_v1_cut 16 格＋第 16～24 格重播捲動段，25 格）；舊換彈片搬到 `ENEMY_MISS`（M，不清盤／不清 BR）。
+- **12-28 換成 `man_nemo_saint_chain_v4`（✔ 已接，敵人副理）**：A.L. 剪 `nemo_chain_kling_v1_cut`（Kling 4.0 三關鍵格一鏡到底）38 格，前面接 chain_v3 第 0～3 格（收槍蹲下抓鍊）＝42 格、24fps，只播前 35 格。拉起鐵鍊 → 撲到近景甩 → 拉遠甩出；鐵鍊片子裡就斜跨全景，不再用 `chainLines`。第 31 格槍棺（size 6、380ms，整個遮住人，換回待機藏在裡面，**不做 R**）、第 34 格打到＋重震；揚塵 `rate:3`（散得快，近景撲來前散掉）。下面兩條是 v2／v3 的舊紀錄。
 - 第 6 格起 `chainLines`：程式畫斜跨全景的捲動鐵鍊（`fx/nemo_chain_strip.webp`）；跑 0.7 秒後第 23 格 `coffinSweep` 槍棺（`fx/nemo_coffin_sweep.webp`，size 2.4、-34°）沿鐵鍊角度掃過；第 24 格打到＋重震。
 - 鍊條出土（第 2→3 格）暫用揚塵，遮罩出土未做。

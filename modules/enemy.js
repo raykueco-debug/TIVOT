@@ -3821,7 +3821,7 @@ function clipFx(f, el){
     const top=$('top'), hr=top && top.getBoundingClientRect(), r=el && el.getBoundingClientRect();
     const pts=(f.at||[]).map(a=> (hr && r && r.width) ? { x:r.left-hr.left+a[0]*r.width, y:r.top-hr.top+a[1]*r.height } : null);
     return spawnShroudShot(pts.length ? pts : null); }
-  if(f.type==='dust'){ const n=f.n||1; for(let k=0;k<n;k++) setTimeout(spawnGroundDust, k*120); return; }   // 地面煙塵（ver -2782，Ray：「用特效加煙塵遮」攻擊接回待機那一下）
+  if(f.type==='dust'){ const n=f.n||1; for(let k=0;k<n;k++) setTimeout(()=>spawnGroundDust(f.rate), k*120); return; }   // rate＝散得多快（1＝照舊；尼莫甩鍊用 3，近景撲來前要散掉）   // 地面煙塵（ver -2782，Ray：「用特效加煙塵遮」攻擊接回待機那一下）
   /* 咆哮音波（ver -2784，Ray：背負祭壇者吼叫「要有音波效果，震掉所有格子不計傷」）：從嘴（`at`＝這一格畫面上的比例座標）放出一圈圈音波＋龍吟的衝擊模糊；`wipe`＝震掉整盤換下一盤（同崩岩巨像，不傷敵）。 */
   if(f.type==='roar'){ let o=null;
     if(f.at && el){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect();
@@ -3937,7 +3937,7 @@ function dustTick(now){
   if(dustList.length) dustRaf=requestAnimationFrame(dustTick);
   else { dustCv.remove(); dustCv=null; dustCtx=null; }
 }
-function spawnGroundDust(){
+function spawnGroundDust(rate){ const q=1/(rate||1);
   const host=hitLayer(); if(!host) return;
   if(!dustCv || !dustCv.isConnected){
     dustCv=document.createElement('canvas'); dustCv.className='dust-cv';
@@ -3947,7 +3947,7 @@ function spawnGroundDust(){
   const now=performance.now();
   for(let i=0;i<14;i++){
     dustList.push({ t0:now, x:(18 + Math.random()*64)/100, sz:70 + Math.random()*130,
-      dx:Math.random()*120-60, dy:-60 - Math.random()*140, d:Math.random()*160, t:900 + Math.random()*700 });
+      dx:Math.random()*120-60, dy:-60 - Math.random()*140, d:Math.random()*160*q, t:(900 + Math.random()*700)*q });
   }
   if(!dustRaf) dustRaf=requestAnimationFrame(dustTick);
 }
