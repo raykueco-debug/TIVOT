@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>甲板戰 Kling 碎剪分鏡 v4</title>
+<style>
+body{background:#141414;color:#ddd;font:15px/1.6 "Microsoft JhengHei",sans-serif;margin:24px;max-width:1300px}
+h1{color:#ffd24a;font-size:22px;margin:0 0 6px}h2{color:#ffd24a;font-size:17px;margin:28px 0 8px}
+.note{background:#222;border-left:4px solid #ffd24a;padding:10px 14px;margin:10px 0}
+.warn{border-left-color:#ff6a4a}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:8px;vertical-align:top}
+th{background:#222;color:#ffd24a;text-align:left}
+img{width:150px;display:block;border-radius:4px}
+.p{font-family:Consolas,monospace;font-size:13px;color:#bfe3ff;white-space:pre-wrap}
+button{background:#333;color:#ffd24a;border:1px solid #555;padding:3px 10px;cursor:pointer;margin-top:6px;border-radius:4px}
+.opt td{background:#1d1a12}.tag{display:inline-block;background:#553;color:#ffd24a;padding:0 6px;border-radius:3px;font-size:12px}
+.sec{color:#ffd24a;font-weight:bold;white-space:nowrap}
+</style></head><body>
+<h1>甲板戰 Kling 碎剪分鏡 v4（12-26）</h1>
+<div>範圍：A.L. 11 段分鏡的 #1～#8（到槍指安雅為止）。參考 A.L. 給的 Kling 4.5 對戰片的剪法。</div>
+
+<div class="note"><b>這版跟之前差在哪</b><br>
+① <b>一刀一件事、1～2 秒</b>：原本一段要演完的動作，拆成 8 段分開生成，剪接時每刀只留最好的 1～2 秒。<br>
+② <b>每刀都用定稿 KF 當首格</b>（下表縮圖，就是已核可的 8 張直式 KF），臉跟衣服不靠模型記。<br>
+③ <b>提示詞寫作畫手法＋受力因果</b>（smear、impact frame、慢動作、被打到往哪飛），不只寫姿勢。<br>
+④ Kling 每次最少生 5 秒，<b>剪接時才裁到 1～2 秒</b>，所以提示詞把重點動作寫在前 2 秒。</div>
+
+<div class="note warn"><b>要 A.L. 先決定的三件事</b><br>
+<b>A. #1～#3 已定（12-26）：一鏡到底＝Kling 一支跑完（C1，6 秒，三張 Keyframes）。</b>不拆段：秒數不夠 Kling 會自己補東西湊長度。<br>
+<b>B. Kling 版本</b>：記憶裡的規則是「無聲用 3.0」。參考片是 4.5，建議這批改用 4.5 以上（仍選無聲、720p 以上、無浮水印），要你同意。<br>
+<b>C. 灰底的兩刀（E1、E2）是我加的特效插刀</b>，分鏡裡沒有，預設不做；你說要才跑。</div>
+
+<h2>共同開頭：日式動畫風格（每刀都放在提示詞最前面）</h2>
+<div class="p" id="tail">2D Japanese TV anime, hand-drawn cel animation, sakuga action scene. Clean bold lineart, flat cel colors with hard-edged two-tone shadows, vivid saturated colors, animated on twos with sharp key poses, smear frames and speed lines on fast motion, anime impact frames. Night ship deck, black sky, warm yellow floating spores. Anya: silver-haired girl, purple-black wings of living fire rippling upward. Sorana: white-haired dark-skinned girl, empty-handed.</div>
+<button onclick="cp('tail')">複製</button>
+
+<h2>鏡頭表（約 12 秒）</h2>
+<table>
+<tr><th>刀</th><th>秒</th><th>首格 KF</th><th>畫面（中文）</th><th>Kling 提示詞（英文，前面接共同開頭）</th></tr>
+
+<tr><td class="sec">C1<br>#1～#3<br><span class="tag">一鏡到底</span></td><td>6.0</td><td><img src="../../../resources/ci/_anya_wings/deck_kf/hw_ref/wan_kf/P_L1.png"><img src="../../../resources/ci/_anya_wings/deck_kf/hw_ref/wan_kf/P_L1_K2.png" style="margin-top:4px"><img src="../../../resources/ci/_anya_wings/deck_kf/hw_ref/wan_kf/P_L1_K3.png" style="margin-top:4px"></td>
+<td><b>一支跑完，不拆</b>。Keyframes 三張：首＝索的赤腳（8 點）／中＝主角靴子在右前景、索跑在前（4 點）／尾＝主角 POV 微仰角推近安雅。<br>
+0～2 秒：索的赤腳踏出起跑，鏡頭貼地。2～4 秒：鏡頭像鐘擺從她左後方連續繞到右後方，主角的靴子踏進右前景。4～6 秒：鏡頭抬起變主角 POV，壓低身體從安雅左前方 45 度微仰角推近到胸口以上，安雅不動、面無表情。</td>
+<td><div class="p" id="c1">One single unbroken 6-second shot, no cuts. 0-2s: the camera is low at deck level behind the white-haired dark-skinned girl, slight low angle, dutch tilt; her bare foot with a gold anklet stamps down and she kicks off into a full sprint, wood splinters burst up. 2-4s: still at deck level, the camera swings like a pendulum in one continuous arc from behind her left to behind her right, the dutch tilt rolling to the other side; a black combat boot strides into the right foreground and pounds the planks as she runs ahead. 4-6s: the camera rises into a first-person view charging forward bent low, slight low angle, and pushes in fast on the silver-haired girl from her front-left at 45 degrees, waist-up to chest-up; she stands completely still, calm and expressionless, hair drifting, wings blazing. The running never stops until the push-in.</div><button onclick="cp('c1')">複製</button></td></tr>
+
+<tr><td class="sec">C4<br>#4</td><td>1.5</td><td><img src="../../../resources/ci/_anya_wings/deck_kf/hw_ref/wan_kf/P_L1_K3.png"></td>
+<td>同一個首格，鏡頭停住。安雅保持不動俯看鏡頭，然後眼睛轉向畫面左邊（注意到有人來襲）。只動眼睛。</td>
+<td><div class="p" id="c4">Fixed camera, slight low angle. The silver-haired girl stays completely still, looking down at the camera, expressionless. Then only her eyes shift sharply to screen left, as if noticing an attacker. Her head and body stay still. Hair and wing flames keep flowing.</div><button onclick="cp('c4')">複製</button></td></tr>
+
+<tr><td class="sec">C5<br>#5</td><td>2.0</td><td><img src="../../../resources/ci/_anya_wings/deck_kf/hw_ref/wan_kf/P_L2.png"></td>
+<td><b>慢動作</b>。索從左上撲向安雅，身體拉長，白髮、裙帶往後飄。前景右下是安雅的背和燃燒的翼。</td>
+<td><div class="p" id="c5">Slow motion. Low side angle, dutch tilt. A white-haired dark-skinned girl, empty-handed, leaps through the air from the upper left toward the silver-haired girl in the foreground, body stretched, hair and skirt ribbons trailing, floating spores hang almost still. Fixed camera.</div><button onclick="cp('c5')">複製</button></td></tr>
+
+<tr><td class="sec">C6<br>#6</td><td>0.5＋1.0</td><td><img src="../../../resources/ci/_anya_wings/deck_kf/hw_ref/wan_kf/P_L2_K2.png"></td>
+<td>安雅單手輕輕一挑 → <b>停頓一拍</b> → 紫黑衝擊波，索被<b>快速</b>轟飛到左上。衝擊格＋震畫面。安雅身體不動。</td>
+<td><div class="p" id="c6">The silver-haired girl lightly flicks one gloved hand upward, small and effortless. A brief frozen pause at the moment of contact. Then a sharp purple-black shockwave ring bursts out, 2-frame impact frames, camera shake, impact lines, and the dark-skinned girl is blasted away fast and hard to the upper left, limp. The silver-haired girl's body does not move.</div><button onclick="cp('c6')">複製</button></td></tr>
+
+<tr><td class="sec">C7<br>#7</td><td>1.5</td><td><img src="../../../resources/ci/_anya_wings/deck_kf/hw_ref/wan_kf/P_L3.png"></td>
+<td>俯角。安雅站著，面無表情，看得到下方甲板。頭髮飄、炎翼流動。</td>
+<td><div class="p" id="c7">High angle looking down on the silver-haired girl, the wooden deck visible below her. She stands completely still, expressionless. Hair drifts, wing flames flicker and roll upward. Fixed camera.</div><button onclick="cp('c7')">複製</button></td></tr>
+
+<tr><td class="sec">C8<br>#8</td><td>1.5</td><td><img src="../../../resources/ci/_anya_wings/deck_kf/hw_ref/wan_kf/P_L4_K1.png"><img src="../../../resources/ci/_anya_wings/deck_kf/hw_ref/wan_kf/P_L4_K2.png" style="margin-top:4px"></td>
+<td><b>45 度俯角</b>頭肩特寫。大槍從右邊畫面外<b>直接快速伸進來</b>（不舉槍），停在頭旁邊，不碰到她。只有槍入鏡。安雅<b>沒有任何反應</b>：不轉頭、不轉眼、表情不變。<br>用首尾幀：上＝首格、下＝尾格。</td>
+<td><div class="p" id="c8">High angle looking down at 45 degrees, head and shoulders close-up. A huge black pistol thrusts straight in fast from outside the right edge and stops beside her head with a clear gap, not touching her. Only the pistol is in frame. She stays completely still: head still, eyes still, expressionless. Hold to the end. Fixed camera.</div><button onclick="cp('c8')">複製</button></td></tr>
+
+<tr class="opt"><td class="sec">E1<br><span class="tag">選配</span></td><td>0.5</td><td>（要新 KF）</td>
+<td>插在 C6 的停頓那一拍：安雅手套手指＋一小團紫黑火焰炸開的大特寫。</td>
+<td><div class="p" id="e1">Extreme close-up of a slender gloved hand flicking upward, a small burst of purple-black fire flares from the fingertips, impact frame, camera shake.</div><button onclick="cp('e1')">複製</button></td></tr>
+
+<tr class="opt"><td class="sec">E2<br><span class="tag">選配</span></td><td>1.0</td><td>（要新 KF）</td>
+<td>接在 C6 後：遠景，索像流星一樣被轟出甲板邊緣，劃出一道紫色軌跡。</td>
+<td><div class="p" id="e2">Extreme wide shot of the night ship deck, a small figure is blasted away like a shooting star past the deck edge, leaving a purple-black streak, speed lines, debris.</div><button onclick="cp('e2')">複製</button></td></tr>
+</table>
+
+<h2>Kling 設定</h2>
+<div class="note">圖生影片／首格＝上表縮圖原檔（640×768，在 resources/ci/_anya_wings/deck_kf/hw_ref/wan_kf/）／5 秒／無聲／720p 以上／無浮水印下載。
+C1 用三張 Keyframes（首／中／尾），C8 用首尾幀。每支秒數照動作長度設，提示詞的動作要填滿整段秒數。比例：若 Kling 不能照首格比例，選 9:16 再裁到 5:6（演出窗）。<b>一次只送你點名的那一刀</b>，看過再送下一刀。</div>
+
+<script>function cp(id){navigator.clipboard.writeText((id==='tail'?'':document.getElementById('tail').innerText+' ')+document.getElementById(id).innerText)}</script>
+</body></html>
