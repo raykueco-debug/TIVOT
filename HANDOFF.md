@@ -129,9 +129,10 @@
 4. ⚠ 空之主 四隻
 5. ⚠ 空之王 四隻
 6. ⚠ 單翼米夏
-7. ⚠ 暴走安雅 —— **進行中（12-29，-4001）**，卡 `anya_rampage`、測試戰 `test_anya_rampage`
+7. ⚠ 暴走安雅 —— **進行中（12-29；待機 -4001、A＝背後守墓者幻影光束 -4006 已接）**，卡 `anya_rampage`、測試戰 `test_anya_rampage`
    - ✔ 立繪 `resources/si/anya_si_rampage.webp`（夢魘安雅＋`anya_si_desperate` 的姿勢，A.L. 點頭）；✔ 待機 `anya_rampage_idle_v1`（A.L. 剪 `anya_rampage_I_v2_cut`，46 張 56 拍，24fps）；原稿 `_proposals/anya_rampage/`。
-   - ⚠ 欠：A／D／M 動作（要做什麼 A.L. 還沒說）；數值、大小、背景、曲子都暫借夢魘安雅測試戰；手機沒測。
+   - ✔ A（12-29 A.L.「背後幻化出守墓者 數不清形態的光束攻擊然後消失」「光束應該要在安雅圖層之上」）：`ENEMY_ATK` 的 `phantom`，數不清的 `beam_v1` 墊背後、光束層 `beam_front_v1`（`tools/anim/beam_front.py`）疊前面，待機照播。
+   - ⚠ 欠：D／M 動作（要做什麼 A.L. 還沒說）；數值、大小、背景、曲子都暫借夢魘安雅測試戰；手機沒測。
 8. ⚠ 巨大聖徒
 9. ⚠ 飛行聖徒
 10. ⚠ 璐娜莉亞／SI
