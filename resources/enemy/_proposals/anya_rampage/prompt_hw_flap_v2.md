@@ -1,0 +1,4 @@
+# HappyWan 暴走安雅 振翅張翼 v2（12-29 A.L.「不對 翅膀變固態了 翅膀本身就是火燄」；待點頭才送）
+- 首格 `hw_flap_first.png`、尾格 `hw_flap_last.png`（紫黑之翼的火燄翼接在她背後）；720P／16:9／3 秒／1 支
+
+2D anime action, cel shading, clean lineart, plain pure green background, the camera is completely fixed. The wings on her back are living fire: dark violet flames with white-hot lightning veins, made of flame tongues that keep flowing, licking, tearing apart and streaming upward. 0-1s: the fire surges and swirls around her. 1-2s: with one powerful beat the fire erupts from her back and spreads wide open to both sides in the shape of wings. 2-3s: the wings of fire blaze violently, flames streaming outward, torn wisps of fire flying off the tips. She stays on the same spot, head bowed, fists at her chest. Her hair, braid, cape and skirt whip in the hot wind. Same face, lavender hair and black and white dress.
