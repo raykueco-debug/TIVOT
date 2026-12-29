@@ -129,9 +129,9 @@
 4. ⚠ 空之主 四隻
 5. ⚠ 空之王 四隻
 6. ⚠ 單翼米夏
-7. ⚠ 暴走安雅 —— **進行中（12-29；待機、A、D、M、擊敗都接上，最新 -4042）**，卡 `anya_rampage`、測試戰 `test_anya_rampage`
+7. ⚠ 暴走安雅 —— **進行中（12-29；待機、A、D、M、擊敗都接上，最新 -4043）**，卡 `anya_rampage`、測試戰 `test_anya_rampage`
    - ✔ 立繪 `resources/si/anya_si_rampage.webp`（夢魘安雅＋`anya_si_desperate` 的姿勢，A.L. 點頭）；✔ 待機 `anya_rampage_idle_v1`（A.L. 剪 `anya_rampage_I_v2_cut`，46 張 56 拍，24fps）；原稿 `_proposals/anya_rampage/`。
-   - ✔ A（12-29，-4042）：`anya_rampage_atk_v1`＝HappyWan `anya_rampage_flapatk_hw_v2` 73 格（沒裁，含收回待機；`tools/anim/deliver_anya_A.py`）：兩翼往鏡頭猛力扇一下，第 29 格起程式炎彈齊射（`modules/flamebarrage.js`，320 顆、從兩翼放射狀迎面噴、收在演出窗裡），第 39 格打到。原本的守墓者「數不清」幻影光束已從 A 拿掉；**幻影程式（`enemy.js` 的 `phantom`）與素材（`many_beam_front_v1`、`many_headup_v1`）A.L. 要留著、之後用**，不要回收。
+   - ✔ A（12-29，-4043）：`anya_rampage_atk_v2`（A.L. 剪 `anya_rampage_flapatk_hw_v2_cut_2`，21 格 0.88 秒；`tools/anim/deliver_anya_A.py`）：兩翼往鏡頭猛力扇一下，第 9 格起程式炎彈齊射（`modules/flamebarrage.js`，320 顆、從兩翼放射狀迎面噴、收在演出窗裡），第 17 格打到。原本的守墓者「數不清」幻影光束已從 A 拿掉；**幻影程式（`enemy.js` 的 `phantom`）與素材（`many_beam_front_v1`、`many_headup_v1`）A.L. 要留著、之後用**，不要回收。
    - ✔ M（12-29）：HappyWan 抱頭＋炎翼打鏡頭，A.L. 剪 `anya_rampage_wing_hw_v1_cut` → `anya_rampage_miss_v1`（55 張 67 拍）；炎翼撐滿那幾格上下有切邊，A.L.「不用放大」。⚠ 回待機段 R 用本機 Wan 補（`anya_rampage_wingR_v1`），等 A.L. 剪。
    - ✔ 射擊只打雙翼（12-29）：`config.ENEMY_AIM`（暴走安雅＋夢魘安雅），普攻／BR 準心／反擊／共鬥飛刀都問 `enemy.aimSpot`；中彈處燒穿一個洞再補回來（`enemy.wingHole`）。換待機要重跑 `tools/anim/wing_aim.py`。
    - ✔ D（12-29，-4038，碎石加快）：`anya_rampage_D_v2`（A.L. 剪 `anya_rampage_D_R_v1_cut_2`，55 格含 R，`tools/anim/deliver_anya_D.py`）：振翅→張滿狂燃→第 14 格核爆式半球爆發 0.85 秒（`modules/groundburst.js`，收在演出窗裡；素材 `fx/groundburst_*.webp`，`tools/anim/deliver_groundburst.py`）→第 18 格打到→張滿狂燃動畫多一圈（地面爆炸只有一次）→收翼回待機（共 73 格 3.04 秒）。來源鏈：HappyWan 原片 → `smooth_anya_flap.py`（RIFE 補順）→ `deliver_anya_blaze.py`（狂燃）→ `grade_anya_DR.py`（R 校色）。
