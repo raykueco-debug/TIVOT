@@ -5791,3 +5791,4 @@ body.battle-loading::after{ content:''; position:fixed; right:18px; bottom:calc(
 /* 火燄翼被射穿的洞緣（enemy.wingHole，12-29） */
 .ground-burst{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}   /* 地面爆炸衝擊波（modules/groundburst.js，12-29） */
 .wing-hole{position:absolute;pointer-events:none;mix-blend-mode:screen}
+.ground-burst.gb-over{z-index:60}   /* 碎石與圓頂的前景層，蓋在整個 #app 上（不吃點擊） */

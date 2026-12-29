@@ -3748,8 +3748,8 @@ function clipFx(f, el){
     if(f.at && el){ const top=$('top'), hr=top && top.getBoundingClientRect(), r=el.getBoundingClientRect();
       if(hr && r.width) o={ x:r.left-hr.left+f.at[0]*r.width, y:r.top-hr.top+f.at[1]*r.height }; }
     return spawnRubble(o, f.n, f.speed); }
-  /* 地面爆炸衝擊波（12-29 暴走安雅 D）：`foot:[x,y]`＝爆心在立繪畫布上的點、`canvas`＝立繪畫布大小、`size`＝大小倍率 */
-  if(f.type==='groundBurst'){ const top=$('top'), eImg=$('enemyImg'), p=eImg && canvasBoxInTop(eImg, { canvas:f.canvas, box:[f.foot[0],f.foot[1],0,0] }); if(top && p) phantomStops.push(groundBurst({ top, back:eImg, front:clipEl||idleEl||eImg, x:p.left, y:p.top, size:f.size||1 })); return; }
+  /* 地面爆炸衝擊波（12-29 暴走安雅 D）：`foot:[x,y]`＝爆心在立繪畫布上的點、`canvas`＝立繪畫布大小、`size`＝大小倍率、`storm:{hold,burst}`＝半球圓頂撐開、碎石沿球面上捲，最後猛脹衝出畫面 */
+  if(f.type==='groundBurst'){ const top=$('top'), eImg=$('enemyImg'), p=eImg && canvasBoxInTop(eImg, { canvas:f.canvas, box:[f.foot[0],f.foot[1],0,0] }); if(top && p) phantomStops.push(groundBurst({ top, back:eImg, front:clipEl||idleEl||eImg, x:p.left, y:p.top, size:f.size||1, storm:f.storm ? { ...f.storm, rocks:lowSpec() ? 120 : 260 } : null })); return; }
   if(f.type==='violetFlash') return spawnVioletFlash();
   /* 振翅揚塵（ver -3159，Ray：「兩次振翅下方都有塵 塵是由中心往兩側吹飛」）：在牠腳下那條地面線（立繪底緣）從中心炸開、貼地往左右兩邊吹，邊飛邊變大變淡。
      `n`＝團數、`spread`＝往兩側吹多遠（敵人區寬的比例）、`col`＝[r,g,b]、`ms`＝壽命。 */
