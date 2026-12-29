@@ -3066,8 +3066,8 @@ export const ENEMIES = {
       group:{ dir:'resources/enemy/man_skypirate_'+n+'_layers/', prefix:'pirate_', order, hp:170,
               /* 逐人 I／A／E（ver -2581，美術交件 TO_CODE_skypirate.md）：A／D／M 共用 atk，R＝atk 倒放；E 照紫月軍小隊。
                  ver -2620：三支都改指 `_v3/`（每人三支同一個框，換動作不會縮一下）；槍口火光已畫在攻擊格裡 ⇒ `muzzle:false` 不再程式畫，打到＝攻擊最後一格。 */
-              idle:'resources/enemy/anim/man_skypirate_'+n+'_idle_v3/', atk:'resources/enemy/anim/man_skypirate_'+n+'_atk_v3/',
-              fall:'resources/enemy/anim/man_skypirate_'+n+'_hit_v3/', fallLead:80, fallMs:625, muzzle:false },
+              idle:'resources/enemy/anim/man_skypirate_'+n+'_idle_v3_slim/', atk:'resources/enemy/anim/man_skypirate_'+n+'_atk_v3_slim/',
+              fall:'resources/enemy/anim/man_skypirate_'+n+'_hit_v3_slim/', fallLead:80, fallMs:625, muzzle:false },
       hp:170, attack:12, atkInterval:null, assaultEvery:[2,4], assault:{ count:order.length>=4?3:2, gap:0 },
       entrance:null, special:[], boardGrids:[9,9,9,9,9],   // 登艦戰一律九宮格（ver -3018，Ray：「登艦戰一律 9 宮格」；這 8 組共用這一份樣板）
       delayPenalty:{ seconds:5, damage:5 }, wrongPenalty:{ damage:5 },

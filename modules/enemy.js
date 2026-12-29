@@ -1837,7 +1837,7 @@ export function frameScale(j, cssPerPx){
   const P=FR(), low=lowSpec() ? P.lowSpec : 1, px=j && j.px, b=j && j.box;
   let s=1;
   if(px && px[0] && b && b[2] && cssPerPx>0){ const dpr=Math.min(3, devicePixelRatio||1); s=Math.min(1, (b[2]/px[0])*cssPerPx*dpr*P.headroom); }
-  if(P.bigPx && px && px[0]*px[1]>P.bigPx) s=Math.min(s, P.bigCap||1);
+  if(P.bigPx && px && j.cap!==0 && px[0]*px[1]>P.bigPx) s=Math.min(s, P.bigCap||1);
   if(j && j.resCap>0) s=Math.min(s, j.resCap);   // 逐支封頂（12-07 效能副理：守墓者待機 0.8 —— 原檔已壓得很狠、重存只會更大更糊，改成載入時縮）   // 大片封頂（12-04，Ray：「解析度太高的話可以降」）
   s*=low;
   s=Math.min(1, s/((j && j.res) || 1));   // 檔案已經瘦過（anim.json 的 res，tools/perf/slim_clip.py）：上面算的是相對原圖的倍率，扣掉檔案本身已縮的那一份
@@ -5553,8 +5553,8 @@ export function releaseBattleMemory(){ stopSkyBattle(true); gasKill();
 /* 現在握著幾支動畫格（ver -2945，效能副理）：過門／閉棺之後應該是 0。驗鐵律 13 用（量出來，不是讀程式推論）。 */
 export function heldStats(){ let n=0, fr=0, mb=0, ld=0;
   for(const k of Object.keys(clipCache)){ const c=clipCache[k]; n++; if(!c.fr) ld++; for(const f of new Set(c.fr||[])){ fr++; mb+=(f.naturalWidth*f.naturalHeight*4)/1048576; } }   // 停格共用同一張圖（seq）只算一次；loading＝還在載的支數
-  let mmb=0; for(const c of memberHeld.values()) for(const f of c.fr) mmb+=(f.naturalWidth*f.naturalHeight*4)/1048576;
-  return { clips:n, loading:ld, fx:Object.keys(fxImgCache).length, frames:fr, mb:Math.round(mb), members:memberClips.size, memberMb:Math.round(mmb), idle:(idleFr||[]).length, lowSpec:lowSpec() }; }
+  let mmb=0; for(const c of memberHeld.values()) for(const f of new Set(c.fr)) mmb+=(f.naturalWidth*f.naturalHeight*4)/1048576;
+  return { clips:n, dirs:Object.keys(clipCache), loading:ld, fx:Object.keys(fxImgCache).length, frames:fr, mb:Math.round(mb), members:memberClips.size, memberMb:Math.round(mmb), idle:(idleFr||[]).length, lowSpec:lowSpec() }; }
 const MASK_W=192;
 function groupEl(){
   let g=$('enemyGroup');
@@ -5649,6 +5649,7 @@ function buildGroup(en){
       fetch(base+'anim.json').then(r=>r.ok?r.json():null).then(j=>{
         if(!j || groupCard!==en) return;
         im._fall={ j, frames:Array.from({length:j.frames||0},(_,i)=>{ const f=new Image(); f.src=base+'frame_'+String(i).padStart(2,'0')+'.webp'; return f; }) };
+        tagRects(im._fall.frames, j); if(j.seq) im._fall.frames=j.seq.map(i=>im._fall.frames[i]);   // 裁過邊／併過停格的倒地片（12-29）
       }).catch(()=>{}); }
     if(G.idle) loadMemberClip(G.idle+pre+n+'/').then(c=>{ if(c && groupCard===en){ im._idle=c; showMemberAnim(im); } });
     if(G.atk)  loadMemberClip(G.atk+pre+n+'/').then(c=>{ if(c && groupCard===en) im._atk=c; });
@@ -5736,9 +5737,14 @@ export function preloadBattleCard(en){
   const ls=en.lastStand; if(ls) [ls.image, ls.ci].forEach(k=>{ const p=k && asset(k); if(p) warmImg(p); });
   return Promise.all(need);
 }
+/* 群戰的逐格裁邊（12-29，卡耶爾谷／空賊）：`anim.json` 的 rects 掛在那一格圖上（`_rc`＝[裁切框, 原圖尺寸]），換格一律走 putFrame、擺框走 placeOnLayer，
+   兩邊都補一次 padding（同 framePad，框不變）。沒裁過的格沒有 `_rc` ⇒ padding 清空。 */
+function tagRects(fr, j){ if(j.rects && j.px) fr.forEach((f,i)=>{ if(f) f._rc=[j.rects[i], j.px]; }); return fr; }
+function padMember(el){ const c=el._f && el._f._rc; framePad(el, c ? { rects:[c[0]], px:c[1] } : null, 0, c ? { width:parseFloat(el.style.width)||0, height:parseFloat(el.style.height)||0 } : null); }
+function putFrame(el, f){ el._f=f; el.src=f.src; padMember(el); }
 function loadMemberClipRaw(dir, k){
   return fetch(dir+'anim.json').then(r=>r.ok?r.json():null).then(j=>{ if(!j) return null;
-    return loadFrames(dir, j, frameScale(j, groupCssPerPx(k))).then(fr=>{ if(!fr) return null;
+    return loadFrames(dir, j, frameScale(j, groupCssPerPx(k))).then(fr=>{ if(!fr) return null; tagRects(fr, j);
       if(j.seq){ fr=j.seq.map(i=>fr[i]); j.frames=fr.length; delete j.seq; }   // 停格用同一張圖（同 loadClip，12-20 教廷衛士劈落）
       return { j, fr }; });
   }).catch(()=>null);
@@ -5749,9 +5755,10 @@ function loadMemberClipRaw(dir, k){
 function bobOn(im){ im._bob=-(Math.random()*2.4).toFixed(2)+'s'; im.classList.add('eg-bob'); im.style.setProperty('--bob-d', im._bob); }
 function bobOv(im, ov){ if(im._bob){ ov.classList.add('eg-bob'); ov.style.setProperty('--bob-d', im._bob); } return ov; }
 function showMemberAnim(im){
+  if(im._acting){ setTimeout(()=>{ if(im.isConnected) showMemberAnim(im); }, 120); return; }   // 待機片晚到、牠正在出手：等打完再接（12-29；不等的話攻擊格會被塞進待機的框，整隻壓扁）
   if(im.classList.contains('eg-down') || im.classList.contains('eg-leaving')) return;
   if(!im._ov){ const ov=document.createElement('img'); ov.className='eg-anim'; ov.alt=''; im.after(ov); im._ov=bobOv(im, ov); }
-  placeOnLayer(im._ov, im, im._idle.j); im._ov.style.scale=im._idle.flip?'-1 1':''; im._ov.src=im._idle.fr[0].src; hideLayerFor(im, im._ov);
+  placeOnLayer(im._ov, im, im._idle.j); im._ov.style.scale=im._idle.flip?'-1 1':''; putFrame(im._ov, im._idle.fr[0]); hideLayerFor(im, im._ov);
 }
 /* 成員的靜態層收／放只有這一支（12-20 A.L.「金髮女開槍會淡出」）：`.eg-guard` 身上的 opacity .45s 過渡是給倒地用的，
    動畫層接手／交還時要**當下換**，不准漸變 —— 不然開槍時疊一個淡掉的殘影、打完整個人從透明淡回來。
@@ -5767,7 +5774,7 @@ function startGroupAnim(){
   groupAnimT=setInterval(()=>{ const g=$('enemyGroup'); if(!g || !groupCard){ clearInterval(groupAnimT); groupAnimT=0; return; }
     const t=performance.now()-t0;
     for(const im of g.querySelectorAll('.eg-guard')){ const c=im._idle; if(!c || !im._ov || im._acting) continue;
-      im._ov.src=c.fr[Math.floor(t*(c.j.fps||8)/1000+(+im.dataset.n||0)*3)%c.fr.length].src; }
+      putFrame(im._ov, c.fr[Math.floor(t*(c.j.fps||8)/1000+(+im.dataset.n||0)*3)%c.fr.length]); }
   }, 1000/12);
 }
 /* ══ 照原立繪生成的逐人動畫（ver -2623，卡耶爾；-2622 的 `group.acts` 併進來）══
@@ -5795,7 +5802,7 @@ function memberActOnce(g, im, A){
   const own=!im._ov; let ov=im._ov;
   if(own){ ov=document.createElement('img'); ov.className='eg-anim'; ov.alt=''; im._ov=bobOv(im, ov); }
   if(sp.stay) im.after(ov); else g.appendChild(ov);    // 最上層；`stay:true`（12-20 米夏親衛隊開槍）＝留在自己那一層、不拉到中間（前排的人照樣遮著他）
-  im._acting=true; im._actJ=J; placeOnLayer(ov, im, J); ov.style.scale=A.flip?'-1 1':''; ov.src=A.fr[0].src; hideLayerFor(im, ov);
+  im._acting=true; im._actJ=J; placeOnLayer(ov, im, J); ov.style.scale=A.flip?'-1 1':''; putFrame(ov, A.fr[0]); hideLayerFor(im, ov);
   /* 編組成員（`_pm`）預設攻擊**原地演**，勾了「攻擊時拉到中間」（`focus`）才拉（ver -2640，Ray：「全部預設不跑中」）；
      舊的分層群組（沒有 `_pm`）照舊一律拉。 */
   const fill = (!sp.stay && A===im._atk && (!im._pm || im._pm.focus)) ? attackFocusAnim(g, ov, N*1000/fps, hit*1000/fps, !!sp.fillFrame, A.body) : null;   // 只有攻擊 A 拉到中間（D／M 原地演）
@@ -5810,13 +5817,13 @@ function memberActOnce(g, im, A){
   let i=0, dir=1;
   const end=()=>{ clearInterval(t); im._acting=false; im._actJ=null; if(fill) fill.cancel();
     if(own){ setLayerOpacity(im, ''); ov.remove(); im._ov=null; }
-    else { im.after(ov); ov.style.scale=im._idle.flip?'-1 1':''; ov.src=im._idle.fr[0].src; placeOnLayer(ov, im, im._idle.j); } };
+    else { im.after(ov); ov.style.scale=im._idle.flip?'-1 1':''; putFrame(ov, im._idle.fr[0]); placeOnLayer(ov, im, im._idle.j); } };
   const t=setInterval(()=>{
     if(im._ov!==ov || !groupCard || im.classList.contains('eg-down')){ clearInterval(t); return; }
-    if(dir>0){ if(++i<N){ if(sp.skip && i===sp.skip[0]) i=sp.skip[1]; ov.src=A.fr[i].src; return; }   // `skip:[a,b]`＝播到 a 直接跳 b（剪掉片中段的定格，ver -2685）
+    if(dir>0){ if(++i<N){ if(sp.skip && i===sp.skip[0]) i=sp.skip[1]; putFrame(ov, A.fr[i]); return; }   // `skip:[a,b]`＝播到 a 直接跳 b（剪掉片中段的定格，ver -2685）
       if(!sp.rev){ end(); return; }
       dir=-1; i=Math.max(0, N-1-Math.round(REV_HOLD_SEC*fps)); windupSe(sp.retractSe); }   // 收回音（`retractSe`，ver -2680）：倒放收回那一刻放
-    if(--i>=0){ ov.src=A.fr[i].src; return; }
+    if(--i>=0){ putFrame(ov, A.fr[i]); return; }
     end();
   }, 1000/fps);
   return Math.round(hit*1000/fps);
@@ -5839,13 +5846,13 @@ function memberIssen(g, im, A){
   const own=!im._ov; let ov=im._ov;
   if(own){ ov=document.createElement('img'); ov.className='eg-anim'; ov.alt=''; im._ov=bobOv(im, ov); }
   g.appendChild(ov);
-  im._acting=true; im._actJ=J; placeOnLayer(ov, im, J); ov.style.scale=A.flip?'-1 1':''; ov.src=A.fr[0].src; hideLayerFor(im, ov);
+  im._acting=true; im._actJ=J; placeOnLayer(ov, im, J); ov.style.scale=A.flip?'-1 1':''; putFrame(ov, A.fr[0]); hideLayerFor(im, ov);
   const tOut=N*1000/fps, ang=Math.random()*Math.PI*2, dir={ x:Math.cos(ang), y:Math.sin(ang) };
   const alive=()=> im._ov===ov && groupCard && !im.classList.contains('eg-down');
   let i=0;
   const t=setInterval(()=>{
     if(!alive()){ clearInterval(t); return; }
-    if(++i<N){ ov.src=A.fr[i].src; return; }
+    if(++i<N){ putFrame(ov, A.fr[i]); return; }
     clearInterval(t); ov.style.visibility='hidden';
     setTimeout(()=>{ if(alive()){ issenSlash(g, ang); const se=(A.spec||{}).issenSe; if(se) SFX.play(asset(se), sfxGain(se)); } }, ISSEN_GAP_MS);   // `issenSe`＝刀光閃過那一刻的音（ver -2726，聖面鷲爪擊音）
     setTimeout(()=>{ if(alive()) issenHome(g, im, ov, own, A); }, ISSEN_GAP_MS+ISSEN_SLASH_MS);
@@ -5872,9 +5879,9 @@ function issenHome(g, im, ov, own, A){
   let flapT=0;
   const end=()=>{ clearInterval(flapT); im._acting=false; im._actJ=null;
     if(own){ setLayerOpacity(im, ''); ov.remove(); im._ov=null; }
-    else { im.after(ov); ov.style.scale=im._idle.flip?'-1 1':''; ov.src=im._idle.fr[0].src; placeOnLayer(ov, im, im._idle.j); } };
-  if(im._idle){ ov.src=im._idle.fr[0].src; placeOnLayer(ov, im, im._idle.j); ov.style.scale=im._idle.flip?'-1 1':''; }
-  else ov.src=A.fr[0].src;
+    else { im.after(ov); ov.style.scale=im._idle.flip?'-1 1':''; putFrame(ov, im._idle.fr[0]); placeOnLayer(ov, im, im._idle.j); } };
+  if(im._idle){ putFrame(ov, im._idle.fr[0]); placeOnLayer(ov, im, im._idle.j); ov.style.scale=im._idle.flip?'-1 1':''; }
+  else putFrame(ov, A.fr[0]);
   ov.style.visibility='';
   const gr=g.getBoundingClientRect();
   if(!ov.animate || !gr.width){ end(); return; }
@@ -5888,7 +5895,7 @@ function homeDive(g, im, ov, gr, setFlap){
   const br=ov.getBoundingClientRect(), D=Math.hypot(gr.width, gr.height)/2+Math.max(br.width, br.height), O=Math.max(br.width, br.height)*HOME_DIVE_OVER;
   const fx=String(ov.style.scale||'').trim().startsWith('-') ? -1 : 1;
   /* 翅膀照拍：待機那一支加速播（HOME_FLAP 倍） */
-  if(im._idle){ const c=im._idle; let f=0; setFlap(setInterval(()=>{ f=(f+1)%c.fr.length; ov.src=c.fr[f].src; }, 1000/((c.j.fps||24)*HOME_FLAP))); }
+  if(im._idle){ const c=im._idle; let f=0; setFlap(setInterval(()=>{ f=(f+1)%c.fr.length; putFrame(ov, c.fr[f]); }, 1000/((c.j.fps||24)*HOME_FLAP))); }
   return ov.animate([
     { transform:`translate(${dir.x*D*fx}px, ${dir.y*D}px) scale(1.25)`, opacity:0.7, offset:0, easing:'cubic-bezier(.25,.8,.45,1)' },
     { transform:`translate(${-dir.x*O*fx}px, ${-dir.y*O}px) scale(0.97)`, opacity:1, offset:0.55, easing:'ease-in-out' },
@@ -5966,13 +5973,13 @@ function groupGuard(kind, ms){
   const A=clip(im), s=im._grd.spec, dt=1000/(A.j.fps||24), p=im._gp={ i:0, hold:kind==='heavy' ? s.heavy.hold : null, until };
   if(kind!=='heavy'){ const c=s.cuts[im._grd.n++%s.cuts.length]; p.free=now+Math.max(s.minMs||120, (c.f+1)*dt+20); }
   else for(const k of ['se_bulletguard', s.heavy.se]){ const se=k && asset(k); if(se) SFX.play(se, sfxGain(k)); }
-  const ov=im._ov; im._acting=true; im._actJ=A.j; im.after(ov); placeOnLayer(ov, im, A.j); ov.style.scale=A.flip ? '-1 1' : ''; ov.src=A.fr[0].src;
+  const ov=im._ov; im._acting=true; im._actJ=A.j; im.after(ov); placeOnLayer(ov, im, A.j); ov.style.scale=A.flip ? '-1 1' : ''; putFrame(ov, A.fr[0]);
   const t=setInterval(()=>{
     if(im._gp!==p || im._ov!==ov || !groupCard || !im.isConnected || !memberStanding(im)){ clearInterval(t); if(im._gp===p) im._gp=null; return; }
     p.i++; if(p.hold && p.i===p.hold[1]+1 && performance.now()<p.until) p.i=p.hold[0];
-    if(p.i<A.fr.length){ ov.src=A.fr[p.i].src; return; }
+    if(p.i<A.fr.length){ putFrame(ov, A.fr[p.i]); return; }
     clearInterval(t); im._gp=null; im._acting=false; im._actJ=null;
-    ov.style.scale=im._idle.flip ? '-1 1' : ''; ov.src=im._idle.fr[0].src; placeOnLayer(ov, im, im._idle.j);
+    ov.style.scale=im._idle.flip ? '-1 1' : ''; putFrame(ov, im._idle.fr[0]); placeOnLayer(ov, im, im._idle.j);
   }, dt);
   return true;
 }
@@ -6079,15 +6086,15 @@ function groupAttack(){
   const im=pick, A=im._atk, N=A.fr.length, fps=A.j.fps||16,
         ff = G.muzzle===false ? N-1 : Math.min(N-1, G.flashFrame!=null ? G.flashFrame : 5);
   im._acting=true; placeOnLayer(im._ov, im, A.j);
-  let i=0, dir=1; im._ov.src=A.fr[0].src;
+  let i=0, dir=1; putFrame(im._ov, A.fr[0]);
   const t=setInterval(()=>{
     if(!im._ov || !groupCard){ clearInterval(t); return; }
     i+=dir;
     if(dir>0 && i===ff && G.muzzle!==false) groupMuzzle(im, A.j);
     if(i>=N-1) dir=-1;
     /* ⚠ 先把圖換回待機再換框（ver -2620，Ray：「攻擊時人會縮一下」）—— 先換框的話攻擊那一格會被畫進待機的小框。 */
-    if(i<=0 && dir<0){ clearInterval(t); im._acting=false; if(im._idle){ im._ov.src=im._idle.fr[0].src; placeOnLayer(im._ov, im, im._idle.j); } return; }
-    im._ov.src=A.fr[Math.max(0,Math.min(N-1,i))].src;
+    if(i<=0 && dir<0){ clearInterval(t); im._acting=false; if(im._idle){ putFrame(im._ov, im._idle.fr[0]); placeOnLayer(im._ov, im, im._idle.j); } return; }
+    putFrame(im._ov, A.fr[Math.max(0,Math.min(N-1,i))]);
   }, 1000/fps);
   return Math.round(ff*1000/fps);
 }
@@ -6189,7 +6196,7 @@ function placeMember(im){
 /* anim.json 的 box（分層畫布座標）擺到 el 上 */
 function placeOnLayer(el, im, j){
   const cw=(j.canvas||[1024,1536])[0], ch=(j.canvas||[1024,1536])[1], b=j.box||[0,0,cw,ch], m=layerMap(im, cw, ch); if(!m) return;
-  el.style.left=(m.ox+b[0]*m.k)+'px'; el.style.top=(m.oy+b[1]*m.k)+'px'; el.style.width=(b[2]*m.k)+'px'; el.style.height=(b[3]*m.k)+'px';
+  el.style.left=(m.ox+b[0]*m.k)+'px'; el.style.top=(m.oy+b[1]*m.k)+'px'; el.style.width=(b[2]*m.k)+'px'; el.style.height=(b[3]*m.k)+'px'; padMember(el);
 }
 function toImageUV(x, y, im){
   const g=$('enemyGroup'), top=$('top'); if(!g || !top || !im.naturalWidth) return null;
@@ -6272,13 +6279,13 @@ function memberHitFx(im){
   if(!im._ov || im._acting || !F || F.fr.length<2) return;
   im._acting=true;
   /* 先換圖再換框（同 groupAttack 收尾那一條）。 */
-  im._ov.src=F.fr[0].src; placeOnLayer(im._ov, im, F.j);
+  putFrame(im._ov, F.fr[0]); placeOnLayer(im._ov, im, F.j);
   const seq=[1,1,0]; let k=0;
   const t=setInterval(()=>{
     if(!im._ov || !groupCard || im.classList.contains('eg-down')){ clearInterval(t); im._acting=false; return; }
-    if(k<seq.length){ im._ov.src=F.fr[seq[k++]].src; return; }
+    if(k<seq.length){ putFrame(im._ov, F.fr[seq[k++]]); return; }
     clearInterval(t); im._acting=false;
-    if(im._idle){ im._ov.src=im._idle.fr[0].src; placeOnLayer(im._ov, im, im._idle.j); }
+    if(im._idle){ putFrame(im._ov, im._idle.fr[0]); placeOnLayer(im._ov, im, im._idle.j); }
   }, 42);
 }
 /* ══ 群體裡的一隻禍魘被淨化（ver -2223，Ray：「禍魘大軍的怪被擊倒要跑淨化」）══
@@ -6356,7 +6363,7 @@ function playFall(im, F){
   const G=groupCard.group, j=F.j;
   const el=document.createElement('img'); el.className='eg-fall'; el.alt='';
   placeOnLayer(el, im, j);
-  el.src=F.frames[0].src;
+  putFrame(el, F.frames[0]);
   const cover=g.querySelector('.eg-cover');
   /* `group.fallLead`（ver -2070，帝都衛士／米夏親衛隊：「第 1 格就是原本那張分層」）＝中彈後原圖先停這麼久，才換成 5 格。
      先標成倒下（`eg-down` 的判定照舊立刻生效），只是畫面晚一拍換。 */
@@ -6374,7 +6381,7 @@ function playFall(im, F){
     requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('eg-gone')));   // 隔一幀才加，過場才會跑（同 story.veil 的理由）
     let i=0; const t=setInterval(()=>{ i++;
       if(i>=n){ clearInterval(t); setTimeout(()=>el.remove(), 60); return; }
-      el.src=F.frames[i].src; }, step);
+      putFrame(el, F.frames[i]); }, step);
   };
   if(lead>0){ im.classList.add('eg-leaving'); setTimeout(swap, lead); } else swap();
 }

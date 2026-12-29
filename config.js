@@ -128,7 +128,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.29-3999';
+export const VERSION = 'ver 2026.12.29-4000';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6316,23 +6316,23 @@ export const ENEMY_IDLE = {
      先登記，卡用到那張立繪就自動吃到（沒人用就不載）。⚠ 飛行怪的 box 有負數／比 canvas 寬（翼展），格式同 v1。 */
   mon_canyon_colossus_dark: 'resources/enemy/anim/mon_canyon_colossus_dark_idle_v1/',   // 卡耶爾谷底 Boss（canyon_colossus）
   /* 卡耶爾群戰成員（ver -2623，TO_CODE_canyon 11-15 交件，Wan、快剪 24fps）：群戰卡由 script/group_members.js 查到 stem 再來這裡拿 */
-  mon_canyon_coffinbeetle_dark: 'resources/enemy/anim/mon_canyon_coffinbeetle_dark_idle_v1/',
-  mon_canyon_bonecrab_dark: 'resources/enemy/anim/mon_canyon_bonecrab_dark_idle_v1/',
-  mon_canyon_pilgrimmass_dark: 'resources/enemy/anim/mon_canyon_pilgrimmass_dark_idle_v1/',
-  mon_canyon_bellwyrm_dark: 'resources/enemy/anim/mon_canyon_bellwyrm_dark_idle_v1/',
-  mon_canyon_ironpenitent_neutral: 'resources/enemy/anim/mon_canyon_ironpenitent_neutral_idle_v1/',
+  mon_canyon_coffinbeetle_dark: 'resources/enemy/anim/mon_canyon_coffinbeetle_dark_idle_v1_slim/',
+  mon_canyon_bonecrab_dark: 'resources/enemy/anim/mon_canyon_bonecrab_dark_idle_v1_slim/',
+  mon_canyon_pilgrimmass_dark: 'resources/enemy/anim/mon_canyon_pilgrimmass_dark_idle_v1_slim/',
+  mon_canyon_bellwyrm_dark: 'resources/enemy/anim/mon_canyon_bellwyrm_dark_idle_v1_slim/',
+  mon_canyon_ironpenitent_neutral: 'resources/enemy/anim/mon_canyon_ironpenitent_neutral_idle_v1_slim/',
   mon_canyon_ribcage_dark: 'resources/enemy/anim/mon_canyon_ribcage_dark_idle_v1/',
-  mon_canyon_stilt_neutral: 'resources/enemy/anim/mon_canyon_stilt_neutral_idle_v1/',
-  mon_canyon_saintvulture_dark: 'resources/enemy/anim/mon_canyon_saintvulture_dark_idle_v1/',
-  mon_canyon_bonecrow_dark: 'resources/enemy/anim/mon_canyon_bonecrow_dark_idle_v1/',
+  mon_canyon_stilt_neutral: 'resources/enemy/anim/mon_canyon_stilt_neutral_idle_v1_slim/',
+  mon_canyon_saintvulture_dark: 'resources/enemy/anim/mon_canyon_saintvulture_dark_idle_v1_slim/',
+  mon_canyon_bonecrow_dark: 'resources/enemy/anim/mon_canyon_bonecrow_dark_idle_v1_slim/',
   /* ↓ 11-15 補交（Wan，48 格 24fps，碰邊 0） */
-  mon_canyon_censer_dark: 'resources/enemy/anim/mon_canyon_censer_dark_idle_v1/',
-  mon_canyon_hanged_dark: 'resources/enemy/anim/mon_canyon_hanged_dark_idle_v1/',
-  mon_canyon_houndbeast: 'resources/enemy/anim/mon_canyon_houndbeast_idle_v1/',
-  mon_canyon_bellmite_dark: 'resources/enemy/anim/mon_canyon_bellmite_dark_idle_v1/',
-  mon_canyon_chainhound_dark: 'resources/enemy/anim/mon_canyon_chainhound_dark_idle_v1/',
-  mon_canyon_lanternimp_dark: 'resources/enemy/anim/mon_canyon_lanternimp_dark_idle_v1/',
-  mon_canyon_crawler_dark: 'resources/enemy/anim/mon_canyon_crawler_dark_idle_v1/',
+  mon_canyon_censer_dark: 'resources/enemy/anim/mon_canyon_censer_dark_idle_v1_slim/',
+  mon_canyon_hanged_dark: 'resources/enemy/anim/mon_canyon_hanged_dark_idle_v1_slim/',
+  mon_canyon_houndbeast: 'resources/enemy/anim/mon_canyon_houndbeast_idle_v1_slim/',
+  mon_canyon_bellmite_dark: 'resources/enemy/anim/mon_canyon_bellmite_dark_idle_v1_slim/',
+  mon_canyon_chainhound_dark: 'resources/enemy/anim/mon_canyon_chainhound_dark_idle_v1_slim/',
+  mon_canyon_lanternimp_dark: 'resources/enemy/anim/mon_canyon_lanternimp_dark_idle_v1_slim/',
+  mon_canyon_crawler_dark: 'resources/enemy/anim/mon_canyon_crawler_dark_idle_v1_slim/',
   mon_sky_twinwyvern: 'resources/enemy/anim/mon_sky_twinwyvern_idle_v1/',
   mon_sky_boneray: 'resources/enemy/anim/mon_sky_boneray_idle_v1/',
   mon_sky_ribwhale: 'resources/enemy/anim/mon_sky_ribwhale_idle_v1/',
@@ -6463,29 +6463,29 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_centipi_side: { dir:'resources/enemy/anim/mon_centipi_side_atkprep_v1/', prep:true, slideFrom:16, sweep:'resources/enemy/anim/mon_centipi_side_atk_v1/' },   /* sweep＝A 本體：腹面 loop（Ray 剪的 mon_centipi_belly_even2_wave_cut，48 格），放大從操作盤線下快速斜上衝（-2550） */   // 巨型蜈蚣 A 的準備動作（ver -2546，Ray 剪的 centipi_dive_joined_v2_cut，22 格：側面轉正、下潛）；第 16 格（頭出畫面、只剩身體尾巴）起邊播邊往下滑出畫面（-2547），再接劃過（A 動畫還沒交，先用程式的劃過）
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_atk_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:8, type:'rubble', se:'se_rockimpact' }, { frame:44, type:'violetFlash', se:'se_enemy_holyburst' }] },   // ver -2755 Ray：每個動作 se_flame、振石配 rock、放光配 holyburst   // A＝振翅接爆炎（64 格）；第 8 格下拍到底噴瓦礫、爆炎時紫白光芒籠罩畫面（ver -2525）
   saint_tr_neutral2: { dir:'resources/enemy/anim/saint_tr_neutral2_atk_v1/', hit:7, near:1.35, nearIn:130, retractSe:'se_enemy_trainee_atk', retractAt:8 },   /* ver -2992 攻擊後（打到的下一格）吼一聲（Ray：7 號提 pitch）*/   /* nearIn：拉近只花打到前的這幾毫秒（-2530 Ray「拉近的速度快一點」） */   // 訓練用聖徒 新架勢 攻擊（ver -2527，31 格；-2529 Ray「攻擊時要拉近撲前」打到那一格放大到 1.35）
-  mon_canyon_colossus_dark: { dir:'resources/enemy/anim/mon_canyon_colossus_dark_atk_v1/', hit:7, hitFx:'colossus_smash' },   // ver -2689：打擊＝拳頭落地第 7 格（原 21 是拳停在鏡頭前），地面揚塵＋落石＋重金屬
+  mon_canyon_colossus_dark: { dir:'resources/enemy/anim/mon_canyon_colossus_dark_atk_v1_slim/', hit:7, hitFx:'colossus_smash' },   // ver -2689：打擊＝拳頭落地第 7 格（原 21 是拳停在鏡頭前），地面揚塵＋落石＋重金屬
   /* 卡耶爾群戰成員（ver -2623，Kling、快剪 24fps；片尾 B 停格約 1 秒）。hit＝主體最大那一格（交件單）。 */
-  mon_canyon_coffinbeetle_dark: { dir:'resources/enemy/anim/mon_canyon_coffinbeetle_dark_atk_v3/', hit:5, hitFx:'beetle_claw', windupSe:'se_enemy_bug01' },   // 一支到底（片尾回中立）；ver -2675：打到＝巨大化的第一格 16（主體面積由 129k 跳到 201k、之後撐到 21 格；Ray：「巨大化的第一幀就要放效果」），水平單爪痕＋揮砍音；嘶鳴起手放（Ray：「se_enemy_bug01 + slash 跟單爪痕」「固定橫痕 slash 在最大時出」）
-  mon_canyon_bellwyrm_dark: { dir:'resources/enemy/anim/mon_canyon_bellwyrm_dark_atk_v1/', hit:19, hitFx:'wyrm_bite' },   // ver -2709：Ray 剪的 cut（35 格）＋鎖尾部大小位置（tools/anim/lock_region.py）；打到＝原第 50 格＝剪後第 19 格
-  mon_canyon_ribcage_dark: { dir:'resources/enemy/anim/mon_canyon_ribcage_dark_atk_v2/', hit:10, hitFx:'rib_fire', flame:{ from:10, to:17, at:[0.687,0.51] }, stepSe:{ se:'se_clickstep', at:[5,8,22,24] } },   /* ver -2953 效能副理：Ray 剪幀 101→28 格（297→82 MB）；照 kept_index 換算：打到 30→10、噴火 原 28～70→10～17、腳步 11/17/87/93→5/8/22/24；skip 拿掉（中段定格已剪掉） */   /* ver -2724（Ray：「配合腳部給他爪在地上走的聲音」）：轉身側移與轉回收回各兩聲（Ray：「腳步兩聲就好」） */   // ver -2683（Ray：「換成從尾部噴射火燄的特效」）：長頸末端的嘴第 28～70 格朝鏡頭噴火（嘴的位置逐格量過，28～74 格穩在 0.687／0.51），打到＝火噴到第 2 格
+  mon_canyon_coffinbeetle_dark: { dir:'resources/enemy/anim/mon_canyon_coffinbeetle_dark_atk_v3_slim/', hit:5, hitFx:'beetle_claw', windupSe:'se_enemy_bug01' },   // 一支到底（片尾回中立）；ver -2675：打到＝巨大化的第一格 16（主體面積由 129k 跳到 201k、之後撐到 21 格；Ray：「巨大化的第一幀就要放效果」），水平單爪痕＋揮砍音；嘶鳴起手放（Ray：「se_enemy_bug01 + slash 跟單爪痕」「固定橫痕 slash 在最大時出」）
+  mon_canyon_bellwyrm_dark: { dir:'resources/enemy/anim/mon_canyon_bellwyrm_dark_atk_v1_slim/', hit:19, hitFx:'wyrm_bite' },   // ver -2709：Ray 剪的 cut（35 格）＋鎖尾部大小位置（tools/anim/lock_region.py）；打到＝原第 50 格＝剪後第 19 格
+  mon_canyon_ribcage_dark: { dir:'resources/enemy/anim/mon_canyon_ribcage_dark_atk_v2_slim/', hit:10, hitFx:'rib_fire', flame:{ from:10, to:17, at:[0.687,0.51] }, stepSe:{ se:'se_clickstep', at:[5,8,22,24] } },   /* ver -2953 效能副理：Ray 剪幀 101→28 格（297→82 MB）；照 kept_index 換算：打到 30→10、噴火 原 28～70→10～17、腳步 11/17/87/93→5/8/22/24；skip 拿掉（中段定格已剪掉） */   /* ver -2724（Ray：「配合腳部給他爪在地上走的聲音」）：轉身側移與轉回收回各兩聲（Ray：「腳步兩聲就好」） */   // ver -2683（Ray：「換成從尾部噴射火燄的特效」）：長頸末端的嘴第 28～70 格朝鏡頭噴火（嘴的位置逐格量過，28～74 格穩在 0.687／0.51），打到＝火噴到第 2 格
   /* 卡耶爾 Wan 攻擊（ver -2637，敵人副理 f13d457f／ce7379fe；Ray：「有一些 WAN 的動畫也要接上」）。交件單沒寫打到格 ⇒ 取「與第 0 格差最多」那一格（動作最大的一刻）。
      （聖面鷲／骨鴉 -2641 起改成「一閃」，見下面 `issen` 那兩列。） */
-  mon_canyon_hanged_dark: { dir:'resources/enemy/anim/mon_canyon_hanged_dark_atk_v2/', hit:10, hitFx:'pilgrim_sonic' },   // ver -2953 效能副理：Ray 剪幀 99→22 格（93→21 MB），打到 19→10   // 崖縫吊屍者 張手咆哮（99 格，片尾已接 R 倒放）；打到時放音爆＝與朝聖者團塊同一組（聲波環＋數字淡出＋se_enemy_squeal_echo，ver -2688；-2687 先接，Ray：「崖縫吊屍者加入音爆效果」）
+  mon_canyon_hanged_dark: { dir:'resources/enemy/anim/mon_canyon_hanged_dark_atk_v2_slim/', hit:10, hitFx:'pilgrim_sonic' },   // ver -2953 效能副理：Ray 剪幀 99→22 格（93→21 MB），打到 19→10   // 崖縫吊屍者 張手咆哮（99 格，片尾已接 R 倒放）；打到時放音爆＝與朝聖者團塊同一組（聲波環＋數字淡出＋se_enemy_squeal_echo，ver -2688；-2687 先接，Ray：「崖縫吊屍者加入音爆效果」）
   /* 一閃（ver -2641，-2646 Ray 命名；憲法 natali rule 第 13 條）：`issen:true` ＝片子只演「殘影消失」（10 格），播完程式接一條刀斬光線隨機角度一閃
      （閃到滿那一刻＝打到、不放受擊特效）。`home` ＝之後怎麼歸位（Ray：「歸位另算」）：'dive'＝從上方略斜飛回、衝過頭拉回、拍翅；沒寫＝原地淡回。
      實作只有 enemy.memberIssen／issenHome 兩支。 */
-  mon_canyon_bonecrow_dark: { dir:'resources/enemy/anim/mon_canyon_bonecrow_dark_atk_v1/', issen:true, home:'dive', issenSe:'em_slash' },   // 骨鴉（ver -2727：同聖面鷲，刀光閃過放揮砍音）
-  mon_canyon_saintvulture_dark: { dir:'resources/enemy/anim/mon_canyon_saintvulture_dark_atk_v1/', issen:true, home:'dive', issenSe:'em_slash' },   // 聖面鷲（ver -2726，Ray：「爪擊音」：刀光閃過那一刻放揮砍音）
+  mon_canyon_bonecrow_dark: { dir:'resources/enemy/anim/mon_canyon_bonecrow_dark_atk_v1_slim/', issen:true, home:'dive', issenSe:'em_slash' },   // 骨鴉（ver -2727：同聖面鷲，刀光閃過放揮砍音）
+  mon_canyon_saintvulture_dark: { dir:'resources/enemy/anim/mon_canyon_saintvulture_dark_atk_v1_slim/', issen:true, home:'dive', issenSe:'em_slash' },   // 聖面鷲（ver -2726，Ray：「爪擊音」：刀光閃過那一刻放揮砍音）
   /* 卡耶爾群戰小怪 A（ver -2625，TO_CODE_canyon 11-16：Kling 16:9 ABA 原片 73 格、片尾自帶歸位）。
      `fillFrame:true`＝攻擊時拉到畫面中間之後再放大到片框（box）蓋滿敵人區，裁切的硬邊落到畫面外（Ray：「出框的就讓敵在攻時放大到貼框」）；倍率現算，只有群戰逐人那一條讀（enemy.attackFocusAnim）。 */
-  mon_canyon_censer_dark: { dir:'resources/enemy/anim/mon_canyon_censer_dark_atk_v2/', hit:6, hitFx:'censer_crash', fillFrame:true },   // 香爐蠍（ver -2656：打到＝尾槌砸地那一格、砸地音 se_crash_rocks，Ray）
-  mon_canyon_houndbeast: { dir:'resources/enemy/anim/mon_canyon_houndbeast_atk_v2/', hit:20, hitFx:'hound_maul', windupSe:'se_enemy_beast02', fillFrame:true },   // 餓獸
-  mon_canyon_bellmite_dark: { dir:'resources/enemy/anim/mon_canyon_bellmite_dark_atk_v2/', strikes:[9,11,12], hitFx:'bell_claw', windupSe:'se_enemy_bug01', windupMs:40, fillFrame:true },   // ver -2954 效能副理：Ray 剪幀 73→28 格；三下 31/37/39→9/11/12（原 31/35/38）、嘶鳴 240ms→40ms（原第 6 格→新第 1 格）   // 鐘殼蟲：三下揮鉗（第 31／37／39 格，-2651 照片子量），每下一道單爪痕，最後一下扣血（Ray：「鉗類的受擊用單爪痕 要跟著打擊節奏」）
-  mon_canyon_chainhound_dark: { dir:'resources/enemy/anim/mon_canyon_chainhound_dark_atk_v1/', hit:45, hitFx:'chain_maul', windupSe:'se_enemy_beast04', windupMs:958, fillFrame:true },   // 吼聲從第 23 格轉正面那一刻放（23/24 秒，ver -2667，Ray：「從轉正開始放」）   // 鎖鏈餓犬
-  mon_canyon_lanternimp_dark: { dir:'resources/enemy/anim/mon_canyon_lanternimp_dark_atk_v2/', hit:7, fillFrame:true },   // 提燈小鬼
+  mon_canyon_censer_dark: { dir:'resources/enemy/anim/mon_canyon_censer_dark_atk_v2_slim/', hit:6, hitFx:'censer_crash', fillFrame:true },   // 香爐蠍（ver -2656：打到＝尾槌砸地那一格、砸地音 se_crash_rocks，Ray）
+  mon_canyon_houndbeast: { dir:'resources/enemy/anim/mon_canyon_houndbeast_atk_v2_slim/', hit:20, hitFx:'hound_maul', windupSe:'se_enemy_beast02', fillFrame:true },   // 餓獸
+  mon_canyon_bellmite_dark: { dir:'resources/enemy/anim/mon_canyon_bellmite_dark_atk_v2_slim/', strikes:[9,11,12], hitFx:'bell_claw', windupSe:'se_enemy_bug01', windupMs:40, fillFrame:true },   // ver -2954 效能副理：Ray 剪幀 73→28 格；三下 31/37/39→9/11/12（原 31/35/38）、嘶鳴 240ms→40ms（原第 6 格→新第 1 格）   // 鐘殼蟲：三下揮鉗（第 31／37／39 格，-2651 照片子量），每下一道單爪痕，最後一下扣血（Ray：「鉗類的受擊用單爪痕 要跟著打擊節奏」）
+  mon_canyon_chainhound_dark: { dir:'resources/enemy/anim/mon_canyon_chainhound_dark_atk_v1_slim/', hit:45, hitFx:'chain_maul', windupSe:'se_enemy_beast04', windupMs:958, fillFrame:true },   // 吼聲從第 23 格轉正面那一刻放（23/24 秒，ver -2667，Ray：「從轉正開始放」）   // 鎖鏈餓犬
+  mon_canyon_lanternimp_dark: { dir:'resources/enemy/anim/mon_canyon_lanternimp_dark_atk_v2_slim/', hit:7, fillFrame:true },   // 提燈小鬼
   /* 朝聖者團塊（ver -2652，Ray：「他是聲波攻擊 聲波用程式跑」「優先讓他先攻」）：A 借牠的點錯片（張手，打到＝第 20 格）演，打到時程式放聲波（`hitFx:'sonic'`：模糊聲波環＋盤面數字快速淡出再慢慢淡回）；`first`＝這一組的第一擊優先由牠；`last`＝這一組最後才倒（-2655，Ray：「那隻怪留到最後死」）。 */
-  mon_canyon_pilgrimmass_dark: { dir:'resources/enemy/anim/mon_canyon_pilgrimmass_dark_miss_v2/', hit:5, hitFx:'pilgrim_sonic', first:true, last:true },   // ver -2953 效能副理：Ray 剪幀 101→30 格（318→94 MB），打到 原第 20 格→第 5 格（原 23）
-  mon_canyon_crawler_dark: { dir:'resources/enemy/anim/mon_canyon_crawler_dark_atk_v2/', hit:6, hitFx:'crawler_hit', fillFrame:true },   // 爬行朝聖者   // 噴火交程式（數值待 Ray，還沒做）   // 崩岩巨像 拳砸地（ver -2620，KF 第二輪，36 格）
+  mon_canyon_pilgrimmass_dark: { dir:'resources/enemy/anim/mon_canyon_pilgrimmass_dark_miss_v2_slim/', hit:5, hitFx:'pilgrim_sonic', first:true, last:true },   // ver -2953 效能副理：Ray 剪幀 101→30 格（318→94 MB），打到 原第 20 格→第 5 格（原 23）
+  mon_canyon_crawler_dark: { dir:'resources/enemy/anim/mon_canyon_crawler_dark_atk_v2_slim/', hit:6, hitFx:'crawler_hit', fillFrame:true },   // 爬行朝聖者   // 噴火交程式（數值待 Ray，還沒做）   // 崩岩巨像 拳砸地（ver -2620，KF 第二輪，36 格）
   mon_stag_rot_neutral: { dir:'resources/enemy/anim/mon_stag_rot_neutral_atk_v1/', hit:17 },   // 腐鹿骸 角頂（ver -2620，KF 第二輪，30 格）
   mon_shinierforest_deernightmare: { dir:'resources/enemy/anim/mon_shinierforest_deernightmare_atk_v1/', hit:32 },   // 變異樹靈鹿主 仰天咆哮（ver -2620，KF 第二輪，55 格；攻擊＝延時同一支）
   mon_beast_altar: { dir:'resources/enemy/anim/mon_beast_altar_atk_v3/', hit:10, fx:[{ frame:16, type:'dust', n:4 }, { frame:24, type:'dust', n:3 }, { frame:31, type:'dust', n:3 }] },   // ver -2946：裁掉畫面外＋縮到手機 1.0×、Ray 在 animechk 減幀（altar10_atk_v2_cut：55→30 格＋停格＝38 格；811→32 MB）；hit／fx 照 kept_index 換算（20→10、29→16、40→24、48→31）  // ver -2776：新立繪的撲撞（Kling 5s，Ray 剪的 kling_altar_lunge_5s_cut 55 格；第一格對齊立繪大小，第 20 格撲到最近）   // E019 背負祭壇者 撲撞（ver -2517，29 格）
@@ -6643,11 +6643,11 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_relic_reassembled: { dir:'resources/enemy/anim/mon_relic_reassembled_atk_v1/', hit:12, hitFx:'reassembled_wave' },   // 心魘 DM（ver -2773）：三手張開放光（偏橘光波＋抽掉一個數字）
   /* 崩岩巨像 M＝仰天咆哮（ver -2692，Ray 剪的 cut＋鎖雙腳：21 格 16fps）：第 12／14／17 格（原片 36／42／43）震畫面，第 12 格敵回血 10%＋盤面全清換下一盤、不傷敵（ver -2694，Ray：「咆效果是把盤面全清 但是不會對他造成傷害」）（Ray：「36 42 43 格播放時畫面震動 怪回血 10%」）；
      吼聲 se_enemy_dragonroar 取有聲的 0.1～3.5 秒、保持音高壓到第 9 格起到片尾（0.75 秒）（Ray：「時間壓縮到吼叫那幾格 pitch 保持低沉」「不要改原音效」）。R＝倒回（Ray：「咆的 r 用倒回」）：第 21 格起把第 16→0 格倒著接回中立（共 38 格），已烘進片裡。 */
-  mon_canyon_colossus_dark: { dir:'resources/enemy/anim/mon_canyon_colossus_dark_miss_v1/', hit:12,
+  mon_canyon_colossus_dark: { dir:'resources/enemy/anim/mon_canyon_colossus_dark_miss_v1_slim/', hit:12,
     fx:[{ frame:12, type:'shake', heal:0.10, wipe:true, se:'se_brickcrush' }, { frame:14, type:'shake' }, { frame:17, type:'shake' }],
     windupSe:'se_enemy_dragonroar', windupMs:563, windupFit:{ from:0.1, to:3.5, dur:0.75 } },
-  mon_canyon_pilgrimmass_dark: { dir:'resources/enemy/anim/mon_canyon_pilgrimmass_dark_miss_v2/', hit:5 },   // 卡耶爾群戰（ver -2623）
-  mon_canyon_stilt_neutral: { dir:'resources/enemy/anim/mon_canyon_stilt_neutral_miss_v1/', hit:7, hitFx:'stilt_claw' },   // ver -2705：Ray 剪的 cut（18 格，原片 0,1,7,8,28,29,35,42,49,70…98），打到＝斜劈第 7 格（原 42）。ver -2704：換成 GPT 四宮格 1→2→3 ＋回中立 I 的橫框 Wan（99 格、未剪，先接上）；打到暫定斜劈中段第 55 格
+  mon_canyon_pilgrimmass_dark: { dir:'resources/enemy/anim/mon_canyon_pilgrimmass_dark_miss_v2_slim/', hit:5 },   // 卡耶爾群戰（ver -2623）
+  mon_canyon_stilt_neutral: { dir:'resources/enemy/anim/mon_canyon_stilt_neutral_miss_v1_slim/', hit:7, hitFx:'stilt_claw' },   // ver -2705：Ray 剪的 cut（18 格，原片 0,1,7,8,28,29,35,42,49,70…98），打到＝斜劈第 7 格（原 42）。ver -2704：換成 GPT 四宮格 1→2→3 ＋回中立 I 的橫框 Wan（99 格、未剪，先接上）；打到暫定斜劈中段第 55 格
   mon_bear_nightmare: { dir:'resources/enemy/anim/mon_bear_nightmare_miss_v1/', hit:37 },   // 熊骸（夢魘）點錯＝爪擊（ver -2620，KF 第二輪，62 格）
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_flap_v1/', hit:48, windupSe:'se_flame', fx:[{ frame:48, type:'rubble', se:'se_rockimpact' }] },   // M＝大力振翅（81 格），下拍到底噴瓦礫（ver -2525）
   man_nemo_saint: { dir:'resources/enemy/anim/man_nemo_saint_reload_v1_slim/', hit:28, fx:[{ frame:0, se:'se_clothes' }, { frame:3, type:'magSpin', from:[[0.40,0.29],[0.66,0.27]], ats:[[0.30,0.01],[0.74,0.0]], to:[[0.12,0.48],[0.90,0.48]], size:0.25, thin:0.65, ms:1042, upMs:300, hangMs:400, stepMs:35, dropMs:60, imgs:['resources/enemy/fx/nemo_mag_spinb_0.webp','resources/enemy/fx/nemo_mag_spinb_1.webp','resources/enemy/fx/nemo_mag_spinb_2.webp','resources/enemy/fx/nemo_mag_spinb_3.webp'] }, { frame:28, type:'reloadSnap' }, { frame:28, type:'burstImg', img:'resources/enemy/fx/nemo_reload_spark.webp', at:[[0.10,0.52],[0.91,0.52]], flip:[1,0], size:0.30, pivot:[0.411,0.493], aspect:1.299, ms:240 }, { frame:28, se:'se_weapon_reload' }] },   // 聖徒尼莫 M＝換彈（12-27 A.L.「換彈改成 M」：原本是 D，D 改成甩鍊；M 不清盤、不清 BR，同 reloadSnap 的 miss 分支）。原註：D＝換彈（12-26 A.L.）：交叉 rlcross 5 ＋ 定格 rlhold 10×2 ＋ 甩回 rlsnap 10＝35 格，腳底逐格錨到待機第 0 格；第 3 格起程式畫兩顆高速旋轉的彈匣（GPT 四格），第 28 格（smear）甩進手裡＝上彈：兩把槍各爆一團動漫星爆火花（GPT 九宮格 9 號，左邊那顆水平鏡像）＋清盤＋破防值歸零（12-26 A.L.「手甩下裝彈的瞬間加火花特效」）
@@ -6701,11 +6701,11 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1/', hit:4 }, 
   mon_relic_candlepenitent: { dir:'resources/enemy/anim/mon_relic_candlepenitent_atk_v2/', hit:13, noMiss:true },   // 罪之魔像 D＝同 A、點錯只扣秒（ver -2802，Ray：「罪之魔像的動畫時機跟這隻（禍魘祭司）一樣」；原 delay_v1 不用）
   /* 崩岩巨像 D＝正面出拳（ver -2700，Ray 剪的 cut：15 格 16fps，打到＝拳最大的第 5 格）：
      打到那一格從拳頭（畫面約 22%,30%）噴飛石朝鏡頭飛來＋石塊音 se_crash_rocks（Ray：「加入飛石朝 viewer 飛來特效 用石塊音效」）。 */
-  mon_canyon_colossus_dark: { dir:'resources/enemy/anim/mon_canyon_colossus_dark_delay_v1/', hit:5,
+  mon_canyon_colossus_dark: { dir:'resources/enemy/anim/mon_canyon_colossus_dark_delay_v1_slim/', hit:5,
     fx:[{ frame:5, type:'rubble', at:[0.22,0.30], n:30, speed:1.8, se:'se_rockimpact' }] },   // ver -2701（Ray：「飛石快一點 石頭音用搥地的石頭音」）：1.8 倍速、音效換攻擊拳砸地那支
-  mon_canyon_pilgrimmass_dark: { dir:'resources/enemy/anim/mon_canyon_pilgrimmass_dark_miss_v2/', hit:5 },   // 朝聖者團塊＝D 的本職（ver -2655，Ray：「D 一定出聲波」；聲波本身在卡上 hitFx.delay:'sonic'）
-  mon_canyon_bonecrab_dark: { dir:'resources/enemy/anim/mon_canyon_bonecrab_dark_delay_v1/', hit:4 },   // 卡耶爾群戰（ver -2623）；ver -2736：換成橫框 Wan（主體 52%，不出框）＋Ray 剪的 canyon_crab_wide2_cut（21 格），身體不縮、張鉗那幾格往鏡頭推 1.25；打到＝張最開的第 4 格
-  mon_canyon_ironpenitent_neutral: { dir:'resources/enemy/anim/mon_canyon_ironpenitent_neutral_delay_v2/', hit:17, hitFx:'iron_smash', windupSe:'se_chain_heavy', retractSe:'se_chain_heavy', retractAt:21, fx:[{ frame:17, type:'shake' }, { frame:17, type:'dust', n:2 }] },   // ver -2953 效能副理：Ray 剪幀 98→41 格（334→140 MB）；Ray：「第 46 格要有畫面震動跟擊地煙」⇒ 打到＝原第 46 格＝第 17 格（停 ×2），震動＋擊地煙掛同一格（不論有沒有打到玩家都演）；收回音 原 53→第 21 格（原 59）   // ver -2723：換成 Ray 在 chk 逐格調好大小位置的 cut（iron_delay_orig_cut，98 格；打到＝原第 40 格＝第 38 格，收回音＝原第 56 格＝第 53 格）   // ver -2720（Ray：「關掉倒放」）：片子本身已含收回，拿掉 rev（群戰會整支再倒放一次＝砸兩次）；收回的鐵鏈聲改在第 51 格（retractAt）放   // ver -2680（Ray：「動作開始 se_chain_heavy／擊中 heavymetal／收回 se_chain_heavy」）   // rev＝播完倒放回中立（Ray 11-15「鐵衣 R＝倒放」；目前只有群戰讀）   // ver -2719：Ray 在對位頁逐格手調（resources/enemy/anim/_iron_delay_anchor.json），刪第 11、12、53～55 格（96 格），打到 40→38
+  mon_canyon_pilgrimmass_dark: { dir:'resources/enemy/anim/mon_canyon_pilgrimmass_dark_miss_v2_slim/', hit:5 },   // 朝聖者團塊＝D 的本職（ver -2655，Ray：「D 一定出聲波」；聲波本身在卡上 hitFx.delay:'sonic'）
+  mon_canyon_bonecrab_dark: { dir:'resources/enemy/anim/mon_canyon_bonecrab_dark_delay_v1_slim/', hit:4 },   // 卡耶爾群戰（ver -2623）；ver -2736：換成橫框 Wan（主體 52%，不出框）＋Ray 剪的 canyon_crab_wide2_cut（21 格），身體不縮、張鉗那幾格往鏡頭推 1.25；打到＝張最開的第 4 格
+  mon_canyon_ironpenitent_neutral: { dir:'resources/enemy/anim/mon_canyon_ironpenitent_neutral_delay_v2_slim/', hit:17, hitFx:'iron_smash', windupSe:'se_chain_heavy', retractSe:'se_chain_heavy', retractAt:21, fx:[{ frame:17, type:'shake' }, { frame:17, type:'dust', n:2 }] },   // ver -2953 效能副理：Ray 剪幀 98→41 格（334→140 MB）；Ray：「第 46 格要有畫面震動跟擊地煙」⇒ 打到＝原第 46 格＝第 17 格（停 ×2），震動＋擊地煙掛同一格（不論有沒有打到玩家都演）；收回音 原 53→第 21 格（原 59）   // ver -2723：換成 Ray 在 chk 逐格調好大小位置的 cut（iron_delay_orig_cut，98 格；打到＝原第 40 格＝第 38 格，收回音＝原第 56 格＝第 53 格）   // ver -2720（Ray：「關掉倒放」）：片子本身已含收回，拿掉 rev（群戰會整支再倒放一次＝砸兩次）；收回的鐵鏈聲改在第 51 格（retractAt）放   // ver -2680（Ray：「動作開始 se_chain_heavy／擊中 heavymetal／收回 se_chain_heavy」）   // rev＝播完倒放回中立（Ray 11-15「鐵衣 R＝倒放」；目前只有群戰讀）   // ver -2719：Ray 在對位頁逐格手調（resources/enemy/anim/_iron_delay_anchor.json），刪第 11、12、53～55 格（96 格），打到 40→38
   mon_np_anyawings: { dir:'resources/enemy/anim/mon_np_anyawings_burst_v1/', hit:48, windupSe:'se_flame' },   // D＝爆炎（81 格；ver -2525 Ray 改：爆炎是 D，之後下一發攻擊 200%，見卡上 delayEmpowers）
   saint_tr_neutral2: { dir:'resources/enemy/anim/saint_tr_neutral2_atk_v1/', hit:7 },   // 訓練用聖徒 新架勢 攻擊＝延時＝點錯（ver -2527，31 格，最後一格回到架勢）
   mon_saint_inspector: { dir:'resources/enemy/anim/mon_saint_inspector_delay_v1/', hit:23 },   // 監查者 翅膀揮動（ver -2620，KF 第二輪，39 格）

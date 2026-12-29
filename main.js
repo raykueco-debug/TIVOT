@@ -349,7 +349,7 @@ function battleAudioSet(battleId, look, all){
   const C = GAME_CONFIG, names = [];
   const B = (C.battles||{})[battleId] || {};
   scanAudioNames(B, names, 0);
-  for(const id of [].concat(B.enemy||[])){ const en=(C.enemies||{})[id]; if(en) scanAudioNames(en, names, 0); }   // enemy 可以是陣列（車輪戰 wheelSeq，12-08：以前整串查不到 ⇒ 卡上的光束音沒預載、播不出來）
+  for(const id of new Set([].concat(B.enemy||[], [...battleCards(battleId, look)]))){ const en=(C.enemies||{})[id]; if(en) scanAudioNames(en, names, 0); }   // 含途中會換上的卡（morph／adds…；12-29：王座徘徊者遠方龍吟以前漏在這）   // enemy 可以是陣列（車輪戰 wheelSeq，12-08：以前整串查不到 ⇒ 卡上的光束音沒預載、播不出來）
   /* 身上的武器與搭檔：它們的音效只有這一場用得到。 */
   /* ⚠ 武器整張表掃（十來把，音效欄位就那幾支）：玩家隨時可以在戰鬥中切換順位，
      只載「現在裝著的」會在切槍那一刻沒聲音。 */
@@ -369,7 +369,8 @@ function battleAudioSet(battleId, look, all){
   names.push('se_general_click','se_lvup','se_healing','se_bulletpiece','se_glasscrack','se_crypt_glassbreak','sfx_saint',
              'se_ginclick');   // 空槍點圈（ver -1807）
   /* 程式直接點名、掃描掃不到的那幾支（12-29）：換彈、擋子彈、子彈飛過、主角破防語音 —— 以前要播了才抓，第一聲會遲到。 */
-  names.push('se_weapon_reload','se_bulletguard','se_bulletsfly1','se_bulletsfly2','se_bulletsfly3','se_bulletsfly4','vo_dual_torsten','vo_dual_torsten2');
+  names.push('se_weapon_reload','se_bulletguard','se_bulletsfly1','se_bulletsfly2','se_bulletsfly3','se_bulletsfly4','vo_dual_torsten','vo_dual_torsten2',
+             'vo_nou_obe','vo_torsten_exc','vo_torsten_mb','sfx_start');   // 聖徒化三種結局（saint.js 的 scSeKey）
   /* 程式直接點名、但只有某種機制才用到的（12-29）：看這一場的卡有沒有那個機制。 */
   names.push('se_sword_swing','se_guard','se_soranacounter','se_soranacounterhit');
   const txt=JSON.stringify([...battleCards(battleId, look)].map(k=>C.enemies[k])), has=re=>re.test(txt);

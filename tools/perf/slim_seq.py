@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 def one(job):
     """一格：裁邊＋（可選）縮＋存。回傳 (rect, 畫質, 位元組, 像素數, PSNR)。"""
-    p, out, W, H, scale, crop = job; im = Image.open(p).convert('RGBA'); assert im.size == (W, H); rect = None
+    p, out, W, H, scale, crop, minq = job; im = Image.open(p).convert('RGBA'); assert im.size == (W, H); rect = None
     if crop:
         ys, xs = np.nonzero(np.asarray(im)[..., 3] > 0); x0, y0, x1, y1 = 0, 0, W, H
         if len(xs): x0, y0, x1, y1 = max(0, int(xs.min()) - 1), max(0, int(ys.min()) - 1), min(W, int(xs.max()) + 2), min(H, int(ys.max()) + 2)
@@ -18,7 +18,8 @@ def one(job):
     t = (max(1, round(im.width * scale)), max(1, round(im.height * scale)))
     if t != im.size: im = im.convert('RGBa').resize(t, Image.LANCZOS).convert('RGBA')   # 預乘 alpha 再縮：邊緣不滲色
     lim = os.path.getsize(p)
-    for q in ('L', 96, 94, 92, 90, 88):
+    if not crop and scale == 1: d = open(p, 'rb').read(); open(out, 'wb').write(d); return None, '原檔', len(d), W * H, 99   # 不裁不縮：位元組照搬，不重壓
+    for q in [q for q in ('L', 96, 94, 92, 90, 88) if q == 'L' or q >= minq]:
         b = io.BytesIO(); im.save(b, 'WEBP', lossless=True, method=3) if q == 'L' else im.save(b, 'WEBP', quality=q, method=5, alpha_quality=100)
         if b.tell() <= lim: break
     open(out, 'wb').write(b.getvalue())
@@ -26,9 +27,12 @@ def one(job):
     m = x[..., 3:] / 255; e = (((x[..., :3] - y[..., :3]) * m) ** 2).sum() / max(1, m.sum() * 3)
     return rect, q, b.tell(), t[0] * t[1], 99 if e == 0 else 10 * math.log10(65025 / e)
 
+def bbox(p):
+    b = Image.open(p).convert('RGBA').getchannel('A').getbbox(); return (b[2] - b[0], b[3] - b[1]) if b else Image.open(p).size
+
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('dirs', nargs='+'); ap.add_argument('--scale', type=float, default=1); ap.add_argument('--nocrop', action='store_true'); ap.add_argument('--out'); a = ap.parse_args()
-    pool = multiprocessing.Pool()
+    ap = argparse.ArgumentParser(); ap.add_argument('dirs', nargs='+'); ap.add_argument('--scale', type=float, default=1); ap.add_argument('--nocrop', action='store_true'); ap.add_argument('--out'); ap.add_argument('--minq', type=int, default=88); ap.add_argument('--mincrop', type=float, default=0, help='裁邊省不到這個比例就不裁（原檔照搬）'); a = ap.parse_args()
+    pool = multiprocessing.Pool(max(2, os.cpu_count() // 2))
     for d in a.dirs:
         d = d.rstrip('/\\'); j = json.load(open(d + '/anim.json', encoding='utf8')); name = os.path.basename(d)
         if j.get('seq') or j.get('res'): print(name, '已有 seq／res，略過'); continue
@@ -40,7 +44,10 @@ if __name__ == '__main__':
             seq.append(ids[h])
         W, H = Image.open(src[0]).size
         if j.get('px') and list(j['px']) != [W, H]: print(name, 'px 與圖不符，略過'); continue
-        R = pool.map(one, [(p, '%s/frame_%02d.webp' % (dst, k), W, H, a.scale, not a.nocrop) for k, p in enumerate(src)])
+        crop = not a.nocrop
+        if crop and a.mincrop and a.scale == 1:
+            bb = pool.map(bbox, src); crop = 1 - sum(b[0] * b[1] for b in bb) / (W * H * len(src)) >= a.mincrop
+        R = pool.map(one, [(p, '%s/frame_%02d.webp' % (dst, k), W, H, a.scale, crop, a.minq) for k, p in enumerate(src)])
         rects = [r[0] for r in R if r[0]]; qs = {q: sum(1 for r in R if r[1] == q) for q in {r[1] for r in R}}; b1 = sum(r[2] for r in R); a1 = sum(r[3] for r in R); worst = min(r[4] for r in R)
         j['px'] = [W, H]; j['frames'] = len(src)
         if len(src) < n: j['seq'] = seq

@@ -4653,6 +4653,7 @@ export function goHome(onCovered, opts){
        ⚠ `keepPages` 是「借 goHome 當過場」（打完回城鎮續播、戰敗再戰）——
          那幾條不收，不然城鎮戰走一格就把段落斷掉，資源會回滿。 */
     if(!(opts && opts.keepPages)) endSession();
+    if(!(opts && opts.keepPages)) enemy.releaseBattleMemory();   // 沒走閉棺就回首頁的路（暫停→回主選單…）也要放掉動檔（12-29；以前整套留到下一場）
     if(!(opts && opts.keepPages) && pageKiller){ try{ pageKiller(); }catch(_){}}
     weapon.restoreTutorialLoadout();          // 教學固定裝備（蕾妮＋機槍）→ 還原玩家原選擇（非教學為 no-op）
     state.cutinPlaying=false;                 // 清掉可能的暫停旗標（退出確認用）
