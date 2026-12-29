@@ -9,7 +9,7 @@
  * ========================================================================== */
 
 import { i18nT } from './i18n/scriptTr.js';   // 介面字譯文（ver -1909；中文時原樣回傳）
-import { GAME_CONFIG, VERSION, asset, ASSETS, bgmVol, sfxGain, HOME_IMG, HOME_SFX, HITFX, ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS, ENEMY_ENTER, ENEMY_DOWN, ENEMY_DODGE, floorTop } from './config.js';
+import { GAME_CONFIG, VERSION, SHIP_CRASH_SE, asset, ASSETS, bgmVol, sfxGain, HOME_IMG, HOME_SFX, HITFX, ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS, ENEMY_ENTER, ENEMY_DOWN, ENEMY_HURT, ENEMY_DODGE, floorTop } from './config.js';
 import { L, LANG, applyToConfig, applyToDom, decorateLine } from './i18n.js';   // 多語言＋台詞關鍵字裝飾
 import { UI_LANGS } from './i18n/ui/langs.js';   // 語種清單（i18n_ui.xlsx 的譯文欄，ver -2582）
 import { trTree, trDom } from './i18n/scriptTr.js';   // 劇本譯文（戰鬥卡上的對白 talk 那一族，ver -1908）
@@ -263,7 +263,7 @@ function homeAudioSet(){
 /* 除錯：現在留著多少解碼後的音訊（同 `town.outingDebug()`／`talkDebug()` 的作法）。
    ⚠ 鐵律 13 的自檢就靠它：切一個畫面就問一次「上一個畫面的放掉了嗎？」
    ⚠ 唯讀，沒有副作用 —— 所以不鎖 testmode（量不到東西就驗不了規矩）。 */
-try{ window.audioDebug = ()=>SFX.audioHeld(); }catch(_){}
+try{ window.audioDebug = ()=>SFX.audioHeld(); window.battleAudioDebug = (id, look, all)=>({ stems:[...(battleStems(id, look)||['（整張表）'])], files:battleAudioSet(id, look, all) }); }catch(_){}
 /* 遇敵率的除錯（ver -1603）：在探索地圖走幾格之後在 console 打 `wildDebug()`，
    會告訴你走了幾格、真的擲了幾次、中了幾次、沒擲的原因各幾次。 */
 try{ window.wildDebug = ()=>town.wildDebug(); }catch(_){}
@@ -329,7 +329,23 @@ function scanAudioNames(obj, out, depth, inAudio){
   }
   return out;
 }
-function battleAudioSet(battleId){
+/* 這一場會出場的立繪檔名（＝ENEMY_* 表的鑰匙）。從戰鬥卡往下走：字串是敵人卡的鑰匙就連那張卡一起算
+   （登艦換卡、連戰、分離怪、變身都是這樣連的）；字串是立繪就收它的檔名；群戰收成員。回 null ＝推不出來。 */
+function battleScan(battleId, look){
+  const C=GAME_CONFIG, E=C.enemies||{}, B=(C.battles||{})[battleId], stems=new Set(), seen=new Set(); let ok=true; if(!B) return { stems, seen, ok:false };
+  const T=[ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS, ENEMY_ENTER, ENEMY_DOWN, ENEMY_HURT, ENEMY_DODGE];
+  const card=k=>{ if(seen.has(k)) return; seen.add(k); const en=E[k];
+    if(en.group){ const g=enemyMod.groupStems(en.group); if(!g) ok=false; else g.forEach(x=>stems.add(x)); }
+    walk(en, 0); if(look && E[k+'@'+look]) card(k+'@'+look); };
+  const walk=(v, d)=>{ if(!v || d>6) return;
+    if(typeof v==='string'){ if(E[v]) card(v); const st=String(asset(v)||v).split('?')[0].split('/').pop().replace(/\.\w+$/,''); if(T.some(t=>t && t[st])) stems.add(st); return; }
+    if(typeof v==='object') for(const k in v) walk(v[k], d+1); };
+  walk(B, 0); if(B.enemyTier){ const k=combat.peekBattleEnemy(battleId); if(k && E[k]) card(k); }
+  return { stems, seen, ok:ok && seen.size>0 };
+}
+const battleCards=(id, look)=>battleScan(id, look).seen;
+const battleStems=(id, look)=>{ const r=battleScan(id, look); return r.ok ? r.stems : null; };
+function battleAudioSet(battleId, look, all){
   const C = GAME_CONFIG, names = [];
   const B = (C.battles||{})[battleId] || {};
   scanAudioNames(B, names, 0);
@@ -344,18 +360,26 @@ function battleAudioSet(battleId){
     ? [...new Set([].concat(partner.storyPartnerPool ? partner.storyPartnerPool() : [], B.partner || []))]
     : Object.keys(C.partners||{});
   for(const k of pks) if(C.partners && C.partners[k]) scanAudioNames(C.partners[k], names, 0);
-  /* 動作片的起手音（`windupSe`，ver -2657）：群戰成員是哪幾隻要開打才知道，所以整張表的起手音都收（每支只有幾十 KB）。 */
-  const clipSe=c=>{ if(!c) return; if(c.windupSe) names.push(c.windupSe); if(c.retractSe) names.push(c.retractSe); if(c.stepSe && c.stepSe.se) names.push(c.stepSe.se); (c.fx||[]).forEach(f=>{ if(f && f.se) names.push(f.se); }); if(c.exits) Object.values(c.exits).forEach(clipSe); };   // 12-03：連撤離片（ENEMY_DOWN 與它的左右 exits）的起手音／腳步音一起收（王座徘徊者振翅飛走、拖鐵鍊走離）
-  /* 卡上 `seOwn:1`（12-29 效能副理，尼莫全系列）＝這隻只用自己立繪那幾支片，起手音只收自己的 —— 不寫就照舊整張表收
-     （有些怪的音是程式直接點名的，靠整張表才載得到；要替別的怪開，先打一場確認沒有漏音）。 */
-  const ens=[].concat(B.enemy||[]).map(id=>(C.enemies||{})[id]), own=ens.length && ens.every(e=>e && e.seOwn && !e.group) ? new Set(ens.map(e=>String(asset(e.image)||'').split('?')[0].split('/').pop().replace(/\.\w+$/,''))) : null;
-  for(const T of [ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS, ENEMY_ENTER, ENEMY_DOWN]) for(const k of Object.keys(T||{})) if(!own || own.has(k)) clipSe(T[k]);   // ENEMY_ENTER：出場片的起手音（ver -2992，訓練用聖徒出場吼）
-  for(const k of Object.keys(ENEMY_DODGE||{})){ const h=((ENEMY_DODGE[k]||{}).guard||{}).heavy; if(h && h.se) names.push(h.se); }   // 架刀硬擋（12-17 米夏）；動作片逐格的 fx.se 在 clipSe 一起收
+  /* 動作片的音（起手／收招／腳步／逐格 fx／受擊）：**只收這一場會出場的那幾隻**（12-29 Ray「其他敵人也套只載自己的動作音」）。
+     推不出是誰（隨機編組、沒有敵人）就整張表收 —— 寧可多載，不准漏音。 */
+  const own = all ? null : battleStems(battleId, look);
+  for(const T of [ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS, ENEMY_ENTER, ENEMY_DOWN, ENEMY_HURT, ENEMY_DODGE])
+    for(const k of Object.keys(T||{})) if(!own || own.has(k)) scanAudioNames(T[k], names, -2);   // -2：片子的巢狀比卡深（exits／guard.cuts／fx）
   /* 戰鬥共用的那幾支（UI／升級／回復／碎裂）＋ 這一場的曲子。 */
   names.push('se_general_click','se_lvup','se_healing','se_bulletpiece','se_glasscrack','se_crypt_glassbreak','sfx_saint',
              'se_ginclick');   // 空槍點圈（ver -1807）
   /* 程式直接點名、掃描掃不到的那幾支（12-29）：換彈、擋子彈、子彈飛過、主角破防語音 —— 以前要播了才抓，第一聲會遲到。 */
   names.push('se_weapon_reload','se_bulletguard','se_bulletsfly1','se_bulletsfly2','se_bulletsfly3','se_bulletsfly4','vo_dual_torsten','vo_dual_torsten2');
+  /* 程式直接點名、但只有某種機制才用到的（12-29）：看這一場的卡有沒有那個機制。 */
+  names.push('se_sword_swing','se_guard','se_soranacounter','se_soranacounterhit');
+  const txt=JSON.stringify([...battleCards(battleId, look)].map(k=>C.enemies[k])), has=re=>re.test(txt);
+  if(has(/"farD":\{/)) names.push('se_dragon_beam','se_dragon_flapgust');
+  if(has(/"deathFx":"quake"/)) names.push('se_brickcrush');
+  if(has(/"grapple":\{/)) names.push('se_weapon_cannon');
+  if(has(/"venomSlimes"/)) names.push('se_enemy_centipi');
+  if((C.battles[battleId]||{}).ship || has(/"kind":"(ship|aerial)"/)) names.push(...SHIP_CRASH_SE);   // 空戰挨撞的船體聲
+  if(has(/"sakura"/)) names.push('em_sakura','se_sturm');
+  if(has(/"seed(Hit|Shot|Rain|DM)"|"flowerSe"/)) names.push('se_vinegrow_1','se_vinegrow_2','se_vinegrow_3','se_vinegrow_4','se_vinegrow_5','se_vinewither','se_vinebind_1','se_vinebind_2','se_woodbreak');
   /* PERFECT CRITICAL／五連 MB 的音（ver -3055）：在 tuning 裡，掃描掃不到 —— 照設定收（槍聲、擊中、子彈時間）。 */
   { const P=(C.tuning||{}).perfectCrit||{}; names.push(P.se, P.hitSe, (P.bulletTime||{}).se); }
   if([].concat(B.enemy||[]).some(id=>((C.enemies||{})[id]||{}).brt)) names.push(...(((C.tuning||{}).brt||{}).clash||[]));   // BRT 子彈互擊（12-22）
@@ -364,7 +388,7 @@ function battleAudioSet(battleId){
   const out=[], seen={};
   for(const n of names){
     if(!n || typeof n!=='string' || seen[n]) continue; seen[n]=1;
-    let src=null; try{ src = story.seSrc(n); }catch(_){}
+    let src = /^resources\//.test(n) ? n : null; if(!src) try{ src = story.seSrc(n); }catch(_){}   // 卡上直接寫路徑的（守墓者那幾支）：原樣用，再過 seSrc 會多套一層資料夾
     if(!src) src = asset(n);
     if(src && /\.(m4a|mp3|wav|ogg|aac)(\?|$)/i.test(src) && out.indexOf(src)<0) out.push(src);
   }
@@ -374,7 +398,7 @@ function battleAudioSet(battleId){
 /* ⚠ ver -1414 由 `enterBattleAudio` 改名成 `enterBattleAssets`：它現在**連圖一起**
    （見下），名字再叫 Audio 就是說謊。順序照 §6.6：**音效 → 圖 →（音樂隨 BGM 自己來）**。 */
 function enterBattleAssets(battleId, look){
-  let set=[]; try{ set = battleAudioSet(battleId); }catch(e){ console.warn('[load] battleAudioSet', e); return; }
+  let set=[]; try{ set = battleAudioSet(battleId, look); }catch(e){ console.warn('[load] battleAudioSet', e); return; }
   /* ver -1866：常駐那幾支（槍棺／點擊音／普攻槍聲）一併載；放的時候保住**底下那個場景**的
      （城鎮／劇情）—— 打完是直接回那個場景、不經過讀取頁，放掉了就沒人載回來
      （實測：城裡打一場之後走路聲、買東西聲在手機上全部不響）。 */
@@ -395,7 +419,7 @@ function enterBattleAssets(battleId, look){
 const BATTLE_GATE_MAX_MS = 8000;
 function preloadBattle(id, look){
   if(!id || !GAME_CONFIG.battles || !GAME_CONFIG.battles[id]) return Promise.resolve();
-  try{ SFX.preload(battleAudioSet(id)).catch(()=>{}); }catch(_){}
+  try{ SFX.preload(battleAudioSet(id, look)).catch(()=>{}); }catch(_){}
   try{ return Promise.resolve(combat.warmBattleImage(id, look)); }catch(_){ return Promise.resolve(); }
 }
 function battleReady(id, look, p){

@@ -422,7 +422,6 @@ export const ENEMIES = {
       /* 語音（ver -1920，Ray）：開戰 play／玩家受擊三句輪播／玩家戰敗 bulletrain／戰勝 win（播法見 enemy.js 的 playHitVoice）。 */
       hitVoice:['vo_nemo_slow1','vo_nemo_slow2','vo_nemo_feint'],
       loseVoice:'vo_nemo_bulletrain', winVoice:'vo_nemo_win',
-      seOwn:1,   // 戰鬥音效只預載自己的（main.battleAudioSet；nemo_dream／nemo14／nemo_heavy／nemo_saint 都由 vf_nemo 展開，一起吃到）
       Ganymede:0,
       weaponMod:{ '重機槍':[0,0.3], '霰彈槍':[0,0.3], '萊福槍':[0,0.3] },
       openAssault:[1,2],
@@ -464,7 +463,6 @@ export const ENEMIES = {
       /* 語音（ver -1920，Ray）：開戰 play／玩家受擊三句輪播／玩家戰敗 bulletrain／戰勝 win（播法見 enemy.js 的 playHitVoice）。 */
       hitVoice:['vo_nemo_slow1','vo_nemo_slow2','vo_nemo_feint'],
       loseVoice:'vo_nemo_bulletrain', winVoice:'vo_nemo_win',
-      seOwn:1,   // 戰鬥音效只預載自己的（main.battleAudioSet；nemo_dream／nemo14／nemo_heavy／nemo_saint 都由 vf_nemo 展開，一起吃到）
       Ganymede:0,
       weaponMod:{ '重機槍':[0,0.3], '霰彈槍':[0,0.3], '萊福槍':[0,0.3] },
       openAssault:[1,2],

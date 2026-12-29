@@ -5589,6 +5589,8 @@ export function bgCompKey(){
 }
 function compOf(G){ if(!G || !G.comp) return null; return GROUP_COMPS[G.comp==='@bg' ? bgCompKey() : G.comp] || null; }
 export function groupOrder(G){ const c=compOf(G); return c ? c.members.map((_,i)=>i+1) : (G && G.order) || []; }
+/* 群戰會用到哪幾隻的立繪檔名（戰鬥音效預載用）；隨機編組（@bg）開打才定 ⇒ null。 */
+export function groupStems(G){ if(G.comp==='@bg') return null; const c=compOf(G); return c ? c.members.map(m=>m.stem) : Object.values(GROUP_MEMBERS[G.dir]||{}).map(m=>m.stem); }
 function compSrc(m){ const u='resources/enemy/'+m.stem+'.webp'; return u+assetVer(u); }
 export function groupWarmSrcs(G){ const c=compOf(G); return c ? c.members.map(compSrc) : groupOrder(G).map(n=>G.dir+(G.prefix||'guard_')+n+'.webp'); }
 const mirrorCache=new Map();
