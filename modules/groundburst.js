@@ -43,9 +43,9 @@ export function groundBurst({ top, back, front, x, y, size=1, storm=null }){
   const tick=()=>{ if(dead) return; const T=performance.now()-t0; if(T>=LIFE) return stop(); raf=requestAnimationFrame(tick);
     gs.forEach(g=>{ g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,W,H); });
     if(storm) drawStorm(T);
-    if(T<RING){ let e=T, n=0; while(e>=SEQ[n][1]) e-=SEQ[n++][1]; const [f,ms,a,b]=SEQ[n], k=(a+(b-a)*(e/ms))*W*size/RW;
+    const TR=storm ? T*2 : T; if(TR<RING){ let e=TR, n=0; while(e>=SEQ[n][1]) e-=SEQ[n++][1]; const [f,ms,a,b]=SEQ[n], k=(a+(b-a)*(e/ms))*W*size/RW;
       if(im.ring.naturalWidth){ const up=CY*k, dn=(CH-CY)*k, l=x-CX*k, w=CW*k; gs[0].drawImage(im.ring, f*CW,0,CW,CY, l,y-up,w,up); gs[1].drawImage(im.ring, f*CW,CY,CW,CH-CY, l,y,w,dn); }
-      const q=cl(T/RING/0.85); if(q<1) for(const p of S){ const r=W*size*p.v*eo(q); put(gs[Math.sin(p.a)<0?0:1],im.rock,RK,p.i,4, x+Math.cos(p.a)*r, y+Math.sin(p.a)*r*0.25-W*size*p.up*4*q*(1-q), W*p.s*size, p.q+q*6); } }
+      const q=cl(TR/RING/0.85); if(q<1) for(const p of S){ const r=W*size*p.v*eo(q); put(gs[Math.sin(p.a)<0?0:1],im.rock,RK,p.i,4, x+Math.cos(p.a)*r, y+Math.sin(p.a)*r*0.25-W*size*p.up*4*q*(1-q), W*p.s*size, p.q+q*6); } }
   };
   tick(); return stop;
 }

@@ -3897,3 +3897,6 @@ when	from	to	reason
 20261229-175345	resources/enemy/anim/mon_gravekeeper_many_headup_v1	_recycle/resources/enemy/anim/mon_gravekeeper_many_headup_v1	抬頭段去粉紫邊重出
 20261229-175345	resources/_originals/enemy/anim/mon_gravekeeper_many_headup_v1	_recycle/resources/_originals/enemy/anim/mon_gravekeeper_many_headup_v1	抬頭段去粉紫邊重出
 20261229-212325	resources/enemy/anim/anya_rampage_flap_v1	_recycle/resources/enemy/anim/anya_rampage_flap_v1	暴走安雅 D 振翅片換成補順的 v2
+20261229-215432	resources/enemy/anim/mon_dragon_v1_unsealed_beam_ph_front_v1	_recycle/resources/enemy/anim/mon_dragon_v1_unsealed_beam_ph_front_v1	暴走安雅 D 拿掉背後的王座徘徊者（A.L. 12-29）
+20261229-215432	resources/enemy/anim/mon_dragon_v1_unsealed_beam_ph_v1	_recycle/resources/enemy/anim/mon_dragon_v1_unsealed_beam_ph_v1	暴走安雅 D 拿掉背後的王座徘徊者（A.L. 12-29）
+20261229-215432	tools/anim/deliver_throne_phantom.py	_recycle/tools/anim/deliver_throne_phantom.py	暴走安雅 D 拿掉背後的王座徘徊者（A.L. 12-29）
