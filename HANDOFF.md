@@ -52,6 +52,7 @@
 ## 二、目標與試玩版
 
 - 試玩範圍＝主線到**索菈娜戰打贏**為止，已切版（-3074～-3131）：首頁「先行體驗版」、管理人入口全擋、固定中文、降落只開北泊（其他地點蕾娜擋回，-3115；追髮飾降落鎖延到古城入口，-3194）。
+- ⚠ 手機自用的 GitHub 網頁版（12-29）：整包 15.9 GB，-3994 之後部署一直失敗，手機停在舊版。改由 `_config.yml` 濾掉底線開頭的工作資料夾與 tools/anim、tools/promo、PV 等，上線剩約 2.8 GB；`.nojekyll` 已收掉，不准再放。遊戲要讀的底線檔列進 `include`，`py -X utf8 tools/pages_check.py` 會驗（lint 也會叫）。一次部署約 10～20 分鐘，中途再推會取消前一次：連續改版時最後要留時間讓它跑完。
 - 上架現況：網頁試玩在 Cloudflare Pages（tivot-demo，**網址勿外流**）；APK 在 itch 草稿（未公開）；打包 `release/capacitor/build_apk.ps1`、上傳 `release/itch_push.ps1`（在 Ray 終端機跑）。統計上報＋密碼統計頁（-3091）；APK 版本自檢 `apk_update.js`。
 
 ---

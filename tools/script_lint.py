@@ -552,6 +552,15 @@ def check_blink(D):
             if not os.path.isfile(f):
                 err('BLINK.%s.%s：補丁檔不存在：%s' % (name, k, os.path.relpath(f, ROOT)))
 
+def check_pages():
+    """手機網頁版（GitHub Pages）會不會漏檔（2026-12-29）：規則與名單在 `_config.yml`，算法在 tools/pages_check.py。"""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import pages_check
+    miss, size, n, _ = pages_check.check()
+    for p in miss: err("%s：手機網頁版讀不到（底線開頭會被部署濾掉，列進 _config.yml 的 include）" % p)
+    if os.path.exists(os.path.join(ROOT, ".nojekyll")): err(".nojekyll 又出現了：整包會大到部署失敗、手機停在舊版（見 _config.yml）")
+
+
 def check_eyes():
     """這一拍的眼睛標記（ver -1959）：`eyes:` 的值只准是 modules/eyefx.js 的 MARKS ——
        打錯字不會報錯，只是那一拍靜靜沒有效果。名單現讀 eyefx.js（鐵律 7：不另抄一份）。"""
@@ -571,6 +580,7 @@ def main():
     check_map_enemy_images(D)
     check_heavy_pairs()
     check_gate_kills()
+    check_pages()
     boot = check_boot_batch(D)
     ci_rows = check_ci_budget(D)
     check_map_sessions(D)

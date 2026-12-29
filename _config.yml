@@ -1,0 +1,24 @@
+# 手機網頁版（GitHub Pages）部署設定（2026-12-29）。
+# 整包推到 15.9 GB 之後部署一直失敗，手機卡在 -3994 ⇒ 改由 Jekyll 過濾：底線開頭的工作資料夾（_proposals、_originals…）不上線。
+# ⚠ 不准再放 .nojekyll（那會把 12 GB 工作檔全部送上去）。遊戲要讀的底線檔一律列進 include；漏列＝手機 404，tools/pages_check.py（script_lint 會叫）會報錯。
+include:
+  - "_sky_layers"
+  - "_rooms_map.png"
+  - "_canyon_map.webp"
+  - "_sheet*.jpg"
+  - "_sample_square.jpg"
+  - "_iron_delay_anchor.json"
+  - "_squad_hit_v1.json"
+  - "_belisar_patch.json"
+  - "_layout_*"
+  - "_spots_*"
+exclude:
+  - "*.md"
+  - "*.xlsx"
+  - "*.py"
+  - "tools/anim"
+  - "tools/promo"
+  - "PV"
+  - "reference"
+  - "release"
+  - "docs"
