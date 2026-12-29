@@ -34,8 +34,8 @@ export function groundBurst({ top, back, front, x, y, size=1, storm=null }){
     const shell=(g,k,al,flip)=>{ const m=im.dome; if(!m.naturalWidth||al<=0.01) return; const w=RAD*k*2*m.naturalWidth/DOME.w, h=w*m.naturalHeight/m.naturalWidth; g.save(); g.globalAlpha=al*fade; g.translate(x,y); if(flip) g.scale(-1,1); g.drawImage(m,-w*DOME.cx,-h*DOME.cy,w,h); g.restore(); };
     for(let n=0;n<3;n++){ const u=T/520+n/3, q=u%1; shell(B, 0.62+0.38*q, Math.sin(Math.PI*q)*0.75, (Math.floor(u)+n)%2); } shell(B,1,1,0);
     const items=[]; for(const p of G){ const c=pt(p.a+T/2600,0.03,RAD*1.04); items.push([c, im.cloud,CL,p.i,3, W*p.s*c.k*(0.4+1.6*Q), p.q, fade, -0.12]); }
-    for(const p of R){ const q=(T-p.t0)/(storm.ms-p.t0); if(q<=0) continue; const an=p.a+p.w*q, c=pt(an,-0.05+p.f*eo(q*1.1),RAD*p.r), face=1-cl((Math.sin(an)-0.62)/0.2);   // 從球底掀起來 → 貼著球面往上捲 → 跟著球一起炸出去；face＝正前方那一片讓開，不擋她
-      if(face>0) items.push([c, im.rock,RK,p.i,4, W*p.s*c.k*Math.min(1,q*10)*(1+0.9*Q), p.q+p.sp*q, face*(1-cl((Q-0.75)/0.25)), 0]); }
+    for(const p of R){ const q=(T-p.t0)/(storm.ms-p.t0); if(q<=0) continue; const an=p.a+p.w*q*1.5, c=pt(an,-0.05+p.f*eo(q*1.7),RAD*p.r*(1+0.9*q)), face=1-cl((Math.sin(an)-0.62)/0.2);   // 從球底掀起來 → 貼著球面往上捲 → 跟著球一起炸出去；face＝正前方那一片讓開，不擋她；(1+0.9*q)＝碎石比圓頂衝得快（12-29 A.L.「碎石再飛快一點」）
+      if(face>0) items.push([c, im.rock,RK,p.i,4, W*p.s*c.k*Math.min(1,q*10)*(1+0.9*Q), p.q+p.sp*1.7*q, face*(1-cl((Q-0.75)/0.25)), 0]); }
     items.sort((a,b)=>a[0].z-b[0].z);
     const go=front=>{ const g=front?O:B; for(const [c,m,cell,i,n,s,rot,al,dy] of items) if((c.z>=0)===front && c.x>-s && c.x<W+s && c.y>-s && c.y<H+s){ g.globalAlpha=al; put(g,m,cell,i,n, c.x, c.y+dy*s, s, rot); } g.globalAlpha=1; };
     go(false); shell(O,1,0.8,0); go(true);
