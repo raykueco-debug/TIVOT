@@ -134,7 +134,8 @@
    - ✔ A（12-29 A.L.「背後幻化出守墓者 數不清形態的光束攻擊然後消失」「光束應該要在安雅圖層之上」）：`ENEMY_ATK` 的 `phantom`，數不清的 `beam_v1` 墊背後、光束層 `beam_front_v1`（`tools/anim/beam_front.py`）疊前面，待機照播；噴之前先抬頭 `headup_v1`（13 格，A.L. 剪 `gk_many_headup_v1_cut`）。
    - ✔ M（12-29）：HappyWan 抱頭＋炎翼打鏡頭，A.L. 剪 `anya_rampage_wing_hw_v1_cut` → `anya_rampage_miss_v1`（55 張 67 拍）；炎翼撐滿那幾格上下有切邊，A.L.「不用放大」。⚠ 回待機段 R 用本機 Wan 補（`anya_rampage_wingR_v1`），等 A.L. 剪。
    - ✔ 射擊只打雙翼（12-29）：`config.ENEMY_AIM`（暴走安雅＋夢魘安雅），普攻／BR 準心／反擊／共鬥飛刀都問 `enemy.aimSpot`；中彈處燒穿一個洞再補回來（`enemy.wingHole`）。換待機要重跑 `tools/anim/wing_aim.py`。
-   - ⚠ 欠：D 動作（要做什麼 A.L. 還沒說）；數值、大小、背景、曲子都暫借夢魘安雅測試戰；手機沒測。
+   - ✔ D（12-29）：背後幻化出王座徘徊者覺醒態（陸戰），光束由右掃到左（`ENEMY_DELAY.anya_si_rampage`，素材 `mon_dragon_v1_unsealed_beam_ph_v1`＋`_front_v1`）。
+   - ⚠ 欠：數值、大小、背景、曲子都暫借夢魘安雅測試戰；手機沒測。
 8. ⚠ 巨大聖徒
 9. ⚠ 飛行聖徒
 10. ⚠ 璐娜莉亞／SI

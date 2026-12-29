@@ -1279,10 +1279,10 @@ function wingHoleTick(){
   wHoles=wHoles.filter(h=>{ const live=A && now-h.t0<HOLE_END; if(!live) h.c.remove(); return live; });
   if(wHoleEl && (wHoleEl!==el || !wHoles.length)){ for(const k of ['webkitMaskImage','maskImage','maskComposite']) wHoleEl.style[k]=''; wHoleEl=null; }
   if(!wHoles.length) return; wHoleRaf=requestAnimationFrame(wingHoleTick); if(!el) return;
-  const t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1, r=el.getBoundingClientRect(), kx=el.offsetWidth/(r.width||1), ky=el.offsetHeight/(r.height||1), G=[];
+  const t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1, r=el.getBoundingClientRect(), kx=el.offsetWidth/(r.width||1), ky=el.offsetHeight/(r.height||1), G=[], BW=Math.min(A.r.width, top.clientWidth*1.05);   // 洞的大小照敵窗寬，不跟著超寬的圖放大（紫黑之翼）
   for(const h of wHoles){
     const st=Math.floor((now-h.t0)/HOLE_STEP), a=st*HOLE_STEP, w=(n,k)=>Math.sin(st*2.4+n*1.9+h.rot*k)*0.07, x=A.r.left+h.u/1000*A.r.width, y=A.r.top+h.v/1000*A.r.height, q=Math.max(0,(a-HOLE_HOLD)/(HOLE_END-HOLE_HOLD));
-    const gr=a<HOLE_OPEN ? 0.7 : 1-q*q*(3-2*q), R=h.R*A.r.width*gr, S=Math.ceil(h.R*A.r.width*4), d=Math.min(2, window.devicePixelRatio||1);
+    const gr=a<HOLE_OPEN ? 0.7 : 1-q*q*(3-2*q), R=h.R*BW*gr, S=Math.ceil(h.R*BW*4), d=Math.min(2, window.devicePixelRatio||1);
     if(R>0.5) h.L.forEach((l,n)=>G.push(`radial-gradient(ellipse ${(R*(l[2]+w(n,1))*1.3*z*kx).toFixed(1)}px ${(R*(l[3]+w(n,2))*1.3*z*ky).toFixed(1)}px at ${((t.left+(x+l[0]*R)*z-r.left)*kx).toFixed(1)}px ${((t.top+(y+l[1]*R)*z-r.top)*ky).toFixed(1)}px, transparent 50%, rgba(0,0,0,.35) 72%, #000 100%)`));   // 五個大小不一、偏心的軟橢圓疊成一個歪的洞，每一格輪廓微微變
     /* 掛在怪那一層正後面 ⇒ 光束那類前景蓋得住它；補回來時越捲越快、跟著洞縮小 */
     const c=h.c, g=c.getContext('2d'); if(c.parentNode!==el.parentNode) el.after(c); c.style.zIndex=getComputedStyle(el).zIndex;
@@ -2407,6 +2407,7 @@ function phantomAct(c, L, kind, onDone, opts){
   if(opts && opts.onHit) setTimeout(opts.onHit, tHit);
   if(opts && opts.onStart) opts.onStart();
   setTimeout(()=>{ if(phantomEl===el) stepSes(c, fps, ()=>phantomEl===el); }, IN);
+  (c.fx||[]).forEach(f=>setTimeout(()=>{ if(phantomEl===el) clipFx(f, el); }, IN+f.frame*1000/fps));   // 程式特效（震動等）照本片的格號
   let i=-NP; const step=()=>{ i=Math.max(i+1, Math.floor((performance.now()-t0-IN+2)*fps/1000));   // 卡頓時跳格，聲音與打到的時間不走鐘
     if(i<=last){ show(i); clipT=setTimeout(step, Math.max(0, t0+IN+(i+1)*1000/fps-performance.now())); return; }
     phantomKill(); clipT=0; clipKind=null; if(onDone) onDone(); nextActQ(); };
