@@ -1886,7 +1886,7 @@ function clipFor(kind, en){ en=en||curCard(); if(!en || en.group) return null; c
    預載（preloadActionClips）與換卡放片（dropCardClips）都讀這一份 —— 清單只在這裡列（鐵律 7）。待機與閃避各有自己的那一支（idleDirsOf／preloadDodge）。 */
 function actionClipDirs(en){ const out=[]; if(!en) return out; const add=d=>{ if(d && !out.includes(d)) out.push(d); };
   { const fu=en.farD && en.farD.upClip, fb=en.farD && en.farD.backClip; [].concat(fu||[]).forEach(c=>{ if(c && c.dir) add(c.dir); }); if(fb) add(fb.dir); if(en.farD) add(farSilDir(en.farD)); }   // 遠影 D 的飛離片＋遠方黑影（12-04）
-  for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.phantom) add(c.phantom.front); if(c.brt){ add(c.brt.dir); if(c.brt.join) add(c.brt.join.dir); } if(c.pre) add(c.pre.dir); if(c.lead) add(c.lead.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
+  for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.phantom){ add(c.phantom.front); add(c.phantom.pre); } if(c.brt){ add(c.brt.dir); if(c.brt.join) add(c.brt.join.dir); } if(c.pre) add(c.pre.dir); if(c.lead) add(c.lead.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
   return out; }
 function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...(S.guard.cuts||[]).map(c=>c.dir)); if(S.catchGun) out.push(S.catchGun.dir); if(S.guard && S.guard.shoot) out.push(S.guard.shoot.dir); if(S.guard && S.guard.heavy){ out.push(S.guard.heavy.dir); if(S.guard.heavy.join) out.push(S.guard.heavy.join.dir); } return out; }
 function idleDirsOf(en){ if(!en || en.group || en.idle===false) return []; const v=(typeof en.idle==='string') ? en.idle : ENEMY_IDLE[imgStem(en)]; return [].concat(v||[]).map(d=>typeof d==='string' ? d : d && d.dir).filter(Boolean); }
@@ -2323,33 +2323,40 @@ let leapTurnG=null; const xformAnims=[];   // 蓄力下跳的轉向動畫（見 
    傷害、受擊特效照原本的觸發算，只有動作輪替。還沒有片子的那一格自動跳過（補上 A 就會自己加進來）。 */
 let admTurn=0;
 /* ══ 幻影攻擊（ENEMY_ATK 等的 `phantom:{ inMs, to, outMs, h, y }`，12-29 A.L. 暴走安雅 A：「背後幻化出守墓者 數不清形態的光束攻擊然後消失」）══
-   本尊的待機照播不停；`dir` 那一支（別隻怪的動作片）墊在她背後（立繪之前插入一層）演；`front`＝同框同格的光束層，疊在她前面（tools/anim/beam_front.py 拆的，A.L.「光束應該要在安雅圖層之上」）：
+   本尊的待機照播不停；`dir` 那一支（別隻怪的動作片）墊在她背後（立繪之前插入一層）演；`front`＝同框同格的光束層，疊在她前面（tools/anim/beam_front.py 拆的，A.L.「光束應該要在安雅圖層之上」）；
+   `pre`＝先播完再接本片的前段（守墓者抬頭），有它就邊動邊淡入、不停在第 0 格；兩支各照自己 anim.json 的 box 擺：
    停在第 0 格淡入 inMs → 播到第 to 格，最後 outMs 邊播邊淡出 → 收掉。`hit`＝打到那一格，`stepSe` 照舊對格。
    片框不用原怪的落點：高＝敵窗高 × h、左右置中、上緣在敵窗高 × y。
    ⚠ 整段佔著 clipT（A／D／M 照排隊）；換怪／擊敗／閉棺由 phantomKill 收（stopIdleLoop、freezeOrStopIdle）。 */
 let phantomEl=null, phantomEls=[];
 function phantomKill(){ for(const e of phantomEls.splice(0)){ e.getAnimations().forEach(a=>{ try{ a.cancel(); }catch(_){} }); e.remove(); } phantomEl=null; }
-function phantomHitMs(c, L){ return (c.phantom.inMs||0)+(c.hit||0)*1000/(L.j.fps||24); }
+function phantomPre(P){ const l=P.pre && clipCache[P.pre]; return l && l.fr ? l : null; }
+function phantomLead(c, L){ const p=phantomPre(c.phantom); return p ? p.fr.length*1000/(L.j.fps||24) : (c.phantom.inMs||0); }   // 本片第 0 格開始的時間
+function phantomHitMs(c, L){ return phantomLead(c, L)+(c.hit||0)*1000/(L.j.fps||24); }
 function phantomAct(c, L, kind, onDone, opts){
   const P=c.phantom, top=$('top'), eImg=$('enemyImg'); if(!top || !eImg) return 0;
   phantomKill(); clearTimeout(clipT);
-  const fps=L.j.fps||24, last=Math.min(L.fr.length-1, P.to!=null ? P.to : L.fr.length-1), IN=P.inMs||0, OUT=P.outMs||400, T=IN+(last+1)*1000/fps, tHit=phantomHitMs(c, L);
+  const fps=L.j.fps||24, last=Math.min(L.fr.length-1, P.to!=null ? P.to : L.fr.length-1), PL=phantomPre(P), NP=PL ? PL.fr.length : 0, FI=P.inMs||0, IN=phantomLead(c, L), OUT=P.outMs||400, T=IN+(last+1)*1000/fps, tHit=phantomHitMs(c, L);
   const px=L.j.px, H=top.clientHeight*(P.h||1), W=H*px[0]/px[1], r={ left:(top.clientWidth-W)/2, top:top.clientHeight*(P.y||0), width:W, height:H };
   const FL=P.front && clipCache[P.front], lays=[L].concat(FL && FL.fr ? [FL] : []);
   const els=phantomEls=lays.map((l,n)=>{ const e=document.createElement('img'); e.alt=''; e.className='en-phantom';
     e.style.cssText=`position:absolute;pointer-events:none;box-sizing:border-box;max-width:none;left:${r.left}px;top:${r.top}px;width:${W}px;height:${H}px`;
-    e.src=l.fr[0].src; framePad(e, l.j, 0, r); if(n) (clipEl||idleEl||eImg).after(e); else eImg.before(e);
-    e.animate([{opacity:0},{opacity:1,offset:IN/T},{opacity:1,offset:Math.max(IN/T,(T-OUT)/T)},{opacity:0}],{duration:T,fill:'forwards'}); return e; });
-  const el=phantomEl=els[0], show=k=>els.forEach((e,n)=>{ const l=lays[n], q=Math.min(k, l.fr.length-1); e.src=l.fr[q].src; framePad(e, l.j, q, r); });
+    if(n) (clipEl||idleEl||eImg).after(e); else eImg.before(e);
+    e.animate([{opacity:0},{opacity:1,offset:FI/T},{opacity:1,offset:Math.max(FI/T,(T-OUT)/T)},{opacity:0}],{duration:T,fill:'forwards'}); return e; });
+  const pr=PL && (()=>{ const a=PL.j.box, b=L.j.box, s=W/b[2]; return { left:r.left+(a[0]-b[0])*s, top:r.top+(a[1]-b[1])*s, width:a[2]*s, height:a[3]*s }; })();
+  const put=(e, l, q, x)=>{ e.style.left=x.left+'px'; e.style.top=x.top+'px'; e.style.width=x.width+'px'; e.style.height=x.height+'px'; e.src=l.fr[q].src; framePad(e, l.j, q, x); };
+  const el=phantomEl=els[0], show=k=>els.forEach((e,n)=>{ if(k<0){ e.style.visibility=n ? 'hidden' : ''; if(!n) put(e, PL, k+NP, pr); return; }   // k＜0＝前段
+    const l=lays[n]; e.style.visibility=''; put(e, l, Math.min(k, l.fr.length-1), r); });
+  show(-NP);
   clipDuel=false; clipKind=kind; if(kind==='atk'||kind==='delay') adClipSeq++;
   const t0=performance.now(); clipEndAt=t0+T;
   if(opts && opts.onHit) setTimeout(opts.onHit, tHit);
   if(opts && opts.onStart) opts.onStart();
   setTimeout(()=>{ if(phantomEl===el) stepSes(c, fps, ()=>phantomEl===el); }, IN);
-  let i=0; const step=()=>{ i=Math.max(i+1, Math.floor((performance.now()-t0-IN+2)*fps/1000));   // 卡頓時跳格，聲音與打到的時間不走鐘
+  let i=-NP; const step=()=>{ i=Math.max(i+1, Math.floor((performance.now()-t0-IN+2)*fps/1000));   // 卡頓時跳格，聲音與打到的時間不走鐘
     if(i<=last){ show(i); clipT=setTimeout(step, Math.max(0, t0+IN+(i+1)*1000/fps-performance.now())); return; }
     phantomKill(); clipT=0; clipKind=null; if(onDone) onDone(); nextActQ(); };
-  clipT=setTimeout(step, IN+1000/fps);
+  clipT=setTimeout(step, NP ? 1000/fps : IN+1000/fps);
   return Math.max(1, Math.round(tHit)); }
 function cycleClip(kind, ahead){ const en=curCard(); if(!en || !en.admCycle || !ACT_Q_KINDS[kind]) return null;
   const L=['atk','delay','miss'].map(k=>clipFor(k,en)).filter((c,i,a)=>c && clipCache[c.dir] && clipCache[c.dir].fr && a.findIndex(x=>x && x.dir===c.dir)===i);
