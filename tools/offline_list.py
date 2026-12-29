@@ -38,6 +38,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 #   · uc_room_<間>.webp 是長捲軸的來源，遊戲讀的是 tiles/ 那一組；*_lo.* 只有網址帶 ?drg3dlo 才讀。
 #   ⚠ 哪天又要用其中一支，把那一列拿掉（動檔資料夾有程式引用時自動放行，見 _dead）。
 DEAD_RE = re.compile(r'resources/background/undercity_skybattle/uc_room_\d+\.webp$'
+                     r'|resources/effects/seedbloom/vine_\d+\.webp$'   # 藤綁數字盤已拿掉（12-30），檔案留著
                      r'|flight/enemy/fl[mh]_[^/]+/[^/]+_lo(\.glb|_ik\.json)$'
                      r'|flight/enemy/flm_uglake_spider/mon3d(_front120|_front150|_rig|_rig150|_rig2|_rig3|_rigF)?(_atlas)?\.(glb|webp)$')
 DEAD_CLIPS = ('mon_tree_dragon_lift_idle_v1', 'mon_tree_dragon_lift_A_idle_v1', 'tree_dragon_lift_entry_v1', 'tree_dragon_lift_entry_v2',

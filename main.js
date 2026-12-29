@@ -380,7 +380,7 @@ function battleAudioSet(battleId, look, all){
   if(has(/"venomSlimes"/)) names.push('se_enemy_centipi');
   if((C.battles[battleId]||{}).ship || has(/"kind":"(ship|aerial)"/)) names.push(...SHIP_CRASH_SE);   // 空戰挨撞的船體聲
   if(has(/"sakura"/)) names.push('em_sakura','se_sturm');
-  if(has(/"seed(Hit|Shot|Rain|DM)"|"flowerSe"/)) names.push('se_vinegrow_1','se_vinegrow_2','se_vinegrow_3','se_vinegrow_4','se_vinegrow_5','se_vinewither','se_vinebind_1','se_vinebind_2','se_woodbreak');
+  if(has(/"seed(Hit|Shot|Rain|DM)"|"flowerSe"/)) names.push('se_vinegrow_1','se_vinegrow_2','se_vinegrow_3','se_vinegrow_4','se_vinegrow_5','se_vinewither');
   /* PERFECT CRITICAL／五連 MB 的音（ver -3055）：在 tuning 裡，掃描掃不到 —— 照設定收（槍聲、擊中、子彈時間）。 */
   { const P=(C.tuning||{}).perfectCrit||{}; names.push(P.se, P.hitSe, (P.bulletTime||{}).se); }
   if([].concat(B.enemy||[]).some(id=>((C.enemies||{})[id]||{}).brt)) names.push(...(((C.tuning||{}).brt||{}).clash||[]));   // BRT 子彈互擊（12-22）

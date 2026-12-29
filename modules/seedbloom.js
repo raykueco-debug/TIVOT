@@ -1,8 +1,8 @@
 /* ══ 寄生種子（12-15 A.L.，樹寄生龍平台戰 A）══ 種子、花藤、束藤都是 GPT 的圖，動態是程式（resources/effects/seedbloom/）。葉節點，不 import 別人。
    A.L.：「吼叫做成A 朝viewer高速射出像子彈一樣的種子」「被命中以後會扣hp 然後每點掉一格數字 演出窗畫面外就會長出荊棘藤蔓
    每點掉一格就長一些 上有花苞 點完最後一格花會完全綻開 下方數字盤被藤蔓綁住 上方攻擊圈也被擋住 打掉下方藤蔓 演出窗的花蔓才會枯掉退出」
-   「纏住數字盤 蛛絲規則」（＝enemy.bindBoardShroud：蓋滿、吃點擊、點 10 下才散）。
-   階段 phase：null → 'grow'（命中後，一格長一些）→ 'bloom'（清盤＝全開、擋攻擊圈）→ 綁盤打掉 → 'wither'（枯掉縮回畫面外）→ null */
+   ⚠ 12-30 A.L. 拿掉「藤蔓綁住數字盤」（太雜、掉 fps）：花全開後，換上新盤就枯。
+   階段 phase：null → 'grow'（命中後，一格長一些）→ 'bloom'（清盤＝全開、擋攻擊圈）→ 換上新盤 → 'wither'（枯掉縮回畫面外）→ null */
 const $ = id => document.getElementById(id), TAU = Math.PI*2, rnd = (a,b)=>a+Math.random()*(b-a), cl = v=>Math.max(0,Math.min(1,v));
 let cv=null, cx=null, phase=null, cur=0, tgt=0, dry=0, left=0, raf=0, last=0, W=0, H=0;
 export const active = () => !!phase;
@@ -44,9 +44,8 @@ export function shoot(at, ms, hitMs){
 const DIR='resources/effects/seedbloom/', p2=k=>String(k).padStart(2,'0'), GROW=11, FULL=15;
 const sets={ a:null, b:null }; let cur4=-1, IM=null, flip=false, shown=-1, used=false, born=0;
 function load(g){ if(sets[g]) return sets[g]; return sets[g]=Array.from({ length:16 },(_,k)=>{ const im=new Image(); im.src=`${DIR}bloom_${g}_${p2(k)}.webp`; im.decode && im.decode().catch(()=>{}); return im; }); }
-export function warm(){ if(cur4<0) cur4=(Math.random()*4)|0; load(cur4&1 ? 'b' : 'a'); if(!vines.length) for(let k=0;k<16;k++){ const im=new Image(); im.src=`${DIR}seed_${p2(k)}.webp`; im.decode && im.decode().catch(()=>{}); shots.push(im); }
-  if(!vines.length) for(let k=0;k<16;k++){ const im=new Image(); im.src=`${DIR}vine_${p2(k)}.webp`; vines.push(im); } }   // 換到這隻怪時先載（只載下一次要用的那一組＋束藤）
-const vines=[], shots=[];
+export function warm(){ if(cur4<0) cur4=(Math.random()*4)|0; load(cur4&1 ? 'b' : 'a'); if(!shots.length) for(let k=0;k<16;k++){ const im=new Image(); im.src=`${DIR}seed_${p2(k)}.webp`; im.decode && im.decode().catch(()=>{}); shots.push(im); } }   // 換到這隻怪時先載（只載下一次要用的那一組）
+const shots=[];
 /* 種子打穿花藤（12-15 A.L.「種要有射穿蔓生的效果 射完又長回去」）：在畫布上挖一個撕裂口，停一下，再從邊緣長回來 */
 let holes=[]; const OPEN=480, HEAL=620;
 function punch(x,y,r){ if(!holding() || !cv || performance.now()-born<300) return; const n=11; holes.push({ x, y, r:Math.max(9,r), t:performance.now()+rnd(0,90), e:Array.from({ length:n },()=>rnd(0.62,1.2)), a:rnd(0,TAU) }); if(holes.length>90) holes.shift(); kick(); }
@@ -82,6 +81,3 @@ export function clear(){ wipe(); document.querySelectorAll('.seed-fx').forEach(e
 /* 花藤擋不擋這一點（照畫出來的形狀） */
 export function blocks(px,py){ if(!holding() || !cv) return false; const d=cv.width/(cv.clientWidth||1); try{ return cx.getImageData(Math.round(px*d),Math.round(py*d),1,1).data[3]>40; }catch(_){ return false; } }
 
-/* 綁數字盤：16 段束藤圖 ×（左右、上下翻）＝64 種（A.L.「16格生素材拼 上下左右翻轉就有四倍可以用」）。洗牌發，一盤之內不重複 */
-export function vineDeck(){ const D=[]; for(let k=0;k<64;k++) D.push({ src:`${DIR}vine_${p2(k&15)}.webp`, sx:k&16?-1:1, sy:k&32?-1:1, r:Math.random()+((k>>4)*0.25) }); return D.sort((a,b)=>a.r-b.r); }
-export const CHIPS=['#6f5236','#4b3a28','#8a1f2a','#c4a476'];
