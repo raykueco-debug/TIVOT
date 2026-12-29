@@ -2523,6 +2523,9 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(c.hitFx && c.strikes && i<hitF && c.strikes.indexOf(i)>=0) strikeFx(c.hitFx);   // 前面幾下各補一道特效＋音效（單隻也跟著片子的打擊節奏，ver -2663）
     if(SU && !SU.tail && i===N && state.suckHold && SU.loop && SU.loop[0]<N){ t0 += tAt(N)-tAt(SU.loop[0]); i=SU.loop[0]; suckPass++; }
     if(SU && SU.claws && SU.claws.indexOf(i)>=0 && !state.over && state.enemyHp>0) suckClaw(SU, !(suckPass===0 && i===hitF));   // 每一爪：敵窗震動＋單爪受擊（第一輪打到那一格的傷害由 A 自己結算，12-14）   // 吸血循環：播完回 loop[0]，直到清盤（suckRelease 收掉這支）
+    /* `pinTopSeg:{from,to,inMs,outMs}`（12-29 A.L. 暴走安雅 M：「可惜 上下被裁了」）：只有第 from～to 格（特效撐到片子畫面邊）才以底邊為軸放大到片子上緣蓋過敵窗上緣，切線不露；進出各有過渡，其餘格與待機同大 */
+    if(c.pinTopSeg && i===c.pinTopSeg.from && r.top>-4 && r.height>0){ const PS=c.pinTopSeg, D=Math.max(60, tAt(PS.to+1)-tAt(PS.from)), kz=(r.top+r.height+6)/r.height, a=Math.min(0.45,(PS.inMs||80)/D), b=Math.max(0.55,1-(PS.outMs||160)/D);
+      el.style.transformOrigin='50% 100%'; const pa=el.animate([{transform:'none',easing:'ease-out'},{transform:`scale(${kz.toFixed(4)})`,offset:a},{transform:`scale(${kz.toFixed(4)})`,offset:b,easing:'ease-in-out'},{transform:'none'}],{duration:D}); pa.onfinish=()=>{ el.style.transformOrigin=''; }; xformAnims.push(pa); }
     if(CR && i===cvFrom) applyCover(); if(CR && c.cover.to>0 && i===c.cover.to) uncover();
     if(i<N){ niOn=c.niFrom>0 && i>=c.niFrom; el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
     if(spinA){ if(spunMs>0 && i===N){ clipT=setTimeout(step, spunMs); spunMs=0; return; } el.style.visibility='hidden'; try{ spinA.cancel(); }catch(_){} spinA=null; el.style.transformOrigin=''; }   // 轉出完：藏起來、拆動畫（接 flyBack 或回待機）
