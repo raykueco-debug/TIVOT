@@ -33,6 +33,7 @@ import * as smoke from './smokefx.js';   // 煙團一律畫布（12-18 A.L.「�
 import * as groundShadow from './groundShadow.js';   // 接地陰影（ver -1702，葉節點）
 import * as biteShock from './biteshock.js';
 import { groundBurst, warmGroundBurst } from './groundburst.js';   // 地面爆炸衝擊波（葉節點，12-29 暴走安雅 D）
+import { flameBarrage, warmFlameBarrage } from './flamebarrage.js';   // 無數紫炎彈（葉節點，12-29 暴走安雅 A）
 import * as niAura from './niaura.js';   // 夢魘米夏的法環／氣浪／眼光（葉節點，12-18）
 import { bloodSpray } from './bloodspray.js';   // 血珠飛濺（葉節點）
 import { swing, guardArcSvg, ARC_SWEEP, ARC_LIFE } from './guardarc.js';   // 劈落刀光的唯一畫法（編輯頁共用）
@@ -1940,7 +1941,7 @@ function clipFor(kind, en){ en=en||curCard(); if(!en || en.group) return null; c
    預載（preloadActionClips）與換卡放片（dropCardClips）都讀這一份 —— 清單只在這裡列（鐵律 7）。待機與閃避各有自己的那一支（idleDirsOf／preloadDodge）。 */
 function actionClipDirs(en){ const out=[]; if(!en) return out; const add=d=>{ if(d && !out.includes(d)) out.push(d); };
   { const fu=en.farD && en.farD.upClip, fb=en.farD && en.farD.backClip; [].concat(fu||[]).forEach(c=>{ if(c && c.dir) add(c.dir); }); if(fb) add(fb.dir); if(en.farD) add(farSilDir(en.farD)); }   // 遠影 D 的飛離片＋遠方黑影（12-04）
-  for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if((c.fx||[]).some(f=>f.type==='groundBurst')) warmGroundBurst(); if(c.phantom){ add(c.phantom.front); add(c.phantom.pre); if(c.phantom.self){ add(c.phantom.self.dir); if((c.phantom.self.fx||[]).some(f=>f.type==='groundBurst')) warmGroundBurst(); } } if(c.brt){ add(c.brt.dir); if(c.brt.join) add(c.brt.join.dir); } if(c.pre) add(c.pre.dir); if(c.lead) add(c.lead.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
+  for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if((c.fx||[]).some(f=>f.type==='groundBurst')) warmGroundBurst(); if((c.fx||[]).some(f=>f.type==='flameBarrage')) warmFlameBarrage(); if(c.phantom){ add(c.phantom.front); add(c.phantom.pre); if(c.phantom.self){ add(c.phantom.self.dir); if((c.phantom.self.fx||[]).some(f=>f.type==='groundBurst')) warmGroundBurst(); } } if(c.brt){ add(c.brt.dir); if(c.brt.join) add(c.brt.join.dir); } if(c.pre) add(c.pre.dir); if(c.lead) add(c.lead.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
   return out; }
 function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...(S.guard.cuts||[]).map(c=>c.dir)); if(S.catchGun) out.push(S.catchGun.dir); if(S.guard && S.guard.shoot) out.push(S.guard.shoot.dir); if(S.guard && S.guard.heavy){ out.push(S.guard.heavy.dir); if(S.guard.heavy.join) out.push(S.guard.heavy.join.dir); } return out; }
 function idleDirsOf(en){ if(!en || en.group || en.idle===false) return []; const v=(typeof en.idle==='string') ? en.idle : ENEMY_IDLE[imgStem(en)]; return [].concat(v||[]).map(d=>typeof d==='string' ? d : d && d.dir).filter(Boolean); }
@@ -2381,6 +2382,8 @@ let admTurn=0;
    `pre`＝先播完再接本片的前段（守墓者抬頭），有它就邊動邊淡入、不停在第 0 格；兩支各照自己 anim.json 的 box 擺：
    停在第 0 格淡入 inMs → 播到第 to 格，最後 outMs 邊播邊淡出 → 收掉。`hit`＝打到那一格，`stepSe` 照舊對格。
    片框不用原怪的落點：高＝敵窗高 × h、左右置中、上緣在敵窗高 × y。
+   ⚠ 現在沒有卡在用，A.L. 12-29「幻影不要清掉 之後用得到」⇒ 程式與素材（many_beam_front_v1、many_headup_v1）都留著。原本暴走安雅 A 的寫法：
+     { dir:'…/mon_gravekeeper_many_beam_v1/', hit:26, phantom:{ front:'…/mon_gravekeeper_many_beam_front_v1/', pre:'…/mon_gravekeeper_many_headup_v1/', inMs:300, to:47, outMs:450, h:1.12, y:-0.12, fade:[0.50,0.70] }, stepSe:{ se:'se_dragon_beam', at:[1] } }
    ⚠ 整段佔著 clipT（A／D／M 照排隊）；換怪／擊敗／閉棺由 phantomKill 收（stopIdleLoop、freezeOrStopIdle）。 */
 let phantomEl=null, phantomEls=[], phantomSelfT=0; const phantomStops=[];   // phantomStops＝跟著收的程式特效（地面爆炸）
 function phantomSelfOf(P){ const l=P.self && clipCache[P.self.dir]; return l && l.fr ? l : null; }
@@ -3750,6 +3753,9 @@ function clipFx(f, el){
     return spawnRubble(o, f.n, f.speed); }
   /* 地面爆炸衝擊波（12-29 暴走安雅 D）：`foot:[x,y]`＝爆心在立繪畫布上的點、`canvas`＝立繪畫布大小、`size`＝大小倍率、`storm:{ms}`＝半球圓頂一口氣炸到窗外、碎石沿球面上捲 */
   if(f.type==='groundBurst'){ const top=$('top'), eImg=$('enemyImg'), p=eImg && canvasBoxInTop(eImg, { canvas:f.canvas, box:[f.foot[0],f.foot[1],0,0] }); if(top && p) phantomStops.push(groundBurst({ top, back:eImg, front:clipEl||idleEl||eImg, x:p.left, y:p.top, size:f.size||1, storm:f.storm ? { ...f.storm, rocks:lowSpec() ? 240 : 520 } : null })); return; }
+  /* 無數紫炎彈（12-29 暴走安雅 A）：`wings:[[x,y]…]`＝兩片翅膀上的發射點（立繪畫布座標）、`n`＝顆數、`ms`＝射多久、`fly`＝飛到鏡頭前要多久 */
+  if(f.type==='flameBarrage'){ const top=$('top'), eImg=$('enemyImg'); if(!top || !eImg) return; const w=f.wings.map(q=>canvasBoxInTop(eImg, { canvas:f.canvas, box:[q[0],q[1],0,0] })).filter(Boolean).map(b=>[b.left,b.top]);
+    if(w.length) phantomStops.push(flameBarrage({ top, front:clipEl||idleEl||eImg, wings:w, n:Math.round((f.n||260)*(lowSpec() ? 0.5 : 1)), ms:f.ms, fly:f.fly })); return; }
   if(f.type==='violetFlash') return spawnVioletFlash();
   /* 振翅揚塵（ver -3159，Ray：「兩次振翅下方都有塵 塵是由中心往兩側吹飛」）：在牠腳下那條地面線（立繪底緣）從中心炸開、貼地往左右兩邊吹，邊飛邊變大變淡。
      `n`＝團數、`spread`＝往兩側吹多遠（敵人區寬的比例）、`col`＝[r,g,b]、`ms`＝壽命。 */
