@@ -1254,39 +1254,40 @@ export function aimSpot(tx){
 /* 同上，視窗座標（反擊、飛刀用） */
 export function aimSpotClient(){ const p=aimSpot(), top=$('top'); if(!p) return null; const t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1; return { x:t.left+p.x*z, y:t.top+p.y*z, r:3*z }; }
 /* ══ 火燄翼被射穿（12-29 A.L.「被射中的翅膀要有彈孔然後又消失 像火燄被射穿」）══
-   打在翼上的那一點開一個圓洞（真的看得到背景：怪那一層的 mask 挖掉、邊緣羽化）、洞緣一圈旋渦火絲，撐一下之後邊捲邊補回來。
+   打在翼上的那一點開一個歪圓的洞（真的看得到背景：怪那一層的 mask 挖掉、邊緣羽化）、洞緣一圈旋渦火絲，撐一下之後邊捲邊補回來。
    座標記在立繪畫布上，換格／換動作片時照樣跟著。同時最多 6 個（再多就收掉最舊的）；沒有洞就不跑、mask 拿掉。 */
-const HOLE_OPEN=50, HOLE_HOLD=300, HOLE_END=680;
+const HOLE_OPEN=80, HOLE_HOLD=300, HOLE_END=680, HOLE_STEP=1000/12;   // HOLE_STEP：一秒 12 格的手繪節奏（12-29 A.L.「圓得太規整 幀率也太高」）
 let wHoles=[], wHoleRaf=0, wHoleEl=null;
 export function wingHole(x, y){
   const A=aimBoxRect(); if(!A) return; const u=(x-A.r.left)/A.r.width*1000, v=(y-A.r.top)/A.r.height*1000;
   if(!A.P.some(p=>Math.abs(p[0]-u)<34 && Math.abs(p[1]-v)<50)) return;                      // 不是打在翼上（點錯打空的那種）就不開洞
   const c=document.createElement('canvas'); c.className='wing-hole';
-  wHoles.push({ u, v, R:0.034+Math.random()*0.010, rot:Math.random()*6.28, c, t0:performance.now() }); while(wHoles.length>6) wHoles.shift().c.remove();   // R＝洞的半徑（立繪寬的比例）
+  wHoles.push({ u, v, R:0.042+Math.random()*0.012, rot:Math.random()*6.28, sp:(Math.random()*SWIRL_N)|0, flip:Math.random()<0.5?-1:1,
+    L:Array.from({length:5},(_,n)=>{ if(!n) return [0,0,0.74,0.64]; const a=(n+Math.random()*0.9)/4*6.28, o=0.38+Math.random()*0.42; return [Math.cos(a)*o, Math.sin(a)*o, 0.3+Math.random()*0.42, 0.3+Math.random()*0.42]; }), c, t0:performance.now() }); while(wHoles.length>6) wHoles.shift().c.remove();   // R＝洞的半徑（立繪寬的比例）
   if(!wHoleRaf) wHoleRaf=requestAnimationFrame(wingHoleTick);
 }
 /* 洞緣的旋渦（12-29 A.L.「應該是圓型 周圍有一點旋渦羽化」）：幾道由外往內捲的紫燄絲，兩端淡掉。畫一次重複用，每個洞只轉它、縮放它。洞的半徑＝SWIRL 的 1/4。 */
-const SWIRL=160; let swirlC=null;
-function swirlSprite(){ if(swirlC) return swirlC; const c=swirlC=document.createElement('canvas'); c.width=c.height=SWIRL; const g=c.getContext('2d'), R=SWIRL/4; g.translate(SWIRL/2,SWIRL/2); g.lineCap='round';
-  { const q=g.createRadialGradient(0,0,R*0.62,0,0,R*1.65); q.addColorStop(0,'rgba(160,30,255,0)'); q.addColorStop(0.36,'rgba(196,70,255,.55)'); q.addColorStop(1,'rgba(140,10,255,0)'); g.fillStyle=q; g.fillRect(-SWIRL/2,-SWIRL/2,SWIRL,SWIRL); }
+const SWIRL=160, SWIRL_N=4, swirlC=[];   // 四張長得不一樣的，每個洞隨機一張
+function swirlSprite(i){ if(swirlC[i]) return swirlC[i]; const rj=(a,b)=>a+Math.random()*(b-a), c=swirlC[i]=document.createElement('canvas'); c.width=c.height=SWIRL; const g=c.getContext('2d'), R=SWIRL/4; g.translate(SWIRL/2,SWIRL/2); g.lineCap='round';
   const arm=(a0,r0,r1,sweep,w,col,al)=>{ const N=26; g.strokeStyle=col; for(let n=0;n<N;n++){ const f=n/N, f2=(n+1.2)/N, e=Math.sin(Math.PI*f), p=q=>{ const r=(r0+(r1-r0)*Math.pow(q,1.3))*R, a=a0+sweep*q; return [Math.cos(a)*r,Math.sin(a)*r]; };
     g.globalAlpha=al*e; g.lineWidth=Math.max(0.6,w*R*e); g.beginPath(); g.moveTo(...p(f)); g.lineTo(...p(f2)); g.stroke(); } };
-  for(let n=0;n<6;n++){ const a=n/6*Math.PI*2+(n%2)*0.25, o=n%2 ? 1.62 : 1.85; arm(a,0.72,o,2.0,0.24,'#8a10e8',0.5); arm(a+0.1,0.78,o*0.93,1.8,0.12,'#d25cff',0.8); arm(a+0.18,0.84,o*0.82,1.5,0.05,'#fff0ff',0.95); }
+  for(let n=0;n<6;n++){ const a=(n+rj(-0.4,0.4))/6*Math.PI*2, i0=rj(0.45,0.95), o=rj(1.35,1.95), sw=rj(1.0,2.5), w=rj(0.6,1.4);   // 長短、粗細、起點、捲幅各不相同
+    arm(a,i0,o,sw,0.24*w,'#8a10e8',0.5); arm(a+0.1,i0+0.06,o*0.93,sw*0.9,0.12*w,'#d25cff',0.8); if(n%3===0) arm(a+0.18,i0+0.12,o*0.82,sw*0.75,0.045*w,'#f3c8ff',0.55); }
   return c; }
 function wingHoleTick(){
   wHoleRaf=0; const now=performance.now(), A=aimBoxRect(), top=$('top'), el=A && visibleEnemyEl();
   wHoles=wHoles.filter(h=>{ const live=A && now-h.t0<HOLE_END; if(!live) h.c.remove(); return live; });
   if(wHoleEl && (wHoleEl!==el || !wHoles.length)){ for(const k of ['webkitMaskImage','maskImage','maskComposite']) wHoleEl.style[k]=''; wHoleEl=null; }
   if(!wHoles.length) return; wHoleRaf=requestAnimationFrame(wingHoleTick); if(!el) return;
-  const t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1, r=el.getBoundingClientRect(), kx=el.offsetWidth/(r.width||1), ky=el.offsetHeight/(r.height||1), G=[], sp=swirlSprite();
+  const t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1, r=el.getBoundingClientRect(), kx=el.offsetWidth/(r.width||1), ky=el.offsetHeight/(r.height||1), G=[];
   for(const h of wHoles){
-    const a=now-h.t0, x=A.r.left+h.u/1000*A.r.width, y=A.r.top+h.v/1000*A.r.height, q=Math.max(0,(a-HOLE_HOLD)/(HOLE_END-HOLE_HOLD));
-    const gr=a<HOLE_OPEN ? 0.35+0.65*a/HOLE_OPEN : 1-q*q*(3-2*q), R=h.R*A.r.width*gr, S=Math.ceil(h.R*A.r.width*4), d=Math.min(2, window.devicePixelRatio||1);
-    if(R>0.5) G.push(`radial-gradient(ellipse ${(R*1.3*z*kx).toFixed(1)}px ${(R*1.3*z*ky).toFixed(1)}px at ${((t.left+x*z-r.left)*kx).toFixed(1)}px ${((t.top+y*z-r.top)*ky).toFixed(1)}px, transparent 52%, rgba(0,0,0,.35) 72%, #000 100%)`);
+    const st=Math.floor((now-h.t0)/HOLE_STEP), a=st*HOLE_STEP, w=(n,k)=>Math.sin(st*2.4+n*1.9+h.rot*k)*0.07, x=A.r.left+h.u/1000*A.r.width, y=A.r.top+h.v/1000*A.r.height, q=Math.max(0,(a-HOLE_HOLD)/(HOLE_END-HOLE_HOLD));
+    const gr=a<HOLE_OPEN ? 0.7 : 1-q*q*(3-2*q), R=h.R*A.r.width*gr, S=Math.ceil(h.R*A.r.width*4), d=Math.min(2, window.devicePixelRatio||1);
+    if(R>0.5) h.L.forEach((l,n)=>G.push(`radial-gradient(ellipse ${(R*(l[2]+w(n,1))*1.3*z*kx).toFixed(1)}px ${(R*(l[3]+w(n,2))*1.3*z*ky).toFixed(1)}px at ${((t.left+(x+l[0]*R)*z-r.left)*kx).toFixed(1)}px ${((t.top+(y+l[1]*R)*z-r.top)*ky).toFixed(1)}px, transparent 50%, rgba(0,0,0,.35) 72%, #000 100%)`));   // 五個大小不一、偏心的軟橢圓疊成一個歪的洞，每一格輪廓微微變
     /* 掛在怪那一層正後面 ⇒ 光束那類前景蓋得住它；補回來時越捲越快、跟著洞縮小 */
     const c=h.c, g=c.getContext('2d'); if(c.parentNode!==el.parentNode) el.after(c); c.style.zIndex=getComputedStyle(el).zIndex;
     if(c.width!==S*d){ c.width=c.height=S*d; c.style.width=c.style.height=S+'px'; } c.style.left=(x-S/2)+'px'; c.style.top=(y-S/2)+'px';
-    g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,c.width,c.height); g.translate(c.width/2,c.height/2); g.rotate(h.rot-a/170-q*q*2.4); g.globalAlpha=1-Math.max(0,q-0.55)/0.45; const D=R*4*d; g.drawImage(sp,-D/2,-D/2,D,D);
+    g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,c.width,c.height); g.translate(c.width/2,c.height/2); g.scale(h.flip*(1+w(7,1)), 1+w(8,2)); g.rotate(h.rot-a/170-q*q*2.4); g.globalAlpha=1-Math.max(0,q-0.55)/0.45; const D=R*4*d; g.drawImage(swirlSprite(h.sp),-D/2,-D/2,D,D);
   }
   if(G.length){ const s=G.join(','); el.style.webkitMaskImage=s; el.style.maskImage=s; el.style.maskComposite='intersect'; }
   wHoleEl=el;
