@@ -2375,7 +2375,7 @@ let leapTurnG=null; const xformAnims=[];   // 蓄力下跳的轉向動畫（見 
 /* A／D／M 輪著出（卡上 `admCycle`，12-21 A.L. 尼莫夢境戰：「DMA不固定 輪著出」）：不管哪一種觸發，都照 A→D→M 的順序拿下一支有片子的來演；
    傷害、受擊特效照原本的觸發算，只有動作輪替。還沒有片子的那一格自動跳過（補上 A 就會自己加進來）。 */
 let admTurn=0;
-/* ══ 幻影攻擊（ENEMY_ATK 等的 `phantom:{ inMs, to, outMs, h, y }`，12-29 A.L. 暴走安雅 A：「背後幻化出守墓者 數不清形態的光束攻擊然後消失」）══
+/* ══ 幻影攻擊（ENEMY_ATK 等的 `phantom:{ inMs, to, outMs, h, y, fade }`，12-29 A.L. 暴走安雅 A：「背後幻化出守墓者 數不清形態的光束攻擊然後消失」）══
    本尊的待機照播不停；`dir` 那一支（別隻怪的動作片）墊在她背後（立繪之前插入一層）演；`front`＝同框同格的光束層，疊在她前面（tools/anim/beam_front.py 拆的，A.L.「光束應該要在安雅圖層之上」）；
    `pre`＝先播完再接本片的前段（守墓者抬頭），有它就邊動邊淡入、不停在第 0 格；兩支各照自己 anim.json 的 box 擺：
    停在第 0 格淡入 inMs → 播到第 to 格，最後 outMs 邊播邊淡出 → 收掉。`hit`＝打到那一格，`stepSe` 照舊對格。
@@ -2394,6 +2394,7 @@ function phantomAct(c, L, kind, onDone, opts){
   const FL=P.front && clipCache[P.front], lays=[L].concat(FL && FL.fr ? [FL] : []);
   const els=phantomEls=lays.map((l,n)=>{ const e=document.createElement('img'); e.alt=''; e.className='en-phantom';
     e.style.cssText=`position:absolute;pointer-events:none;box-sizing:border-box;max-width:none;left:${r.left}px;top:${r.top}px;width:${W}px;height:${H}px`;
+    if(!n && P.fade){ const m=`linear-gradient(to bottom, #000 ${P.fade[0]*100}%, transparent ${P.fade[1]*100}%)`; e.style.webkitMaskImage=m; e.style.maskImage=m; }   // 下半身羽化（12-29 A.L.「龍的爪羽化掉 下半身都羽化」）：只淡身體這一層，前面的光束層照樣噴到底
     if(n) (clipEl||idleEl||eImg).after(e); else eImg.before(e);
     e.animate([{opacity:0},{opacity:1,offset:FI/T},{opacity:1,offset:Math.max(FI/T,(T-OUT)/T)},{opacity:0}],{duration:T,fill:'forwards'}); return e; });
   const pr=PL && (()=>{ const a=PL.j.box, b=L.j.box, s=W/b[2]; return { left:r.left+(a[0]-b[0])*s, top:r.top+(a[1]-b[1])*s, width:a[2]*s, height:a[3]*s }; })();

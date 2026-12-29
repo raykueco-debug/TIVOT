@@ -129,7 +129,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.29-4012';
+export const VERSION = 'ver 2026.12.29-4013';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6391,7 +6391,7 @@ export const SHIP_TRAIL = {
 /* 空戰撞擊組（12-03 Ray）：船被撞的那一下從這四支隨機挑一支放（clipFx 的 `shipCrash`、exitDive 的 `crash`） */
 export const SHIP_CRASH_SE = ['se_ship_crash_1','se_ship_crash_2','se_ship_crash_3','se_ship_crash_4'];
 export const ENEMY_ATK = {
-  anya_si_rampage: { dir:'resources/enemy/anim/mon_gravekeeper_many_beam_v1/', hit:26, phantom:{ front:'resources/enemy/anim/mon_gravekeeper_many_beam_front_v1/', pre:'resources/enemy/anim/mon_gravekeeper_many_headup_v1/', inMs:300, to:47, outMs:450, h:1.12, y:-0.12 }, stepSe:{ se:'se_dragon_beam', at:[1] } },   // 暴走安雅 A（12-29 A.L.「背後幻化出守墓者 數不清形態的光束攻擊然後消失」）：她的待機照播，數不清的光束片墊在背後、光束另拆一層疊在她前面；pre＝噴之前的抬頭（A.L. 剪 gk_many_headup_v1_cut，13 格）
+  anya_si_rampage: { dir:'resources/enemy/anim/mon_gravekeeper_many_beam_v1/', hit:26, phantom:{ front:'resources/enemy/anim/mon_gravekeeper_many_beam_front_v1/', pre:'resources/enemy/anim/mon_gravekeeper_many_headup_v1/', inMs:300, to:47, outMs:450, h:1.12, y:-0.12, fade:[0.50,0.70] }, stepSe:{ se:'se_dragon_beam', at:[1] } },   // 暴走安雅 A（12-29 A.L.「背後幻化出守墓者 數不清形態的光束攻擊然後消失」）：她的待機照播，數不清的光束片墊在背後、光束另拆一層疊在她前面；pre＝噴之前的抬頭（A.L. 剪 gk_many_headup_v1_cut，13 格）
   man_nemo_saint: { dir:'resources/enemy/anim/man_nemo_saint_x_v1_slim/', hit:7, sweepGuns:[[605,485],[1035,450]], sweepK:1.4, duel:{ loop:[7,24], exits:[13,19], tail:25, from:7, perSec:0, noGuard:1 }, fx:[{ frame:0, se:'se_clothes' }] },   // 聖徒尼莫 A＝BR（12-28 A.L.「就是交叉開火16發」）：CI（卡上 atkCutin）→ 舉槍 → 交叉開火循環，每 0.5 秒左右輪流一發打掉最大號那一格（卡上 atkSweep，最多 16 發、每發扣 1）→ 盤空或打滿就收槍；期間玩家普攻照打得進去（duel）
   man_nemo_heavy: { dir:'resources/enemy/anim/man_nemo_heavy_mg_v4/', hit:7, fx:[{ frame:2, se:'se_clothes' }, { frame:7, se:'em_shot' }, { frame:9, se:'em_shot' }, { frame:11, se:'em_shot' }, { frame:13, se:'em_shot' }, { frame:15, se:'em_shot' }, { frame:17, se:'em_shot' }, { frame:19, se:'em_shot' }, { frame:21, se:'em_shot' }, { frame:23, se:'em_shot' }, { frame:25, se:'em_shot' }, { frame:27, se:'em_shot' }, { frame:29, se:'em_shot' }, { frame:31, se:'em_shot' }, { frame:33, se:'em_shot' }, { frame:35, se:'em_shot' }, { frame:37, se:'em_shot' }] },   // 重裝尼莫 A＝機槍掃射 KF 版：右手甩起 MG08 腰射對鏡頭、左手舉步槍、左右微掃射（12-24 A.L. 剪 nemo_heavy_hw_mg_kf_1_cut，38 格；happywan 首尾格＝待機→B v5c）；第 7 格起開火，火光是片子自帶的；12-25 v4：後面接 Wan 生的 R（收槍回中立，不倒放；heavy_r.py 快剪 38+14＝52 格），收在待機第 0 格；計傷改 atkSweep 逐格（script/enemies.js）
   man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_atk_v4_slim/', hit:7,
