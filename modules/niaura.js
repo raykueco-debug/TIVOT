@@ -26,10 +26,14 @@ const at=(p,u)=>{ const z=Math.max(0,Math.min(.9999,u))*(p.length-1), i=z|0, m=z
 function mk(wx){ const L=Math.random()<.5?-1:1, front=Math.random()<.18, low=Math.random()<.5; let x=870+(wx||0)+L*R(-60,110), y=OY+(low?R(1080,1180):R(560,1080)), a=low?(L>0?R(-.3,.05):Math.PI+R(-.05,.3)):(L>0?R(-1.2,-.4):Math.PI+R(.4,1.2));
   const len=R(650,1150)*(front?.7:1), turn=-L*R(1.1,3.2), p=[], N=32; for(let i=0;i<=N;i++){ const u=i/N; p.push([x,y]); a+=turn/N*(.35+1.9*u*u); x+=Math.cos(a)*len/N; y+=Math.sin(a)*len/N; }
   return { p, t:-R(0,.9), d:R(.55,.95), w:R(30,85)*(front?.6:1), front, fl:[0,1,2,3].map(()=>[R(-.42,.42),R(0,.25),R(.6,1)]) }; }
-function rib(C,b,s0,s1,wk,off,rise,n){ const q=[]; C.beginPath();
-  for(let i=0;i<=n;i++){ const v=i/n, u=s0+(s1-s0)*v, [x,y]=at(b.p,u), [x2,y2]=at(b.p,u+.015); let nx=-(y2-y), ny=x2-x; const m=Math.hypot(nx,ny)||1; nx/=m; ny/=m; const w=b.w*wk*Math.pow(v,.7)*Math.pow(1-v,.45)*1.7, e=off*b.w*Math.sin(v*Math.PI);
-    C[i?'lineTo':'moveTo'](x+nx*(e+w/2), y+ny*(e+w/2)-rise); q.push(x+nx*(e-w/2), y+ny*(e-w/2)-rise); }
-  for(let i=q.length-2;i>=0;i-=2) C.lineTo(q[i],q[i+1]); C.closePath(); C.fill(); }
+/* 每一幀幾百次，手機最吃這一段（12-29 效能）：曲線取樣直接算在迴圈裡、暫存用同一塊陣列，不逐點配新陣列。畫出來的座標與舊寫法逐點相同。 */
+const RQ=new Float64Array(64);
+function rib(C,b,s0,s1,wk,off,rise,n){ const p=b.p, L=p.length-1, BW=b.w*wk*1.7; let q=0; C.beginPath();
+  for(let i=0;i<=n;i++){ const v=i/n, u=s0+(s1-s0)*v; let z=Math.max(0,Math.min(.9999,u))*L, k=z|0, m=z-k, a=p[k], c=p[k+1]; const x=a[0]+(c[0]-a[0])*m, y=a[1]+(c[1]-a[1])*m;
+    z=Math.max(0,Math.min(.9999,u+.015))*L; k=z|0; m=z-k; a=p[k]; c=p[k+1]; let nx=-(a[1]+(c[1]-a[1])*m-y), ny=a[0]+(c[0]-a[0])*m-x; const h=Math.sqrt(nx*nx+ny*ny)||1; nx/=h; ny/=h;
+    const w=BW*Math.pow(v,.7)*Math.pow(1-v,.45)/2, e=off*b.w*Math.sin(v*Math.PI), X=x+nx*(e+w), Y=y+ny*(e+w)-rise;
+    if(i) C.lineTo(X,Y); else C.moveTo(X,Y); RQ[q++]=x+nx*(e-w); RQ[q++]=y+ny*(e-w)-rise; }
+  for(let i=q-2;i>=0;i-=2) C.lineTo(RQ[i],RQ[i+1]); C.closePath(); C.fill(); }
 function wave(C,b,A){ const g=b.t/b.d, hd=1-Math.pow(1-Math.min(1,g*1.7),3), tl=Math.pow(g,2.2)*.9, M=Math.min(1,g*9)*Math.pow(1-g,1.1)*P.o*A, sp=1+g*.9, up=g*g*26; if(hd-tl<.03) return;
   const [x0,y0]=at(b.p,tl), [x1,y1]=at(b.p,hd), gr=(a,c)=>{ const z=C.createLinearGradient(x0,y0,x1,y1); z.addColorStop(0,a+'00'); z.addColorStop(.55,a+'88'); z.addColorStop(1,c+'ff'); return z; }, al=v=>{ C.globalAlpha=Math.min(1,v); };
   C.globalCompositeOperation='lighter'; C.fillStyle=gr('#ff9a2a','#ffb84a'); al(.13*M); rib(C,b,tl,hd,2.1*sp,0,up,16); al(.2*M); rib(C,b,tl,hd,1.25*sp,0,up,16); C.fillStyle=gr('#ffc860','#ffe6a6'); al(.26*M); rib(C,b,tl,hd,.6*sp,.08,up,18);

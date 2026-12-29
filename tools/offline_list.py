@@ -53,11 +53,36 @@ DEAD_CLIPS = ('mon_tree_dragon_lift_idle_v1', 'mon_tree_dragon_lift_A_idle_v1', 
               'man_misha_ni_rush_v3', 'man_misha_ni_rush_v4', 'man_misha_ni_rush_v5', 'man_misha_ni_rush_v6', 'man_misha_ni_rush_v7',
               'man_misha_ni_rush_v8', 'man_misha_ni_rush_v9', 'man_misha_ni_rush_v10', 'man_misha_parry_dl_v1', 'man_misha_parry_dr_v1',
               'man_misha_parry_ul_v1', 'man_misha_parry_ur_v1', 'man_misha_parryw_dl_v1', 'man_misha_parryw_dr_v1', 'man_misha_parryw_ul_v1',
-              'man_misha_parryw_ur_v1', 'man_misha_stab_v1')
+              'man_misha_parryw_ur_v1', 'man_misha_stab_v1',
+              # 12-29 尼莫全系列：`_slim` 的原片（重剪從這裡開始）＋換掉的舊版
+              'man_nemo14_atk_v1', 'man_nemo14_delay_v2', 'man_nemo14_dodgel_v1', 'man_nemo14_dodger_v1', 'man_nemo14_guard_v1',
+              'man_nemo14_miss_v1', 'man_nemo_dream_atk_v4', 'man_nemo_dream_delay_v1', 'man_nemo_dream_dodgel_v1', 'man_nemo_dream_dodger_v2',
+              'man_nemo_dream_guard_v2', 'man_nemo_dream_miss_v3', 'man_nemo_heavy_dodgel_back_v1', 'man_nemo_heavy_dodgel_back_v2', 'man_nemo_heavy_dodgel_v1',
+              'man_nemo_heavy_dodgel_v2', 'man_nemo_heavy_dodger_back_v1', 'man_nemo_heavy_dodger_back_v2', 'man_nemo_heavy_dodger_v1', 'man_nemo_heavy_dodger_v2',
+              'man_nemo_heavy_guard_v1', 'man_nemo_heavy_guard_v2', 'man_nemo_heavy_idle_v1', 'man_nemo_heavy_mg_v1', 'man_nemo_heavy_mg_v2',
+              'man_nemo_heavy_mg_v3', 'man_nemo_heavy_rifle_v1', 'man_nemo_saint_chain_v1', 'man_nemo_saint_chain_v2', 'man_nemo_saint_chain_v3',
+              'man_nemo_saint_chain_v4', 'man_nemo_saint_chain_v5', 'man_nemo_saint_idle_v1', 'man_nemo_saint_reload_v1', 'man_nemo_saint_rlcross_v1',
+              'man_nemo_saint_rlhold_v1', 'man_nemo_saint_rlsnap_v1', 'man_nemo_saint_x_v1',
+              # 12-29 卡耶爾谷／空賊隊：`_slim` 的原片（重剪從這裡開始）
+              'man_skypirate_1_atk_v3', 'man_skypirate_1_hit_v3', 'man_skypirate_1_idle_v3', 'man_skypirate_2_atk_v3',
+              'man_skypirate_2_hit_v3', 'man_skypirate_2_idle_v3', 'man_skypirate_3_atk_v3', 'man_skypirate_3_hit_v3',
+              'man_skypirate_3_idle_v3', 'man_skypirate_4_atk_v3', 'man_skypirate_4_hit_v3', 'man_skypirate_4_idle_v3',
+              'man_skypirate_5_atk_v3', 'man_skypirate_5_hit_v3', 'man_skypirate_5_idle_v3', 'man_skypirate_6_atk_v3',
+              'man_skypirate_6_hit_v3', 'man_skypirate_6_idle_v3', 'man_skypirate_7_atk_v3', 'man_skypirate_7_hit_v3',
+              'man_skypirate_7_idle_v3', 'man_skypirate_8_atk_v3', 'man_skypirate_8_hit_v3', 'man_skypirate_8_idle_v3',
+              'mon_canyon_bellmite_dark_atk_v2', 'mon_canyon_bellmite_dark_idle_v1', 'mon_canyon_bellwyrm_dark_atk_v1', 'mon_canyon_bellwyrm_dark_idle_v1',
+              'mon_canyon_bonecrab_dark_delay_v1', 'mon_canyon_bonecrab_dark_idle_v1', 'mon_canyon_bonecrow_dark_atk_v1', 'mon_canyon_bonecrow_dark_idle_v1',
+              'mon_canyon_censer_dark_atk_v2', 'mon_canyon_censer_dark_idle_v1', 'mon_canyon_chainhound_dark_atk_v1', 'mon_canyon_chainhound_dark_idle_v1',
+              'mon_canyon_coffinbeetle_dark_atk_v3', 'mon_canyon_coffinbeetle_dark_idle_v1', 'mon_canyon_colossus_dark_atk_v1', 'mon_canyon_colossus_dark_delay_v1',
+              'mon_canyon_colossus_dark_miss_v1', 'mon_canyon_crawler_dark_atk_v2', 'mon_canyon_crawler_dark_idle_v1', 'mon_canyon_hanged_dark_atk_v2',
+              'mon_canyon_hanged_dark_idle_v1', 'mon_canyon_houndbeast_atk_v2', 'mon_canyon_houndbeast_idle_v1', 'mon_canyon_ironpenitent_neutral_delay_v2',
+              'mon_canyon_ironpenitent_neutral_idle_v1', 'mon_canyon_lanternimp_dark_atk_v2', 'mon_canyon_lanternimp_dark_idle_v1', 'mon_canyon_pilgrimmass_dark_idle_v1',
+              'mon_canyon_pilgrimmass_dark_miss_v2', 'mon_canyon_ribcage_dark_atk_v2', 'mon_canyon_saintvulture_dark_atk_v1', 'mon_canyon_saintvulture_dark_idle_v1',
+              'mon_canyon_stilt_neutral_idle_v1', 'mon_canyon_stilt_neutral_miss_v1')
 def _dead(f, code):
     if DEAD_RE.search(f): return True
     m = re.match(r'resources/enemy/anim/([^/]+)/', f)
-    return bool(m and m.group(1) in DEAD_CLIPS and m.group(1) not in code())
+    return bool(m and m.group(1) in DEAD_CLIPS and not re.search(re.escape(m.group(1)) + r'(?![A-Za-z0-9_])', code()))   # 整個名字才算引用（<片>_slim 不算引用 <片>）
 
 def build(root=ROOT):
     files = subprocess.run(['git', 'ls-files', '-z'], cwd=root, capture_output=True).stdout.decode('utf-8').split('\0')
