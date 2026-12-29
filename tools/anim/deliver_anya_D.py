@@ -6,6 +6,7 @@ from PIL import Image
 O = r'C:/Users/Ray Ku/Desktop/ComfyUI-master/tivot_wan/out/'; D = 'resources/enemy/anim/anya_rampage_D_v1/'; os.makedirs(D, exist_ok=True)
 e = json.load(open(O+'export/anya_rampage_D_R_v1_cut/export.json')); assert not any(e['xf'])
 seq = [k for k, h in zip(e['kept_index'], e['holds']) for _ in range(h)]; u = sorted(set(seq))
+a, b = seq.index(48), seq.index(92); seq = seq[:b+1]+seq[a:]   # 12-29 A.L.「爆發再多一個loop」：張滿狂燃那段（剪後第 15～32 格）多轉一圈，第二次起爆在第 32 格
 for n, k in enumerate(u): shutil.copy2(f"{O}{e['from']}/frame_{k:03d}.webp", f'{D}frame_{n:02d}.webp')
 json.dump({'canvas': [1536, 1024], 'box': [-946.4, -760.7, 3428.6, 1928.6], 'frames': len(u), 'fps': e['fps'], 'loop': False, 'px': [1280, 720], 'seq': [u.index(k) for k in seq]}, open(D+'anim.json', 'w'))
 print(len(u), len(seq), '起爆', seq.index(42))
