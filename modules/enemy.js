@@ -172,7 +172,7 @@ function pressureBlur(f, src){ const top=$('top'), grid=$('grid'); if(!top || !s
   let G=null; const gp=grid && grid.parentNode; if(gp && grid.children.length){ const gr=gp.getBoundingClientRect(), base=mk(gr.width,gr.height), x=base.getContext('2d'); x.scale(R,R);
     x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#0a0812'; x.fillRect(0,0,gr.width,gr.height); x.textAlign='center'; x.textBaseline='middle';
     for(const c of grid.children){ if(c.classList.contains('done')) continue; const q=c.getBoundingClientRect(), k=getComputedStyle(c), l=q.left-gr.left, t=q.top-gr.top;
-      x.fillStyle=k.backgroundColor; x.fillRect(l,t,q.width,q.height); x.strokeStyle=k.borderTopColor; x.lineWidth=2; x.strokeRect(l,t,q.width,q.height); x.fillStyle='#fff'; x.font=`bold ${k.fontSize} ${k.fontFamily}`; x.fillText(c.dataset.num||c.textContent, l+q.width/2, t+q.height/2); }
+      x.fillStyle=k.backgroundColor; x.fillRect(l,t,q.width,q.height); x.strokeStyle=k.borderTopColor; x.lineWidth=2; x.strokeRect(l,t,q.width,q.height); x.fillStyle='#fff'; x.font=`bold ${k.fontSize} ${k.fontFamily}`; x.fillText(c.textContent||c.dataset.num, l+q.width/2, t+q.height/2); }
     const v=mk(gr.width,gr.height); v.className='fx-pressure-grid'; gp.appendChild(v); pressEls.push(v); G={ base, v, a:mk(gr.width,gr.height), b:mk(gr.width,gr.height), cx:(X-gr.left)*R, cy:(Y-gr.top)*R }; }
   const cx=(X-tr.left)*R, cy=(Y-tr.top)*R, t0=performance.now();
   const tick=()=>{ const p=(performance.now()-t0)/ms; if(p>=1 || !clipT){ pressureOff(); return; }

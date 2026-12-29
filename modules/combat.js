@@ -479,6 +479,9 @@ function buildGrid(){
      （Ray：「底圖不要出現在格子之間的空間」）。 */
   grid.style.setProperty('--cx', state.cols);
   const fs=state.N<=9?30:24;
+  /* 由大點到小（卡上 `boardDesc:1`，12-29 A.L. 暴走安雅：「這一場順序全都限制為由大到小」）：內部順序照舊 1→N，只有**顯示的數字**反過來（第一個該點的印 N）
+     ⇒ 暴擊／最後一擊／破防／聖徒化全部不必改。`data-num`＝內部順序，畫面上的字＝玩家看到的號碼，兩者不可混用。惡夢化本來就由大到小（自己倒著走），不翻。 */
+  const desc=!state.niMode && !!((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).boardDesc;
   state.order=shuffle([...Array(state.N)].map((_,i)=>i+1));
   state.order.forEach(num=>{
     const c=document.createElement('div');
@@ -496,7 +499,7 @@ function buildGrid(){
     { const cc=(state.cols-1)/2;
       const d=Math.hypot(_col-cc,_row-cc)/Math.max(0.001,Math.hypot(cc,cc));
       c.style.setProperty('--cd', (d*0.14+Math.random()*0.06).toFixed(3)+'s'); }
-    const sp=document.createElement('span'); sp.textContent=num; c.appendChild(sp);
+    const sp=document.createElement('span'); sp.textContent=desc ? state.N+1-num : num; c.appendChild(sp);
     let handled=false;
     c.addEventListener('touchstart',e=>{e.preventDefault();handled=true;tap(num,c,e);},{passive:false});
     c.addEventListener('click',e=>{if(handled){handled=false;return;}tap(num,c,e);});
@@ -840,7 +843,7 @@ const BR_SWEEP_MS=260;
 /* 替玩家點「下一格」（戰犬圍獵，ver -2336）：走普攻那一支 `tap`（傷害／連擊／清盤只有那一份，鐵律 8）。 */
 function autoTap(){
   if(state.over||state.transitioning||state.cutinPlaying||state.dualWield) return;
-  const c=state.cells.find(x=>!x.classList.contains('done') && x.textContent.trim()===String(state.expect));
+  const c=state.cells.find(x=>!x.classList.contains('done') && +x.dataset.num===state.expect);
   if(c) tap(state.expect, c, null);
 }
 function tap(num,cell,e){
@@ -1631,7 +1634,7 @@ function sweepAssault(dmg){
     if(state.cutinPlaying && !state.over && state.cells===cells){ _sweepT=setTimeout(step, 100); return; }   // CI／暫停中不開槍
     if(state.over || !(state.enemyHp>0) || state.cells!==cells || state.transitioning || state.saintMode || state.niMode) return end();
     const live=cells.filter(c=>!c.classList.contains('done')); if(!live.length) return end();
-    const c=live.reduce((a,b)=>(+b.dataset.num>+a.dataset.num ? b : a));
+    const c=live.reduce((a,b)=>(+b.textContent>+a.textContent ? b : a));
     c.classList.add('done'); c.classList.remove('next'); enemy.shatterCell(c); glassShards(c);
     state.boardClean=false; advanceExpectPastCleared(); markNext(); updateStatus();
     enemy.sweepShot(shots++);
