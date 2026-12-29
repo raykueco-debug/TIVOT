@@ -19,7 +19,7 @@ def sheet(src, cols, rows, cell, out):
         o.paste(t, (c*cell+(cell-t.width)//2, r*cell+(cell-t.height)//2))
         print(src, n, b)
     if cell == 256:   # 碎石提亮，暗背景上才分得出來
-        A = o.getchannel('A'); o = ImageEnhance.Brightness(o.convert('RGB')).enhance(1.45); o.putalpha(A)
+        A = o.getchannel('A'); o = ImageEnhance.Brightness(o.convert('RGB')).enhance(1.55); o.putalpha(A)
     o.save('resources/enemy/fx/'+out, quality=90, method=6)
 sheet('rocks_sheet.png', 4, 3, 256, 'groundburst_rocks.webp')
 sheet('clouds_sheet.png', 3, 2, 512, 'groundburst_clouds.webp')
