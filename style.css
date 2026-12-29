@@ -2634,6 +2634,7 @@
   body.dlg-pause #barsBlock,
   .dmgnum.vinedmg{color:#ff5a52;z-index:12;}   /* 蔓生扣玩家的血（12-15） */
   body.seed-on #fxTop{z-index:12;}
+  #top:has(> .seed-flowers, > .seed-cracks) > #barsBlock{z-index:11;}   /* 地上妖花（z8）與花枯後留下的裂石板（z7）也在血條底下（12-30） */
   body.seed-on #hud, body.seed-on #barsBlock{z-index:11;}   /* 寄生花藤滿版時（z10），血條與鈕留在最上面（12-15） */
   body.dlg-pause #hud{z-index:21;}
   #tutTouch{position:fixed;inset:0;z-index:36;display:none;background:transparent;touch-action:none;}
