@@ -1256,7 +1256,7 @@ export function aimSpotClient(){ const p=aimSpot(), top=$('top'); if(!p) return 
 /* ══ 火燄翼被射穿（12-29 A.L.「被射中的翅膀要有彈孔然後又消失 像火燄被射穿」）══
    打在翼上的那一點開一個歪圓的洞（真的看得到背景：怪那一層的 mask 挖掉、邊緣羽化）、洞緣一圈旋渦火絲，撐一下之後邊捲邊補回來。
    座標記在立繪畫布上，換格／換動作片時照樣跟著。同時最多 6 個（再多就收掉最舊的）；沒有洞就不跑、mask 拿掉。 */
-const HOLE_OPEN=80, HOLE_HOLD=300, HOLE_END=680, HOLE_STEP=1000/12;   // HOLE_STEP：一秒 12 格的手繪節奏（12-29 A.L.「圓得太規整 幀率也太高」）
+const HOLE_OPEN=80, HOLE_HOLD=240, HOLE_END=430, HOLE_STEP=1000/12;   // HOLE_STEP：一秒 12 格的手繪節奏（12-29 A.L.「圓得太規整 幀率也太高」）
 let wHoles=[], wHoleRaf=0, wHoleEl=null;
 export function wingHole(x, y){
   const A=aimBoxRect(); if(!A) return; const u=(x-A.r.left)/A.r.width*1000, v=(y-A.r.top)/A.r.height*1000;
