@@ -132,7 +132,8 @@
 7. ⚠ 暴走安雅 —— **進行中（12-29；待機 -4001、A＝背後守墓者幻影光束 -4006 已接）**，卡 `anya_rampage`、測試戰 `test_anya_rampage`
    - ✔ 立繪 `resources/si/anya_si_rampage.webp`（夢魘安雅＋`anya_si_desperate` 的姿勢，A.L. 點頭）；✔ 待機 `anya_rampage_idle_v1`（A.L. 剪 `anya_rampage_I_v2_cut`，46 張 56 拍，24fps）；原稿 `_proposals/anya_rampage/`。
    - ✔ A（12-29 A.L.「背後幻化出守墓者 數不清形態的光束攻擊然後消失」「光束應該要在安雅圖層之上」）：`ENEMY_ATK` 的 `phantom`，數不清的 `beam_v1` 墊背後、光束層 `beam_front_v1`（`tools/anim/beam_front.py`）疊前面，待機照播；噴之前先抬頭 `headup_v1`（13 格，A.L. 剪 `gk_many_headup_v1_cut`）。
-   - ✔ M（12-29）：HappyWan 抱頭＋炎翼打鏡頭，A.L. 剪 `anya_rampage_wing_hw_v1_cut` → `anya_rampage_miss_v1`（55 張 67 拍）；上下切邊由 `pinTopSeg` 放大蓋掉。⚠ 回待機段 R 用本機 Wan 補（`anya_rampage_wingR_v1`），等 A.L. 剪。
+   - ✔ M（12-29）：HappyWan 抱頭＋炎翼打鏡頭，A.L. 剪 `anya_rampage_wing_hw_v1_cut` → `anya_rampage_miss_v1`（55 張 67 拍）；炎翼撐滿那幾格上下有切邊，A.L.「不用放大」。⚠ 回待機段 R 用本機 Wan 補（`anya_rampage_wingR_v1`），等 A.L. 剪。
+   - ✔ 射擊只打雙翼（12-29）：`config.ENEMY_AIM`（暴走安雅＋夢魘安雅），普攻／BR 準心／反擊／共鬥飛刀都問 `enemy.aimSpot`；中彈處燒穿一個洞再補回來（`enemy.wingHole`）。換待機要重跑 `tools/anim/wing_aim.py`。
    - ⚠ 欠：D 動作（要做什麼 A.L. 還沒說）；數值、大小、背景、曲子都暫借夢魘安雅測試戰；手機沒測。
 8. ⚠ 巨大聖徒
 9. ⚠ 飛行聖徒

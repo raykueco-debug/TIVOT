@@ -18,7 +18,7 @@ import { UC_SKY_TUNE } from '../script/uc_sky_tune.js';
 import { i18nT } from '../i18n/scriptTr.js';   // 介面字譯文（ver -1909；中文時原樣回傳）
 import * as clock from '../script/clock.js';   // 立繪的時段差分（ver -423）
 import * as prog from '../script/progress.js';  // stage 加成要問現在第幾章（ver -1584b）
-import { ENEMY_IDLE, SHIP_TRAIL, ENEMY_FLY, ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS, ENEMY_ENTER, ENEMY_DOWN, ENEMY_HURT, ENEMY_DODGE, GAME_CONFIG, HITFX, SHIP_CRASH_SE, asset, sfxGain, assetVer, FLOOR_TOP, floorTop } from '../config.js';
+import { ENEMY_IDLE, SHIP_TRAIL, ENEMY_FLY, ENEMY_ATK, ENEMY_DELAY, ENEMY_MISS, ENEMY_AIM, ENEMY_ENTER, ENEMY_DOWN, ENEMY_HURT, ENEMY_DODGE, GAME_CONFIG, HITFX, SHIP_CRASH_SE, asset, sfxGain, assetVer, FLOOR_TOP, floorTop } from '../config.js';
 import { state, initEnemyHp, addPartnerFight } from '../state.js';
 import { SFX } from '../audio.js';
 import * as story from './story.js';
@@ -1135,6 +1135,7 @@ export function throwDagger(x, y, onHit){
     hit.style.left=x+'px'; hit.style.top=y+'px';
     document.body.appendChild(hit);
     setTimeout(()=>{ if(hit.parentNode) hit.remove(); }, 320);
+    { const top=$('top'), t=top && top.getBoundingClientRect(); if(t){ const z=t.width/(top.offsetWidth||t.width)||1; wingHole((x-t.left)/z, (y-t.top)/z); } }   // 飛刀打在火燄翼上也開洞
     if(onHit) onHit();
   }, DAGGER_MS);
 }
@@ -1241,8 +1242,58 @@ function drawnRect(el, tr){
   }
   return { L, T, W, H };
 }
+/* ══ 只准打某個部位（config 的 ENEMY_AIM；12-29 A.L.「射擊目標是雙翼 不可以射到安雅」）══
+   `aimSpot(tx)` → `#top` 相對的一點 {x,y}（給 tx 就在幾個候選裡挑橫向最接近的，保留「由對側射過去」的手感）；沒有這張表的怪回 null。 */
+function aimBoxRect(){ const P=!groupCard && ENEMY_AIM[imgStem(curCard()||{})], im=$('enemyImg'); if(!P || !im) return null;
+  const c=(idleJ && idleJ.canvas) || [1536,1024], r=idleBox({ canvas:c }); return r && r.width>4 ? { P, r } : null; }
+export function aimSpot(tx){
+  const A=aimBoxRect(), top=$('top'); if(!A || !top) return null; const W=top.clientWidth, H=top.clientHeight; let best=null, bd=1e18;
+  for(let k=0,n=0;k<30 && n<(tx==null?1:4);k++){ const p=A.P[(Math.random()*A.P.length)|0], x=A.r.left+(p[0]+Math.random()*12-6)/1000*A.r.width, y=A.r.top+(p[1]+Math.random()*16-8)/1000*A.r.height;
+    if(x<6 || y<6 || x>W-6 || y>H-6) continue; n++; const d=tx==null ? 0 : Math.abs(x-tx); if(d<bd){ bd=d; best={ x, y }; } }
+  return best; }
+/* 同上，視窗座標（反擊、飛刀用） */
+export function aimSpotClient(){ const p=aimSpot(), top=$('top'); if(!p) return null; const t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1; return { x:t.left+p.x*z, y:t.top+p.y*z, r:3*z }; }
+/* ══ 火燄翼被射穿（12-29 A.L.「被射中的翅膀要有彈孔然後又消失 像火燄被射穿」）══
+   打在翼上的那一點開一個圓洞（真的看得到背景：怪那一層的 mask 挖掉、邊緣羽化）、洞緣一圈旋渦火絲，撐一下之後邊捲邊補回來。
+   座標記在立繪畫布上，換格／換動作片時照樣跟著。同時最多 6 個（再多就收掉最舊的）；沒有洞就不跑、mask 拿掉。 */
+const HOLE_OPEN=50, HOLE_HOLD=300, HOLE_END=680;
+let wHoles=[], wHoleRaf=0, wHoleEl=null;
+export function wingHole(x, y){
+  const A=aimBoxRect(); if(!A) return; const u=(x-A.r.left)/A.r.width*1000, v=(y-A.r.top)/A.r.height*1000;
+  if(!A.P.some(p=>Math.abs(p[0]-u)<34 && Math.abs(p[1]-v)<50)) return;                      // 不是打在翼上（點錯打空的那種）就不開洞
+  const c=document.createElement('canvas'); c.className='wing-hole';
+  wHoles.push({ u, v, R:0.034+Math.random()*0.010, rot:Math.random()*6.28, c, t0:performance.now() }); while(wHoles.length>6) wHoles.shift().c.remove();   // R＝洞的半徑（立繪寬的比例）
+  if(!wHoleRaf) wHoleRaf=requestAnimationFrame(wingHoleTick);
+}
+/* 洞緣的旋渦（12-29 A.L.「應該是圓型 周圍有一點旋渦羽化」）：幾道由外往內捲的紫燄絲，兩端淡掉。畫一次重複用，每個洞只轉它、縮放它。洞的半徑＝SWIRL 的 1/4。 */
+const SWIRL=160; let swirlC=null;
+function swirlSprite(){ if(swirlC) return swirlC; const c=swirlC=document.createElement('canvas'); c.width=c.height=SWIRL; const g=c.getContext('2d'), R=SWIRL/4; g.translate(SWIRL/2,SWIRL/2); g.lineCap='round';
+  { const q=g.createRadialGradient(0,0,R*0.62,0,0,R*1.65); q.addColorStop(0,'rgba(160,30,255,0)'); q.addColorStop(0.36,'rgba(196,70,255,.55)'); q.addColorStop(1,'rgba(140,10,255,0)'); g.fillStyle=q; g.fillRect(-SWIRL/2,-SWIRL/2,SWIRL,SWIRL); }
+  const arm=(a0,r0,r1,sweep,w,col,al)=>{ const N=26; g.strokeStyle=col; for(let n=0;n<N;n++){ const f=n/N, f2=(n+1.2)/N, e=Math.sin(Math.PI*f), p=q=>{ const r=(r0+(r1-r0)*Math.pow(q,1.3))*R, a=a0+sweep*q; return [Math.cos(a)*r,Math.sin(a)*r]; };
+    g.globalAlpha=al*e; g.lineWidth=Math.max(0.6,w*R*e); g.beginPath(); g.moveTo(...p(f)); g.lineTo(...p(f2)); g.stroke(); } };
+  for(let n=0;n<6;n++){ const a=n/6*Math.PI*2+(n%2)*0.25, o=n%2 ? 1.62 : 1.85; arm(a,0.72,o,2.0,0.24,'#8a10e8',0.5); arm(a+0.1,0.78,o*0.93,1.8,0.12,'#d25cff',0.8); arm(a+0.18,0.84,o*0.82,1.5,0.05,'#fff0ff',0.95); }
+  return c; }
+function wingHoleTick(){
+  wHoleRaf=0; const now=performance.now(), A=aimBoxRect(), top=$('top'), el=A && visibleEnemyEl();
+  wHoles=wHoles.filter(h=>{ const live=A && now-h.t0<HOLE_END; if(!live) h.c.remove(); return live; });
+  if(wHoleEl && (wHoleEl!==el || !wHoles.length)){ for(const k of ['webkitMaskImage','maskImage','maskComposite']) wHoleEl.style[k]=''; wHoleEl=null; }
+  if(!wHoles.length) return; wHoleRaf=requestAnimationFrame(wingHoleTick); if(!el) return;
+  const t=top.getBoundingClientRect(), z=t.width/(top.offsetWidth||t.width)||1, r=el.getBoundingClientRect(), kx=el.offsetWidth/(r.width||1), ky=el.offsetHeight/(r.height||1), G=[], sp=swirlSprite();
+  for(const h of wHoles){
+    const a=now-h.t0, x=A.r.left+h.u/1000*A.r.width, y=A.r.top+h.v/1000*A.r.height, q=Math.max(0,(a-HOLE_HOLD)/(HOLE_END-HOLE_HOLD));
+    const gr=a<HOLE_OPEN ? 0.35+0.65*a/HOLE_OPEN : 1-q*q*(3-2*q), R=h.R*A.r.width*gr, S=Math.ceil(h.R*A.r.width*4), d=Math.min(2, window.devicePixelRatio||1);
+    if(R>0.5) G.push(`radial-gradient(ellipse ${(R*1.3*z*kx).toFixed(1)}px ${(R*1.3*z*ky).toFixed(1)}px at ${((t.left+x*z-r.left)*kx).toFixed(1)}px ${((t.top+y*z-r.top)*ky).toFixed(1)}px, transparent 52%, rgba(0,0,0,.35) 72%, #000 100%)`);
+    /* 掛在怪那一層正後面 ⇒ 光束那類前景蓋得住它；補回來時越捲越快、跟著洞縮小 */
+    const c=h.c, g=c.getContext('2d'); if(c.parentNode!==el.parentNode) el.after(c); c.style.zIndex=getComputedStyle(el).zIndex;
+    if(c.width!==S*d){ c.width=c.height=S*d; c.style.width=c.style.height=S+'px'; } c.style.left=(x-S/2)+'px'; c.style.top=(y-S/2)+'px';
+    g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,c.width,c.height); g.translate(c.width/2,c.height/2); g.rotate(h.rot-a/170-q*q*2.4); g.globalAlpha=1-Math.max(0,q-0.55)/0.45; const D=R*4*d; g.drawImage(sp,-D/2,-D/2,D,D);
+  }
+  if(G.length){ const s=G.join(','); el.style.webkitMaskImage=s; el.style.maskImage=s; el.style.maskComposite='intersect'; }
+  wHoleEl=el;
+}
 export function enemyImpact(sx, w, h){
   const j=()=> (Math.random()+Math.random()-1);              // −1~1，中心密
+  { const p=aimSpot(w*(ENEMY_CX - (sx - w*ENEMY_CX)/w*MIRROR)); if(p) return p; }   // 只准打某個部位的怪
   /* 群戰：子彈只往**還站著的人**身上打（ver -3021，Ray：「子彈都要往有敵人的方向打，不要射向沒有敵人的位置」）——
      同 BR 瞄準點那一支（groupBodyPoint，鐵律 7）；取幾個候選點挑最接近鏡射方向的那一個，保留「由對側射過去」的手感。
      ⚠ 點錯（miss）不走這裡：那一發本來就是打空的。 */
@@ -1392,6 +1443,7 @@ export function fireTracer(sx, sy, tx, ty, slowMs){   // slowMs：PERFECT CRITIC
                { duration:slowMs||TRACER_MS, easing:slowMs?'linear':'cubic-bezier(.2,.7,.4,1)', fill:'forwards' });
   }catch(_){ el.style.transform=b; }
   setTimeout(()=>{ if(el.parentNode) el.remove(); }, (slowMs||TRACER_MS)+60);
+  if(ENEMY_AIM[imgStem(curCard()||{})]) setTimeout(()=>wingHole(tx, ty), slowMs||TRACER_MS);   // 火燄翼被射穿
   bulletsFlySe();
 }
 /* ══⚠⚠ **朝「視窗上的某一點」射一條火線**（ver -1652，Ray：「機槍反擊按發數射火線，
@@ -2523,9 +2575,6 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(c.hitFx && c.strikes && i<hitF && c.strikes.indexOf(i)>=0) strikeFx(c.hitFx);   // 前面幾下各補一道特效＋音效（單隻也跟著片子的打擊節奏，ver -2663）
     if(SU && !SU.tail && i===N && state.suckHold && SU.loop && SU.loop[0]<N){ t0 += tAt(N)-tAt(SU.loop[0]); i=SU.loop[0]; suckPass++; }
     if(SU && SU.claws && SU.claws.indexOf(i)>=0 && !state.over && state.enemyHp>0) suckClaw(SU, !(suckPass===0 && i===hitF));   // 每一爪：敵窗震動＋單爪受擊（第一輪打到那一格的傷害由 A 自己結算，12-14）   // 吸血循環：播完回 loop[0]，直到清盤（suckRelease 收掉這支）
-    /* `pinTopSeg:{from,to,inMs,outMs}`（12-29 A.L. 暴走安雅 M：「可惜 上下被裁了」）：只有第 from～to 格（特效撐到片子畫面邊）才以底邊為軸放大到片子上緣蓋過敵窗上緣，切線不露；進出各有過渡，其餘格與待機同大 */
-    if(c.pinTopSeg && i===c.pinTopSeg.from && r.top>-4 && r.height>0){ const PS=c.pinTopSeg, D=Math.max(60, tAt(PS.to+1)-tAt(PS.from)), kz=(r.top+r.height+6)/r.height, a=Math.min(0.45,(PS.inMs||80)/D), b=Math.max(0.55,1-(PS.outMs||160)/D);
-      el.style.transformOrigin='50% 100%'; const pa=el.animate([{transform:'none',easing:'ease-out'},{transform:`scale(${kz.toFixed(4)})`,offset:a},{transform:`scale(${kz.toFixed(4)})`,offset:b,easing:'ease-in-out'},{transform:'none'}],{duration:D}); pa.onfinish=()=>{ el.style.transformOrigin=''; }; xformAnims.push(pa); }
     if(CR && i===cvFrom) applyCover(); if(CR && c.cover.to>0 && i===c.cover.to) uncover();
     if(i<N){ niOn=c.niFrom>0 && i>=c.niFrom; el.src=L.fr[i].src; framePad(el, L.j, i, r); clipT=setTimeout(step, Math.max(0, t0+tAt(i+1)-performance.now())); return; }
     if(spinA){ if(spunMs>0 && i===N){ clipT=setTimeout(step, spunMs); spunMs=0; return; } el.style.visibility='hidden'; try{ spinA.cancel(); }catch(_){} spinA=null; el.style.transformOrigin=''; }   // 轉出完：藏起來、拆動畫（接 flyBack 或回待機）
@@ -2796,7 +2845,7 @@ export function guardPoint(){ const S=dodgeSpec(), h=S && S.guard && S.guard.hea
 /* 清盤那一次硬擋沒有子彈帶火花 ⇒ 架上的那一刻自己迸 */
 function guardSparks(){ for(let k=0;k<2;k++){ const p=guardPoint(); if(p && api.muzzleAtPoint) api.muzzleAtPoint(p.x, p.y, 0.8); } }
 /* 反擊的彈著點（weapon 問）：「反擊子彈會全往他手上打 有火花就好」—— 火線與槍火一律打在掌心。出招中沒在接就回 null，照舊打在玩家點的圈裡。 */
-export function counterAim(){ const gp=guardPoint(); if(gp) return gp; const S=dodgeSpec(); if(!S || !S.catchGun || (clipT && !dodgeBusy)) return null; return catchSpot(S.catchGun.palm); }
+export function counterAim(){ const ap=aimSpotClient(); if(ap) return ap; const gp=guardPoint(); if(gp) return gp; const S=dodgeSpec(); if(!S || !S.catchGun || (clipT && !dodgeBusy)) return null; return catchSpot(S.catchGun.palm); }
 /* 甩回來的彈片（12-18 Ray：「不要太整齊 且要往pov飛去的感覺 擊中給彈孔特效」「要扣血但不多 機槍跟散彈回擲都一樣同時 再快倍點
    方向不是隨機 要偏畫面右側飛 要吻合甩手的方向 顏色改黑鐵色」）：接了幾發就甩幾片，一起甩出。
    甩手是往畫面右邊甩 ⇒ 落點集中在畫面右半（略帶上下散開）；依透視走——離手時細短慢、逼近時粗長快；到位開彈孔（bulletHole，與受擊彈孔同一支）。
@@ -6901,6 +6950,7 @@ function buildBodyMask(){
 /* 回一個落在敵人身上的點：`{l,t}` ＝ `#top` 的百分比；問不出來就回 null。 */
 export function randomBodyPoint(){
   if(groupCard) return groupBodyPoint();   // 群體敵人：只挑還站著的人（ver -2048）
+  { const p=aimSpot(), top=$('top'); if(p) return { l:p.x/top.clientWidth*100, t:p.y/top.clientHeight*100 }; }   // 只准打某個部位的怪
   const cells = buildBodyMask();
   const img = $('enemyImg');
   if(!cells || !cells.length || !img) return null;

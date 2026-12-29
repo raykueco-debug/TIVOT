@@ -524,8 +524,9 @@ export function coopCounter(){
    ⚠ **傷害與命中音掛在飛刀命中那一刻**（`enemy.throwDagger` 的 onHit ——
      時刻由它唯一決定，鐵律 7），不在擲出那一拍扣血。 */
 function throwOne(dmg){
-  const px=(state.counterPoint&&state.counterPoint.x!=null)?state.counterPoint.x:(window.innerWidth||390)*0.5;
-  const py=(state.counterPoint&&state.counterPoint.y!=null)?state.counterPoint.y:(window.innerHeight||760)*0.4;
+  const ap=api.aimSpot && api.aimSpot();   // 只准打某個部位的怪（安雅的雙翼）：飛刀也只往那裡飛
+  const px=ap ? ap.x : (state.counterPoint&&state.counterPoint.x!=null)?state.counterPoint.x:(window.innerWidth||390)*0.5;
+  const py=ap ? ap.y : (state.counterPoint&&state.counterPoint.y!=null)?state.counterPoint.y:(window.innerHeight||760)*0.4;
   if(state.over || state.enemyHp<=0) return;
   try{ SFX.play(asset('se_soranacounter'), sfxGain('se_soranacounter')); }catch(_){}   // 射出
   const onHit=()=>{
@@ -598,6 +599,9 @@ function spawnAim(){
     const p=api.enemyBodyPoint && api.enemyBodyPoint();
     if(!p) break;
     if(inBand(p.l,p.t) && apart(p.l,p.t)){ l=p.l; t=p.t; ok=true; }
+  }
+  if(!ok && api.aimSpot && api.aimSpot()){   // 只准打某個部位的怪：擠不下也不准退到隨機位置（會落在安雅身上），改挑離其他準心最遠的一點
+    let bd=-1; for(let i=0;i<30;i++){ const p=api.enemyBodyPoint(); if(!p || !inBand(p.l,p.t)) continue; const d=Math.min(99, ...used.map(u=>Math.hypot(u.l-p.l,u.t-p.t))); if(d>bd){ bd=d; l=p.l; t=p.t; ok=true; } }
   }
   for(let i=0;i<24 && !ok;i++){
     l=rnd(AIM_L[0],AIM_L[1]); t=rnd(AIM_T[0],AIM_T[1]);
