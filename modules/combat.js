@@ -694,7 +694,7 @@ export function dualShot(x, y, weak){
   hap.shot();                          // 破防窗口：**每一發**都震（ver -398，Ray 指定）
   /* ══ BRT 相殺對射（12-22）══ 每一發都被擊落（不扣血，傷害記帳）；一個點都沒被奪、打完最後一發 ⇒ 子彈時間＋爆擊，整筆帳 × critMul 一次打進去。 */
   if(state.brt && state.enemyHp>0){
-    const B=state.brt; B.bank+=dmg; updateStatus();
+    const B=state.brt; B.bank+=weak ? dmg*(weak.mul||3) : dmg; if(weak) floatDmg('WEAK POINT','50%','26%',true); updateStatus();
     if(state.dualShotsLeft>0 || B.lost){ brtClash(x, y); if(state.dualShotsLeft<=0) weapon.endDual(); return true; }
     const t=$('top').getBoundingClientRect(), pt={ lx:(x!=null ? x-t.left : t.width/2), ly:(y!=null ? y-t.top : t.height*0.4) }, d=Math.round(B.bank*B.cfg.critMul);
     enemy.brtStop('freeze');

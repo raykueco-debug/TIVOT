@@ -128,7 +128,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.29-4003';
+export const VERSION = 'ver 2026.12.29-4004';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -3711,10 +3711,12 @@ export const GAME_CONFIG = {
        黃最多、橘次之、紅不給（A.L.「剛好跟D值的懲罰相反」）：紅的好處是傷害與增傷，黃的好處是存大招。
        量是照「小怪一場集不滿、跨戰鬥慢慢存」抓的（模擬：220 血一場約 +44～52，全程專點黃約 +70）。
        critPerCell＝清盤爆擊必中秒數（每格；九宮格 3.6 秒），蓋過 perfectCrit.time.perCell。
-       一波多圈**每圈都給滿**（A.L.「高風險高報酬」）。shots＝固定發數（不看殘格）。
-       weak＝弱點：每打 `every` 發出一個，只留 `ms` 毫秒，點中＝該發 ×mul＋子彈時間（沿用 perfectCrit.bulletTime）。 */
+       一波多圈**每圈都給滿**（A.L.「高風險高報酬」）。shots＝固定發數（不看殘格）。 */
     brNew: { tap:0.5, clean:4, cleanCrit:12, block:8, perfect:4, counter:{}, counterDef:0, critPerCell:0.4,
-             shots:16, weak:{ every:4, ms:600, mul:3 } },
+             shots:16 },
+    /* BR 會心圈（12-30 A.L.「br的會心圈是對所有敵人br時都會出」；以前只有 brRule 測試場有）：開窗出一個，之後每打 `every` 發再出一個，
+       只留 `ms` 毫秒，點中＝該發 ×mul＋子彈時間（沿用 perfectCrit.bulletTime）。BRT 對射中點到＝那一發記帳 ×mul。教學不出。 */
+    brWeak: { every:4, ms:600, mul:3 },
     chargeSeconds:       3,     // 敵人大絕蓄力窗口（秒）；原 4，ver -3087 Ray「所有怪的縮圈速度減1秒」（卡上寫死的 atkInterval 也各減 1，見 script/enemies.js）
 
     /* ══⚠⚠⚠ **OVK 與 BR 都改成「閒置逾時」**（ver -1434，Ray：「把 ovk 跟 br 的時限

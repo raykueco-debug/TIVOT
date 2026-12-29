@@ -619,7 +619,7 @@ function spawnAim(){
     el.classList.add('hit');
     setTimeout(()=>{ el.remove(); if(!B && state.dualWield) spawnAim(); }, 220);
     if(B) setTimeout(()=>{ if(state.dualWield && state.brt===B) spawnAim(); }, B.cfg.nextMs);
-    if(state.brRule && !B) weakTick();
+    weakTick();
   };
   /* 兩種輸入各綁一次；`touchstart` 要 `passive:false` 才 preventDefault 得了
      （擋掉之後接著來的那一發合成 click）。 */
@@ -650,14 +650,14 @@ function brtLife(el, B){
 /* 這一隻會不會跟著放 BR（敵人卡 `brt`）：回合併好的設定，不會就 null。 */
 function brtCfg(){ const b=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).brt; return (b && !state.tutorialActive) ? { ...((GAME_CONFIG.tuning||{}).brt||{}), ...b } : null; }
 
-/* ══ BR 弱點（12-22 A.L.「br加入優先格(弱點格) 只出現0.5秒 點下去就bullet time爆擊」→ 定 0.6 秒）══
+/* ══ BR 會心圈（12-30 起所有敵人都出）══ 原名 BR 弱點（12-22 A.L.「br加入優先格(弱點格) 只出現0.5秒 點下去就bullet time爆擊」→ 定 0.6 秒）══
    開窗出第一個，之後每打掉 `every` 發再出一個；只留 `ms` 毫秒，沒點到就消失（不扣發數）。
    ⚠ 放在 #brAim 的隔壁不放進去：那一層的子元素數＝一般瞄準點的數量（spawnAim 拿它算）。 */
-let weakEl=null, weakT=0, weakN=0;
+let weakEl=null, weakT=0, weakN=0, weakShots=0;   // weakShots＝這一窗開窗時的總發數
 function clearWeak(){ if(weakEl){ weakEl.remove(); weakEl=null; } }
 function weakTick(){
-  const B=state.brRule, W=B && B.weak; if(!W || !state.dualWield || state.enemyHp<=0) return;
-  if((B.shots-state.dualShotsLeft) < weakN*W.every || state.dualShotsLeft<=0) return;
+  const W=(GAME_CONFIG.tuning||{}).brWeak; if(!W || !state.dualWield || state.tutorialActive || state.enemyHp<=0) return;
+  if((weakShots-state.dualShotsLeft) < weakN*W.every || state.dualShotsLeft<=0) return;
   weakN++;
   clearTimeout(weakT); weakT=setTimeout(()=>spawnWeak(W), 150+Math.random()*250);   // 不要跟上一發同時冒出來
 }
@@ -814,11 +814,11 @@ export function startDualWindow(brt){   // brt：BRT 設定（只有 activateDua
      悄悄變成「兩倍次數」，而畫面上看不出來（鐵律 7）。 */
   { const per=(GAME_CONFIG.tuning||{}).dualTapsPerCell;
     state.dualShotsLeft = state.brRule ? state.brRule.shots : Math.max(1, left * (per!=null ? per : 1)); }
-  weakN = 0;
+  weakN = 0; weakShots = state.dualShotsLeft;
   state.brt = brt ? { cfg:brt, bank:0, lost:0 } : null;
   if(brt && api.brtStart) api.brtStart();
   $('grid').classList.add('dualwield');
-  clearAim(); fillAim(); if(state.brRule && !state.brt) weakTick();          // ver -1330：瞄準點一次放滿（最多 brAimMax 個）
+  clearAim(); fillAim(); weakTick();          // ver -1330：瞄準點一次放滿（最多 brAimMax 個）
   /* ⚠ **不要 `markNext()`**：那是「下一格點這裡」的游標，而這一段盤面根本不能點
      —— 指一格反而是在教玩家點錯地方。收窗時再標回來（endDual）。 */
   clearTimeout(state.dualTimer);
