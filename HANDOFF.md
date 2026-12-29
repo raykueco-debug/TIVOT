@@ -135,6 +135,7 @@
    - ✔ M（12-29）：HappyWan 抱頭＋炎翼打鏡頭，A.L. 剪 `anya_rampage_wing_hw_v1_cut` → `anya_rampage_miss_v1`（55 張 67 拍）；炎翼撐滿那幾格上下有切邊，A.L.「不用放大」。⚠ 回待機段 R 用本機 Wan 補（`anya_rampage_wingR_v1`），等 A.L. 剪。
    - ✔ 射擊只打雙翼（12-29）：`config.ENEMY_AIM`（暴走安雅＋夢魘安雅），普攻／BR 準心／反擊／共鬥飛刀都問 `enemy.aimSpot`；中彈處燒穿一個洞再補回來（`enemy.wingHole`）。換待機要重跑 `tools/anim/wing_aim.py`。
    - ✔ D（12-29，-4035）：`anya_rampage_D_v2`（A.L. 剪 `anya_rampage_D_R_v1_cut_2`，55 格含 R，`tools/anim/deliver_anya_D.py`）：振翅→張滿狂燃→第 14 格核爆式半球爆發 0.85 秒（`modules/groundburst.js`，收在演出窗裡；素材 `fx/groundburst_*.webp`，`tools/anim/deliver_groundburst.py`）→第 18 格打到→張滿狂燃動畫多一圈（地面爆炸只有一次）→收翼回待機（共 73 格 3.04 秒）。來源鏈：HappyWan 原片 → `smooth_anya_flap.py`（RIFE 補順）→ `deliver_anya_blaze.py`（狂燃）→ `grade_anya_DR.py`（R 校色）。
+   - ✔ 擊敗（12-29，-4037）：`anya_rampage_down_v1`＝M 第 0～13 格抱頭、停最後一格（`ENEMY_DOWN`）。
    - ⚠ 欠：數值、大小、背景、曲子都暫借夢魘安雅測試戰；手機沒測。
 8. ⚠ 巨大聖徒
 9. ⚠ 飛行聖徒

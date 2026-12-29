@@ -129,7 +129,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.29-4035';
+export const VERSION = 'ver 2026.12.29-4037';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6529,6 +6529,7 @@ export const ENEMY_DOWN = {
   man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_guard_v2_slim/' },
   man_nemo_heavy: { dir:'resources/enemy/anim/man_nemo_heavy_guard_v2_slim/' },
   man_nemo14: { dir:'resources/enemy/anim/man_nemo14_guard_v1_slim/' },
+  anya_si_rampage: { dir:'resources/enemy/anim/anya_rampage_down_v1/' },   // 暴走安雅擊敗（12-29 A.L.「擊敗畫面是抱頭 用m的前段做就可以」）：M（anya_rampage_miss_v1）第 0～13 格，停在抱頭
   mon_uglake_spider_front: { dir:'resources/enemy/anim/mon_uglake_spider_front_death_v1/', hit:0, inPlace:true },   // 骨蕨懸刺者死亡（12-14 A.L. 剪 uglake_spider_hailuo_cut_43_cut 14 格：原地往下掉出畫面）；由卡上 deathFx:'drop' 播（enemy.purgeEnemy），背景凍住
   mon_uglake_rootgnat_side: { dir:'resources/enemy/anim/mon_uglake_rootgnat_burst_e_v1/', windupSe:'se_rootgnat_burst', windupMs:157 },   // windupMs：音效峰值 0.51 秒對上第 16 格炸開（0.667 秒）   // 吸根蚊 E（12-12 Ray 剪的 uglake_rootgnat_kling40_burst_v1_cut 30 格：吸飽血肚子脹破爆開）：擊敗時播、停最後一格（空畫面）
   mon_gravekeeper_many: { dir:'resources/enemy/anim/mon_gravekeeper_many_down_v1/' },   // 數不清 倒地（12-06 Ray 剪的 gk_many_down_wan_cut 16 格：聖印失效倒地，Wan 同爪擊生成空間 960×544，box 同 claw_v1）；擊敗時播、停最後一格
