@@ -3900,3 +3900,4 @@ when	from	to	reason
 20261229-215432	resources/enemy/anim/mon_dragon_v1_unsealed_beam_ph_front_v1	_recycle/resources/enemy/anim/mon_dragon_v1_unsealed_beam_ph_front_v1	暴走安雅 D 拿掉背後的王座徘徊者（A.L. 12-29）
 20261229-215432	resources/enemy/anim/mon_dragon_v1_unsealed_beam_ph_v1	_recycle/resources/enemy/anim/mon_dragon_v1_unsealed_beam_ph_v1	暴走安雅 D 拿掉背後的王座徘徊者（A.L. 12-29）
 20261229-215432	tools/anim/deliver_throne_phantom.py	_recycle/tools/anim/deliver_throne_phantom.py	暴走安雅 D 拿掉背後的王座徘徊者（A.L. 12-29）
+20261229-221332	resources/enemy/anim/anya_rampage_flap_v2	_recycle/resources/enemy/anim/anya_rampage_flap_v2	暴走安雅 D 張滿段換成狂燃 v3（重出要先跑 smooth_anya_flap.py 產生 v2）
