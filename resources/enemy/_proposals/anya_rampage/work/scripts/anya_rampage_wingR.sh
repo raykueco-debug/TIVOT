@@ -1,0 +1,4 @@
+cd "/c/Users/Ray Ku/Desktop/ComfyUI-master/tivot_wan"
+P="The girl holding her head with both hands slowly lowers her hands from her head down to her chest, clenching both fists together at her chest, bending forward with her head bowed, gritting her teeth, breathing hard. The purple flame wings flicker and stream continuously. Her long wavy lavender hair, braid, ribbon, cape and skirt settle down softly in the wind. Smooth continuous motion. The camera is completely fixed, plain green background, anime style, cel shading, clean lineart."
+env TIVOT_GEN=960x640 TIVOT_FIT=0.88 TIVOT_LX2V=motionfix PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --files in_anya/anya_rampage_wingR.png --end in_anya/anya_rampage_wingR_end.png --mode idle --fps 16 --length 21 --width 960 --seed 1229 --prompt "$P" --suffix _v1 --out out/enemy_atk
+PYTHONIOENCODING=utf-8 python -X utf8 make_player.py | tail -1
