@@ -1,0 +1,52 @@
+<!doctype html><meta charset=utf-8><title>單翼米夏 法環調整</title>
+<style>body{background:#1b1420;color:#eee;font:16px "Microsoft JhengHei",sans-serif;margin:14px;text-align:center}canvas{max-width:100%;max-height:calc(100vh - 170px);background:#222}label{margin:0 10px;white-space:nowrap}input[type=range]{width:100px}.p p{margin:4px 0}.p b{display:inline-block;width:2.6em;text-align:left;color:#ffd27a}button{font:inherit;padding:4px 18px}</style>
+<div class=p><p>法環　<label>半徑 <input id=rr type=range min=120 max=420 value=265><b></b></label><label>粗細 <input id=th type=range min=20 max=300 value=100><b></b></label><label>左右 <input id=hx type=range min=-350 max=350 value=0><b></b></label><label>上下 <input id=hy type=range min=-350 max=350 value=0><b></b></label><label>前後傾角 <input id=tl type=range min=-60 max=60 value=27><b></b></label><label>左右歪斜 <input id=ro type=range min=-45 max=45 value=-11><b></b></label><label>符文大小 <input id=rh type=range min=12 max=60 value=26><b></b></label><label>符文密度 <input id=de type=range min=40 max=200 value=100><b></b></label><label>轉速 <input id=r type=range min=-300 max=300 value=100><b></b></label><label><input id=k type=checkbox checked> 光刺</label></p><p>前後　<label><input type=radio name=lay id=z0 checked> 全在人後面（夢魘米夏）</label><label><input type=radio name=lay id=z1> 全在人前面</label><label><input type=radio name=lay id=z2> 上緣在前、下緣在後</label></p><p><button id=sv>存檔</button> <button id=go>提交</button> <button id=rs>回預設</button> <span id=m></span> <span id=f></span></p></div>
+<canvas id=c width=1254 height=1350></canvas>
+<script>
+const C=c.getContext('2d'),W=1254,H=1350,OY=100,IM=n=>{const i=new Image;i.src=n+'?v='+Date.now();return i},bg=IM('bg.webp');
+const R=(a,b)=>a+Math.random()*(b-a),K=1.791;
+/* ---- 法環：符文先畫成一張平面圓盤，之後只壓扁＋旋轉，透視自然正確 ---- */
+// 符文＝幾筆直線（0..1 的格子），不靠字型，手機也一樣
+const G=['00-02,00-11,11-02','00-02,00-12,12-02','10-12,00-11,11-20','00-02,20-22,00-22','10-12,00-20','00-02,00-11,11-22','00-22,20-02','10-12,01-10,10-21','00-02,20-22,01-21','00-20,00-02,02-22,01-11','10-01,01-12,12-21,21-10','00-02,00-20,20-21,21-01','20-00,00-22,22-02','10-12,01-12,12-21'].map(g=>g.split(',').map(s=>[+s[0]/2,+s[1]/2,+s[3]/2,+s[4]/2]));
+// 每個符文先烘一張帶光暈的小圖；轉的時候立在圓周上，寬度隨朝向變窄，背面是鏡像
+const mkSP=q0=>G.map(g=>{const t=document.createElement('canvas');t.width=96;t.height=128;const x=t.getContext('2d');x.translate(24,24);x.lineCap='round';x.lineJoin='round';for(const[bl,w,al,col]of[[10,7,.6,'#ff9a2a'],[4,5,.7,'#ffc04d'],[0,3.4,1,'#fff6d8']]){x.filter=bl?`blur(${bl/2}px)`:'none';x.globalAlpha=al;x.strokeStyle=col;x.lineWidth=w*q0;x.beginPath();for(const[p,q,u,v]of g){x.moveTo(p*48,q*80);x.lineTo(u*48,v*80)}x.stroke()}return t});let SP=mkSP(1),TH=1;
+// 頭微仰＋往右歪約 12 度：環垂直於頭的軸 ⇒ 前緣翹起在上、後緣落在後腦後面，整圈跟著歪
+let ang=0;
+function halo(now,only){if(th.value/100!==TH){TH=th.value/100;SP=mkSP(TH)}const rx=+rr.value,ry=rx*tl.value/100,h=+rh.value,cx=622+ +hx.value,cy=187+ +hy.value,pul=.9+.1*Math.sin(now*3.1),NR=Math.max(8,Math.round(2*Math.PI*rx/(h*.92)*de.value/100));   // 符文數＝圓周 ÷ 字寬：半徑變大自動補滿
+ for(const front of only==null?[false,true]:[only]){C.save();C.translate(cx,cy);C.rotate(ro.value*Math.PI/180);C.globalCompositeOperation='lighter';const dim=front?1:.6;
+ const arc=(y,w,al)=>{C.beginPath();C.ellipse(0,y,rx,Math.abs(ry),0,front===(ry>=0)?Math.PI:0,front===(ry>=0)?Math.PI*2:Math.PI);for(const[lw,a2,col]of[[w*5,.13,'#ff9a2a'],[w*2.2,.3,'#ffc04d'],[w,.95,'#fff3cc']]){C.lineWidth=lw*TH;C.globalAlpha=al*a2*dim*pul;C.strokeStyle=col;C.stroke()}};
+ arc(h*.72,1.2,.9);arc(-h*.72,1.2,.9);
+ for(let i=0;i<NR;i++){const t=ang+i/NR*Math.PI*2,z=Math.cos(t);if((z>=0)!==front)continue;const sz=h*(1+.12*z),w=sz*.6*z;C.save();C.translate(rx*Math.sin(t),-ry*z);C.scale(w/48,sz/80);C.globalAlpha=pul*dim*Math.min(1,Math.abs(z)*3+.25);C.drawImage(SP[(i*5)%SP.length],-48,-64);C.restore()}
+ if(k.checked)for(let i=0;i<8;i++){const t=ang+(i+.5)/8*Math.PI*2,z=Math.cos(t),q=Math.sin(t);if((z>=0)!==front)continue;const x=rx*1.03*q,y=-ry*1.03*z,X=rx*1.2*q,Y=-ry*1.25*z-h*.9,m=Math.hypot(X-x,Y-y)||1,nx=-(Y-y)/m,ny=(X-x)/m;for(const[w,a2,col]of[[6*TH,.25,'#ff9a2a'],[2.6*TH,.95,'#ffe9b0']]){C.globalAlpha=a2*dim*pul;C.fillStyle=col;C.beginPath();C.moveTo(x-(X-x)*.2,y-(Y-y)*.2);C.lineTo(x+(X-x)*.25+nx*w,y+(Y-y)*.25+ny*w);C.lineTo(X,Y);C.lineTo(x+(X-x)*.25-nx*w,y+(Y-y)*.25-ny*w);C.fill()}}
+ C.restore()}}
+/* ---- 眼睛：紅光，微微呼吸 ---- */
+function eyes(now){const e=ey.value/100*(.85+.15*Math.sin(now*2.2));C.save();for(const[x,y]of[[857,332],[895,341]]){C.save();C.translate(x,y);C.rotate(.22);
+ const g=(r0,sx,sy,al,c0,op)=>{C.globalCompositeOperation=op;C.save();C.scale(sx,sy);const z=C.createRadialGradient(0,0,0,0,0,r0);z.addColorStop(0,c0);z.addColorStop(.35,'rgba(255,20,24,.55)');z.addColorStop(1,'rgba(255,0,20,0)');C.globalAlpha=Math.min(1,al*e);C.fillStyle=z;C.beginPath();C.arc(0,0,r0,0,7);C.fill();C.restore()};
+ g(5.5,1.1,.8,.6,'rgba(255,30,30,1)','source-over');g(17,1.5,.6,.3,'rgba(255,40,40,.9)','lighter');g(2.2,1,1,.7,'rgba(255,200,180,1)','lighter');C.restore()}C.restore()}
+/* ---- 氣浪：一口氣噴出去、邊散邊淡；不在原地扭 ---- */
+function mk(){const L=Math.random()<.5?-1:1,front=Math.random()<.18,low=Math.random()<.5;let x=870+L*R(-60,110),y=OY+(low?R(1080,1180):R(560,1080)),a=low?(L>0?R(-.3,.05):Math.PI+R(-.05,.3)):(L>0?R(-1.2,-.4):Math.PI+R(.4,1.2));
+ const len=R(650,1150)*(front?.7:1),turn=-L*R(1.1,3.2),p=[],N=40;for(let i=0;i<=N;i++){const u=i/N;p.push([x,y]);a+=turn/N*(.35+1.9*u*u);x+=Math.cos(a)*len/N;y+=Math.sin(a)*len/N}
+ return{p,t:-R(0,.9),d:R(.55,.95),w:R(30,85)*(front?.6:1),front,fl:[0,1,2,3].map(()=>[R(-.42,.42),R(0,.25),R(.6,1)])}}
+let B=[];
+const at=(p,u)=>{const z=Math.max(0,Math.min(.9999,u))*(p.length-1),i=z|0,m=z-i,a=p[i],b=p[i+1];return[a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m]};
+function rib(b,s0,s1,wk,off,rise){const n=22,l=[],q=[];for(let i=0;i<=n;i++){const v=i/n,u=s0+(s1-s0)*v,[x,y]=at(b.p,u),[x2,y2]=at(b.p,u+.015);let nx=-(y2-y),ny=x2-x,m=Math.hypot(nx,ny)||1;nx/=m;ny/=m;const w=b.w*wk*Math.pow(v,.7)*Math.pow(1-v,.45)*1.7,e=off*b.w*Math.sin(v*Math.PI);l.push([x+nx*(e+w/2),y+ny*(e+w/2)-rise]);q.push([x+nx*(e-w/2),y+ny*(e-w/2)-rise])}
+ C.beginPath();C.moveTo(...l[0]);for(const z of l)C.lineTo(...z);for(const z of q.reverse())C.lineTo(...z);C.closePath();C.fill()}
+function wave(b){const g=b.t/b.d,hd=1-Math.pow(1-Math.min(1,g*1.7),3),tl=Math.pow(g,2.2)*.9,fade=Math.min(1,g*9)*Math.pow(1-g,1.1),M=fade*o.value/100,sp=1+g*.9,up=g*g*26;if(hd-tl<.03)return;
+ const[x0,y0]=at(b.p,tl),[x1,y1]=at(b.p,hd),gr=(a,b2)=>{const z=C.createLinearGradient(x0,y0,x1,y1);z.addColorStop(0,a+'00');z.addColorStop(.55,a+'88');z.addColorStop(1,b2+'ff');return z};
+ C.globalCompositeOperation='lighter';C.fillStyle=gr('#ff9a2a','#ffb84a');C.globalAlpha=.13*M;rib(b,tl,hd,2.1*sp,0,up);C.globalAlpha=.2*M;rib(b,tl,hd,1.25*sp,0,up);C.fillStyle=gr('#ffc860','#ffe6a6');C.globalAlpha=.26*M;rib(b,tl,hd,.6*sp,.08,up);
+ C.fillStyle=gr('#ffe9b0','#ffffff');for(const[e,a,z]of b.fl){C.globalAlpha=.5*M;rib(b,tl+(hd-tl)*a,tl+(hd-tl)*z,.085,e*sp,up)}
+ C.globalAlpha=1;C.globalCompositeOperation='source-over'}
+let FR=[];const NF=68,G1=async u=>{for(let t=0;t<8;t++){try{const r=await fetch(u);if(r.ok)return await createImageBitmap(await r.blob())}catch(_){}await new Promise(r=>setTimeout(r,300))}return null};
+(async()=>{const L=[];for(let i=0;i<NF;i++){m.textContent='載入 '+(i+1)+'/'+NF;L.push(await G1('idle/frame_'+String(i).padStart(2,'0')+'.webp')||L[i-1])}FR=L;m.textContent=''})();
+let last=0,fr=0,ft=0;
+const I=[...document.querySelectorAll('.p input')],DEF=I.map(e=>/checkbox|radio/.test(e.type)?e.checked:e.value),get=()=>Object.fromEntries(I.map(e=>[e.id,/checkbox|radio/.test(e.type)?e.checked:+e.value]));
+const show=()=>I.forEach(e=>{const b=e.parentNode.querySelector('b');if(b)b.textContent=e.value}),put=v=>{for(const e of I)if(v[e.id]!=null){if(/checkbox|radio/.test(e.type))e.checked=v[e.id];else e.value=v[e.id]}show()};
+try{put(JSON.parse(localStorage.onewing_halo||'{}'))}catch(_){}show();I.forEach(e=>e.oninput=show);
+sv.onclick=()=>{localStorage.onewing_halo=JSON.stringify(get());m.textContent='已存檔'};rs.onclick=()=>{I.forEach((e,i)=>/checkbox|radio/.test(e.type)?e.checked=DEF[i]:e.value=DEF[i]);show()};
+go.onclick=async()=>{sv.onclick();m.textContent='提交中…';try{const j=await(await fetch('/export',{method:'POST',body:JSON.stringify({dir:'onewing_halo_demo',frames:['idle/frame_00.webp'],keep:get(),name:'misha_onewing_halo',fps:24})})).json();m.textContent=j.ok?'已提交':'提交失敗：'+j.error}catch(e){m.textContent='提交失敗：'+e}};
+function loop(T){const now=T/1000,dt=Math.min(.05,now-last);last=now;fr++;if(T-ft>1000){f.textContent=fr+' fps';fr=0;ft=T}ang+=dt*.7*r.value/100;
+ const z=Math.max(W/bg.width,H/bg.height)||1;if(bg.width)C.drawImage(bg,(W-bg.width*z)/2,(H-bg.height*z)/2,bg.width*z,bg.height*z);
+ if(z0.checked)halo(now);if(z2.checked)halo(now,false);
+ const F=FR[Math.floor(now*24)%NF];if(F)C.drawImage(F,-280,-31,1829,1340);   // 跟遊戲演出窗同一個構圖（1 遊戲 px＝2.591）
+ if(z1.checked)halo(now);if(z2.checked)halo(now,true);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script>

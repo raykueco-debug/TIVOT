@@ -1,0 +1,21 @@
+{
+ "from": "onewing_halo_demo",
+ "kept_index": {
+  "rr": 265,
+  "th": 100,
+  "hx": -22,
+  "hy": 0,
+  "tl": -15,
+  "ro": 5,
+  "rh": 26,
+  "de": 100,
+  "r": 100,
+  "k": true,
+  "z0": false,
+  "z1": false,
+  "z2": true
+ },
+ "holds": null,
+ "fps": 24,
+ "xf": null
+}

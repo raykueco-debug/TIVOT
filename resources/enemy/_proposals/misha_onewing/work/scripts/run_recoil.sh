@@ -1,0 +1,7 @@
+P1="Anime fighter in extreme close-up is struck hard on the forehead. His head snaps violently backward in one sharp blow, chin whips up exposing the throat, bangs and silver hair fly up and back, eyes squeeze shut, teeth clenched in pain. The blow lands instantly, then the hair keeps streaming and settling. Purple flame wing flickers behind the shoulder. Fast impact, springy motion, camera locked."
+P2="Anime fighter, head thrown back from a blow, lets go and pulls his outstretched arm in, then leaps far backward away from the camera in one fast jump, cape and hair streaming forward, purple flame wing flaring, his whole body shrinking into the distance. He lands on both feet, knees absorbing the landing, straightens up and settles into a standing pose with one gloved hand over his face and the sword lowered. Fast explosive leap, clear landing, camera locked."
+export TIVOT_BG=cyan TIVOT_GEN=640x960 TIVOT_FIT=1.0 PYTHONIOENCODING=utf-8
+TIVOT_LX2V=motionfix ../.venv/Scripts/python.exe -X utf8 tivot_wan.py --files in_misha/misha_onewing_recoil.png --end in_misha/misha_onewing_recoil_end.png --mode idle --fps 16 --length 33 --width 960 --seed 1231 --prompt "$P1" --suffix _v1 --out out/enemy_atk
+echo SEG1 DONE
+TIVOT_LX2V= TIVOT_STEPS=8 ../.venv/Scripts/python.exe -X utf8 wan_noflick.py --files in_misha/misha_onewing_leapback.png --end in_misha/misha_onewing_tograb.png --mode idle --fps 16 --length 49 --width 960 --seed 1231 --prompt "$P2" --suffix _v1 --out out/enemy_atk
+echo SEG2 DONE

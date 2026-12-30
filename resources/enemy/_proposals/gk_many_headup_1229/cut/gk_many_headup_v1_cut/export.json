@@ -1,0 +1,49 @@
+{
+ "from": "enemy_atk/gk_many_headup_v1",
+ "kept_index": [
+  12,
+  13,
+  14,
+  17,
+  18,
+  20,
+  21,
+  23,
+  24,
+  27,
+  28,
+  29,
+  30
+ ],
+ "holds": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "fps": 24,
+ "xf": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ]
+}
