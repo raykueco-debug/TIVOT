@@ -75,7 +75,8 @@ HOOK = r"""
     set(v){
       if(this instanceof HTMLVideoElement){
         const orig = blobSrc.get(v) || v, m = String(orig).match(/([^\/?]+)\.mp4/);
-        if(m && man[m[1]]){ this.__fake = {src:v, name:m[1], fr:loadFr(m[1]), n:man[m[1]].n, fps:man[m[1]].fps, t0:null, base:0}; return; }
+        if(m && man[m[1]]){ this.__fake = {src:v, name:m[1], fr:loadFr(m[1]), n:man[m[1]].n, fps:man[m[1]].fps, w:man[m[1]].w||480, h:man[m[1]].h||720, t0:null, base:0};
+          setTimeout(()=>this.dispatchEvent(new Event('loadeddata')), 0); return; }
       }
       if(this instanceof HTMLVideoElement){ this.__fake = null; this.__deadSrc = v; return; }   // 錄影時任何原生影片載入都會讓截圖停住
       nat.src.set.call(this, v);
@@ -87,8 +88,20 @@ HOOK = r"""
                                       nat[k].set.call(this, v); } : undefined });
   fakeGet('cur', v=>Math.min(fcur(v), fdur(v)));
   fakeGet('rs', v=>4); fakeGet('dur', fdur); fakeGet('paused', v=>v.__fake.t0==null);
-  fakeGet('ended', v=>fcur(v)>=fdur(v)); fakeGet('vw', v=>480); fakeGet('vh', v=>720);
+  fakeGet('ended', v=>fcur(v)>=fdur(v)); fakeGet('vw', v=>v.__fake.w); fakeGet('vh', v=>v.__fake.h);
   delete VP.requestVideoFrameCallback; VP.requestVideoFrameCallback = undefined;
+  /* 直接擺在畫面上的影片（戰鬥動態背景、墓穴突襲）：假影片自己不會出圖 —— 在它後面疊一張同取景的 canvas（12-30）。
+     藏在角落 2px 的那種（CI、bgfx 底片）由遊戲自己 drawImage，不疊。 */
+  const overlay = v => {
+    if(!v.isConnected || v.style.width==='2px') return;
+    let c = v.__ov;
+    if(!c || !c.isConnected){ c = v.__ov = document.createElement('canvas'); c.width = v.__fake.w; c.height = v.__fake.h; c.className='promo-ov'; v.after(c); }
+    const cs = getComputedStyle(v);
+    c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;object-position:'+cs.objectPosition+';z-index:'+cs.zIndex+';opacity:'+cs.opacity+';filter:'+cs.filter+';visibility:'+cs.visibility;
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  };
+  const vrm = Element.prototype.remove;
+  Element.prototype.remove = function(){ if(this.__ov){ vrm.call(this.__ov); this.__ov = null; } return vrm.apply(this, arguments); };
   const vplay = MP.play, vpause = MP.pause, vload = MP.load;
   MP.play = function(){
     if(this instanceof HTMLVideoElement && !this.__fake) return Promise.resolve();
@@ -97,6 +110,8 @@ HOOK = r"""
     f.t0 = performance.now();
     setTimeout(()=>v.dispatchEvent(new Event('playing')), 0);
     const tick = ()=>{ if(v.__fake!==f || f.t0==null) return;
+      overlay(v);
+      if(fcur(v) >= fdur(v) && v.loop){ f.base = 0; f.t0 = performance.now(); }
       if(fcur(v) >= fdur(v)){ f.base = fdur(v); f.t0 = null; v.dispatchEvent(new Event('ended')); return; }
       requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
@@ -142,7 +157,7 @@ async def main(name, out, secs):
     # BeginFrame 控制：合成器不自己出圖，每一格由我們叫 HeadlessExperimental.beginFrame 出圖＋截圖。
     #   只用虛擬時間＋captureScreenshot 時，CI 收尾那一刻常常等不到下一格、整個停住
     #   （實測：停用非同步解碼、改軟體算圖都救不了；頁面 JS 仍有回應，只是合成器不出圖）。
-    prof = os.path.join(tempfile.gettempdir(), 'tivot_promo_profile')
+    prof = os.path.join(tempfile.gettempdir(), 'tivot_promo_profile_%d' % PORT)
     shutil.rmtree(prof, ignore_errors=True)
     proc = subprocess.Popen([SHELL, f'--remote-debugging-port={PORT}', f'--user-data-dir={prof}',
         '--deterministic-mode', '--enable-begin-frame-control', '--run-all-compositor-stages-before-draw',
@@ -171,7 +186,7 @@ async def main(name, out, secs):
                     if info['targetInfo']['targetId'] == tid: pg, cdp = q, c; break
                 if pg: break
                 await asyncio.sleep(0.1)
-            pg.on('console', lambda m: m.type=='error' and print('[console]', m.text[:200]))
+            pg.on('console', lambda m: m.type=='error' and print('[console]', m.text[:600]))
             pg.on('pageerror', lambda e: print('[pageerror]', str(e)[:300]))
             await cdp.send('Emulation.setDeviceMetricsOverride', {'width':W,'height':H,'deviceScaleFactor':DPR,'mobile':True})
             await cdp.send('Emulation.setTouchEmulationEnabled', {'enabled':True, 'maxTouchPoints':5})
