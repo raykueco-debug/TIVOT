@@ -130,7 +130,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.30-4069';
+export const VERSION = 'ver 2026.12.30-4072';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6531,6 +6531,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1_slim/', hit:
 /* ══ 倒地（E，ver -2858，敵人線 TO_CODE：賞金獵人「E也要跑」）══ 鑰匙＝立繪檔名（同其他動畫表）。
    擊敗時（enemy.purgeEnemy，「一隻怪倒下」的唯一入口）播一次、**停在最後一格**接結算，不切回待機；有這一支就不走淨化／其他死法。 */
 export const ENEMY_DOWN = {
+  man_misha_onewing: { dir:'resources/enemy/anim/misha_onewing_down_v1_slim/', loopDir:'resources/enemy/anim/misha_onewing_kneel_v1_slim/', hang:0, fx:[{ frame:8, type:'shake', level:'light', se:'se_land' }] },   // 單翼米夏擊敗（12-30 A.L. 剪：腿軟跪地、拄刀低頭 → 「48以後loop」跪著喘氣循環；hang＝跪好後另外多停幾毫秒；win() 自己已經會等約 3.4 秒）
   /* 尼莫被擊敗＝放一次硬接、停在最後一格（12-25 A.L.「尼莫被擊敗都放硬接」）：片子同 ENEMY_DODGE 的 guard.heavy，改那邊要改這邊 */
   man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_guard_v2_slim/' },
   man_nemo_heavy: { dir:'resources/enemy/anim/man_nemo_heavy_guard_v2_slim/' },

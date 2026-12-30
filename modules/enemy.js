@@ -1956,7 +1956,7 @@ function clipFor(kind, en){ en=en||curCard(); if(!en || en.group) return null; c
    預載（preloadActionClips）與換卡放片（dropCardClips）都讀這一份 —— 清單只在這裡列（鐵律 7）。待機與閃避各有自己的那一支（idleDirsOf／preloadDodge）。 */
 function actionClipDirs(en){ const out=[]; if(!en) return out; const add=d=>{ if(d && !out.includes(d)) out.push(d); };
   { const fu=en.farD && en.farD.upClip, fb=en.farD && en.farD.backClip; [].concat(fu||[]).forEach(c=>{ if(c && c.dir) add(c.dir); }); if(fb) add(fb.dir); if(en.farD) add(farSilDir(en.farD)); }   // 遠影 D 的飛離片＋遠方黑影（12-04）
-  for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if((c.fx||[]).some(f=>f.type==='groundBurst')) warmGroundBurst(); if((c.fx||[]).some(f=>f.type==='flameBarrage')) warmFlameBarrage(); if(c.phantom){ add(c.phantom.front); add(c.phantom.pre); if(c.phantom.self){ add(c.phantom.self.dir); if((c.phantom.self.fx||[]).some(f=>f.type==='groundBurst')) warmGroundBurst(); } } if(c.brt){ add(c.brt.dir); if(c.brt.join) add(c.brt.join.dir); } if(c.pre) add(c.pre.dir); if(c.lead) add(c.lead.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
+  for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(!c) continue; add(c.dir); if(c.loopDir) add(c.loopDir); if((c.fx||[]).some(f=>f.type==='groundBurst')) warmGroundBurst(); if((c.fx||[]).some(f=>f.type==='flameBarrage')) warmFlameBarrage(); if(c.phantom){ add(c.phantom.front); add(c.phantom.pre); if(c.phantom.self){ add(c.phantom.self.dir); if((c.phantom.self.fx||[]).some(f=>f.type==='groundBurst')) warmGroundBurst(); } } if(c.brt){ add(c.brt.dir); if(c.brt.join) add(c.brt.join.dir); } if(c.pre) add(c.pre.dir); if(c.lead) add(c.lead.dir); if(c.crit) add(c.crit.dir); if(c.exits) Object.values(c.exits).forEach(x=>{ if(x){ add(x.dir); if(x.pre) add(x.pre.dir); } }); add(c.sweep); }
   return out; }
 function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...(S.guard.cuts||[]).map(c=>c.dir)); if(S.catchGun) out.push(S.catchGun.dir); if(S.guard && S.guard.shoot) out.push(S.guard.shoot.dir); if(S.guard && S.guard.heavy){ out.push(S.guard.heavy.dir); if(S.guard.heavy.join) out.push(S.guard.heavy.join.dir); } return out; }
 function idleDirsOf(en){ if(!en || en.group || en.idle===false) return []; const v=(typeof en.idle==='string') ? en.idle : ENEMY_IDLE[imgStem(en)]; return [].concat(v||[]).map(d=>typeof d==='string' ? d : d && d.dir).filter(Boolean); }
@@ -2016,7 +2016,7 @@ function nextActQ(){ if(!actQ.length || state.over || state.enemyHp<=0){ actQ=[]
   const q=actQ.shift();
   if(ACT_Q_KINDS[q.kind] && api.admBeam && api.admBeam(q.kind)) return true;   // 12-06 Ray（數不清）：排著的 A／D／M 輪到時上棺在場 ⇒ 改成光束破棺（這一支作廢，光束片接手）
   playActionClip(q.kind, q.onDone, q.opts); return true; }
-let clipT=0, clipEl=null, downFor=null;   // downFor：這一隻的倒地片已經播了（purgeEnemy 冪等用）
+let downEndAt=0, clipT=0, clipEl=null, downFor=null;   // downFor：這一隻的倒地片已經播了（purgeEnemy 冪等用）
 /* 平時站遠（ENEMY_ATK 的 `far`，ver -2473）：用 CSS 的獨立 `scale` 屬性縮 —— 不碰 transform，受擊動畫照常疊上去。
    立繪本體、待機層、攻擊層三個都套（誰在畫面上就是誰）。 */
 const FAR_ORIGIN='50% 78%';
@@ -2561,7 +2561,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     el.style.transformOrigin='50% 50%';
     exitA=el.animate([{translate:'0 0',scale:'1',easing:'cubic-bezier(.5,0,.85,.6)'},{translate:`${dx.toFixed(0)}px ${dy.toFixed(0)}px`,scale:String(sc)}],{duration:T,fill:'forwards'}); }
   /* `pan:[[拍,比例]…]`（12-31 單翼米夏）：片子跟著鏡頭上下移（比例＝片框高的幾成，正＝畫面往下讓、看得到更上面），兩點之間直線；只動 translate */
-  if(c.pan) el.animate(c.pan.map(([q,v])=>({ translate:`0 ${(v*r.height).toFixed(1)}px`, offset:Math.min(1,tAt(q)/T) })), { duration:T });
+  if(c.pan) xformAnims.push(el.animate(c.pan.map(([q,v])=>({ translate:`0 ${(v*r.height).toFixed(1)}px`, offset:Math.min(1,tAt(q)/T) })), { duration:T }));
   if(!ED){ const k=farOf(); if(k!==1 || c.near){   // 攻擊時撲近：打到那一格到最大，收回的路上退回遠處（ver -2529：平時不站遠也能撲近）；ver -2846：任何一支寫了 `near` 的動作片都吃（地下聖徒的 D／M 揮拳）
       el.style.transformOrigin=c.nearOrigin||FAR_ORIGIN;   /* `nearOrigin`＝拉近時以哪一點為軸（ver -2943，Ray：「管風琴位移要貼地不要浮空」→ 軸放在腳底那一線，放大時腳不離地） */
       const off=t=>Math.max(0,Math.min(1,t/T)), hold=Math.min(T, tHit+(c.nearHold>0?c.nearHold:60)),   /* `nearHold`＝撲到最近停多久（ms，預設 60；ver -2915） */ back=Math.min(T, c.nearOut>0 ? hold+c.nearOut : tHit+Math.max(120,(T-tHit)*0.7));   // `nearOut`＝打到停留之後幾毫秒退回原位（ver -2846，Ray：「位移不要太多幀」）；不寫＝照舊跟著收回段慢慢退
@@ -6855,19 +6855,26 @@ export function purgeEnemy(){ skyHold(); larvaeClear(); bwClingClear(); bwSndSto
   stopAirDrift(false);   // 死亡就停在當下那一格（ver -2499）
   /* 倒地片（ENEMY_DOWN，ver -2858）：播一次、停在最後一格（opts.hold），不淨化、不回待機；換下一隻怪時 stopIdleLoop 收掉。
      冪等：overkill 期間重複叫到不重播。片子還沒載好（回 0）就退回原本的死法。 */
-  if(clipFor('down', en)){ if(downFor===state.currentEnemyKey) return;
+  if(clipFor('down', en)){ if(downFor===state.currentEnemyKey) return clipFor('down', en).hang!=null ? Math.max(0, Math.round(downEndAt-performance.now())) : undefined;   // 有 hang 的：重複叫到也要等演完，不提早閉棺（12-30）
     /* 依方向挑哪一支（ver -3167，Ray：「打完怪往左走就播左 反之播右 往上就播飛」）：`exits:{L,R}` 依 state.enemyExitDir（town 開打前算好）；沒有那一支就用本體（往上飛）。
        `pre`＝先播的那一段（「從 IDLE 微一踉嗆回到 IDLE」），播完才接撤離。片子還沒載好就跳過那一段。 */
-    const base=clipFor('down', en), dc=(base.exits && base.exits[state.enemyExitDir]) || base, pp=dc.pre || base.pre, pre=pp && clipCache[pp.dir] ? pp : null;   // 撤離自己寫了 pre 就用它的（ver -3172：左右走從踉蹌第 52 格接，只播到那一格）
+    const base=clipFor('down', en), dc=(base.exits && base.exits[state.enemyExitDir]) || base, pp=dc.pre || base.pre, SR=(state.suckHold && suckCfg && suckCfg.rClip && clipKind!=='retract') ? { dir:suckCfg.r, hit:0, ...suckCfg.rClip } : null,   // 掐住時被打死（12-30 單翼米夏）：先播退回片再接擊敗片
+      pre=SR && clipCache[SR.dir] ? SR : pp && clipCache[pp.dir] ? pp : null; if(SR){ suckOn=false; suckPushFn=null; suckClear(); state.suckHold=false; clearTimeout(clipT); clipT=0; clipKind=null; dropActQ(); }   // 撤離自己寫了 pre 就用它的（ver -3172：左右走從踉蹌第 52 格接，只播到那一格）
     const dur=c=>{ const L=c && clipCache[c.dir]; if(!(L && L.fr)) return 0; const fps=(L.j && L.j.fps)||24, fo=c.flyOut, T=L.fr.length*1000/fps;
       if(!fo) return T; const fly=(fo.charge||0)+(fo.ms||700); return fo.from!=null ? Math.max(T, fo.from*1000/fps+fly) : T+fly; };
-    const runExit=()=>playActionClip('down', (dc.flyOut && dc.flyOut.from==null) ? el=>flyOutUp(el, dc.flyOut) : null, { hold:true, clip:dc });
+    /* `loopDir`（12-30 單翼米夏跪地「48以後loop」）：播完接這一支一直循環到閉棺（stopIdleLoop／freezeOrStopIdle 清掉 clipT 就停） */
+    const again=()=>playActionClip('down', again, { hold:true, clip:{ dir:dc.loopDir } });
+    const runExit=()=>playActionClip('down', (dc.flyOut && dc.flyOut.from==null) ? el=>flyOutUp(el, dc.flyOut) : dc.loopDir ? again : null, { hold:true, clip:dc });
+    /* 清盤先放手播退回片、同一下又打死（12-30 單翼米夏）：退回片播完才接擊敗片 */
+    const rLeft=(state.suckHold && suckCfg && suckCfg.rClip && clipT && clipKind==='retract') ? Math.max(0, clipEndAt-performance.now()-20) : 0;
+    if(rLeft>0){ downFor=state.currentEnemyKey; const key=downFor; suckTimers.push(setTimeout(()=>{ state.suckHold=false; if(state.currentEnemyKey===key){ runExit(); downFor=key; } }, rLeft));
+      const ms=Math.round(rLeft+dur(dc)+(base.hang||0)); downEndAt=performance.now()+ms; return ms; }
     const ok = pre ? playActionClip('down', ()=>runExit(), { hold:true, clip:pre }) : runExit();
     if(ok){ downFor=state.currentEnemyKey;
       /* `flyOut`（撤離，ver -3157）：片子播完接著整張往上飛出畫面上緣 ⇒ 回傳總毫秒，combat 等它演完才閉棺 */
       /* `closeAfter`（ver -3173，Ray：「R播1秒後開始閉棺」）：撤離片開播多久就開始閉棺（不等它播完；閉棺時片子照樣在門縫裡演） */
       const ca=dc.closeAfter!=null ? dc.closeAfter : base.closeAfter, dd=dur(dc);
-      const ms=Math.round((pre ? dur(pre) : 0) + (ca!=null ? Math.min(dd, ca) : dd)); if(base.hang!=null) return ms+base.hang;   // hang＝片子播完再等幾毫秒才閉棺（12-15 樹寄生龍：掉出畫面後龍吼還在往下遠去）
+      const ms=Math.round((pre ? dur(pre) : 0) + (ca!=null ? Math.min(dd, ca) : dd)); if(base.hang!=null){ downEndAt=performance.now()+ms+base.hang; return ms+base.hang; }   // hang＝片子播完再等幾毫秒才閉棺（12-15 樹寄生龍：掉出畫面後龍吼還在往下遠去）
       return (pre || dc.flyOut || dc!==base) ? ms : undefined; } }
   /* `deathFx:'skyfall'`（ver -2456，樹寄生石龍；Ray：「龍被擊敗是斜下墜出畫面外」）：不淨化，
      整條龍（照舊播待機動檔，沒動檔就用靜態圖）往右下斜墜平移、加速掉出畫面。冪等（掛 _falling）。 */
