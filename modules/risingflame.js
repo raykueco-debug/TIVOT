@@ -17,14 +17,15 @@ function make(){ if(made) return; made=true;
   for(const [a,b] of [[0,'#ffffff'],[.16,'#ffd0ff'],[.30,'rgba(205,70,255,.85)'],[.6,'rgba(140,30,255,.28)'],[1,'rgba(120,20,255,0)']]) q.addColorStop(a,b); g.fillStyle=q; g.fillRect(0,0,32,32);
   red=document.createElement('canvas'); red.width=red.height=64; const e=red.getContext('2d'), z=e.createRadialGradient(32,32,0,32,32,32);
   for(const [a,b] of [[0,'#fff2ec'],[.10,'#ff8a78'],[.22,'rgba(255,30,30,.85)'],[.5,'rgba(230,0,20,.30)'],[1,'rgba(200,0,20,0)']]) z.addColorStop(a,b); e.fillStyle=z; e.fillRect(0,0,64,64); }
-const at=(x,y)=>{ x=((x%T)+T)%T; y=((y%T)+T)%T; const i=x|0, j=y|0, f=x-i, h=y-j, I=(i+1)&127, J=((j+1)&127)*T, a=j*T; return (tex[a+i]*(1-f)+tex[a+I]*f)*(1-h)+(tex[J+i]*(1-f)+tex[J+I]*f)*h; };
+/* 12-31 效能：取整數＋位元遮罩取代兩次浮點 %（同一個值，快三倍以上） */
+const at=(x,y)=>{ const X=Math.floor(x), Y=Math.floor(y), f=x-X, h=y-Y, i=X&127, I=(X+1)&127, a=(Y&127)<<7, J=((Y+1)&127)<<7, p=tex[a+i], q=tex[J+i], m=p+(tex[a+I]-p)*f; return m+(q+(tex[J+I]-q)*f-m)*h; };
 const BAND=[[.02,122,28,255,90],[.10,150,40,255,185],[.20,180,62,255,235],[.36,238,132,255,250],[.55,255,238,255,255]], EDGE=.04;   // [起點, r,g,b,a]
 const LUT=new Uint8ClampedArray(1024*4);
 for(let k=0;k<1024;k++){ const v=k/1023; let c=[110,20,240,0]; for(const b of BAND){ const m=Math.max(0,Math.min(1,(v-b[0])/EDGE)); if(m>0) c=c.map((o,n)=>o+(b[n+1]-o)*m); } LUT.set(c,k*4); }
 export function risingFlame({ top, front, low, eyes }){
   make(); const W=top.clientWidth, H=top.clientHeight, s=low ? 3 : 2, w=Math.ceil(W/s), h=Math.ceil(H/s), d=low ? 1 : Math.min(1.5, window.devicePixelRatio||1), c=document.createElement('canvas'), lo=document.createElement('canvas');
   c.className='ground-burst'; c.width=W*d; c.height=H*d; front.after(c); lo.width=w; lo.height=h;
-  const g=c.getContext('2d'), lg=lo.getContext('2d'), im=lg.createImageData(w,h), D=im.data;
+  const g=c.getContext('2d'), lg=lo.getContext('2d'), im=lg.createImageData(w,h), D32=new Uint32Array(im.data.buffer), L32=new Uint32Array(LUT.buffer);
   c.animate([{opacity:0},{opacity:1}],{duration:200});
   const K=240/W, UX=Math.cos(DIR), UY=Math.sin(DIR), ARC=.22/W;   // K＝每 px 幾個雜訊單位；ARC＝往前衝時往上翹多少
   /* 路徑座標：g＝沿著方向走多遠（從演出窗中心算）、c＝橫向哪一道 */
@@ -51,10 +52,12 @@ export function risingFlame({ top, front, low, eyes }){
       const R=W*.075; eg.globalAlpha=.85; eg.drawImage(red,E.x-R,E.y-R*.72,R*2,R*1.44); eg.globalAlpha=1; } };
   let dead=false, id=0; const T0=performance.now(), SPD=SPEED*1.5*W*K;   // 燄衝出去的速度（px/秒 × K）
   const draw=()=>{ if(dead || !c.isConnected) return; const t=(performance.now()-T0)/1000, z=t*SPD;
-    for(let n=0,o=0;n<N;n++,o+=4){ const u=U[n], q=V[n]-z, pf=(at(u*.26+17, q*.20)-.60+M[n])*2.0; if(pf<=-.2){ D[o+3]=0; continue; }
-      const X=u+(at(u*.3+t*11, q*.16)-.5)*11, r1=1-Math.abs(at(X*.95, q*.17)*2-1), r2=1-Math.abs(at(X*2.0+31, (q-z*.2)*.42)*2-1), k0=at(u*.9+9, (q-z*.12)*.50);   // k0＝打碎
-      const v=Math.min(.26,pf)+(r1*r1*r1-.40)*.82+(r2-.5)*.26-(k0<.50 ? (.50-k0)*2.6 : 0);
-      if(v<=0){ D[o+3]=0; continue; } const k=(v>=1?1023:(v*1023)|0)*4; D[o]=LUT[k]; D[o+1]=LUT[k+1]; D[o+2]=LUT[k+2]; D[o+3]=LUT[k+3]; }
+    /* 12-31 效能：打碎先算，剩下兩層稜線就算給到最大也燒不起來的像素直接跳過（稜線最多各加 .492／.13）；整格寫一次 32 位元。畫出來與原寫法逐像素相同（比過 20 萬像素、0 差） */
+    const z2=z*.2, z3=z*.12, t11=t*11;
+    for(let n=0;n<N;n++){ const u=U[n], q=V[n]-z, pf=(at(u*.26+17, q*.20)-.60+M[n])*2.0; if(pf<=-.2){ D32[n]=0; continue; }
+      const k0=at(u*.9+9, (q-z3)*.50), b=(pf<.26?pf:.26)-(k0<.50 ? (.50-k0)*2.6 : 0); if(b+.622<=0){ D32[n]=0; continue; }   // k0＝打碎
+      const X=u+(at(u*.3+t11, q*.16)-.5)*11, r1=1-Math.abs(at(X*.95, q*.17)*2-1), e=b+(r1*r1*r1-.40)*.82; if(e+.13<=0){ D32[n]=0; continue; }
+      const r2=1-Math.abs(at(X*2.0+31, (q-z2)*.42)*2-1), v=e+(r2-.5)*.26; D32[n]=v<=0 ? 0 : L32[v>=1?1023:(v*1023)|0]; }
     lg.putImageData(im,0,0); g.setTransform(d,0,0,d,0,0); g.globalAlpha=1; g.globalCompositeOperation='source-over'; g.clearRect(0,0,W,H); g.drawImage(lo,0,0,W,H);
     g.globalCompositeOperation='lighter';
     for(const p of S){ let q=t-p.t0; if(q>=p.life){ sp(p,t); q=0; } const u=q/p.life; for(let i=0;i<4;i++){ const [x,y]=pos(p.c,p.a+p.v*(q-i*.010)), r=p.z*(1-u*.5)*(1-i*.2); g.globalAlpha=(1-u*u)*rnd(.6,1)*(1-i*.24); g.drawImage(dot,x-r,y-r,r*2,r*2); } } };

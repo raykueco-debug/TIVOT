@@ -65,6 +65,8 @@ export function start(top, img, pose, low){
   top.insertBefore(bk,img); const me=run={ bk, ft }, cb=bk.getContext('2d'), cf=ft.getContext('2d'), B=[], N=low?Math.round(P.n/2):P.n; let last=0, ang=0, A=0, lp=null;
   const tick=T=>{ if(run!==me) return; me.raf=requestAnimationFrame(tick); if(low && T-last<30) return;
     const dt=Math.min(.05,(T-last)/1000), now=T/1000; last=T; const p=pose(); if(p) lp=p; A=p?Math.min(1,A+dt/.28):Math.max(0,A-dt/.1);
+    if(!p && A<=0){ if(!me.off){ me.off=true; B.length=0; bk.style.display=ft.style.display='none'; } ang+=dt*.7*P.r; return; }   // 正在播別的片（掐住、出手）：淡完就整層收掉，不再每幀清兩張看不見的畫布（12-31 效能）
+    if(me.off){ me.off=false; bk.style.display=ft.style.display=''; }
     const W=top.clientWidth, H=top.clientHeight, dpr=Math.min(low?1:1.5,window.devicePixelRatio||1), cw=Math.round(W*dpr), ch=Math.round(H*dpr);
     if(p){ const sib=top.querySelector(':scope > .en-idle'); if(sib && (ft.parentNode!==top || ft.previousElementSibling!==sib)) sib.after(ft); }
     for(const [e,c] of [[bk,cb],[ft,cf]]){ if(e.width!==cw||e.height!==ch){ e.width=cw; e.height=ch; } c.setTransform(1,0,0,1,0,0); c.globalAlpha=1; c.globalCompositeOperation='source-over'; c.clearRect(0,0,cw,ch); }
