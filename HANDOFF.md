@@ -129,7 +129,7 @@
 3. ⚠ 尼莫 最終戰
 4. ⚠ 空之主 四隻
 5. ⚠ 空之王 四隻
-6. ⚠ 單翼米夏 —— **立繪＋待機 ✔（12-30 -4049）**：`man_misha_onewing`、`misha_onewing_idle_v1`（A.L. 剪）、卡 `misha_onewing`、測試戰 `test_misha_onewing`。**欠 A／D／M**：兩支持刀攻擊走 HappyWan（提示詞 `_proposals/misha_onewing/prompt_hw_blade.md`，等點頭才送）；數值／曲子暫借夢魘米夏
+6. ⚠ 單翼米夏 —— **立繪＋待機＋A＋D ✔（12-30 -4050）**：卡 `misha_onewing`、測試戰 `test_misha_onewing`。A＝`misha_onewing_atk_v1`（衝到鏡頭前紫光橫斬，第 10 拍打到）；D＝`misha_onewing_delay_v1`（旋身、舉刀，紫燄太刀斬下由程式畫 `modules/flametachi.js`，第 20 拍打到）；都是 HappyWan 片、A.L. 剪，交件 `tools/anim/deliver_misha_onewing_hw.py`、去背 `tools/anim/onewing_degreen.py`。卡上拿掉 bigWipe（不然 D 出不來）。**欠 M（現在是米夏注視一閃）／擊敗**；數值、曲子、音效暫借
 7. ✔ 覺醒安雅（原名暴走安雅，12-30 A.L. 改名；鑰匙、檔名仍是 `anya_rampage`）—— **完成（2026-12-29 A.L.「安雅完成」，-4044）**，卡 `anya_rampage`、測試戰 `test_anya_rampage`
    - ✔ 立繪 `resources/si/anya_si_rampage.webp`（夢魘安雅＋`anya_si_desperate` 的姿勢，A.L. 點頭）；✔ 待機 `anya_rampage_idle_v1`（A.L. 剪 `anya_rampage_I_v2_cut`，46 張 56 拍，24fps）；原稿 `_proposals/anya_rampage/`。
    - ✔ A（12-29，-4043）：`anya_rampage_atk_v2`（A.L. 剪 `anya_rampage_flapatk_hw_v2_cut_2`，21 格 0.88 秒；`tools/anim/deliver_anya_A.py`）：兩翼往鏡頭猛力扇一下，第 9 格起程式炎彈齊射（`modules/flamebarrage.js`，320 顆、從兩翼放射狀迎面噴、收在演出窗裡），第 17 格打到。原本的守墓者「數不清」幻影光束已從 A 拿掉；**幻影程式（`enemy.js` 的 `phantom`）與素材（`many_beam_front_v1`、`many_headup_v1`）A.L. 要留著、之後用**，不要回收。
