@@ -1,10 +1,11 @@
 /* 升騰的紫燄氣流＋火花（葉節點，12-30 A.L. 單翼米夏掐脖：「吸血時畫面要有持續升騰紫燄特效」→「比較像無根的火花 紫燄氣流」
    →「要快 要碎 幀要低 要有一點弧度 以畫面中心下方為圓心」）
    risingFlame({ top, front, low, eyes })：畫布塞在 #top 裡（不蓋數字盤）；回傳 stop()（350ms 內淡掉、自己收）。
-   · 路徑＝以畫面中心下方那一點為圓心往外、往上扇形衝，衝到上面略往中間收（A.L.「往上要略收 再快」）；越靠兩側越密，臉前面少。
+   · 路徑＝跟目光同一個角度：整片往畫面右上衝、越往前越往上翹一點（A.L.「把紫燄改成跟目光一樣的角度」）；兩側密，臉前面少。
    · 燄＝沿路徑捲動的稜線雜訊（真的燄形），「氣團」經過才燒、再切成碎片 ⇒ 沒有根。
    · 一格一格跳（FPS），不補間。火花＝發光小點拖短尾，走同一組路徑。   · eyes＝[[x,y]…]（#top 座標）：兩眼紅光拖出滑順的光帶（A.L.「幀數高一點 都往人物左眼方向偏上飄 不要閃 參考獵魔鋼彈」「透明度高一點 粗一點」）：
      常亮不閃、都往畫面右上飄、半透明；自己一張畫布、跟螢幕更新率跑，不吃紫燄的 12 幀。 */
+const DIR=-.60;   // 目光與紫燄共用的方向：往畫面右上約 34 度
 const FPS=12, T=128, tex=new Float32Array(T*T), rnd=(a,b)=>a+Math.random()*(b-a); let made=false, dot=null, red=null;
 function make(){ if(made) return; made=true;
   for(const [g,a] of [[8,.5],[16,.3],[32,.2]]){ const r=Array.from({length:g*g},()=>Math.random()), s=g/T;   // 可接縫的值雜訊
@@ -24,26 +25,28 @@ export function risingFlame({ top, front, low, eyes }){
   c.className='ground-burst'; c.width=W*d; c.height=H*d; front.after(c); lo.width=w; lo.height=h;
   const g=c.getContext('2d'), lg=lo.getContext('2d'), im=lg.createImageData(w,h), D=im.data;
   c.animate([{opacity:0},{opacity:1}],{duration:200});
-  const CX=W/2, CY=H*1.12, TUCK=.42, K=240/W;   // 圓心：畫面中心下方；TUCK＝越往上越往中間收多少；K＝每 px 幾個雜訊單位
-  const tuck=r=>1-TUCK*Math.pow(Math.min(1.2,r/H),1.6);
+  const K=240/W, UX=Math.cos(DIR), UY=Math.sin(DIR), ARC=.22/W;   // K＝每 px 幾個雜訊單位；ARC＝往前衝時往上翹多少
+  /* 路徑座標：g＝沿著方向走多遠（從演出窗中心算）、c＝橫向哪一道 */
+  const pos=(cr,al)=>{ const o=cr-ARC*al*al; return [W/2+UX*al-UY*o, H/2+UY*al+UX*o]; };
   /* 每個像素換成路徑座標：u＝哪一道（橫向）、v＝離圓心多遠、m＝這裡燒不燒得起來 */
   const N=w*h, U=new Float32Array(N), V=new Float32Array(N), M=new Float32Array(N);
-  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const o=y*w+x, X=(x+.5)*s-CX, Y=CY-(y+.5)*s, r=Math.hypot(X,Y), a=Math.atan2(X,Y), b=a/tuck(r), e=Math.min(1,Math.abs(X)/(W*.5));
-    U[o]=b*H*.62*K+200; V[o]=r*K; M[o]=.20*e*e-.30*(1-e)*Math.min(1,Y/(H*.5)); }
-  const pos=(p,r)=>{ const a=p.a*tuck(r); return [CX+Math.sin(a)*r, CY-Math.cos(a)*r]; };
-  const sp=(p,t)=>{ p.a=(Math.random()<.5?-1:1)*(.04+Math.pow(Math.random(),.8)*.62); p.r=rnd(.2,1.05)*H; p.t0=t; p.life=rnd(.15,.36); p.v=rnd(700,1950); p.z=Math.pow(Math.random(),2)*6+3; };
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const o=y*w+x, X=(x+.5)*s-W/2, Y=(y+.5)*s-H/2, al=X*UX+Y*UY, cr=-X*UY+Y*UX+ARC*al*al, e=Math.min(1,Math.abs(X)/(W*.5));
+    U[o]=cr*K+400; V[o]=al*K+400; M[o]=.20*e*e-.30*(1-e)*Math.min(1,Math.max(0,(H*.12-Y)/(H*.25))); }
+  const sp=(p,t)=>{ p.c=rnd(-.75,.75)*H; p.a=rnd(-.85,.55)*W; p.t0=t; p.life=rnd(.15,.36); p.v=rnd(700,1950); p.z=Math.pow(Math.random(),2)*6+3; };
   const S=Array.from({length:low?30:65},()=>{ const p={}; sp(p,0); p.t0=-rnd(0,p.life); return p; });
   /* 眼睛的光帶：從眼睛往右上飄，波紋順著帶子往尾端流，尾端淡掉；另有幾縷細光不斷從帶子上脫開飄走 */
   const EY=(eyes||[]).map(([x,y],i)=>({ x, y, k:i*1.7, B:Array.from({length:low?3:6},(_,n)=>({ p:n/(low?3:6), o:rnd(-1,1), v:rnd(.75,1.15) })) })), ec=EY.length ? document.createElement('canvas') : null, eg=ec && ec.getContext('2d');
   if(ec){ ec.className='ground-burst'; ec.width=W*d; ec.height=H*d; c.after(ec); ec.animate([{opacity:0},{opacity:1}],{duration:200}); }
-  const LEN=W*.52, DIR=-.60, UX=Math.cos(DIR), UY=Math.sin(DIR);   // 長度、方向（往畫面右上約 34 度）
-  const mid=(E,q,t)=>{ const sw=(Math.sin(q*4.6-t*7+E.k)*.034+Math.sin(q*9.5-t*11.5+E.k*2)*.012)*W*q, lift=-.085*W*q*q; return [E.x+UX*LEN*q-UY*sw, E.y+UY*LEN*q+UX*sw+lift]; };
-  const band=(E,t,q0,q1,wd,off,col)=>{ const n=22, L=[], R=[]; for(let i=0;i<=n;i++){ const u=i/n, q=q0+(q1-q0)*u, a=mid(E,q,t), b=mid(E,q+.01,t), dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1, e=wd*(q0>0 ? Math.sin(Math.PI*u) : Math.min(1,.55+u*4)*Math.pow(1-u,.85)), o=off*q; L.push([a[0]-dy/l*(o+e),a[1]+dx/l*(o+e)]); R.push([a[0]-dy/l*(o-e),a[1]+dx/l*(o-e)]); }
+  const LEN=W*.52;
+  const mid=(E,q,t)=>{ const sw=(Math.sin(q*4.6-t*13+E.k)*.034+Math.sin(q*9.5-t*21+E.k*2)*.012)*W*q, lift=-.085*W*q*q; return [E.x+UX*LEN*q-UY*sw, E.y+UY*LEN*q+UX*sw+lift]; };
+  /* 粗細：兩組鼓起的節沿光帶往尾端跑，細的地方收到四成、鼓的地方快兩倍 */
+  const thick=(q,t,k)=>{ const a=.5+.5*Math.sin(q*13-t*19+k), b=.5+.5*Math.sin(q*29-t*34+k*3); return .40+1.15*a*a+.40*b*b*b; };
+  const band=(E,t,q0,q1,wd,off,col)=>{ const n=22, L=[], R=[]; for(let i=0;i<=n;i++){ const u=i/n, q=q0+(q1-q0)*u, a=mid(E,q,t), b=mid(E,q+.01,t), dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1, e=wd*(q0>0 ? Math.sin(Math.PI*u) : Math.min(1,.55+u*4)*Math.pow(1-u,.85)*thick(u*(q1-q0),t,E.k)), o=off*q; L.push([a[0]-dy/l*(o+e),a[1]+dx/l*(o+e)]); R.push([a[0]-dy/l*(o-e),a[1]+dx/l*(o-e)]); }
     eg.fillStyle=col; eg.beginPath(); L.concat(R.reverse()).forEach((p,i)=>i?eg.lineTo(p[0],p[1]):eg.moveTo(p[0],p[1])); eg.closePath(); eg.fill(); };
   const eyeDraw=()=>{ if(dead || !ec.isConnected) return; requestAnimationFrame(eyeDraw); const t=(performance.now()-T0)/1000; eg.setTransform(d,0,0,d,0,0); eg.clearRect(0,0,W,H);
     for(const E of EY){ const G=(r,g_,b,a)=>{ const z=eg.createLinearGradient(E.x,E.y,E.x+UX*LEN,E.y+UY*LEN); z.addColorStop(0,`rgba(${r},${g_},${b},${a})`); z.addColorStop(.45,`rgba(${r},${g_},${b},${a*.62})`); z.addColorStop(1,`rgba(${r},${g_},${b},0)`); return z; };
       band(E,t,0,1,W*.040,0,G(255,20,36,.20)); band(E,t,0,.94,W*.026,0,G(255,16,32,.34)); band(E,t,0,.80,W*.013,0,G(255,70,70,.50)); band(E,t,0,.55,W*.005,0,G(255,205,195,.70));
-      for(const b of E.B){ const q=(b.p+t*.85*b.v)%1.25; if(q>1) continue; band(E,t,q+.001,Math.min(1.15,q+.24),W*.0065*(1-q*.5),b.o*W*.10,`rgba(255,40,50,${(.42*(1-q)*Math.min(1,q*6)).toFixed(3)})`); }
+      for(const b of E.B){ const q=(b.p+t*1.7*b.v)%1.25; if(q>1) continue; band(E,t,q+.001,Math.min(1.15,q+.24),W*.0065*(1-q*.5),b.o*W*.10,`rgba(255,40,50,${(.42*(1-q)*Math.min(1,q*6)).toFixed(3)})`); }
       const R=W*.075; eg.globalAlpha=.85; eg.drawImage(red,E.x-R,E.y-R*.72,R*2,R*1.44); eg.globalAlpha=1; } };
   let dead=false, id=0; const T0=performance.now(), SPD=1350*K;   // 燄衝出去的速度（px/秒 × K）
   const draw=()=>{ if(dead || !c.isConnected) return; const t=(performance.now()-T0)/1000, z=t*SPD;
@@ -53,7 +56,7 @@ export function risingFlame({ top, front, low, eyes }){
       if(v<=0){ D[o+3]=0; continue; } const k=(v>=1?1023:(v*1023)|0)*4; D[o]=LUT[k]; D[o+1]=LUT[k+1]; D[o+2]=LUT[k+2]; D[o+3]=LUT[k+3]; }
     lg.putImageData(im,0,0); g.setTransform(d,0,0,d,0,0); g.globalAlpha=1; g.globalCompositeOperation='source-over'; g.clearRect(0,0,W,H); g.drawImage(lo,0,0,W,H);
     g.globalCompositeOperation='lighter';
-    for(const p of S){ let q=t-p.t0; if(q>=p.life){ sp(p,t); q=0; } const u=q/p.life; for(let i=0;i<4;i++){ const [x,y]=pos(p,p.r+p.v*(q-i*.010)), r=p.z*(1-u*.5)*(1-i*.2); g.globalAlpha=(1-u*u)*rnd(.6,1)*(1-i*.24); g.drawImage(dot,x-r,y-r,r*2,r*2); } } };
+    for(const p of S){ let q=t-p.t0; if(q>=p.life){ sp(p,t); q=0; } const u=q/p.life; for(let i=0;i<4;i++){ const [x,y]=pos(p.c,p.a+p.v*(q-i*.010)), r=p.z*(1-u*.5)*(1-i*.2); g.globalAlpha=(1-u*u)*rnd(.6,1)*(1-i*.24); g.drawImage(dot,x-r,y-r,r*2,r*2); } } };
   if(ec) eyeDraw();
   draw(); id=setInterval(draw, 1000/FPS);
   const end=()=>{ if(dead) return; dead=true; clearInterval(id); c.remove(); if(ec) ec.remove(); };
