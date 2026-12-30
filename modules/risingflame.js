@@ -1,7 +1,7 @@
 /* 升騰的紫燄氣流＋火花（葉節點，12-30 A.L. 單翼米夏掐脖：「吸血時畫面要有持續升騰紫燄特效」→「比較像無根的火花 紫燄氣流」
    →「要快 要碎 幀要低 要有一點弧度 以畫面中心下方為圓心」）
    risingFlame({ top, front, low })：畫布塞在 #top 裡（不蓋數字盤）；回傳 stop()（350ms 內淡掉、自己收）。
-   · 路徑＝以畫面中心下方那一點為圓心往外、往上扇形衝，每一道往外側彎一點弧度；越靠兩側越密，臉前面少。
+   · 路徑＝以畫面中心下方那一點為圓心往外、往上扇形衝，衝到上面略往中間收（A.L.「往上要略收 再快」）；越靠兩側越密，臉前面少。
    · 燄＝沿路徑捲動的稜線雜訊（真的燄形），「氣團」經過才燒、再切成碎片 ⇒ 沒有根。
    · 一格一格跳（FPS），不補間。火花＝發光小點拖短尾，走同一組路徑。 */
 const FPS=12, T=128, tex=new Float32Array(T*T), rnd=(a,b)=>a+Math.random()*(b-a); let made=false, dot=null;
@@ -21,16 +21,16 @@ export function risingFlame({ top, front, low }){
   c.className='ground-burst'; c.width=W*d; c.height=H*d; front.after(c); lo.width=w; lo.height=h;
   const g=c.getContext('2d'), lg=lo.getContext('2d'), im=lg.createImageData(w,h), D=im.data;
   c.animate([{opacity:0},{opacity:1}],{duration:200});
-  const CX=W/2, CY=H*1.12, BEND=.26, K=240/W;   // 圓心：畫面中心下方；BEND＝往外側彎多少；K＝每 px 幾個雜訊單位
-  const bend=r=>BEND*Math.pow(r/H,1.6);
+  const CX=W/2, CY=H*1.12, TUCK=.42, K=240/W;   // 圓心：畫面中心下方；TUCK＝越往上越往中間收多少；K＝每 px 幾個雜訊單位
+  const tuck=r=>1-TUCK*Math.pow(Math.min(1.2,r/H),1.6);
   /* 每個像素換成路徑座標：u＝哪一道（橫向）、v＝離圓心多遠、m＝這裡燒不燒得起來 */
   const N=w*h, U=new Float32Array(N), V=new Float32Array(N), M=new Float32Array(N);
-  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const o=y*w+x, X=(x+.5)*s-CX, Y=CY-(y+.5)*s, r=Math.hypot(X,Y), a=Math.atan2(X,Y), b=Math.sign(a)*(Math.abs(a)-bend(r)), e=Math.min(1,Math.abs(X)/(W*.5));
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const o=y*w+x, X=(x+.5)*s-CX, Y=CY-(y+.5)*s, r=Math.hypot(X,Y), a=Math.atan2(X,Y), b=a/tuck(r), e=Math.min(1,Math.abs(X)/(W*.5));
     U[o]=b*H*.62*K+200; V[o]=r*K; M[o]=.20*e*e-.19*(1-e)*Math.min(1,Y/(H*.55)); }
-  const pos=(p,r)=>{ const a=p.a+bend(r)*Math.sign(p.a); return [CX+Math.sin(a)*r, CY-Math.cos(a)*r]; };
-  const sp=(p,t)=>{ p.a=(Math.random()<.5?-1:1)*(.04+Math.pow(Math.random(),.8)*.62); p.r=rnd(.2,1.05)*H; p.t0=t; p.life=rnd(.22,.6); p.v=rnd(300,950); p.z=Math.pow(Math.random(),2)*6+3; };
+  const pos=(p,r)=>{ const a=p.a*tuck(r); return [CX+Math.sin(a)*r, CY-Math.cos(a)*r]; };
+  const sp=(p,t)=>{ p.a=(Math.random()<.5?-1:1)*(.04+Math.pow(Math.random(),.8)*.62); p.r=rnd(.2,1.05)*H; p.t0=t; p.life=rnd(.18,.45); p.v=rnd(520,1450); p.z=Math.pow(Math.random(),2)*6+3; };
   const S=Array.from({length:low?30:65},()=>{ const p={}; sp(p,0); p.t0=-rnd(0,p.life); return p; });
-  let dead=false, id=0; const T0=performance.now(), SPD=620*K;   // 燄衝出去的速度（px/秒 × K）
+  let dead=false, id=0; const T0=performance.now(), SPD=1000*K;   // 燄衝出去的速度（px/秒 × K）
   const draw=()=>{ if(dead || !c.isConnected) return; const t=(performance.now()-T0)/1000, z=t*SPD;
     for(let n=0,o=0;n<N;n++,o+=4){ const u=U[n], q=V[n]-z, pf=(at(u*.26+17, (q+z*.25)*.20)-.60+M[n])*2.0; if(pf<=-.2){ D[o+3]=0; continue; }
       const X=u+(at(u*.3+t*11, q*.16)-.5)*11, r1=1-Math.abs(at(X*.95, q*.17)*2-1), r2=1-Math.abs(at(X*2.0+31, (q-z*.2)*.42)*2-1), k0=at(u*.9+9, (q-z*.12)*.50);   // k0＝打碎
