@@ -130,7 +130,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.30-4048';
+export const VERSION = 'ver 2026.12.30-4049';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -2417,6 +2417,7 @@ export const GAME_CONFIG = {
     test_nemo14: { enemy:'nemo14', hpLock:1, bgm:'nemo', bg:'lake_shingle_battle_day' },   // 14 歲尼莫（見習騎士）素材測試（12-22 A.L.「先進版，劇情還沒寫」）：剪好一支接一支；背景暫借夢境戰
     test_anya_nightmareboss: { enemy:'anya_nightmareboss', hpLock:1, bgm:'bgm_puppeteer', bg:'uc_crown_altar_lit' },   // 安雅夢魘 Boss 素材測試（12-25 A.L.「連卡一起開」）：先只有待機 I；背景暫借夢魘米夏戰
     test_anya_rampage: { enemy:'anya_rampage', hpLock:1, bgm:'bgm_puppeteer', bg:'uc_crown_altar_lit' },   // 暴走安雅待機測試（12-29）：先只有待機 I；背景、曲子同夢魘安雅測試戰
+    test_misha_onewing: { enemy:'misha_onewing', hpLock:1, bgm:'bgm_puppeteer', bg:'uc_crown_altar_lit' },   // 單翼米夏待機測試（12-30）：先只有待機；背景同夢魘米夏戰、曲子暫借
     test_nemo_saint: { enemy:'nemo_saint', hpLock:1, bgm:'nemo', bg:'lake_shingle_battle_day' },   // 聖徒尼莫待機＋金眼氣浪測試（12-25）
     test_nemo_heavy: { enemy:'nemo_heavy', hpLock:1, bgm:'nemo', bg:'lake_shingle_battle_day' },   // 重裝尼莫（MG08＋Kar98k）素材測試（12-23）：剪好一支接一支；背景暫借夢境戰
     /* 羅賽爾廢城主祭壇（ver -1969，Ray 的「羅塞爾廢城_台詞差分」）：護衛戰 → 米夏戰。
@@ -4827,6 +4828,7 @@ export const ASSETS = {
   enemy_nemo_saint: "resources/enemy/man_nemo_saint.webp",   // 聖徒尼莫（12-25，GPT nemo_saint_v1）
   enemy_anya_nightmareboss: "resources/si/anya_si_nightmareboss.webp",   // 安雅夢魘 Boss（12-25，動畫線交的立繪：雙紫燄翼）   // 重裝尼莫（12-23）
   enemy_anya_rampage: "resources/si/anya_si_rampage.webp?v=c46c0a0a",   // 暴走安雅（12-29，GPT：夢魘安雅＋desperate 的姿勢，A.L. 點頭）
+  enemy_misha_onewing: "resources/enemy/man_misha_onewing.webp",   // 單翼米夏（12-30，GPT misha_onewing v14：單手捂臉、赤眼、紫炎單翼，A.L. 點頭）
   /* 米夏（ver -1957，Ray：「用 fight 當初始立繪」）—— 兩張是 SI 的 fight／ni 複製過來的（man 編碼）。
      `misha_attack` 是大絕的殘影彈出圖（`HITFX.misha_attack`），不是立繪。 */
   enemy_misha:    "resources/enemy/man_misha.webp?v=89c56bd8",
@@ -6222,6 +6224,7 @@ export const ENEMY_IDLE = {
   man_nemo14: 'resources/enemy/anim/man_nemo14_idle_v1_slim/',   // 14 歲尼莫待機（12-22，A.L. 剪 n14_I_cut，28 格）
   anya_si_nightmareboss: 'resources/enemy/anim/anya_nightmareboss_idle_v1_slim/',   // 安雅夢魘 Boss 待機（12-25，A.L. 剪 anya_nightmareboss_loop_v1_cut，75 格）
   anya_si_rampage: 'resources/enemy/anim/anya_rampage_idle_v1/',   // 暴走安雅待機（12-29，A.L. 剪 anya_rampage_I_v2_cut，46 張 56 拍）
+  man_misha_onewing: 'resources/enemy/anim/misha_onewing_idle_v1_slim/',   // 單翼米夏待機（12-30，A.L. 剪 misha_onewing_I_v1_cut，46 張 68 拍）
   man_nemo_heavy: 'resources/enemy/anim/man_nemo_heavy_idle_v1_slim/',   // 重裝尼莫待機（12-23，A.L. 剪 nemo_heavy_I_v2_c_cut）
   man_nemo_saint: 'resources/enemy/anim/man_nemo_saint_idle_v1_slim/',   // 聖徒尼莫待機（12-25，A.L. 剪 nemo_saint_v1_idle_cut、張口 f01~06 修成閉嘴）；金眼＋氣浪由 niaura 畫（anim.json 的 aura）
   mon_arch_warden: 'resources/enemy/anim/mon_arch_warden_idle_v3_slim/',   // ver -2939 Ray 剪的 tomb_mon_arch_warden_idle_cut（重畫：舊 v2 出框）
