@@ -6296,7 +6296,7 @@ ENEMIES.anya_nightmareboss = Object.assign({}, ENEMIES.nightmare_natalia, { name
 ENEMIES.anya_rampage = Object.assign({}, ENEMIES.anya_nightmareboss, { name:'覺醒安雅', boardDesc:1, image:'enemy_anya_rampage', fit:{ mode:'contain', pos:'50% 100%', scale:0.9, shiftY:-0.18 }, hitFx:{ ...ENEMIES.nightmare_natalia.hitFx, assault:'anya_flame', ult:'anya_flame', wrong:'anya_flame', delay:'anya_flame' } });
 /* 單翼米夏（12-30 A.L.「單手捂臉露出赤眼」、紫炎單翼從左肩繞到胸前）：待機＋A（衝到鏡頭前橫斬）＋D（旋身、紫色劍光斬下），測試戰 test_misha_onewing；數值照夢魘米夏那張卡（⚠ 暫定，等 A.L. 給），但不繼承 bigWipe：A 一開播就震盤會把 5 秒的延時一直重數，D 永遠出不來。M／擊敗還沒做。 */
 ENEMIES.misha_onewing = Object.assign({}, ENEMIES.ws_misha_ni, { name:'單翼米夏', image:'enemy_misha_onewing', idle:undefined, bigWipe:undefined,
-  suck:{ on:'atk', loop:[9,56], from:9, perSec:5, lockFloor:0.2, open:1, flame:1 },   // 掐脖（接在橫斬後面）：第 9 拍起每秒吸 5＋紫燄持續升騰（12-30 A.L.），清盤才放手；open＝期間不防禦。退回片 r 還沒做，先直接回待機
+  suck:{ on:'atk', loop:[9,56], from:9, perSec:5, lockFloor:0.2, open:1, flame:1, eyes:[[0.308,0.421],[0.541,0.3625]] },   // 掐脖（接在橫斬後面）：第 9 拍起每秒吸 5＋紫燄持續升騰（12-30 A.L.），清盤才放手；open＝期間不防禦。退回片 r 還沒做，先直接回待機
   fit:{ mode:'contain', pos:'50% 100%', scale:0.94, shiftY:-0.04 } });
 ENEMIES.valse_pirate = Object.assign({}, ENEMIES.pirate_ship, { name:'黑船洛爾夫', story:1,   // 名號 ver -2892（Ray 點頭的草稿）
   grapple: Object.assign({}, ENEMIES.pirate_ship.grapple, { to:[1,2,3,4,6,7,8].map(n=>'sky_pirate_'+n) }) });

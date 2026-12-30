@@ -2365,7 +2365,8 @@ function suckBegin(SU, tHit, tFrom){
   suckTimers.push(setTimeout(()=>suckPlay('stab'), tHit));
   suckTimers.push(setTimeout(()=>{ if(state.over) return; suckOn=true;
     const key=suckSe('suck'); if(key) suckSnd=SFX.playLoop(asset(key), sfxGain(key));
-    if(SU.flame){ const top=$('top'), f=clipEl||idleEl||$('enemyImg'); if(top && f) suckFlame=risingFlame({ top, front:f, low:lowSpec() }); }   // 掐住期間紫燄一直往上竄，放手（suckClear）就收
+    if(SU.flame){ const top=$('top'), f=clipEl||idleEl||$('enemyImg'); if(top && f){ const L=clipCache[(clipFor(SU.on||'atk')||{}).dir], q=L && L.j && canvasBoxInTop($('enemyImg'), L.j);   // eyes＝片子畫面裡的比例座標
+      suckFlame=risingFlame({ top, front:f, low:lowSpec(), eyes:q && SU.eyes ? SU.eyes.map(e=>[q.left+e[0]*q.width, q.top+e[1]*q.height]) : null }); } }   // 掐住期間紫燄一直往上竄，放手（suckClear）就收
     if(SU.perSec===0) return;   // 不吸血、只循環（12-14 骨蕨懸刺者左右爪）
     let acc=0, shown=0, lastShow=performance.now(); const TICK=250;
     suckDrainT=setInterval(()=>{ if(!suckOn || state.over || !(state.enemyHp>0)){ clearInterval(suckDrainT); suckDrainT=0; return; }
