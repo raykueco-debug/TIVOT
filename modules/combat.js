@@ -1214,10 +1214,13 @@ export function perfectTestCycle(){
 export function perfectTestMode(){ return pcTest; }
 function perfectShotKind(num){
   if(pcTest==='all' && num===state.expect && state.enemyHp>0 && !state.saintMode && !state.niMode && !state.dualWield) return 'crit';   // 管理人測試：每發都爆
-  if(!(num===state.expect && state.expect===state.N && state.boardClean && state.enemyHp>0)) return null;
+  const sk = num===state.expect && state.expect===state.N && state.enemyHp>0 && enemy.suckCrit();   // 打掉吸血的那一擊：點錯過也必出清盤爆擊（12-31）
+  if(!sk && !(num===state.expect && state.expect===state.N && state.boardClean && state.enemyHp>0)) return null;
   if(state.saintMode || state.niMode || state.dualWield || state.tutorialActive) return null;
-  const C=PC(); if(!C.mbStreak && !C.time) return null;
+  if(sk && !state.boardClean) return 'crit';
+  const C=PC(); if(!sk && !C.mbStreak && !C.time) return null;
   if(C.mbStreak && (state.perfStreak|0)+1 >= C.mbStreak) return 'mb';
+  if(sk) return 'crit';
   const ch = perfectChance((Date.now()-state.boardStartTime)/1000) + charmSum('critPerfect');
   return (pcTest==='crit' || Math.random() < ch) ? 'crit' : null;
 }
@@ -1826,6 +1829,8 @@ function breakCombo(){
 }
 let owedMiss=null;   // 欠著的 M（見 enemyAttack 的延時／點錯動畫那一段）；stopAll 清，另有 8 秒過期保險
 let _tossMute=false;
+/* 被掐住吸血時延時／點錯（卡上 suck.adMul，12-31 A.L.「米夏吸血時md會造成3倍傷害 也要有受傷音效」）：不演 D／M 片，當場扣 N 倍；受傷音、紅閃、震動照走，跳出扣的數字 */
+function suckHurt(dmg, kind){ const k=enemy.suckMul(); if(!k) return false; const d=Math.round(dmg*k); floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, kind, undefined, true); return true; }
 function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   /* ADM 輪換（12-07 Ray 守墓者墓穴突襲型：「已中m的話 如果再m就d」）：血手印還在畫面上（M 已打到、還沒清）⇒ 這一下點錯當延時 D 演、照 D 的傷害 */
   if(kind==='wrong' && !_rainLanded && !_cryptHit && enemy.handsOn()){ kind='delay'; dmg=delayDamage(); }
@@ -1888,6 +1893,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
     /* -2496 Ray「攻擊播放時延時先到的話就消掉攻擊圈，所以不會兩動畫衝突」：有動作動畫的怪，延時先到 ⇒ 場上的攻擊圈全消
        （12-03 定為 A、D 互相取消的一半；另一半「A 先到 ⇒ D 倒數歸零」在 defense.releaseAssault） */
     /* D 爪擊循環期間點錯＝推一爪（12-14 A.L.：「在d播放的期間m的話加速攻擊 每m一次推一次」）：這一下就是那一爪（受擊＋扣血由 clawHit 走），不另外結算 M */
+    if(kind==='wrong' && suckHurt(dmg, 'wrong')){ saint.resetSaintCombo(); return; }
     if(kind==='wrong' && enemy.suckPush()){ saint.resetSaintCombo(); return; }
     if(kind==='delay' && enemy.hasActionClips()) defense.clearThreat();
     if(ck==='delay' && !_scriptedAtk) coffin.veilArm(ck);   // 敵窗石棺：D 一出手就撤圈、停排程到棺破（12-05 Ray）
@@ -3052,7 +3058,7 @@ function startIntervalTimer(){
     if(state.intervalDeadline && Date.now()>=state.intervalDeadline){
       // 教學：第二盤在首次防禦成功前不套延時懲罰（只重置期限，手感不受壓）
       if(tutorial.delayPenaltySuppressed()){ resetIntervalDeadline(); return; }
-      if(enemy.suckLooping()){ resetIntervalDeadline(); return; }   // D 爪擊循環期間不另外跑 D（12-14 A.L.）：延時到了只重算期限
+      if(enemy.suckLooping()){ if(enemy.suckMul() && state.enemyHp>0){ breakCombo(); suckHurt(delayDamage(), 'delay'); } resetIntervalDeadline(); return; }   // D 爪擊循環期間不另外跑 D（12-14 A.L.）：延時到了只重算期限
       state.combo=0; state.counterStreak=0;  // 斷 combo＝赤爪星的連續反擊中斷（ver -2007）
       // 延時懲罰傷害＝一般怪基礎 × 該怪 DELAY_PENALTY_SCALE（Boss=0.5）；時限已由 effIntervalLimit 減
       if(state.enemyHp>0){

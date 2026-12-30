@@ -301,7 +301,7 @@ function playBuffer(c, buf, vol, voice, handle, src){
          一次的空洞。這裡量出第一個／最後一個有聲的樣本，把 `loopStart`／`loopEnd`
          夾在那之間 —— 素材本身要不要無縫仍是素材的事，這裡只保證不多出一段靜音。
          ⚠ 只在 `loop` 那一條做：一次性音效的頭尾靜音是它自己的節奏。 */
-      try{ const r=loopRange(buf); if(r){ s.loopStart=r[0]; s.loopEnd=r[1]; } }catch(_){}
+      try{ const r=handle.range||loopRange(buf); if(r){ s.loopStart=r[0]; s.loopEnd=r[1]; } }catch(_){}
     }
     if(handle && handle.offset) s.start(0, Math.min(handle.offset, Math.max(0,(buf.duration||0)-0.01)));   // 從中段起播（12-05 棺封：撞擊峰值對齊落地）
     else s.start();
@@ -820,14 +820,14 @@ export const SFX = {
      ⚠⚠ 它**永遠不會自己停** —— 所以呼叫端一定要答得出「誰收它」
        （§6.5.4 那張檢查表）。現在唯一的擁有者是 `story.playAmb`／`stopAmb`。
      ⚠ 走 SE 那一軌（`layerOf`）：環境音是「世界的聲音」，不是音樂（§6.6 的 -436）。 */
-  playLoop(src, vol, swell){
+  playLoop(src, vol, swell, range){   // range:[a,b]：從頭播一次，之後只在 a～b 秒循環（12-31 米夏吸血：前奏不重複）
     const h = this.playCue(src, vol, swell);   // swell：開頭由小漸大（ver -2140）
-    h.loop = true;
+    h.loop = true; h.range = range||null;
     /* ⚠⚠ `playCue` 在**已經解碼**時是同步播的（`playBuffer` 當場跑完）——
        那時 `h.node` 已經在，`loop` 要直接補在節點上；**還在解碼**時
        `h.node` 還是 null，`playBuffer` 會讀 `h.loop`（它在 start 之前讀）。
        兩條路都要蓋到，漏一條就是「有時候會 loop、有時候不會」—— 最難查的那一種。 */
-    if(h.node){ try{ h.node.loop = true;
+    if(h.node){ try{ h.node.loop = true; if(range){ h.node.loopStart=range[0]; h.node.loopEnd=range[1]; }
       /* 閒置休眠（ver -1817）：這條路 `playBuffer` 開播時還不知道要循環，計數補在這裡。 */
       _idleLoops++; h.node.addEventListener('ended', ()=>{ _idleLoops=Math.max(0,_idleLoops-1); idleBusy(0); });
     }catch(_){} }

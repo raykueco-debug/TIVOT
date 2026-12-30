@@ -130,7 +130,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.31-4076';
+export const VERSION = 'ver 2026.12.31-4081';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -4060,7 +4060,7 @@ export const GAME_CONFIG = {
        ⚠ 沒列在這裡的檔案 ＝ 1（等於沒量過）。加音檔請跑 audio_scan 補一列。
        實測日期 ver -441；`CAP` 標記見上面 `peakCeilDb` 的說明。 */
     fileGain: {
-      se_onewing_drain_loop:0.75,   // 量得 −13.1 LUFS（耳機手機平均）⇒ 拉平是 0.92；連續響的底聲再壓一點，槍聲蓋得過（12-31）
+      se_onewing_drain2:0.85,   // 2 號，全段 −13.0 LUFS、響的那段比 4 號小約 2dB；連續響的底聲壓低一點，槍聲蓋得過（12-31）
       /* ── 語音（過 voiceChain 後量）── */
       /* ══ ver -711 交件那一批 ══════════════════════════════════════════
          ⚠⚠ **語音要過完 `voiceChain` 之後才量**（§6.6）—— `tools/audio_scan.html`
@@ -5397,7 +5397,7 @@ export const ASSETS = {
   se_rootgnat_idle:  "resources/audio/se/se_rootgnat_idle.mp3",    // I 期間循環
   se_rootgnat_dive:  "resources/audio/se/se_rootgnat_dive.mp3",    // A 第 0 格
   se_rootgnat_stab:  "resources/audio/se/se_rootgnat_stab.mp3",    // A 第 50 格（打到）
-  se_onewing_drain:  "resources/audio/se/se_onewing_drain_loop.m4a",    // 單翼米夏掐脖吸命的能量氣浪（循環，12-31 ElevenLabs，候選在 se/_cand_onewing）
+  se_onewing_drain:  "resources/audio/se/se_onewing_drain2.m4a",    // 單翼米夏掐脖吸命的能量氣浪（12-31 ElevenLabs，A.L. 挑 2 號：前奏只播一次，之後只循環卡上 suck.se.range 那段；候選在 se/_cand_onewing）
   se_rootgnat_suck:  "resources/audio/se/se_rootgnat_suck.mp3",    // 吸血循環
   se_rootgnat_hit:   "resources/audio/se/se_rootgnat_hit.mp3",     // R 第 0 格
   se_rootgnat_fall:  "resources/audio/se/se_rootgnat_fall.mp3",    // R 第 3 格
@@ -6532,7 +6532,7 @@ mon_pallid_stag: { dir:'resources/enemy/anim/mon_pallid_stag_atk_v1_slim/', hit:
 /* ══ 倒地（E，ver -2858，敵人線 TO_CODE：賞金獵人「E也要跑」）══ 鑰匙＝立繪檔名（同其他動畫表）。
    擊敗時（enemy.purgeEnemy，「一隻怪倒下」的唯一入口）播一次、**停在最後一格**接結算，不切回待機；有這一支就不走淨化／其他死法。 */
 export const ENEMY_DOWN = {
-  man_misha_onewing: { dir:'resources/enemy/anim/misha_onewing_down_v1_slim/', loopDir:'resources/enemy/anim/misha_onewing_kneel_v1_slim/', hang:0, fx:[{ frame:8, type:'shake', level:'light', se:'se_land' }] },   // 單翼米夏擊敗（12-30 A.L. 剪：腿軟跪地、拄刀低頭 → 「48以後loop」跪著喘氣循環；hang＝跪好後另外多停幾毫秒；win() 自己已經會等約 3.4 秒）
+  man_misha_onewing: { dir:'resources/enemy/anim/misha_onewing_down_v1_slim/', loopDir:'resources/enemy/anim/misha_onewing_kneel_v2/', hang:0, fx:[{ frame:8, type:'shake', level:'light', se:'se_land' }] },   // 單翼米夏擊敗（12-30 A.L. 剪：腿軟跪地、拄刀低頭 → 「48以後loop」跪著喘氣循環；hang＝跪好後另外多停幾毫秒；win() 自己已經會等約 3.4 秒）
   /* 尼莫被擊敗＝放一次硬接、停在最後一格（12-25 A.L.「尼莫被擊敗都放硬接」）：片子同 ENEMY_DODGE 的 guard.heavy，改那邊要改這邊 */
   man_nemo_dream: { dir:'resources/enemy/anim/man_nemo_dream_guard_v2_slim/' },
   man_nemo_heavy: { dir:'resources/enemy/anim/man_nemo_heavy_guard_v2_slim/' },

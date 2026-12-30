@@ -2346,6 +2346,9 @@ export function openHold(){ return !!(suckCfg && suckCfg.open && state.suckHold)
 export function suckPush(){ return suckLooping() && suckPushFn ? suckPushFn() : false; }
 function suckSe(k){ return (suckCfg && suckCfg.se && suckCfg.se[k]) || null; }
 function suckPlay(k){ const key=suckSe(k); if(key) SFX.play(asset(key), sfxGain(key)); }
+function suckSound(){ const key=suckSe('suck'); if(key) suckSnd=SFX.playLoop(asset(key), sfxGain(key), null, suckCfg.se.range); }
+export function suckCrit(){ return suckLooping() && !!suckCfg.crit; }   // 這一盤清掉＝打掉吸血，最後一擊必爆
+export function suckMul(){ return suckLooping() ? (suckCfg.adMul||0) : 0; }   // 吸血期間 D／M 打到玩家的倍率（0＝沒寫，照舊）
 function suckIdle(on){
   if(suckIdleSnd){ try{ suckIdleSnd.stop(200); }catch(_){} suckIdleSnd=null; }
   const key=on && suckSe('idle'); if(key && !state.over) suckIdleSnd=SFX.playLoop(asset(key), sfxGain(key)); }
@@ -2366,10 +2369,11 @@ function suckFlameOn(SU){if(SU.flame){ const top=$('top'), f=clipEl||idleEl||$('
       suckFlame=risingFlame({ top, front:f, low:lowSpec(), eyes:q && SU.eyes ? SU.eyes.map(e=>[q.left+e[0]*q.width, q.top+e[1]*q.height]) : null }); } } }   // 掐住期間紫燄一直往上竄，放手（suckClear）就收
 function suckBegin(SU, tHit, tFrom){
   if(!duelResume) duelShots=0; duelResume=false;
-  suckCfg=SU; suckClear(); suckIdle(false); state.suckHold=true; suckPlay('dive');
+  suckCfg=SU; suckClear(); suckIdle(false); state.suckHold=true; suckPlay('dive'); if(SU.se && SU.se.early) suckSound();   // early：撲出那一刻就放（12-31）
   suckTimers.push(setTimeout(()=>suckPlay('stab'), tHit));
+  if(SU.abort){ const w=()=>{ if((state.saintMode||state.niMode||state.dualWield||state.coopMode) && suckOn){ suckRelease(); return; } suckTimers.push(setTimeout(w, 40)); }; w(); }   // 聖徒化／夢魘化／共鬥／BR 一開就鬆手（12-31 A.L.）；還在撲的話，抓到那一刻就放
   suckTimers.push(setTimeout(()=>{ if(state.over) return; suckOn=true;
-    const key=suckSe('suck'); if(key) suckSnd=SFX.playLoop(asset(key), sfxGain(key));
+    if(!(SU.se && SU.se.early)) suckSound();
     suckFlameOn(SU);
     if(SU.perSec===0) return;   // 不吸血、只循環（12-14 骨蕨懸刺者左右爪）
     let acc=0, shown=0, lastShow=performance.now(); const TICK=250;

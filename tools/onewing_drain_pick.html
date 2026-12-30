@@ -6,7 +6,7 @@ button.on{background:#5a2f8f;border-color:#c77dff}small{color:#a9a}</style>
 <h2>單翼米夏 吸血循環音（12-31）</h2><p>按一下開始循環，再按一下停。跟遊戲裡一樣一直接著播，聽接點順不順。</p><div id="l"></div>
 <label>音量 <input id="v" type="range" min="0" max="1" step=".01" value=".5"></label>
 <script>
-const N={1:'平穩，可循環',2:'開頭約 1 秒掉到很小聲',3:'中間有一小段完全沒聲音',4:'最平穩，現在接進遊戲的是這個'};
+const N={1:'平穩，可循環',2:'A.L. 選這個：開頭只播一次，之後只循環後段',3:'中間有一小段完全沒聲音',4:'最平穩'};
 let ctx,node,cur=0,g;const buf={};
 async function play(n,b){ ctx=ctx||new AudioContext(); g=g||(()=>{const x=ctx.createGain();x.connect(ctx.destination);return x})(); g.gain.value=v.value; await ctx.resume();
   if(node){node.stop();node=null} document.querySelectorAll('button').forEach(x=>x.classList.remove('on')); if(cur===n){cur=0;return} cur=n;b.classList.add('on');

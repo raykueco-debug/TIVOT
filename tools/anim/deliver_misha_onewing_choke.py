@@ -21,8 +21,11 @@ print('R', len(u), len(seq), {i: seq.index(i) for i in (11, 21, 39, 41, 47, 55, 
 # 擊敗（12-30 A.L. 剪 misha_onewing_I_down_v1_cut；「48以後loop 不用接觸不良」）：跪下去 26 格 → 跪著喘氣循環 64 格（從第 1 格起，第 0 格＝跪地最後一格）
 BX = [-336.5, -120.1, 1948.7, 1429.1]   # 與待機同一個生成空間（FIT .86／OY .7）
 e = json.load(open(O+'export/misha_onewing_I_down_v1_cut/export.json')); assert set(e['holds']) == {1} and not any(e['xf']) and e['kept_index'][-1] == 48
-for name, src in (('misha_onewing_down_v1', [f"{O}{e['from']}/frame_{i:02d}.webp" for i in e['kept_index']]),
-                  ('misha_onewing_kneel_v1', [f'{O}enemy_atk/misha_onewing_kneel_loop_v1/frame_{i%64:02d}.webp' for i in range(1, 65)])):
+# 喘氣循環改照 A.L. 剪的 misha_onewing_kneel_loop_v1_cut（12-31，30 格 43 拍，停格走 seq）
+k = json.load(open(O+'export/misha_onewing_kneel_loop_v1_cut/export.json')); assert not any(k['xf'])
+for name, x, loop in (('misha_onewing_down_v1', e, False), ('misha_onewing_kneel_v2', k, True)):
     q = f'resources/enemy/anim/{name}/'; os.makedirs(q, exist_ok=True)
-    for n, p in enumerate(src): shutil.copy2(p, f'{q}frame_{n:02d}.webp')
-    json.dump({'canvas': [1254, 1254], 'box': BX, 'frames': len(src), 'fps': 24, 'loop': 'kneel' in name, 'px': [960, 704]}, open(q+'anim.json', 'w')); print(name, len(src))
+    for n, i in enumerate(x['kept_index']): shutil.copy2(f"{O}{x['from']}/frame_{i:02d}.webp", f'{q}frame_{n:02d}.webp')
+    J = {'canvas': [1254, 1254], 'box': BX, 'frames': len(x['kept_index']), 'fps': x['fps'], 'loop': loop, 'px': [960, 704]}
+    if set(x['holds']) != {1}: J['seq'] = [n for n, h in enumerate(x['holds']) for _ in range(h)]
+    json.dump(J, open(q+'anim.json', 'w')); print(name, len(x['kept_index']), len(J.get('seq', [])))

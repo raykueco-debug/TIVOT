@@ -3910,3 +3910,6 @@ when	from	to	reason
 20261231-005241	resources/audio/se/_cand_onewing/suck_2.wav	_recycle/resources/audio/se/_cand_onewing/suck_2.wav	候選改用 m4a，原 wav 在 Downloads
 20261231-005241	resources/audio/se/_cand_onewing/suck_3.wav	_recycle/resources/audio/se/_cand_onewing/suck_3.wav	候選改用 m4a，原 wav 在 Downloads
 20261231-005241	resources/audio/se/_cand_onewing/suck_4.wav	_recycle/resources/audio/se/_cand_onewing/suck_4.wav	候選改用 m4a，原 wav 在 Downloads
+20261231-005911	resources/enemy/anim/misha_onewing_kneel_v1	_recycle/resources/enemy/anim/misha_onewing_kneel_v1	喘氣循環改用 A.L. 剪的 v2
+20261231-005911	resources/enemy/anim/misha_onewing_kneel_v1_slim	_recycle/resources/enemy/anim/misha_onewing_kneel_v1_slim	喘氣循環改用 A.L. 剪的 v2
+20261231-010302	resources/audio/se/se_onewing_drain_loop.m4a	_recycle/resources/audio/se/se_onewing_drain_loop.m4a	吸血音改用 2 號
