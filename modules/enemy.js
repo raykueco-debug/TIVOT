@@ -2400,6 +2400,7 @@ let leapTurnG=null; const xformAnims=[];   // 蓄力下跳的轉向動畫（見 
 /* A／D／M 輪著出（卡上 `admCycle`，12-21 A.L. 尼莫夢境戰：「DMA不固定 輪著出」）：不管哪一種觸發，都照 A→D→M 的順序拿下一支有片子的來演；
    傷害、受擊特效照原本的觸發算，只有動作輪替。還沒有片子的那一格自動跳過（補上 A 就會自己加進來）。 */
 let admTurn=0;
+function admIn(en, kind){ const a=en && en.admCycle; return !!(a && ACT_Q_KINDS[kind] && (!Array.isArray(a) || a.includes(kind))); }   // admCycle 寫成陣列＝只有這幾種輪播（12-30 單翼米夏：['delay','miss']，A 固定）
 /* ══ 幻影攻擊（ENEMY_ATK 等的 `phantom:{ inMs, to, outMs, h, y, fade }`，12-29 A.L. 暴走安雅 A：「背後幻化出守墓者 數不清形態的光束攻擊然後消失」）══
    本尊的待機照播不停；`dir` 那一支（別隻怪的動作片）墊在她背後（立繪之前插入一層）演；`front`＝同框同格的光束層，疊在她前面（tools/anim/beam_front.py 拆的，A.L.「光束應該要在安雅圖層之上」）；
    `pre`＝先播完再接本片的前段（守墓者抬頭），有它就邊動邊淡入、不停在第 0 格；兩支各照自己 anim.json 的 box 擺：
@@ -2452,8 +2453,8 @@ function phantomSelf(S, SL, tag, t0){
   const step=()=>{ if(phantomEl!==tag) return; const k=Math.min(SL.fr.length-1, Math.floor((performance.now()-t0+2)*fps/1000)); el.src=SL.fr[k].src; framePad(el, SL.j, k, r);
     if(k<SL.fr.length-1) phantomSelfT=setTimeout(step, Math.max(0, t0+(k+1)*1000/fps-performance.now())); };
   step(); (S.fx||[]).forEach(f=>setTimeout(()=>{ if(phantomEl===tag) clipFx(f, el); }, f.frame*1000/fps)); }
-function cycleClip(kind, ahead){ const en=curCard(); if(!en || !en.admCycle || !ACT_Q_KINDS[kind]) return null;
-  const L=['atk','delay','miss'].map(k=>clipFor(k,en)).filter((c,i,a)=>c && clipCache[c.dir] && clipCache[c.dir].fr && a.findIndex(x=>x && x.dir===c.dir)===i);
+function cycleClip(kind, ahead){ const en=curCard(); if(!en || !admIn(en, kind)) return null; const K=Array.isArray(en.admCycle) ? en.admCycle : ['atk','delay','miss'];
+  const L=K.map(k=>clipFor(k,en)).filter((c,i,a)=>c && clipCache[c.dir] && clipCache[c.dir].fr && a.findIndex(x=>x && x.dir===c.dir)===i);
   return L.length ? L[(admTurn+(ahead|0))%L.length] : null; }
 export function playActionClip(kind, onDone, opts){   // opts.hold：播完停在最後一格、不回待機（交給 onDone 收，ver -2546 蜈蚣的 A 準備動作）
   if((kind==='delay'||kind==='miss') && !(opts && opts.clip) && bwCling && (curCard()||{}).bwNest) kind='atk';   // 樹皮巢蜂：被小蜂纏住的期間 D／M 一律播 A（12-13 Ray）
@@ -2487,7 +2488,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     return (opts && opts.onHit) ? Math.max(1, Math.round(ms+clipHitMs(c,L))) : Math.round(ms+clipHitMs(c,L)); } }
   if(dodgePlaying||dodgeCur||[idleEl,clipEl].some(e=>e && e.style.translate)) resetShift(); dodgeCur=null;   // 12-25 重裝尼莫：歸位（back）途中被攻擊片接手時 dodgeCur 已清，位移要照樣收回
   dodgeBusy=false; dodgeHold=null; dodgePend=null; dodgePlaying=null; catchClear(); niBlind=false; niOn=false;   // 攻擊片接手：閃避狀態作廢（從待機重新起）
-  if(ACT_Q_KINDS[kind] && !(opts && opts.clip) && (curCard()||{}).admCycle) admTurn++;   // 真的開播才輪到下一支（排隊的不算）
+  if(!(opts && opts.clip) && admIn(curCard(), kind)) admTurn++;   // 真的開播才輪到下一支（排隊的不算）
   nearCommit();   // 低血貼近還在推：直接到位再開播（12-04）
   const eImg=$('enemyImg'); let r=canvasBoxInTop(eImg, L.j); if(!r) return 0;
   if(!c.pinFrame) r=nearMap(r);   // 低血貼近中：動作片跟待機同一個框（12-04）
