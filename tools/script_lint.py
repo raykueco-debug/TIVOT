@@ -400,6 +400,13 @@ def check_ci_budget(D):
                    '／'.join('%s %d格 %.0fMB' % (k, n, b / 1048576.0) for k, n, b in sorted(parts, key=lambda r: -r[2]))))
     return rows
 
+def check_slim():
+    """敵人動檔有沒有瘦身標記（12-30 A.L.「做好的要標記」）：遊戲在用、anim.json 沒有 `slim` 的列出來。"""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'perf'))
+    import slim_check
+    b = slim_check.pending()
+    if b: warn('敵人動檔還沒瘦身（去重＋裁透明邊）%d 支：%s%s　→ 做法見 tools/perf/slim_check.py' % (len(b), '、'.join(b[:6]), '…' if len(b) > 6 else ''))
+
 def check_boot_batch(D):
     assets  = D.get('assets') or {}
     him     = D.get('homeImg') or {}
@@ -582,6 +589,7 @@ def main():
     check_gate_kills()
     check_pages()
     boot = check_boot_batch(D)
+    check_slim()
     ci_rows = check_ci_budget(D)
     check_map_sessions(D)
     check_lowercase_assets()

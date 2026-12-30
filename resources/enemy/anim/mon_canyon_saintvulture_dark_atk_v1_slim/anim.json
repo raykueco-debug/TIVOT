@@ -1,1 +1,1 @@
-{"canvas": [1024, 1536], "box": [70, 52, 1184, 1488], "frames": 5, "fps": 24, "loop": false, "px": [592, 744], "seq": [0, 1, 2, 3, 3, 4, 4, 4, 4, 4], "slimFrom": "mon_canyon_saintvulture_dark_atk_v1"}
+{"canvas": [1024, 1536], "box": [70, 52, 1184, 1488], "frames": 5, "fps": 24, "loop": false, "px": [592, 744], "slimFrom": "mon_canyon_saintvulture_dark_atk_v1", "seq": [0, 1, 2, 3, 3, 4, 4, 4, 4, 4], "rects": [[0, 0, 592, 744], [0, 0, 592, 744], [0, 0, 592, 744], [34, 175, 522, 380], [0, 0, 592, 744]], "slim": 2}

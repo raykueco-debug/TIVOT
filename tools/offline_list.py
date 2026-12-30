@@ -26,6 +26,7 @@ def _runtime_code(root):
             t = open(p, encoding='utf-8', errors='ignore').read()
             if os.path.basename(p) == 'config.js' and os.path.dirname(p) == root:
                 t = '\n'.join(l for l in t.split('\n') if not re.match(r"\s*'[^']+':\s*'[0-9a-f]{8}',?\s*$", l))
+            t = re.sub(r'/\* BUST:FLIGHTAV START.*?BUST:FLIGHTAV END \*/', '', t, flags=re.S)   # 版號表不算引用
             out.append(t)
     return '\n'.join(out)
 def _referenced(f, code):
@@ -83,7 +84,9 @@ DEAD_CLIPS = ('mon_tree_dragon_lift_idle_v1', 'mon_tree_dragon_lift_A_idle_v1', 
 def _dead(f, code):
     if DEAD_RE.search(f): return True
     m = re.match(r'resources/enemy/anim/([^/]+)/', f)
-    return bool(m and m.group(1) in DEAD_CLIPS and not re.search(re.escape(m.group(1)) + r'(?![A-Za-z0-9_])', code()))   # 整個名字才算引用（<片>_slim 不算引用 <片>）
+    if not m: return False
+    slim = os.path.isdir(os.path.join(ROOT, 'resources', 'enemy', 'anim', m.group(1) + '_slim'))   # 有 `_slim` 的原片（12-30 起不必逐支列）：留在 repo 給重剪用，不下載
+    return bool((slim or m.group(1) in DEAD_CLIPS) and not re.search(re.escape(m.group(1)) + r'(?![A-Za-z0-9_])', code()))   # 整個名字才算引用（<片>_slim 不算引用 <片>）
 
 def build(root=ROOT):
     files = subprocess.run(['git', 'ls-files', '-z'], cwd=root, capture_output=True).stdout.decode('utf-8').split('\0')

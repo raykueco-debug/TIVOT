@@ -24,3 +24,23 @@ async function one(k){ const o={ frames:0, clips:{}, bad:[] }; errs.length=0; pe
   for(let i=0;i<50 && !$('home').classList.contains('on');i++){ const b=[...document.querySelectorAll('#banner button')].find(x=>x.offsetParent); if(b && i%4===3) b.click(); await sleep(400); }
   await sleep(1200); const a=enemy.heldStats(); o.left=a.clips+a.members+a.fx; if(a.clips) o.leftDirs=a.dirs; o.errs=errs.slice(); o.s=Math.round((performance.now()-t0)/1000); delete o.clips; return o; }
 export async function sweep(keys){ const S=window.__sw={ n:keys.length, cur:null, done:{} }; for(const k of keys){ S.cur=k; try{ S.done[k]=await one(k); }catch(e){ S.done[k]={ err:String(e), late:[], errs:[], bad:[] }; } } S.cur='END'; }
+/* 單隻怪的快掃（12-30）：每隻開一場 → 待機 → A／D／M 各播一次 → 打死。每一幀看 #top 裡所有動檔格：
+   內容區（扣掉 padding）與圖的長寬比要跟「整張框 vs 原圖」同一個比例 —— 裁過的格沒放回原位就會被拉扁，這裡一定抓得到。 */
+const META={}; const metaOf=async d=>META[d]||(META[d]=await fetch(d+'anim.json').then(r=>r.json()).catch(()=>null));
+async function solo(k){ const o={ frames:0, crop:0, bad:{}, acts:{} }; errs.length=0; state.hpLock=false;
+  const base=Object.values(C.battles).find(b=>b.enemy===k)||{}; C.battles.vs_battle=Object.assign({}, base, { enemy:k, hpLock:1, story:false, session:undefined, sessionEnd:true, wheelSeq:0, talk:null, talkOnce:null });
+  $('home').classList.remove('on'); combat.setBattleBg(null); combat.startScriptBattle('vs_battle', { story:false, ship:!!base.ship });
+  if(!await until(()=>state.currentEnemyKey===k && state.cells.length && ready(),20000)) return Object.assign(o,{ fail:'沒開打' });
+  let on=true; const chk=()=>{ if(!on) return; requestAnimationFrame(chk);
+    for(const el of document.querySelectorAll('#top img')){ if(!/enemy\/anim\/|^blob:/.test(el.src) || !el.complete || !el.naturalWidth || !el.offsetWidth) continue; const c=getComputedStyle(el); if(c.visibility==='hidden' || +c.opacity<0.05) continue;
+      const p=v=>parseFloat(v)||0, W=el.offsetWidth, H=el.offsetHeight, w=W-p(c.paddingLeft)-p(c.paddingRight), h=H-p(c.paddingTop)-p(c.paddingBottom); if(w<12 || h<12) continue; o.frames++; if(w<W-1 || h<H-1) o.crop++;
+      const r=(w/el.naturalWidth)/(h/el.naturalHeight); if(Math.abs(r-1)>0.06 && c.objectFit!=='contain' && c.objectFit!=='cover'){ const n=(el.className||el.id)+' '+el.src.split('/').slice(-2).join('/').slice(0,60)+' r'+r.toFixed(2); o.bad[n]=(o.bad[n]||0)+1; } } }; chk();
+  await until(()=>!enemy.heldStats().loading,8000); state.enemyAtkSuppressUntil=Date.now()+60000; await sleep(1200);
+  for(const a of ['atk','delay','miss']){ state.playerHp=state.playerMax; try{ const ms=enemy.playActionClip(a); o.acts[a]=ms|0; await sleep(Math.min(3500,(ms|0)+500)); }catch(e){ o.acts[a]=String(e); } }
+  o.mb=Math.round(enemy.heldStats().mb); state.hpLock=false; C.battles.vs_battle.hpLock=0; const K=performance.now();
+  while(!state.over && performance.now()-K<9000){ state.playerHp=state.playerMax; if(ready()){ state.enemyHp=Math.min(state.enemyHp,1); press(cell(state.expect)); } await sleep(120); }
+  o.won=state.over; await sleep(1200); on=false; combat.goHome(); await until(()=>$('home').classList.contains('on'),9000); await sleep(500); o.errs=errs.slice(0,4); return o; }
+export async function soloSweep(keys){ const S=window.__so={ n:keys.length, cur:null, done:{} }; for(const k of keys){ S.cur=k; try{ S.done[k]=await solo(k); }catch(e){ S.done[k]={ err:String(e) }; combat.goHome(); await sleep(2500); } } S.cur='end'; return S; }
+/* 一種立繪一張卡就好（同一張立繪共用動檔）；群戰走上面的 sweep */
+export function soloKeys(){ const seen=new Set(), out=[]; for(const [k,c] of Object.entries(C.enemies)){ if(!c || c.group || !c.image) continue; const id=c.image+'|'+(typeof c.idle==='string'?c.idle:''); if(seen.has(id)) continue; seen.add(id); out.push(k); } return out; }
+export function groupKeys(){ return Object.entries(C.enemies).filter(([,c])=>c && c.group).map(([k])=>k); }

@@ -55,7 +55,7 @@ def _overwritten(root):
     for ln in log.splitlines():
         parts = ln.split('\t')
         if len(parts) >= 2 and parts[0].startswith('M'): s.add(parts[-1].strip('"').lower())
-    for ln in _git(root, 'diff', '--name-only', 'HEAD', '--', 'resources', 'flight').splitlines():
+    for ln in _git(root, 'diff', '--name-only', '--diff-filter=M', 'HEAD', '--', 'resources', 'flight').splitlines():
         s.add(ln.strip().strip('"').lower())
     return s
 
@@ -164,7 +164,8 @@ def _flight_table(s, man):
     rows = {}
     for k, h in man.items():
         if k.startswith('flight/'): rows[k[len('flight/'):]] = h
-        elif k.startswith('resources/enemy/'): rows['../' + k] = h   # 羽蛇插圖那一類（飛行頁只會組到這一層）
+        elif k.startswith('resources/enemy/') and not k.startswith('resources/enemy/anim/'):   # 戰鬥動檔飛行頁不讀（12-30：那幾千格讓飛行頁多揹 200 KB 以上）
+            rows['../' + k] = h   # 羽蛇插圖那一類（飛行頁只會組到這一層）
     line = FT_START + ' const FLIGHT_AV={' + ','.join("'%s':'%s'" % (k, rows[k]) for k in sorted(rows)) + '}; ' + FT_END
     if FT_START in s:
         return re.sub(re.escape(FT_START) + r'.*?' + re.escape(FT_END), lambda m: line, s, flags=re.S)

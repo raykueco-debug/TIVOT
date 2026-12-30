@@ -1871,7 +1871,7 @@ function loadClip(dir){
   if(clipCache[dir]) return clipCache[dir].p; const c={}; clipCache[dir]=c; warmFxImgs(dir);
   c.blobs=[];   // 這一支自己縮出來的 blob（12-04 換卡放片 dropCardClips 用；閉棺照舊整批 revoke frameBlobs）
   c.p = fetch(dir+'anim.json', { cache:'no-cache' }).then(r=>r.ok?r.json():null).then(j=>{ if(!j) return c;   // no-cache：anim.json 常被同名覆蓋（重剪、裁透明邊），每次向伺服器驗一次（沒變只回 304），不吃舊快取
-    return loadFrames(dir, j, frameScale(j, soloCssPerPx(j)), c.blobs).then(fr=>{ if(fr){ if(j.seq && !j.loop){ fr=j.seq.map(i=>fr[i]); if(j.rects) j.rects=j.seq.map(i=>j.rects[i]); j.frames=fr.length; delete j.seq; } /* 動作片的 seq（第幾拍播第幾格，停格共用同一張圖）在這裡攤平成一拍一格，播放端的格號一律＝拍；待機（loop）照舊由 runIdle 那一支讀 seq */ c.j=j; c.fr=fr; } return c; });
+    return loadFrames(dir, j, frameScale(j, soloCssPerPx(j)), c.blobs).then(fr=>{ if(fr){ if(j.seq){ fr=j.seq.map(i=>fr[i]); if(j.rects) j.rects=j.seq.map(i=>j.rects[i]); j.frames=fr.length; delete j.seq; } /* 動作片的 seq（第幾拍播第幾格，停格共用同一張圖）在這裡攤平成一拍一格，播放端的格號一律＝拍（待機也是，12-30） */ c.j=j; c.fr=fr; } return c; });
   }).catch(()=>c);
   return c.p;
 }
@@ -1907,6 +1907,19 @@ function framePad(el, j, k, r){
   const sx=r.width/j.px[0], sy=r.height/j.px[1];
   el.style.padding=`${(q[1]*sy).toFixed(2)}px ${((j.px[0]-q[0]-q[2])*sx).toFixed(2)}px ${((j.px[1]-q[1]-q[3])*sy).toFixed(2)}px ${(q[0]*sx).toFixed(2)}px`;
 }
+/* 同一件事，給 `object-fit:contain` 的框（分離怪／幼體／趴窗小蜂／遠影）：原圖 px 先置中縮進 w×h，再把裁過的那一塊放回原位。rc＝[裁切框, 原圖尺寸]，沒有就清掉。 */
+function padFit(el, rc, w, h){
+  if(!rc || !rc[0] || !rc[1] || !(w>0) || !(h>0)){ if(el.style.padding) el.style.padding=''; return; }
+  const [q,px]=rc, k=Math.min(w/px[0], h/px[1]), ox=(w-px[0]*k)/2, oy=(h-px[1]*k)/2, n=v=>Math.max(0,v).toFixed(2)+'px';
+  el.style.padding=`${n(oy+q[1]*k)} ${n(ox+(px[0]-q[0]-q[2])*k)} ${n(oy+(px[1]-q[1]-q[3])*k)} ${n(ox+q[0]*k)}`;
+}
+const rcOf=(j,i)=> j && j.rects && j.px && j.rects[i] ? [j.rects[i], j.px] : null;
+/* 不走 loadClip 的小片（幼體、趴窗小蜂）：先回 n 拍的空殼，anim.json 到了再填每一拍的 { src, _rc }（認 seq／rects）；src 還是空的那一拍不要換圖。 */
+function beatFrames(dir, n){ const out=Array.from({length:n}, ()=>({ src:'', _rc:null }));
+  fetch(dir+'anim.json', { cache:'no-cache' }).then(r=>r.ok?r.json():null).then(j=>{ if(!j) return;
+    out.keep=Array.from({length:j.frames||0}, (_,i)=>{ const f=new Image(); f.src=dir+'frame_'+String(i).padStart(2,'0')+'.webp'; return f; });
+    out.forEach((o,i)=>{ const k=j.seq ? j.seq[i] : i, f=out.keep[k]; if(f){ o.src=f.src; o._rc=rcOf(j,k); } }); }).catch(()=>{});
+  return out; }
 function shrinkTo(f, s, own){ return new Promise(res=>{
   const w=Math.max(1, Math.round(f.naturalWidth*s)), h=Math.max(1, Math.round(f.naturalHeight*s));
   const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const x=cv.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(f, 0, 0, w, h);
@@ -1914,7 +1927,7 @@ function shrinkTo(f, s, own){ return new Promise(res=>{
 }); }
 /* 一支動檔的所有格：s≥1 照舊（並行抓＋decode）；s<1 一次兩格：抓原圖 → 縮 → 換成縮好的那一張（原圖立刻放掉）。回傳格陣列或 null。 */
 function loadFrames(dir, j, s, own){
-  const n=j.frames||0, qv=j.res ? '?r='+j.res+(j.rects ? 'c' : '') : '', url=i=>dir+'frame_'+String(i).padStart(2,'0')+'.webp'+qv;   // 瘦過的格是同名覆蓋：網址換新，不吃手機快取裡的舊整張格（舊格配新 rects 會擺錯位）
+  const n=j.frames||0, qv=j.res ? '?r='+j.res+(j.rects ? 'c' : '') : j.slim>1 ? '?s='+j.slim : '', url=i=>dir+'frame_'+String(i).padStart(2,'0')+'.webp'+qv;   // 瘦過的格是同名覆蓋：網址換新，不吃手機快取裡的舊整張格（舊格配新 rects 會擺錯位）
   if(!n) return Promise.resolve(null);
   if(s>=1){ const fr=Array.from({length:n},(_,i)=>{ const f=new Image(); f.src=url(i); return f; });
     return Promise.all(fr.map(f=>f.decode ? f.decode().catch(()=>{}) : 0)).then(()=> fr.every(f=>f.naturalWidth) ? fr : null); }
@@ -1946,6 +1959,8 @@ function actionClipDirs(en){ const out=[]; if(!en) return out; const add=d=>{ if
 function dodgeDirs(en){ const S=dodgeSpec(en), out=[]; if(!S) return out; for(const seg of [...Object.values(S.dodge||{}), S.parry]) if(seg){ out.push(seg.out); if(seg.back) out.push(seg.back); } if(S.guard) out.push(...(S.guard.cuts||[]).map(c=>c.dir)); if(S.catchGun) out.push(S.catchGun.dir); if(S.guard && S.guard.shoot) out.push(S.guard.shoot.dir); if(S.guard && S.guard.heavy){ out.push(S.guard.heavy.dir); if(S.guard.heavy.join) out.push(S.guard.heavy.join.dir); } return out; }
 function idleDirsOf(en){ if(!en || en.group || en.idle===false) return []; const v=(typeof en.idle==='string') ? en.idle : ENEMY_IDLE[imgStem(en)]; return [].concat(v||[]).map(d=>typeof d==='string' ? d : d && d.dir).filter(Boolean); }
 function preloadActionClips(en){ for(const d of actionClipDirs(en)) loadClip(d);
+  if(en && en.larvae) for(const k of en.larvae.kinds||[1,2,3,4]){ larvaFrames('idle',k); larvaFrames('pop',k); }   // 幼體先抓好（12-30）
+  if(en && en.bwNest) for(const D of en.bwNest.dirs||[]) clingFrames(D[0], D[1]||2);
   for(const k of ['atk','delay','miss','down']){ const c=clipFor(k,en); for(const f of (c && c.fx)||[]) if(f.src) (new Image()).src=f.src; }   // 片子用到的單張圖（爪痕）
   { const c=clipFor('atk',en); if(c && c.dir && c.idleNear) loadClip(c.dir).then(()=>{ if(curCard()===en && !clipT) placeIdle(); }); }
   for(const k of ['atk','delay','miss','enter','down','hurt']){ const c=clipFor(k,en); if(c && c.sweepImg) (new Image()).src=c.sweepImg; if(c && c.exitDive && c.exitDive.sweepImgs) c.exitDive.sweepImgs.forEach(k=>{ (new Image()).src=asset(k); }); } }
@@ -2139,7 +2154,7 @@ export function orbBeam(o){ if(!o) return 0; const r=o.getBoundingClientRect(); 
    小幅漂移、尾巴拉一條白色飛機雲；farBeam＝從頭部橫掃光線（打到那一刻叫 api.farHit 扣血清盤、光遮住身體時撤掉遠景）→ 待機飛回；
    farEscape＝完美清盤：加速往左飛出畫面 → 待機飛回（防禦成功）。參數全在卡上的 farD（鐵律 1）。 */
 let far=null;
-const farSilDir=C=>(C && C.sil) || 'resources/enemy/anim/mon_dragon_v1_flight_side_idle_v1/';   // 遠影黑影用哪一支側飛片（farSil 與 actionClipDirs 共用，鐵律 7）
+const farSilDir=C=>(C && C.sil) || 'resources/enemy/anim/mon_dragon_v1_flight_side_idle_v1_slim/';   // 遠影黑影用哪一支側飛片（farSil 與 actionClipDirs 共用，鐵律 7）
 const TRAIL_STEP_MS=40, TRAIL_BANDS=16;   // 飛機雲的取樣間隔與透明度分桶（12-04 效能副理）
 const farCfg=()=>{ const c=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).farD; return (c && typeof c==='object') ? c : {}; };
 function farKill(){ if(!far) return; if(far.up){ driftPin=false; clearTimeout(clipT); clipT=0; clipKind=null; const e=far.upEl; if(e) e.getAnimations().forEach(a=>{ try{ a.cancel(); }catch(_){} }); }   // 飛離片還在播就一起收（12-04）
@@ -2172,8 +2187,9 @@ function farSil(C){ const top=$('top'); if(!top || !far) return; const r=top.get
   sil.style.cssText=`position:absolute;left:0;top:0;height:${sh.toFixed(1)}px;filter:brightness(0);transform-origin:50% 50%;`; host.appendChild(sil);
   far.g=g; far.W=W; far.H=H; far.sw=sw; far.sh=sh; far.sil=sil; far.cv=cv; far.trail=[]; far.mode='fly';
   const dir=farSilDir(C);
-  loadClip(dir).then(L=>{ if(!far || !L || !L.fr) return; let i=0; const fr=L.fr; sil.src=fr[0].src; sw=sh*fr[0].naturalWidth/fr[0].naturalHeight; far.sw=sw;
-    far.ft=setInterval(()=>{ i=(i+1)%fr.length; sil.src=fr[i].src; }, 1000/((L.j.fps||24)*(C.flapRate||0.6))); });   // 遠方：振翅放慢一點
+  loadClip(dir).then(L=>{ if(!far || !L || !L.fr) return; let i=0; const fr=L.fr, px=L.j.px||[fr[0].naturalWidth, fr[0].naturalHeight]; sw=sh*px[0]/px[1]; far.sw=sw; sil.style.width=sw.toFixed(1)+'px';
+    const put=()=>{ sil.src=fr[i].src; padFit(sil, rcOf(L.j,i), sw, sh); }; put();
+    far.ft=setInterval(()=>{ i=(i+1)%fr.length; put(); }, 1000/((L.j.fps||24)*(C.flapRate||0.6))); });   // 遠方：振翅放慢一點
   const y0=H*(C.y||0.34), cross=C.crossMs||18000, t0=performance.now(); far.x=W+sw; far.y=y0; far.vx=(W+2*sw)/cross; far.last=t0;
   const ph1=Math.random()*6, ph2=Math.random()*6;
   const step=now=>{ if(!far) return; const dt=Math.min(64, now-far.last); far.last=now; const t=(now-t0)/1000;
@@ -3228,8 +3244,8 @@ function bloodVeil(){
 const LARVA_DIR=k=>`resources/enemy/anim/mon_uglake_larva${k}_`;
 const larvaImgs={};   // { 'idle1':[Image...], 'pop1':[...] }
 function larvaFrames(kind, k){ const key=kind+k; if(larvaImgs[key]) return larvaImgs[key];
-  const n=kind==='idle' ? 25 : 9, base=LARVA_DIR(k)+(kind==='idle' ? 'idle_v1/' : 'pop_v1/');
-  return (larvaImgs[key]=[...Array(n).keys()].map(i=>{ const im=new Image(); im.src=base+'frame_'+String(i).padStart(2,'0')+'.webp'; return im; })); }
+  return (larvaImgs[key]=beatFrames(LARVA_DIR(k)+(kind==='idle' ? 'idle_v1_slim/' : 'pop_v1_slim/'), kind==='idle' ? 25 : 9)); }
+function larvaPut(L, f){ if(f.src && L.img.src!==f.src){ L.img.src=f.src; padFit(L.img, f._rc, L.w, L.h); } }
 let larvae=[], larvaRaf=0, larvaMo=null;
 /* 一團血污：潑上去＋慢慢往下流（larvaSmear／boardSmear 共用）。12-18 效能：流痕原本是 clip-path 動畫（每一幀重畫），改成 transform 由上往下拉長；
    畫面上最多留 SMEAR_MAX 團，再潑就把最舊的淡掉移除（原本清盤前一直累加）。 */
@@ -3265,7 +3281,7 @@ function larvaSmear(x, y, w, area){   // area＝'board'：只潑在數字盤（1
 const larvaAlpha=new Map();
 function larvaOpaqueAt(L, clientX, clientY){
   const im=L.img; if(!im.naturalWidth) return true;
-  const r=L.el.getBoundingClientRect(), s=Math.min(r.width/im.naturalWidth, r.height/im.naturalHeight);
+  const r=groundShadow.pictureRect(im), s=Math.min(r.width/im.naturalWidth, r.height/im.naturalHeight);
   const dw=im.naturalWidth*s, dh=im.naturalHeight*s, px=(clientX-r.left-(r.width-dw)/2)/s, py=(clientY-r.top-(r.height-dh)/2)/s;
   if(px<0 || py<0 || px>=im.naturalWidth || py>=im.naturalHeight) return false;
   let a=larvaAlpha.get(im.src);
@@ -3293,7 +3309,7 @@ function larvaTick(now){
     L.el.style.transform=`translate(${x-L.w/2}px,${y-L.h/2}px) scale(${sc})`; L.el.style.opacity=k>0 ? '' : '0';
     L.cx=x; L.cy=y;
     if(L.ring && !L.popping){ larvaRingTick(L, now, x, y); }
-    if(!L.popping){ const fr=L.idle, i=(Math.max(0,now-L.t0)/1000*24|0)%fr.length; if(fr[i].complete && L.img.src!==fr[i].src) L.img.src=fr[i].src; } }   // max(0,…)：還沒輪到出場（t0 在未來）時 i 會變負的 → 整個 tick 拋錯、全部幼體定住（12-13 修）
+    if(!L.popping){ const fr=L.idle, i=(Math.max(0,now-L.t0)/1000*24|0)%fr.length; larvaPut(L, fr[i]); } }   // max(0,…)：還沒輪到出場（t0 在未來）時 i 會變負的 → 整個 tick 拋錯、全部幼體定住（12-13 修）
   larvaRaf=requestAnimationFrame(larvaTick);
 }
 /* 噴卵（12-13 Ray「噴卵是用i往畫面左方噴出去」）：I 照播，程式從嘴往畫面左方噴出一大把透明膜包著的紅卵，飛出敵窗左緣 */
@@ -3335,7 +3351,7 @@ export function larvaeSpawn(LV){
     const L={ el, img, k:kk, z, w, h, idle:larvaFrames('idle',kk), pop:larvaFrames('pop',kk), t0:performance.now()+j*(LV.from ? 260 : 120), inMs:(LV.from ? 1500+Math.random()*700 : 900+Math.random()*400),
       sx:(LV.from==='left' ? -W*0.25 : LV.from==='right' ? W*1.25 : W*0.5), sy:(LV.from ? H*(0.25+Math.random()*0.5) : H*0.45), x:(cols[j]+0.25+Math.random()*0.5)/Math.max(1,n)*0.84+0.08, y:0.22+Math.random()*0.5,
       f1:0.5+Math.random()*0.5, ringMs:(LV.ringMs ? LV.ringMs[0]+Math.random()*(LV.ringMs[1]-LV.ringMs[0]) : 0), f2:0.7+Math.random()*0.6, p1:Math.random()*6.28, p2:Math.random()*6.28, cx:W/2, cy:H/2 };
-    L.fromLeft=!!LV.from; img.src=L.idle[0].src;
+    L.fromLeft=!!LV.from; larvaPut(L, L.idle[0]);
     const tap=e=>{ if(!larvaOpaqueAt(L, e.clientX, e.clientY)) return; e.preventDefault(); e.stopPropagation(); larvaPop(L, LV.tapDmg||0, false); };
     el.addEventListener('pointerdown', tap);
     if(L.ringMs) larvaRing(L, layer);
@@ -3380,7 +3396,7 @@ function larvaPop(L, dmg, smear=true){   // 12-13 Ray：玩家點爆＝扣少、
   if(LV.se) SFX.play(asset(LV.se), sfxGain(LV.se));
   const step=()=>{ const i=((performance.now()-t0)/1000*24)|0;
     if(i>=L.pop.length){ L.dead=true; L.el.remove(); larvae=larvae.filter(o=>o!==L); return; }
-    if(L.img.src!==L.pop[i].src) L.img.src=L.pop[i].src;
+    larvaPut(L, L.pop[i]);
     if(i>=4 && !L.burst){ L.burst=true; larvaMist(L.cx, L.cy, L.w); if(smear) larvaSmear(L.cx, L.cy, L.w);
       if(dmg>0 && api.larvaHit && !state.over) api.larvaHit(dmg); else screenShakeLite(); }
     requestAnimationFrame(step); };
@@ -3533,6 +3549,8 @@ function bwClingLeave(){ const B=bwCling; if(!B) return; bwCling=null; clearInte
 function bwTailPt(el, BN, tr){ const src=el||idleEl, r=src ? src.getBoundingClientRect() : null, f=BN.from||[0.8,0.68];
   if(!r || !r.width) return { x:tr.width*0.7, y:tr.height*0.45 };
   return { x:r.left-tr.left+r.width*f[0], y:r.top-tr.top+r.height*f[1] }; }
+const clingImgs={}; function clingFrames(dir, n){ return clingImgs[dir] || (clingImgs[dir]=beatFrames(dir, n)); }
+function clingPut(o, i){ const f=o.srcs[i]; if(!f || !f.src) return false; o.im.src=f.src; padFit(o.im, f._rc, o.w, o.w); return true; }
 function bwSpawn(el, BN, tHit){
   if(state.over || state.enemyHp<=0 || bwCling) return;
   const top=$('top'); if(!top) return; const key=state.currentEnemyKey;
@@ -3558,7 +3576,7 @@ function bwSpawn(el, BN, tHit){
     const im=document.createElement('img'); im.alt=''; im.draggable=false; im.src=curl;
     im.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w}px;object-fit:contain;transform:rotate(${rot.toFixed(1)}deg);filter:drop-shadow(0 ${w*0.03}px ${w*0.04}px rgba(0,0,0,.45));visibility:hidden;`;
     host.appendChild(im);
-    const srcs=[]; for(let i=0;i<fr;i++){ const u=D[0]+'frame_'+String(i).padStart(2,'0')+'.webp'; srcs.push(u); const pre=new Image(); pre.src=u; }
+    const srcs=clingFrames(D[0], fr);
     const o={ im, srcs, fps:BN.fps||24, ph:Math.random()*fr, w, on:false, BN }; list.push(o);
     const a=Math.random()*Math.PI*2, R=Math.hypot(W,H)*0.75+w, cx=x+w/2, cy=y+w/2;
     const sx=W/2+Math.cos(a)*R-cx, sy=H/2+Math.sin(a)*R-cy, s0=cw/w;
@@ -3567,7 +3585,7 @@ function bwSpawn(el, BN, tHit){
       try{ im.animate([{transform:`translate(${sx.toFixed(0)}px,${sy.toFixed(0)}px) rotate(${(rot-360).toFixed(0)}deg) scale(${s0.toFixed(3)})`},{transform:`rotate(${rot.toFixed(1)}deg)`}],{duration:flyMs,easing:'cubic-bezier(.3,.1,.5,1)'}); }catch(_){} }, tGo);
     im.addEventListener('pointerdown', e=>{ if(!o.on) return; e.preventDefault(); e.stopPropagation(); bwTap(o); });
     for(const ty of ['click','touchstart','mousedown']) im.addEventListener(ty, e=>{ e.stopPropagation(); if(e.cancelable) e.preventDefault(); }, { passive:false });
-    setTimeout(()=>{ if(!host.isConnected || o.dead) return; o.on=true; if(!bwSwarmSnd && bwCling && bwCling.host===host) bwSwarm(true); im.style.pointerEvents='auto'; im.style.cursor='crosshair'; im.style.touchAction='none'; im.src=srcs[0]; bwRing(o, host);
+    setTimeout(()=>{ if(!host.isConnected || o.dead) return; o.on=true; if(!bwSwarmSnd && bwCling && bwCling.host===host) bwSwarm(true); im.style.pointerEvents='auto'; im.style.cursor='crosshair'; im.style.touchAction='none'; clingPut(o, 0); bwRing(o, host);
       try{ im.animate([{transform:`rotate(${rot.toFixed(1)}deg) scale(1.08,.9)`},{transform:`rotate(${rot.toFixed(1)}deg)`}],{duration:160,easing:'ease-out'}); }catch(_){} }, tArr);
   }
   const t0=performance.now(); let B0=null;
@@ -3576,7 +3594,7 @@ function bwSpawn(el, BN, tHit){
     if(!host.isConnected || state.over || state.currentEnemyKey!==key){ if(bwCling && bwCling.host===host) bwClingClear(); else host.remove(); clearInterval(t); return; }
     const now=performance.now(), s=(now-t0)/1000, paused=!!(state.threats && state.threats.length && !state.threatTick), dtp=now-(B0.last||now); B0.last=now;
     let fire=false;
-    for(const o of list){ if(!o.on) continue; const i=Math.floor(s*o.fps+o.ph)%o.srcs.length; if(o.cur!==i){ o.cur=i; o.im.src=o.srcs[i]; }
+    for(const o of list){ if(!o.on) continue; const i=Math.floor(s*o.fps+o.ph)%o.srcs.length; if(o.cur!==i && clingPut(o, i)) o.cur=i;
       if(o.ring){ if(paused) o.ringT0+=dtp; if(bwRingTick(o, now) && !state.over && state.enemyHp>0) fire=true; } }
     if(fire) bwRingFire();
   }, 1000/24);
@@ -4461,8 +4479,9 @@ function startFlock(en){
     for(const m of ms){ const im=m.im;
       const want=(fi>=0) ? fr[(fi+m.off)%fr.length].src : src.src;
       if(im.src!==want) im.src=want;
-      if(src===idleEl){ im.style.left=src.style.left; im.style.top=src.style.top; im.style.width=src.style.width; im.style.height=src.style.height; im.style.objectFit=''; }
-      else { im.style.left='0'; im.style.top='0'; im.style.width='100%'; im.style.height='100%'; im.style.objectFit=cs.objectFit; im.style.objectPosition=cs.objectPosition; }
+      if(src===idleEl){ im.style.left=src.style.left; im.style.top=src.style.top; im.style.width=src.style.width; im.style.height=src.style.height; im.style.objectFit='';
+        framePad(im, idleJ, fi>=0 ? (fi+m.off)%fr.length : -1, { width:parseFloat(src.style.width)||0, height:parseFloat(src.style.height)||0 }); }   // 裁邊的格逐隻放回原位（每隻差幾格，rects 也各看各的）
+      else { im.style.padding=''; im.style.left='0'; im.style.top='0'; im.style.width='100%'; im.style.height='100%'; im.style.objectFit=cs.objectFit; im.style.objectPosition=cs.objectPosition; }
       if(m.down) continue;
       /* 每一隻各自的接舷漂移（-2545）：同一條 driftAt、各自的相位（m.dph），振幅同一個淡入 */
       const dd=driftAt(t+m.dph, driftEnv(performance.now()));
@@ -4756,7 +4775,7 @@ export function summonSpawn(){
   el.src=asset(c.image)||''; if(c.spawnTone) el.style.filter=c.spawnTone; top.appendChild(el); spawnPlace(el, spawnSlot(ms, slot));   // 再擺一次：進了 DOM 才排得了圖層
   const S={ id:++spawnSeq, el, hp:ms.hp||100, t:0, card:ck, slot }; spawns.push(S);
   const play=(L, loop, fps, after)=>{ if(!L||!L.fr){ if(after) after(); return; } let i=0; const N=L.fr.length, dt=1000/(fps||L.j.fps||24);
-    const step=()=>{ if(spawns.indexOf(S)<0 || S.hp<=0) return; el.src=L.fr[i].src; i++; if(i>=N){ if(loop) i=0; else { if(after) after(); return; } } S.t=setTimeout(step, dt); }; step(); };
+    const step=()=>{ if(spawns.indexOf(S)<0 || S.hp<=0) return; el.src=L.fr[i].src; padFit(el, rcOf(L.j,i), parseFloat(el.style.width)||0, parseFloat(el.style.height)||0); i++; if(i>=N){ if(loop) i=0; else { if(after) after(); return; } } S.t=setTimeout(step, dt); }; step(); };
   const idle=()=>play(Li, true); S.idle=idle; S.play=play;
   if(Ld && Ld.fr){ const T=Ld.fr.length*1000/(Ld.j.fps||24); el.animate([{translate:`0 ${h}px`,easing:'cubic-bezier(.2,.7,.3,1)'},{translate:`0 ${-h*0.04}px`,offset:0.8,easing:'ease-in-out'},{translate:'0 0'}],{duration:T}); play(Ld, false, 0, idle); }
   else idle();
@@ -5043,10 +5062,10 @@ function airBellySweep(en, S){
   const h=H*BELLY_SIZE, w=h*S.j.canvas[0]/S.j.canvas[1];
   const im=document.createElement('img'); im.className='en-belly'; im.alt='';
   im.style.cssText=`position:absolute;left:${(W-w)/2}px;top:${(H-h)/2}px;width:${w}px;height:${h}px;pointer-events:none;z-index:2;`;
-  im.src=S.fr[0].src; eImg.after(im);
+  const put=k=>{ im.src=S.fr[k].src; framePad(im, S.j, k, { width:w, height:h }); }; put(0); eImg.after(im);
   const idle=idleEl || eImg; idle.style.opacity='0';   // 上衝期間原位那一隻藏起來（牠已經下潛出去了），飛回時才現身
   const fps=S.j.fps||24, N=S.fr.length, t0=performance.now();
-  const tick=setInterval(()=>{ im.src=S.fr[Math.floor((performance.now()-t0)*fps/1000)%N].src; }, 1000/fps);
+  const tick=setInterval(()=>{ put(Math.floor((performance.now()-t0)*fps/1000)%N); }, 1000/fps);
   /* 略斜：身體傾 tilt，**平移方向＝頭朝的方向**（-2553 Ray「平移角度要跟頭同一角度」）——
      沿傾角走 D（整隻從操作盤線下走到畫面頂外），路徑中點在畫面正中。 */
   const tilt=f*14, rad=tilt*Math.PI/180, D=(H+h)/Math.cos(rad)+8, vx=Math.sin(rad)*D/2, vy=Math.cos(rad)*D/2;
@@ -5130,14 +5149,14 @@ function onAssaultLand0(){
   /* -2448（Ray：「要大到花了 1 秒才把整條龍跑完」）：衝過畫面整整 1 秒（頭進來到尾巴出去），撞到玩家在正中那一刻 */
   const SW=C.nearSweep*1000, LUNGE=1000, hitAt=SW+LUNGE*0.5;
   const ghost=el.cloneNode(); ghost.className='sky-lunge'; ghost.style.cssText=''; ghost.style.opacity='0'; top.insertBefore(ghost, sky.els[2]);
-  if(idleEl){ ghost._sync=setInterval(()=>{ if(!idleEl||!ghost.isConnected){ clearInterval(ghost._sync); return; } ghost.src=idleEl.src; }, 50); }
+  if(idleEl){ ghost._sync=setInterval(()=>{ if(!idleEl||!ghost.isConnected){ clearInterval(ghost._sync); return; } ghost.src=idleEl.src; padFit(ghost, rcOf(idleJ, idleFr ? idleI%idleFr.length : 0), parseFloat(ghost.style.width)||0, parseFloat(ghost.style.height)||0); }, 50); }
   sky.lunge=ghost;
   el.style.transition='none'; sky.vanishEl=el;   // 龍被這一根樹幹掃掉（逐禎裁，見 tick）
   { const en=curCard(); if(en && en.assaultSe) setTimeout(()=>[].concat(en.assaultSe).forEach(k=>playEntranceSe(k)), SW); }   // 衝出那一刻吼一聲（卡上 assaultSe；-2450 Ray：「龍主動攻擊時放 dragonroar」）
   /* ② 從左下往右上衝出，放大到幾乎遮滿畫面（同一支待機 loop）；衝到一半撞到玩家 ⇒ 扣血與震畫面在那一刻（defense 照回傳值延後） */
   /* -2447（Ray：「龍攻擊時要再放大，龍頭要往上 45 度，同飛的角度」）：寬 4.2 個畫面寬；整條龍轉 −45°（頭朝右上），
      沿著穿過畫面中心的 45° 斜線從左下飛到右上 —— 頭的方向＝飛的方向。中心對位用 translate（圖心先挪到 #top 的左上角）。 */
-  const bw=W*14, ar=   /* -2455 Ray：「龍攻再大一點」10.5→14 */ (el.naturalHeight||180)/(el.naturalWidth||640), bh=bw*ar, reach=W*0.9+bw*0.5;
+  const bw=W*14, ar=   /* -2455 Ray：「龍攻再大一點」10.5→14 */ (el===idleEl && idleJ && idleJ.px) ? idleJ.px[1]/idleJ.px[0] : (el.naturalHeight||180)/(el.naturalWidth||640), bh=bw*ar, reach=W*0.9+bw*0.5;
   ghost.style.width=bw+'px'; ghost.style.height=bh+'px'; ghost.style.left=(-bw/2)+'px'; ghost.style.top=(-bh/2)+'px';
   const at=t=>`translate(${W/2-t}px, ${H/2+t}px) rotate(-45deg)`;   // t＞0 左下、t＜0 右上
   ghost.style.transform=at(reach);
@@ -5758,7 +5777,7 @@ function buildGroup(en){
     if(G.fall){ const base=G.fall+pre+n+'/';
       fetch(base+'anim.json').then(r=>r.ok?r.json():null).then(j=>{
         if(!j || groupCard!==en) return;
-        im._fall={ j, frames:Array.from({length:j.frames||0},(_,i)=>{ const f=new Image(); f.src=base+'frame_'+String(i).padStart(2,'0')+'.webp'; return f; }) };
+        im._fall={ j, frames:Array.from({length:j.frames||0},(_,i)=>{ const f=new Image(); f.src=base+'frame_'+String(i).padStart(2,'0')+'.webp'+(j.slim>1 ? '?s='+j.slim : ''); return f; }) };
         tagRects(im._fall.frames, j); if(j.seq) im._fall.frames=j.seq.map(i=>im._fall.frames[i]);   // 裁過邊／併過停格的倒地片（12-29）
       }).catch(()=>{}); }
     if(G.idle) loadMemberClip(G.idle+pre+n+'/').then(c=>{ if(c && groupCard===en){ im._idle=c; showMemberAnim(im); } });

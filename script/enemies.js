@@ -588,7 +588,7 @@ export const ENEMIES = {
       image:null,
       /* 群戰分層（ver -2066，美術 aab356a5）：plate＝去人背景（主祭壇，進 #top 背景層）＋每人一層，疊回＝原圖。
          沒有掩體、每人完整全身 ⇒ 照帝都衛士戰那一套（影子每人一顆）。總血沿用原卡 270，三人平分；倒誰看子彈落點。 */
-      group:{ plate:'resources/enemy/man_misha_guards_layers/plate.webp', dir:'resources/enemy/man_misha_guards_layers/', fall:'resources/enemy/anim/man_misha_guards_hit_v2/', fallLead:80, fallMs:400, order:[2,3,1], hp:270 },
+      group:{ plate:'resources/enemy/man_misha_guards_layers/plate.webp', dir:'resources/enemy/man_misha_guards_layers/', fall:'resources/enemy/anim/man_misha_guards_hit_v2_slim/', fallLead:80, fallMs:400, order:[2,3,1], hp:270 },
       fit:{ mode:'cover', pos:'center 35%' },
       hp:270,   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
       attack:17,   // ver -1878 基準（E＝100/10 往上連乘 × 類型）
@@ -1701,7 +1701,7 @@ export const ENEMIES = {
       kind:'human', riseFx:0, tier:'E', atype:null, stageScale:1,
       hitSe:null,
       image:null, bg:'ws_4_4_dusk', fit:{ mode:'contain', pos:'center bottom' },
-      group:{ cover:'resources/enemy/man_purple_squad_1_layers/cover.webp', dir:'resources/enemy/man_purple_squad_1_layers/', prefix:'soldier_', fall:'resources/enemy/anim/man_purple_squad_1_hit_v1/', fallLead:80, fallMs:625, order:[3,2,1,4,5], hp:250, shadow:false },
+      group:{ cover:'resources/enemy/man_purple_squad_1_layers/cover.webp', dir:'resources/enemy/man_purple_squad_1_layers/', prefix:'soldier_', fall:'resources/enemy/anim/man_purple_squad_1_hit_v1_slim/', fallLead:80, fallMs:625, order:[3,2,1,4,5], hp:250, shadow:false },
       hp:250, attack:10, atkInterval:null, assaultEvery:[3,6], assault:{ count:3, gap:0 },
       entrance:null, special:[], boardGrids:[9,9,9,9,9],
       delayPenalty:{ seconds:5, damage:5 }, wrongPenalty:{ damage:5 },
@@ -1716,7 +1716,7 @@ export const ENEMIES = {
       kind:'human', riseFx:0, tier:'E', atype:null, stageScale:1,
       hitSe:null,
       image:null, bg:'ws_4_4_dusk', fit:{ mode:'contain', pos:'center bottom' },
-      group:{ cover:'resources/enemy/man_purple_squad_2_layers/cover.webp', dir:'resources/enemy/man_purple_squad_2_layers/', prefix:'soldier_', fall:'resources/enemy/anim/man_purple_squad_2_hit_v1/', fallLead:80, fallMs:625, order:[4,1,3,2,5], hp:250, shadow:false },
+      group:{ cover:'resources/enemy/man_purple_squad_2_layers/cover.webp', dir:'resources/enemy/man_purple_squad_2_layers/', prefix:'soldier_', fall:'resources/enemy/anim/man_purple_squad_2_hit_v1_slim/', fallLead:80, fallMs:625, order:[4,1,3,2,5], hp:250, shadow:false },
       hp:250, attack:10, atkInterval:null, assaultEvery:[3,6], assault:{ count:3, gap:0 },
       entrance:null, special:[], boardGrids:[9,9,9,9,9],
       delayPenalty:{ seconds:5, damage:5 }, wrongPenalty:{ damage:5 },
@@ -1730,7 +1730,7 @@ export const ENEMIES = {
       kind:'human', riseFx:0, tier:'E', atype:null, stageScale:1,
       hitSe:null,
       image:null, bg:'ws_4_4_dusk', fit:{ mode:'contain', pos:'center bottom' },
-      group:{ cover:'resources/enemy/man_purple_squad_3_layers/cover.webp', dir:'resources/enemy/man_purple_squad_3_layers/', prefix:'soldier_', fall:'resources/enemy/anim/man_purple_squad_3_hit_v1/', fallLead:80, fallMs:625, order:[2,4,5,1,3], hp:250, shadow:false },
+      group:{ cover:'resources/enemy/man_purple_squad_3_layers/cover.webp', dir:'resources/enemy/man_purple_squad_3_layers/', prefix:'soldier_', fall:'resources/enemy/anim/man_purple_squad_3_hit_v1_slim/', fallLead:80, fallMs:625, order:[2,4,5,1,3], hp:250, shadow:false },
       hp:250, attack:10, atkInterval:null, assaultEvery:[3,6], assault:{ count:3, gap:0 },
       entrance:null, special:[], boardGrids:[9,9,9,9,9],
       delayPenalty:{ seconds:5, damage:5 }, wrongPenalty:{ damage:5 },
@@ -1744,7 +1744,7 @@ export const ENEMIES = {
       kind:'human', riseFx:0, tier:'E', atype:null, stageScale:1,
       hitSe:null,
       image:null, bg:'ws_4_4_dusk', fit:{ mode:'contain', pos:'center bottom' },
-      group:{ cover:'resources/enemy/man_purple_squad_4_layers/cover.webp', dir:'resources/enemy/man_purple_squad_4_layers/', prefix:'soldier_', fall:'resources/enemy/anim/man_purple_squad_4_hit_v1/', fallLead:80, fallMs:625, order:[3,2,1,5,4], hp:250, shadow:false },
+      group:{ cover:'resources/enemy/man_purple_squad_4_layers/cover.webp', dir:'resources/enemy/man_purple_squad_4_layers/', prefix:'soldier_', fall:'resources/enemy/anim/man_purple_squad_4_hit_v1_slim/', fallLead:80, fallMs:625, order:[3,2,1,5,4], hp:250, shadow:false },
       hp:250, attack:10, atkInterval:null, assaultEvery:[3,6], assault:{ count:3, gap:0 },
       entrance:null, special:[], boardGrids:[9,9,9,9,9],
       delayPenalty:{ seconds:5, damage:5 }, wrongPenalty:{ damage:5 },
@@ -1758,7 +1758,7 @@ export const ENEMIES = {
       kind:'human', riseFx:0, tier:'E', atype:null, stageScale:1,
       hitSe:null,
       image:null, bg:'ws_4_4_dusk', fit:{ mode:'contain', pos:'center bottom' },
-      group:{ cover:'resources/enemy/man_purple_squad_5_layers/cover.webp', dir:'resources/enemy/man_purple_squad_5_layers/', prefix:'soldier_', fall:'resources/enemy/anim/man_purple_squad_5_hit_v1/', fallLead:80, fallMs:625, order:[1,3,5,2,4], hp:250, shadow:false },
+      group:{ cover:'resources/enemy/man_purple_squad_5_layers/cover.webp', dir:'resources/enemy/man_purple_squad_5_layers/', prefix:'soldier_', fall:'resources/enemy/anim/man_purple_squad_5_hit_v1_slim/', fallLead:80, fallMs:625, order:[1,3,5,2,4], hp:250, shadow:false },
       hp:250, attack:10, atkInterval:null, assaultEvery:[3,6], assault:{ count:3, gap:0 },
       entrance:null, special:[], boardGrids:[9,9,9,9,9],
       delayPenalty:{ seconds:5, damage:5 }, wrongPenalty:{ damage:5 },
@@ -1772,7 +1772,7 @@ export const ENEMIES = {
       kind:'human', riseFx:0, tier:'E', atype:null, stageScale:1,
       hitSe:null,
       image:null, bg:'ws_4_4_dusk', fit:{ mode:'contain', pos:'center bottom' },
-      group:{ cover:'resources/enemy/man_purple_squad_6_layers/cover.webp', dir:'resources/enemy/man_purple_squad_6_layers/', prefix:'soldier_', fall:'resources/enemy/anim/man_purple_squad_6_hit_v1/', fallLead:80, fallMs:625, order:[1,3,4,2], hp:250, shadow:false },
+      group:{ cover:'resources/enemy/man_purple_squad_6_layers/cover.webp', dir:'resources/enemy/man_purple_squad_6_layers/', prefix:'soldier_', fall:'resources/enemy/anim/man_purple_squad_6_hit_v1_slim/', fallLead:80, fallMs:625, order:[1,3,4,2], hp:250, shadow:false },
       hp:250, attack:10, atkInterval:null, assaultEvery:[3,6], assault:{ count:3, gap:0 },
       entrance:null, special:[], boardGrids:[9,9,9,9,9],
       delayPenalty:{ seconds:5, damage:5 }, wrongPenalty:{ damage:5 },
@@ -1786,7 +1786,7 @@ export const ENEMIES = {
       kind:'human', riseFx:0, tier:'E', atype:null, stageScale:1,
       hitSe:null,
       image:null, bg:'ws_4_4_dusk', fit:{ mode:'contain', pos:'center bottom' },
-      group:{ cover:'resources/enemy/man_purple_squad_7_layers/cover.webp', dir:'resources/enemy/man_purple_squad_7_layers/', prefix:'soldier_', fall:'resources/enemy/anim/man_purple_squad_7_hit_v1/', fallLead:80, fallMs:625, order:[4,1,3,2,5], hp:250, shadow:false },
+      group:{ cover:'resources/enemy/man_purple_squad_7_layers/cover.webp', dir:'resources/enemy/man_purple_squad_7_layers/', prefix:'soldier_', fall:'resources/enemy/anim/man_purple_squad_7_hit_v1_slim/', fallLead:80, fallMs:625, order:[4,1,3,2,5], hp:250, shadow:false },
       hp:250, attack:10, atkInterval:null, assaultEvery:[3,6], assault:{ count:3, gap:0 },
       entrance:null, special:[], boardGrids:[9,9,9,9,9],
       delayPenalty:{ seconds:5, damage:5 }, wrongPenalty:{ damage:5 },
@@ -1802,7 +1802,7 @@ export const ENEMIES = {
       image:null, bg:'sofia_slum', fit:{ mode:'cover', pos:'center 25%' },
       /* 群戰分層（ver -2061，美術 23c88dfe）：掩體一層＋每人一層，疊回＝原圖；人都疊在掩體上（被擋處已剪掉）。
          總血沿用原卡（250）平均分給每人；每掉一份倒一個（倒誰看子彈落點）。人站在掩體後、腳被剪掉 ⇒ 不畫影子。 */
-      group:{ cover:'resources/enemy/man_thug_squad_layers/cover.webp', dir:'resources/enemy/man_thug_squad_layers/', fall:'resources/enemy/anim/man_thug_squad_hit_v1/', prefix:'thug_', order:[3,2,1,5,4], hp:250, shadow:false },
+      group:{ cover:'resources/enemy/man_thug_squad_layers/cover.webp', dir:'resources/enemy/man_thug_squad_layers/', fall:'resources/enemy/anim/man_thug_squad_hit_v1_slim/', prefix:'thug_', order:[3,2,1,5,4], hp:250, shadow:false },
       hp:250, attack:10, atkInterval:null, assaultEvery:[3,6], assault:{ count:3, gap:0 },
       entrance:null, special:[], boardGrids:[9,9,9,9,9],
       delayPenalty:{ seconds:5, damage:5 }, wrongPenalty:{ damage:5 },
@@ -1822,7 +1822,7 @@ export const ENEMIES = {
       image:null, bg:'sofia_slum', fit:{ mode:'cover', pos:'center 25%' },
       /* 群戰分層（ver -2061，美術 23c88dfe）：掩體一層＋每人一層，疊回＝原圖；人都疊在掩體上（被擋處已剪掉）。
          總血沿用原卡（200）平均分給每人；每掉一份倒一個（倒誰看子彈落點）。人站在掩體後、腳被剪掉 ⇒ 不畫影子。 */
-      group:{ cover:'resources/enemy/man_thug_squad_gate_layers/cover.webp', dir:'resources/enemy/man_thug_squad_gate_layers/', fall:'resources/enemy/anim/man_thug_squad_gate_hit_v1/', prefix:'thug_', order:[4,5,2,3,1], hp:200, shadow:false },
+      group:{ cover:'resources/enemy/man_thug_squad_gate_layers/cover.webp', dir:'resources/enemy/man_thug_squad_gate_layers/', fall:'resources/enemy/anim/man_thug_squad_gate_hit_v1_slim/', prefix:'thug_', order:[4,5,2,3,1], hp:200, shadow:false },
       hp:200, attack:10, atkInterval:null, assaultEvery:[2,4], assault:{ count:1, gap:0 },
       entrance:null, special:[], boardGrids:[9,9,9,9,9],
       delayPenalty:{ seconds:5, damage:5 }, wrongPenalty:{ damage:5 },
@@ -1838,7 +1838,7 @@ export const ENEMIES = {
       image:null, bg:'sofia_slum', fit:{ mode:'cover', pos:'center 25%' },
       /* 群戰分層（ver -2061，美術 23c88dfe）：掩體一層＋每人一層，疊回＝原圖；人都疊在掩體上（被擋處已剪掉）。
          總血沿用原卡（200）平均分給每人；每掉一份倒一個（倒誰看子彈落點）。人站在掩體後、腳被剪掉 ⇒ 不畫影子。 */
-      group:{ cover:'resources/enemy/man_thug_squad_avenue_layers/cover.webp', dir:'resources/enemy/man_thug_squad_avenue_layers/', fall:'resources/enemy/anim/man_thug_squad_avenue_hit_v1/', prefix:'thug_', order:[3,4,5,2,1], hp:200, shadow:false },
+      group:{ cover:'resources/enemy/man_thug_squad_avenue_layers/cover.webp', dir:'resources/enemy/man_thug_squad_avenue_layers/', fall:'resources/enemy/anim/man_thug_squad_avenue_hit_v1_slim/', prefix:'thug_', order:[3,4,5,2,1], hp:200, shadow:false },
       hp:200, attack:10, atkInterval:null, assaultEvery:[2,4], assault:{ count:1, gap:0 },
       entrance:null, special:[], boardGrids:[9,9,9,9,9],
       delayPenalty:{ seconds:5, damage:5 }, wrongPenalty:{ damage:5 },
@@ -1854,7 +1854,7 @@ export const ENEMIES = {
       image:null, bg:'sofia_slum', fit:{ mode:'cover', pos:'center 25%' },
       /* 群戰分層（ver -2061，美術 23c88dfe）：掩體一層＋每人一層，疊回＝原圖；人都疊在掩體上（被擋處已剪掉）。
          總血沿用原卡（200）平均分給每人；每掉一份倒一個（倒誰看子彈落點）。人站在掩體後、腳被剪掉 ⇒ 不畫影子。 */
-      group:{ cover:'resources/enemy/man_thug_squad_forecourt_layers/cover.webp', dir:'resources/enemy/man_thug_squad_forecourt_layers/', fall:'resources/enemy/anim/man_thug_squad_forecourt_hit_v1/', prefix:'thug_', order:[3,4,5,6,2,1], hp:200, shadow:false },
+      group:{ cover:'resources/enemy/man_thug_squad_forecourt_layers/cover.webp', dir:'resources/enemy/man_thug_squad_forecourt_layers/', fall:'resources/enemy/anim/man_thug_squad_forecourt_hit_v1_slim/', prefix:'thug_', order:[3,4,5,6,2,1], hp:200, shadow:false },
       hp:200, attack:10, atkInterval:null, assaultEvery:[2,4], assault:{ count:1, gap:0 },
       entrance:null, special:[], boardGrids:[9,9,9,9,9],
       delayPenalty:{ seconds:5, damage:5 }, wrongPenalty:{ damage:5 },
@@ -1870,7 +1870,7 @@ export const ENEMIES = {
       image:null, bg:'sofia_slum', fit:{ mode:'cover', pos:'center 25%' },
       /* 群戰分層（ver -2061，美術 23c88dfe）：掩體一層＋每人一層，疊回＝原圖；人都疊在掩體上（被擋處已剪掉）。
          總血沿用原卡（200）平均分給每人；每掉一份倒一個（倒誰看子彈落點）。人站在掩體後、腳被剪掉 ⇒ 不畫影子。 */
-      group:{ cover:'resources/enemy/man_thug_squad_carriage_layers/cover.webp', dir:'resources/enemy/man_thug_squad_carriage_layers/', fall:'resources/enemy/anim/man_thug_squad_carriage_hit_v1/', prefix:'thug_', order:[2,3,4,5,1], hp:200, shadow:false },
+      group:{ cover:'resources/enemy/man_thug_squad_carriage_layers/cover.webp', dir:'resources/enemy/man_thug_squad_carriage_layers/', fall:'resources/enemy/anim/man_thug_squad_carriage_hit_v1_slim/', prefix:'thug_', order:[2,3,4,5,1], hp:200, shadow:false },
       hp:200, attack:10, atkInterval:null, assaultEvery:[2,4], assault:{ count:1, gap:0 },
       entrance:null, special:[], boardGrids:[9,9,9,9,9],
       delayPenalty:{ seconds:5, damage:5 }, wrongPenalty:{ damage:5 },
@@ -2153,7 +2153,7 @@ export const ENEMIES = {
       stack:0,   // 一次一顆圈
       image:'enemy_uglake_barkwasp_side',
       bwNest:{ from:[0.80,0.68], curlSize:0.16, curl:[0,1,2,3,4,5,6,7].map(i=>'fx_babywasp_curl_'+i), n:[3,5], size:[0.32,0.48], rot:25, ringD:0.7, ringMs:[3800,5200], exitSlide:false, dash:{ ms:260, scale:1.1 }, se:{ idle:'se_barkwasp_wing', dash:'se_barkwasp_dash', dashPeakMs:1050, swarm:'se_barkwasp_swarm' },
-        dirs:[0,1,2,3,4,5,7,8].map(c=>['resources/enemy/anim/mon_uglake_babywasp_cling_c'+c+'/', c===0?11:2]) },   // 12-13 Ray：D／M＝蜷縮小蜂從尾洞往後射出、各方向飛入趴窗（大一倍）；纏住期間 DMA 都走 A；A＝離開畫面→衝刺劃過；被攻擊小蜂飛走；每隻小蜂帶攻擊圈、沒點掉就觸發 A（扣卡上 attack）；點掉＝碎成頭／翅／身往右飛走；清盤全部打掉（c6 Ray 說不能用）
+        dirs:[0,1,2,3,4,5,7,8].map(c=>['resources/enemy/anim/mon_uglake_babywasp_cling_c'+c+'_slim/', c===0?11:2]) },   // 12-13 Ray：D／M＝蜷縮小蜂從尾洞往後射出、各方向飛入趴窗（大一倍）；纏住期間 DMA 都走 A；A＝離開畫面→衝刺劃過；被攻擊小蜂飛走；每隻小蜂帶攻擊圈、沒點掉就觸發 A（扣卡上 attack）；點掉＝碎成頭／翅／身往右飛走；清盤全部打掉（c6 Ray 說不能用）
       bg:'undercity_skybattle/uc_room_16',   // 16 號腔室（_uglake_spec 吸根蚊那一列）的空戰底圖
       fit:{ mode:'contain', pos:'center center' },
       hp:270,   // ＝羽蛇（暫填）
@@ -2212,7 +2212,7 @@ export const ENEMIES = {
       deathFx:'drop',   // 12-14 A.L.：「打死直接墜落 背景不要動」—— 停在當下姿勢往下掉出敵窗、背景凍住（死亡動畫剪好後換成那一支）
       // A 毒氣（12-14 Ray）：圈縮完才噴毒起霧，霧罩著時圈點不到，清盤吼散（enemy.gasLand／gasClear）
     suck:{ on:'atk', loop:[12,38], from:12, perSec:0, claws:[12,27], clawDmg:7, shake:0.012,
-             r:'resources/enemy/anim/mon_uglake_spider_front_stagger_v1/', rStay:true, se:{ hit:'se_rootgnat_hit', fall:'se_spider_knock', fallAt:2 },   // 被擊落：暫用吸根蚊的被打／墜落（12-14 配音）
+             r:'resources/enemy/anim/mon_uglake_spider_front_stagger_v1_slim/', rStay:true, se:{ hit:'se_rootgnat_hit', fall:'se_spider_knock', fallAt:2 },   // 被擊落：暫用吸根蚊的被打／墜落（12-14 配音）
              rSpin:{ at:[0.41,0.66], deg:-45, ms:500, dir:[-0.7,1] }, rBack:{ ms:1100, waitMs:500, se:'se_spider_crawl' } },   // 12-14 Ray：「播放同時以左胸那朵花為圓心 逆時針轉 並向左下移出」；轉出後空一下，待機從畫面外飛回
     },
     /* ══ 囊冠飛魘（地下湖，12-13 Ray 改戰法：「ADM都是轉頭噴血 但是玩家反擊他就會從背後往後噴出卵 然後幼體進入 每一個幼體都帶攻擊圈
@@ -4319,7 +4319,7 @@ export const ENEMIES = {
       ult:{ on:0, hp:100, count:4, atk:25, gap:1, cd:4 },   // 12-03 Ray：「攻擊圈的頻率跟覺醒前一樣」⇒ 關掉門檻波（一般態也是 on:0）
       assaultEvery:[2,4],   // 12-03：同一般態（原 [3,5]）
       assault:{ count:4, gap:0.12 },   // 12-03 光點攻擊：一波四顆（四個光點各一顆圈）
-      farD:{ boomSe:'se_dragon_farroar', upClip:[{ dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_flyoff_v2/', slideOut:{ dir:'right', ms:256, ease:'linear' }, pinFrame:true }, { dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_hitfall_v1/', pinFrame:true }], backClip:{ dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_flyin_v1/', pinFrame:true, settle:{ from:29 } },   // 12-04 Ray：「登場跟遠影飛回」⇒ 遠影結束飛回＝Kling 飛入片（右側畫面外飛進來→轉成懸停），取代程式飛回（backMs）；登場那一支在 config.js ENEMY_ENTER
+      farD:{ boomSe:'se_dragon_farroar', upClip:[{ dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_flyoff_v2_slim/', slideOut:{ dir:'right', ms:256, ease:'linear' }, pinFrame:true }, { dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_hitfall_v1_slim/', pinFrame:true }], backClip:{ dir:'resources/enemy/anim/mon_dragon_v1_ascendant_wide_flyin_v1_slim/', pinFrame:true, settle:{ from:29 } },   // 12-04 Ray：「登場跟遠影飛回」⇒ 遠影結束飛回＝Kling 飛入片（右側畫面外飛進來→轉成懸停），取代程式飛回（backMs）；登場那一支在 config.js ENEMY_ENTER
               // 12-04 飛離畫面＝Kling 翻滾片（只用 Ray 剪的 cut 26 格、不接尾巴；播完最後一格由程式往右推出 0.256 秒（12-04 Ray：「平移出去的速度太慢」800→400ms；「不要起步慢 直接出去 因為是接動畫的」→ 等速；「平移再快20%」400→320ms；再快20% 320→256ms）（12-04 Ray：「應該是左往右」））
             y:0.34, h:0.09, enterMs:900, enterX:0.55, cruiseMs:40000, trailMs:4200, upMs:800, beamMs:900, blindMs:1000, blindFadeMs:300, escMs:900, backMs:1300 },   // 12-03 遠影 D（combat.enemyAttack／enemy.far*）：延時到＝飛上天化成遠影，再延時或點錯＝橫掃光線清盤，遠影期間完美清盤＝飛走
       orbAssault:true,   // 12-03 光點攻擊（enemy.orb*／defense）：圈由頭上光點飛出、沒點掉的光點射光束
