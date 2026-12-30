@@ -1828,7 +1828,9 @@ function nearCommit(){ const a=nearAnim; if(!a) return; nearAnim=null; try{ a.ca
 function idleBox(j){ let r=canvasBoxInTop($('enemyImg'), j); if(!r) return null; { const z=idleZoom(); if(z) r=zoomBox(r, z); } return nearMap(r); }
 function placeIdle(){ if(!idleEl || !idleJ) return; const r=idleBox(idleJ); if(!r) return;
   idleEl.style.left=r.left+'px'; idleEl.style.top=r.top+'px'; idleEl.style.width=r.width+'px'; idleEl.style.height=r.height+'px'; }
-try{ window.addEventListener('resize', ()=>placeIdle()); }catch(_){}
+/* 窗大小變了：動作片播到一半（掐脖那種一直循環的尤其）照片子自己的框重擺，不是塞進待機的框（12-30 A.L.「吸血放太大了 赤眼都對不上了」）；掐住的紫燄／眼光停手後照新大小重生 */
+let clipRefit=null, refitT=0; function refit(){ if(!(clipRefit && clipRefit())) placeIdle(); }
+try{ window.addEventListener('resize', ()=>{ refit(); clearTimeout(refitT); refitT=setTimeout(()=>{ refit(); if(suckFlame && suckCfg){ suckFlame(); suckFlame=null; suckFlameOn(suckCfg); } }, 150); }); }catch(_){}
 /* 這張卡的待機動檔資料夾：卡上 `idle` 明寫優先（false＝關），否則照立繪檔名查 config 的 ENEMY_IDLE（ver -2075）。群體敵人不吃。 */
 /* ══ 有待機動畫就不載底圖（ver -3129，Ray：「跑動畫跟 cut in 之前都先跑一次底圖 白瞎效能 把底圖給撤了」「接著撤」）══
    以前每一隻怪都先掛靜態立繪（`#enemyImg`）：解碼一張 1024×1536、在它上面演降臨，演完才換成待機動畫 —— 那張圖一出場就被蓋掉。
@@ -2359,14 +2361,16 @@ function suckClaw(SU, dmg){ topShake(SU.shake||0.012, 260); if(dmg && api.clawHi
 function topShake(amp, ms){ const t=$('top'); if(!t) return; const A=t.clientWidth*amp, n=Math.max(4, Math.round(ms/40)), kf=[];
   for(let k=0;k<n;k++){ const f=1-k/n; kf.push({ translate:`${((Math.random()*2-1)*A*f).toFixed(1)}px ${((Math.random()*2-1)*A*f).toFixed(1)}px` }); } kf.push({ translate:'0 0' });
   t.animate(kf, { duration:ms, easing:'linear' }); }
+/* 掐住期間的紫燄與眼光（放手 suckClear 收；窗大小變了重生） */
+function suckFlameOn(SU){if(SU.flame){ const top=$('top'), f=clipEl||idleEl||$('enemyImg'); if(top && f){ const L=clipCache[(clipFor(SU.on||'atk')||{}).dir], q=L && L.j && canvasBoxInTop($('enemyImg'), L.j);   // eyes＝片子畫面裡的比例座標
+      suckFlame=risingFlame({ top, front:f, low:lowSpec(), eyes:q && SU.eyes ? SU.eyes.map(e=>[q.left+e[0]*q.width, q.top+e[1]*q.height]) : null }); } } }   // 掐住期間紫燄一直往上竄，放手（suckClear）就收
 function suckBegin(SU, tHit, tFrom){
   if(!duelResume) duelShots=0; duelResume=false;
   suckCfg=SU; suckClear(); suckIdle(false); state.suckHold=true; suckPlay('dive');
   suckTimers.push(setTimeout(()=>suckPlay('stab'), tHit));
   suckTimers.push(setTimeout(()=>{ if(state.over) return; suckOn=true;
     const key=suckSe('suck'); if(key) suckSnd=SFX.playLoop(asset(key), sfxGain(key));
-    if(SU.flame){ const top=$('top'), f=clipEl||idleEl||$('enemyImg'); if(top && f){ const L=clipCache[(clipFor(SU.on||'atk')||{}).dir], q=L && L.j && canvasBoxInTop($('enemyImg'), L.j);   // eyes＝片子畫面裡的比例座標
-      suckFlame=risingFlame({ top, front:f, low:lowSpec(), eyes:q && SU.eyes ? SU.eyes.map(e=>[q.left+e[0]*q.width, q.top+e[1]*q.height]) : null }); } }   // 掐住期間紫燄一直往上竄，放手（suckClear）就收
+    suckFlameOn(SU);
     if(SU.perSec===0) return;   // 不吸血、只循環（12-14 骨蕨懸刺者左右爪）
     let acc=0, shown=0, lastShow=performance.now(); const TICK=250;
     suckDrainT=setInterval(()=>{ if(!suckOn || state.over || !(state.enemyHp>0)){ clearInterval(suckDrainT); suckDrainT=0; return; }
@@ -2490,7 +2494,7 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   dodgeBusy=false; dodgeHold=null; dodgePend=null; dodgePlaying=null; catchClear(); niBlind=false; niOn=false;   // 攻擊片接手：閃避狀態作廢（從待機重新起）
   if(!(opts && opts.clip) && admIn(curCard(), kind)) admTurn++;   // 真的開播才輪到下一支（排隊的不算）
   nearCommit();   // 低血貼近還在推：直接到位再開播（12-04）
-  const eImg=$('enemyImg'); let r=canvasBoxInTop(eImg, L.j); if(!r) return 0;
+  const eImg=$('enemyImg'); let r=canvasBoxInTop(eImg, L.j); if(!r) return 0; let nat=r;
   if(!c.pinFrame) r=nearMap(r);   // 低血貼近中：動作片跟待機同一個框（12-04）
   /* `pinTop`（ver -3173，Ray 王座徘徊者往右走：「讓他最後上緣貼螢幕上緣不要漏餡」）：片子的頭被 Wan 畫面上緣切平過 ⇒ 片子上緣若落在敵窗裡，以底邊為軸放大到上緣貼齊敵窗上緣，切線就不會露出來 */
   if(c.pinBottom){ const z=pinZoom(); if(z) r=zoomBox(r, z); }
@@ -2524,6 +2528,10 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     if(ms>0){ el.style.transition=`left ${ms}ms ease-in, top ${ms}ms ease-in, width ${ms}ms ease-in, height ${ms}ms ease-in, scale ${ms}ms ease-in, translate ${ms}ms ease-in`; void el.offsetWidth; set(); setTimeout(()=>{ el.style.transition=''; }, ms+30); } else set();
     r=CR; };
   const F0=(c.from>0 && c.from<L.fr.length) ? c.from : 0; let i=F0; el.src=L.fr[i].src; if(CR && i>=cvFrom) applyCover(); framePad(el, L.j, i, r); if(el===clipEl) applyFar();   // 裁邊照「放大之後」的框算
+  clipRefit=()=>{ if(!el.src.includes(c.dir)) return false; const n=canvasBoxInTop(eImg, L.j); if(!n || !(nat.width>0)) return true;   // 從舊的自然框等比搬到新的自然框（貼近／滿版的倍率照帶）
+    const kx=n.width/nat.width, ky=n.height/nat.height, m=b=>({ left:n.left+(b.left-nat.left)*kx, top:n.top+(b.top-nat.top)*ky, width:b.width*kx, height:b.height*ky });
+    if(cvBack){ const v=cvBack[0].map(parseFloat), o=m({ left:v[0], top:v[1], width:v[2], height:v[3] }); cvBack=[[o.left,o.top,o.width,o.height].map(x=>x+'px'), m(cvBack[1])]; }
+    r=m(r); nat=n; for(const q of ['left','top','width','height']) el.style[q]=r[q]+'px'; framePad(el, L.j, i, r); return true; };
   if(c.pinBottom && opts && opts.fromRatio>0 && opts.fromRatio<1){ const z=pinZoom(); if(z){   // 第二段：從中間倍率放到滿，片框切邊貼到敵窗邊緣
     el.style.transformOrigin=`${(z.px-r.left).toFixed(1)}px ${(z.py-r.top).toFixed(1)}px`;
     const za=el.animate([{transform:`scale(${opts.fromRatio.toFixed(4)})`},{transform:'none'}],{duration:c.zoomInMs||300,easing:'cubic-bezier(.1,.4,.4,1)'});
