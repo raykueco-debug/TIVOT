@@ -130,7 +130,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.30-4075';
+export const VERSION = 'ver 2026.12.31-4076';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -4060,6 +4060,7 @@ export const GAME_CONFIG = {
        ⚠ 沒列在這裡的檔案 ＝ 1（等於沒量過）。加音檔請跑 audio_scan 補一列。
        實測日期 ver -441；`CAP` 標記見上面 `peakCeilDb` 的說明。 */
     fileGain: {
+      se_onewing_drain_loop:0.75,   // 量得 −13.1 LUFS（耳機手機平均）⇒ 拉平是 0.92；連續響的底聲再壓一點，槍聲蓋得過（12-31）
       /* ── 語音（過 voiceChain 後量）── */
       /* ══ ver -711 交件那一批 ══════════════════════════════════════════
          ⚠⚠ **語音要過完 `voiceChain` 之後才量**（§6.6）—— `tools/audio_scan.html`
@@ -5396,6 +5397,7 @@ export const ASSETS = {
   se_rootgnat_idle:  "resources/audio/se/se_rootgnat_idle.mp3",    // I 期間循環
   se_rootgnat_dive:  "resources/audio/se/se_rootgnat_dive.mp3",    // A 第 0 格
   se_rootgnat_stab:  "resources/audio/se/se_rootgnat_stab.mp3",    // A 第 50 格（打到）
+  se_onewing_drain:  "resources/audio/se/se_onewing_drain_loop.m4a",    // 單翼米夏掐脖吸命的能量氣浪（循環，12-31 ElevenLabs，候選在 se/_cand_onewing）
   se_rootgnat_suck:  "resources/audio/se/se_rootgnat_suck.mp3",    // 吸血循環
   se_rootgnat_hit:   "resources/audio/se/se_rootgnat_hit.mp3",     // R 第 0 格
   se_rootgnat_fall:  "resources/audio/se/se_rootgnat_fall.mp3",    // R 第 3 格

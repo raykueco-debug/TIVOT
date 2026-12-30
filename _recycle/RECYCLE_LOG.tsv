@@ -3906,3 +3906,7 @@ when	from	to	reason
 20261229-234149	resources/enemy/anim/anya_rampage_atk_v1	_recycle/resources/enemy/anim/anya_rampage_atk_v1	暴走安雅 A 換成 A.L. 剪的 cut_2
 20261229-235523	.nojekyll	_recycle/.nojekyll	手機網頁版改由 _config.yml 過濾；留著會把 12 GB 工作檔全部部署而失敗
 20261230-180542	modules/flametachi.js	_recycle/modules/flametachi.js	單翼米夏紫燄太刀：A.L. 12-30「不夠利落 用劍光改色」，改用 riseSlash
+20261231-005241	resources/audio/se/_cand_onewing/suck_1.wav	_recycle/resources/audio/se/_cand_onewing/suck_1.wav	候選改用 m4a，原 wav 在 Downloads
+20261231-005241	resources/audio/se/_cand_onewing/suck_2.wav	_recycle/resources/audio/se/_cand_onewing/suck_2.wav	候選改用 m4a，原 wav 在 Downloads
+20261231-005241	resources/audio/se/_cand_onewing/suck_3.wav	_recycle/resources/audio/se/_cand_onewing/suck_3.wav	候選改用 m4a，原 wav 在 Downloads
+20261231-005241	resources/audio/se/_cand_onewing/suck_4.wav	_recycle/resources/audio/se/_cand_onewing/suck_4.wav	候選改用 m4a，原 wav 在 Downloads
