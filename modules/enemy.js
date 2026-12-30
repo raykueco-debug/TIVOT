@@ -2386,6 +2386,7 @@ export function suckRelease(){
   if(SU.r && clipCache[SU.r] && clipCache[SU.r].fr){
     const fps=(clipCache[SU.r].j && clipCache[SU.r].j.fps)||24, se=SU.se||{};
     suckPlay('hit'); if(se.fall) suckTimers.push(setTimeout(()=>suckPlay('fall'), (se.fallAt||0)*1000/fps));
+    if(SU.rClip){ playActionClip('retract', ()=>{ state.suckHold=false; }, { clip:{ dir:SU.r, hit:0, ...SU.rClip } }); return true; }   // 吃片子自己的框、原地播完回待機（12-31 單翼米夏：額頭挨重擊→後跳）
     if(SU.rStay){ playActionClip('retract', ()=>{ state.suckHold=false; if(driftPin && airDrift){ driftPin=downNear; airDrift.t0=performance.now(); } }, { clip:{ dir:SU.r, hit:0, cover:{ from:0 }, spinOut:SU.rSpin||null, flyBack:SU.rBack||null } }); return true; }   // 踉蹌（12-14 骨蕨懸刺者）：原地播完回待機，不飛走
     playActionClip('retract', ()=>{ state.suckHold=false; suckIdle(true); },
       { clip:{ dir:SU.r, hit:0, cover:{ from:0 }, flyBack:{ ms:SU.flyMs||1100, waitMs:SU.waitMs||0, se:se.flyin||null } } });
@@ -2559,6 +2560,8 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
     const cx=r.left+r.width/2, cy=r.top+r.height/2, dx=-(cx+r.width*sc/2)-hw*0.35, dy=(hh-cy)+r.height*sc/2+hh*0.15;   // 多推一段：片框四周有留白，主體要整隻出框
     el.style.transformOrigin='50% 50%';
     exitA=el.animate([{translate:'0 0',scale:'1',easing:'cubic-bezier(.5,0,.85,.6)'},{translate:`${dx.toFixed(0)}px ${dy.toFixed(0)}px`,scale:String(sc)}],{duration:T,fill:'forwards'}); }
+  /* `pan:[[拍,比例]…]`（12-31 單翼米夏）：片子跟著鏡頭上下移（比例＝片框高的幾成，正＝畫面往下讓、看得到更上面），兩點之間直線；只動 translate */
+  if(c.pan) el.animate(c.pan.map(([q,v])=>({ translate:`0 ${(v*r.height).toFixed(1)}px`, offset:Math.min(1,tAt(q)/T) })), { duration:T });
   if(!ED){ const k=farOf(); if(k!==1 || c.near){   // 攻擊時撲近：打到那一格到最大，收回的路上退回遠處（ver -2529：平時不站遠也能撲近）；ver -2846：任何一支寫了 `near` 的動作片都吃（地下聖徒的 D／M 揮拳）
       el.style.transformOrigin=c.nearOrigin||FAR_ORIGIN;   /* `nearOrigin`＝拉近時以哪一點為軸（ver -2943，Ray：「管風琴位移要貼地不要浮空」→ 軸放在腳底那一線，放大時腳不離地） */
       const off=t=>Math.max(0,Math.min(1,t/T)), hold=Math.min(T, tHit+(c.nearHold>0?c.nearHold:60)),   /* `nearHold`＝撲到最近停多久（ms，預設 60；ver -2915） */ back=Math.min(T, c.nearOut>0 ? hold+c.nearOut : tHit+Math.max(120,(T-tHit)*0.7));   // `nearOut`＝打到停留之後幾毫秒退回原位（ver -2846，Ray：「位移不要太多幀」）；不寫＝照舊跟著收回段慢慢退
@@ -3880,6 +3883,10 @@ function clipFx(f, el){
     return; }
   if(f.type==='actFx'){ setActFx(f.key); return; }   // 指定「這支片打到那一下」的受擊特效與音效（寫在打到前一格；12-21 尼莫輪射）
   if(f.type==='strike'){ if(!state.over) strikeFx(f.key); return; }   // 打到之後再補一下受擊特效＋音效，不另外扣血（12-21 尼莫輪射後五槍）
+  /* 爆頭（12-31 A.L. 單翼米夏退回片：「命中瞬間在額頭噴血花及槍火 慢動作」）：玩家同款槍火＋血花，整組放慢 slow 倍 */
+  if(f.type==='headshot'){ const top=$('top'), h=$('fxTop'); if(!top || !h || !el) return; const hr=top.getBoundingClientRect(), r=el.getBoundingClientRect(), z=hr.width/(top.offsetWidth||hr.width)||1; if(!r.width) return;
+    const x=r.left+f.at[0]*r.width, y=r.top+f.at[1]*r.height; if(f.gun!==0 && api.muzzleAtPoint) api.muzzleAtPoint(x, y, f.k||2, f.gunSlow||f.slow||1);
+    bloodSpray(h, [(x-hr.left)/z/h.clientWidth, (y-hr.top)/z/h.clientHeight], { n:f.n||90, k:f.blood||1, life:f.life||620, slow:f.slow||1 }); return; }
   if(f.type==='muzzle'){ const top=$('top'); if(!top || !el || !f.at) return;
     const hr=top.getBoundingClientRect(), r=el.getBoundingClientRect(); if(!r.width) return;
     const x=r.left-hr.left+f.at[0]*r.width, y=r.top-hr.top+f.at[1]*r.height, R=Math.max(18, r.width*(f.r||0.13));

@@ -6,8 +6,8 @@
    · 一格一格跳（FPS），不補間。火花＝發光小點拖短尾，走同一組路徑。   · eyes＝[[x,y]…]（#top 座標）：兩眼紅光拖出滑順的光帶（A.L.「幀數高一點 都往人物左眼方向偏上飄 不要閃 參考獵魔鋼彈」「透明度高一點 粗一點」）：
      常亮不閃、都往畫面右上飄、半透明；自己一張畫布、跟螢幕更新率跑，不吃紫燄的 12 幀。 */
 const DIR=-.60;   // 目光與紫燄共用的方向：往畫面右上約 34 度
-const SPEED=4.6;   // 紫燄與目光共用的速度：每秒跑幾個演出窗寬（A.L.「兩個同樣快 再快一點」）
-const FPS=12, T=128, tex=new Float32Array(T*T), rnd=(a,b)=>a+Math.random()*(b-a); let made=false, dot=null, red=null;
+const SPEED=4.6;   // 紫燄與目光共用的速度：每秒跑幾個演出窗寬（A.L.「兩個同樣快 再快一點」；紫燄碎、一格一格跳，看起來比較慢 ⇒ 12-31「要跟赤眼一樣快」再乘 1.5、幀數 12→24）
+const FPS=24, T=128, tex=new Float32Array(T*T), rnd=(a,b)=>a+Math.random()*(b-a); let made=false, dot=null, red=null;
 function make(){ if(made) return; made=true;
   for(const [g,a] of [[8,.5],[16,.3],[32,.2]]){ const r=Array.from({length:g*g},()=>Math.random()), s=g/T;   // 可接縫的值雜訊
     for(let y=0;y<T;y++) for(let x=0;x<T;x++){ const u=x*s, v=y*s, i=u|0, j=v|0, f=u-i, h=v-j, p=f*f*(3-2*f), q=h*h*(3-2*h), I=(i+1)%g, J=(j+1)%g;
@@ -49,9 +49,9 @@ export function risingFlame({ top, front, low, eyes }){
       band(E,t,0,1,W*.040,0,G(255,20,36,.20)); band(E,t,0,.94,W*.026,0,G(255,16,32,.34)); band(E,t,0,.80,W*.013,0,G(255,70,70,.50)); band(E,t,0,.55,W*.005,0,G(255,205,195,.70));
       for(const b of E.B){ const q=(b.p+t*FL*b.v)%1.25; if(q>1) continue; band(E,t,q+.001,Math.min(1.15,q+.24),W*.0065*(1-q*.5),b.o*W*.10,`rgba(255,40,50,${(.42*(1-q)*Math.min(1,q*6)).toFixed(3)})`); }
       const R=W*.075; eg.globalAlpha=.85; eg.drawImage(red,E.x-R,E.y-R*.72,R*2,R*1.44); eg.globalAlpha=1; } };
-  let dead=false, id=0; const T0=performance.now(), SPD=SPEED*W*K;   // 燄衝出去的速度（px/秒 × K）
+  let dead=false, id=0; const T0=performance.now(), SPD=SPEED*1.5*W*K;   // 燄衝出去的速度（px/秒 × K）
   const draw=()=>{ if(dead || !c.isConnected) return; const t=(performance.now()-T0)/1000, z=t*SPD;
-    for(let n=0,o=0;n<N;n++,o+=4){ const u=U[n], q=V[n]-z, pf=(at(u*.26+17, (q+z*.25)*.20)-.60+M[n])*2.0; if(pf<=-.2){ D[o+3]=0; continue; }
+    for(let n=0,o=0;n<N;n++,o+=4){ const u=U[n], q=V[n]-z, pf=(at(u*.26+17, q*.20)-.60+M[n])*2.0; if(pf<=-.2){ D[o+3]=0; continue; }
       const X=u+(at(u*.3+t*11, q*.16)-.5)*11, r1=1-Math.abs(at(X*.95, q*.17)*2-1), r2=1-Math.abs(at(X*2.0+31, (q-z*.2)*.42)*2-1), k0=at(u*.9+9, (q-z*.12)*.50);   // k0＝打碎
       const v=Math.min(.26,pf)+(r1*r1*r1-.40)*.82+(r2-.5)*.26-(k0<.50 ? (.50-k0)*2.6 : 0);
       if(v<=0){ D[o+3]=0; continue; } const k=(v>=1?1023:(v*1023)|0)*4; D[o]=LUT[k]; D[o+1]=LUT[k+1]; D[o+2]=LUT[k+2]; D[o+3]=LUT[k+3]; }
@@ -61,4 +61,5 @@ export function risingFlame({ top, front, low, eyes }){
   if(ec) eyeDraw();
   draw(); id=setInterval(draw, 1000/FPS);
   const end=()=>{ if(dead) return; dead=true; clearInterval(id); c.remove(); if(ec) ec.remove(); };
-  return ()=>{ for(const e of [c,ec]) if(e) e.animate([{opacity:1},{opacity:0}],{duration:350,fill:'forwards'}); setTimeout(end, 360); }; }
+  return ()=>{ for(const e of [c,ec]) if(e) e.animate([{opacity:1},{opacity:0}],{duration:e===ec?70:350,fill:'forwards'});   // 目光當場滅（頭已經被打開了）
+    setTimeout(end, 360); }; }

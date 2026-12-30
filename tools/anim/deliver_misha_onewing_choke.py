@@ -10,3 +10,11 @@ L += [f'{O}enemy_atk/misha_onewing_chokehold_v3/frame_{k:02d}.webp' for k in ran
 for n, p in enumerate(L): shutil.copy2(p, f'{D}frame_{n:02d}.webp')
 json.dump({'canvas': [1254, 1254], 'box': [-39, -560, 1340, 2010], 'frames': len(L), 'fps': 24, 'loop': False, 'px': [960, 1440]}, open(D+'anim.json', 'w'))
 print(len(L))
+# 退回片 R（A.L. 12-31 剪的 misha_onewing_choke_R_v1_cut：打仰→後跳回待機）。「命中瞬間…慢動作」⇒ 命中後那幾格把中間格補回來、一格停 3→2→1 拍，其餘照剪法
+R = 'resources/enemy/anim/misha_onewing_choke_r_v1/'; os.makedirs(R, exist_ok=True)
+e = json.load(open(O+'export/misha_onewing_choke_R_v1_cut/export.json')); k = e['kept_index']; assert k[:3] == [0, 11, 21] and set(e['holds']) == {1} and not any(e['xf'])
+seq = [0]+[11]*3+[i for i in (21, 22, 23, 24) for _ in range(3)]+[i for i in (25, 26, 27, 28) for _ in range(2)]+[29, 30, 31]+[i for i in k if i > 31]
+u = sorted(set(seq))
+for n, i in enumerate(u): shutil.copy2(f"{O}{e['from']}/frame_{i:02d}.webp", f'{R}frame_{n:02d}.webp')
+json.dump({'canvas': [1254, 1254], 'box': [-39, -560, 1340, 2010], 'frames': len(u), 'fps': 24, 'loop': False, 'px': [960, 1440], 'seq': [u.index(i) for i in seq]}, open(R+'anim.json', 'w'))
+print('R', len(u), len(seq), {i: seq.index(i) for i in (11, 21, 39, 41, 47, 55, 58, 66)})

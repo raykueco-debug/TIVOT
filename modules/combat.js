@@ -1415,10 +1415,10 @@ function starPolygon(spikes){
 /* `k` ＝尺寸倍率（ver -1054）：主武器普攻＝1；副武器逐槍種不同、船戰再放大
    （呼叫端決定，這裡只照著畫）。⚠ 火星的**顆數也跟著 k 走** —— 小的那一發噴
    十四顆會變成一團糊，而且白花上限。 */
-function muzzleBurst(host, px, py, k){
+function muzzleBurst(host, px, py, k, slow){   // slow＝慢動作：整組放慢幾倍（12-31）
   if(!host) return;
   k = (k>0 ? k : 1);
-  const frag=document.createDocumentFragment();
+  const SL=slow>1 ? slow : 1, frag=document.createDocumentFragment();
   // ① 星芒
   const m=mzEl('muzzle');
   m.style.left=px+'px'; m.style.top=py+'px';
@@ -1426,22 +1426,24 @@ function muzzleBurst(host, px, py, k){
   m.style.margin=(-48*k).toFixed(0)+'px';
   m.style.clipPath=starPolygon(7+(Math.random()*4|0));
   m.style.setProperty('--mzr', (Math.random()*360|0)+'deg');
-  frag.appendChild(m); mzFree(m,240);
+  frag.appendChild(m); mzFree(m,240*SL);
   // ② 衝擊環
   const r=mzEl('mz-ring');
   r.style.left=px+'px'; r.style.top=py+'px';
   r.style.width=(68*k).toFixed(0)+'px'; r.style.height=(68*k).toFixed(0)+'px';
   r.style.margin=(-34*k).toFixed(0)+'px';
-  frag.appendChild(r); mzFree(r,260);
+  frag.appendChild(r); mzFree(r,260*SL);
   /* ③ 火星（ver -1053 放大並拉出尾跡，Ray：「太小了根本看不到，而且要有火星散開
      消失的特效」）：**細長條**朝飛行方向，飛得越遠越小、末端轉暗紅熄掉。
      ⚠ 圓點看起來是「灰塵」，長條才像**噴出去的火星** —— 所以要跟著方向轉
        （`--a`，長條本身是直的，＋90° 才會頭朝外）。 */
-  sparkSpray(host, px, py, Math.round(14*k), k, frag);
+  sparkSpray(host, px, py, Math.round(14*k), k, frag, SL);
+  const slowed=SL>1 ? [...frag.children] : null;
   host.appendChild(frag);
+  if(slowed) slowed.forEach(e=>e.getAnimations().forEach(a=>{ a.playbackRate=1/SL; }));
 }
 /* 火星：從 (px,py) 往四周噴 n 條（muzzleBurst 與 PERFECT CRITICAL 的火星飛濺共用，鐵律 8）。 */
-function sparkSpray(host, px, py, n0, k, frag){
+function sparkSpray(host, px, py, n0, k, frag, slow){
   const own=!frag; frag=frag||document.createDocumentFragment();
   const n=Math.min(Math.max(4, n0), MZ_MAX-mzLive);
   for(let i=0;i<n;i++){
@@ -1454,7 +1456,7 @@ function sparkSpray(host, px, py, n0, k, frag){
     s.style.setProperty('--dy', (Math.sin(a)*d + (18+Math.random()*40)*k).toFixed(0)+'px');  // ＋重力
     s.style.setProperty('--a',  (a*180/Math.PI+90).toFixed(0)+'deg');                    // 頭朝飛行方向
     s.style.animationDuration=(0.44+Math.random()*0.34).toFixed(2)+'s';                  // 慢一點才看得到它熄掉
-    frag.appendChild(s); mzFree(s,900);
+    frag.appendChild(s); mzFree(s,900*(slow||1));
   }
   if(own) host.appendChild(frag);
 }
@@ -1471,11 +1473,11 @@ export function muzzleAt(rx, ry, k){
 /* 同上，但吃**視窗座標**（ver -1055）：反擊的落點是以「玩家點的那個圈」為中心算的，
    而那個圈的座標是 defense 用 `getBoundingClientRect` 記的（`state.counterPoint`）。
    ⚠ 換算只有這一處：`#fxTop` 的原點就是 `#top` 的左上（同 `muzzleAt`）。 */
-export function muzzleAtPoint(x, y, k){
+export function muzzleAtPoint(x, y, k, slow){
   const fxTop=$('fxTop'), topEl=$('top');
   if(!fxTop||!topEl) return;
   const r=topEl.getBoundingClientRect();
-  muzzleBurst(fxTop, x-r.left, y-r.top, k);
+  muzzleBurst(fxTop, x-r.left, y-r.top, k, slow);
 }
 /* 主槍的永久強化（ver -655，北方泊地槍店）。⚠ **只有這一支在算**（鐵律 7）：
    資料在 `tuning.gunTune`、旗標在 progress，這裡只是把兩者接起來。

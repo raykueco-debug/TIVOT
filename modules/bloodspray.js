@@ -2,7 +2,7 @@
    ① 刺中：一團不規則的血花潑開（0～190ms）② 血珠往外飛出，立刻被「拖住」幾乎懸空（慢動作）：血珠是**圓的**，衝出去時被拉長、慢下來縮回圓球，在空中一路晃動變形（A.L.「血珠是圓的 在空中改變形狀」），大顆的會從中間縊斷成兩顆③ 慢慢下墜、淡掉。
    唯一的畫法（鐵律 7）；葉節點，不 import 任何東西。畫布自己收（life 到了就移除），不必別人收。
    bloodField(W,H,at,opts) 回傳 draw(ctx,t)：同一組亂數、任何時刻都畫得出來（調樣子時直接畫指定的毫秒）。
-   at＝噴出點（敵窗比例）、opts.n 血珠數、opts.life 總長 ms。 */
+   at＝噴出點（敵窗比例）、opts.n 血珠數、opts.life 總長 ms、opts.slow 整段放慢幾倍（慢動作）。 */
 export function bloodField(W, H, at, opts){
   const o=opts||{}, LIFE=o.life||680, N=o.n||78, R=Math.random, ox=at[0]*W, oy=at[1]*H, S=Math.min(W,H)*(o.k||1), rnd=(a,b)=>a+R()*(b-a);
   const ang=()=>(-78+(R()<.7 ? rnd(-85,85) : rnd(-180,180)))*Math.PI/180;
@@ -43,7 +43,7 @@ export function bloodSpray(host, at, opts){
   const cv=document.createElement('canvas'), d=Math.min(window.devicePixelRatio||1, 2); cv.width=Math.round(W*d); cv.height=Math.round(H*d);
   cv.className='fx'; cv.style.cssText='left:0;top:0;width:100%;height:100%'; host.appendChild(cv);
   const x=cv.getContext('2d'), draw=bloodField(W, H, at, opts), t0=performance.now();
-  const tick=now=>{ const t=Math.max(0,now-t0); if(t>=LIFE || !cv.isConnected){ cv.remove(); return; }
+  const tick=now=>{ const t=Math.max(0,now-t0)/((opts&&opts.slow)||1); if(t>=LIFE || !cv.isConnected){ cv.remove(); return; }
     x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,W,H); draw(x,t); requestAnimationFrame(tick); };
   requestAnimationFrame(tick); return cv;
 }
