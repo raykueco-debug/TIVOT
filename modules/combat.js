@@ -3055,7 +3055,7 @@ function startIntervalTimer(){
       // 延時懲罰傷害＝一般怪基礎 × 該怪 DELAY_PENALTY_SCALE（Boss=0.5）；時限已由 effIntervalLimit 減
       if(state.enemyHp>0){
         enemyAttack(tutAtkDmg(delayDamage()), 'delay');
-        floatDmg(L.battle.tooSlow,'60%','55%',false);
+        /* 「太慢」浮字拿掉（12-30 A.L.）：只剩受擊特效、音效與掉血 */
         tutorial.onMistake('delay');   // 教學中延時 → 監察官插話（非教學為 no-op）
       }
       updateStatus(); resetIntervalDeadline();
