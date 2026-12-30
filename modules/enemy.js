@@ -4117,7 +4117,7 @@ function runIdle(keep){ clearInterval(idleT); if(!idleEl || !idleFr) return; if(
 export function setIdleRate(r){ idleRate=r>0 ? r : 1; if(idleT && !clipT) runIdle(true); }
 /* 給 niaura.js：待機片框現在在演出窗的哪裡（含受擊晃動、貼近的縮放）＋這一格的頭。正在播別的片（還是自帶氣浪的舊片）回 null ⇒ 程式那一層淡掉 */
 let niOn=false, niLast=null, niBlind=false;   // niBlind＝手擋著臉（接彈），眼光先收   // 動作片登記表寫 `niFrom`＝從第幾拍起法環／氣浪回來（收刀段已站在待機位）；位置用最後一次待機的
-function niPose(){ const el=idleEl, t=$('top'); if(clipT && niOn && niLast) return niBlind ? { ...niLast, aura:{ ...(niLast.aura||{}), eyes:[] } } : niLast; if(!clipT) niOn=false; if(!el || !idleJ || !t || clipT || !el.isConnected) return null; const cs=getComputedStyle(el); if(cs.visibility==='hidden') return null;
+function niPose(){ const el=idleEl, t=$('top'); if((clipT||downFor) && niLast && idleJ && idleJ.aura && idleJ.aura.keep) return { ...niLast, op:el ? +getComputedStyle(el).opacity : 0 }; if(clipT && niOn && niLast) return niBlind ? { ...niLast, aura:{ ...(niLast.aura||{}), eyes:[] } } : niLast; if(!clipT) niOn=false; if(!el || !idleJ || !t || clipT || !el.isConnected) return null; const cs=getComputedStyle(el); if(cs.visibility==='hidden') return null;
   const a=el.getBoundingClientRect(), b=t.getBoundingClientRect(), z=b.width/(t.offsetWidth||b.width)||1, H=idleJ.head; const q={ l:(a.left-b.left)/z-t.clientLeft, t:(a.top-b.top)/z-t.clientTop, w:a.width/z, h:a.height/z, op:+cs.opacity, head:H && H[idleI%H.length] }; const U=idleJ.aura, bx=idleJ.box;
   if(U && U.frame && bx){ const F=U.frame, kx=q.w/bx[2], ky=q.h/bx[3]; q.l+=(F[0]-bx[0])*kx; q.t+=(F[1]-bx[1])*ky; q.w=F[2]*kx; q.h=F[3]*ky; q.aura=U; }   // 片框跟調整頁那個不同：換算回去（12-18 新站姿）
   niLast={ ...q, head:H && H[0] }; return q; }

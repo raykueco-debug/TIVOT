@@ -6292,8 +6292,8 @@ ENEMIES.nemo_saint = Object.assign({}, ENEMIES.nemo_dream, { image:'enemy_nemo_s
   hitBlood:{ n:16, k:0.32, life:520, edge:0.2 } });   // 擊落率照 nemo_dream 的 parryBasic 0.66（12-27 A.L.「擊落率是66%」）；命中＝身體邊緣濺少許血
 /* 安雅夢魘 Boss（12-25 A.L.「連卡一起開」）：素材先入庫，只有測試戰 test_anya_nightmareboss 用。數值暫借 nightmare_natalia（⚠ 暫定，等 A.L. 給）；A／D／M 還沒做。 */
 ENEMIES.anya_nightmareboss = Object.assign({}, ENEMIES.nightmare_natalia, { name:'夢魘安雅', story:0, boss:1, image:'enemy_anya_nightmareboss', fit:{ mode:'contain', pos:'50% 100%', scale:1.2, shiftY:-0.05 } });
-/* 暴走安雅（12-29）：待機＋A（往鏡頭扇翅、無數紫炎彈）＋M（抱頭、炎翼打鏡頭）＋D（張翼狂燃、地面爆發），測試戰 test_anya_rampage。大小 A.L. 12-29 在遊戲裡調的（自己的 fit），數值照夢魘安雅那張卡（⚠ 暫定，等 A.L. 給）。 */
-ENEMIES.anya_rampage = Object.assign({}, ENEMIES.anya_nightmareboss, { name:'暴走安雅', boardDesc:1, image:'enemy_anya_rampage', fit:{ mode:'contain', pos:'50% 100%', scale:0.9, shiftY:-0.18 }, hitFx:{ ...ENEMIES.nightmare_natalia.hitFx, assault:'anya_flame', ult:'anya_flame', wrong:'anya_flame', delay:'anya_flame' } });
+/* 覺醒安雅（原名暴走安雅，12-30 A.L. 改名、加法環；鑰匙與檔名仍是 rampage。法環＝待機 anim.json 的 `aura`，niaura.js 畫）：待機＋A（往鏡頭扇翅、無數紫炎彈）＋M（抱頭、炎翼打鏡頭）＋D（張翼狂燃、地面爆發），測試戰 test_anya_rampage。大小 A.L. 12-29 在遊戲裡調的（自己的 fit），數值照夢魘安雅那張卡（⚠ 暫定，等 A.L. 給）。 */
+ENEMIES.anya_rampage = Object.assign({}, ENEMIES.anya_nightmareboss, { name:'覺醒安雅', boardDesc:1, image:'enemy_anya_rampage', fit:{ mode:'contain', pos:'50% 100%', scale:0.9, shiftY:-0.18 }, hitFx:{ ...ENEMIES.nightmare_natalia.hitFx, assault:'anya_flame', ult:'anya_flame', wrong:'anya_flame', delay:'anya_flame' } });
 ENEMIES.valse_pirate = Object.assign({}, ENEMIES.pirate_ship, { name:'黑船洛爾夫', story:1,   // 名號 ver -2892（Ray 點頭的草稿）
   grapple: Object.assign({}, ENEMIES.pirate_ship.grapple, { to:[1,2,3,4,6,7,8].map(n=>'sky_pirate_'+n) }) });
 /* ══ 戰鬥船款對上飛行的 3D 款（ver -2950，Ray 11-23「戰鬥船款對上 3D」）══

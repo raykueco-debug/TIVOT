@@ -129,13 +129,14 @@
 3. ⚠ 尼莫 最終戰
 4. ⚠ 空之主 四隻
 5. ⚠ 空之王 四隻
-6. ⚠ 單翼米夏
-7. ✔ 暴走安雅 —— **完成（2026-12-29 A.L.「安雅完成」，-4044）**，卡 `anya_rampage`、測試戰 `test_anya_rampage`
+6. ⚠ 單翼米夏 —— **先做（12-30 A.L.）**：單手捂臉露出赤眼；姿勢參考圖 12 張已給他挑，挑定才送圖
+7. ✔ 覺醒安雅（原名暴走安雅，12-30 A.L. 改名；鑰匙、檔名仍是 `anya_rampage`）—— **完成（2026-12-29 A.L.「安雅完成」，-4044）**，卡 `anya_rampage`、測試戰 `test_anya_rampage`
    - ✔ 立繪 `resources/si/anya_si_rampage.webp`（夢魘安雅＋`anya_si_desperate` 的姿勢，A.L. 點頭）；✔ 待機 `anya_rampage_idle_v1`（A.L. 剪 `anya_rampage_I_v2_cut`，46 張 56 拍，24fps）；原稿 `_proposals/anya_rampage/`。
    - ✔ A（12-29，-4043）：`anya_rampage_atk_v2`（A.L. 剪 `anya_rampage_flapatk_hw_v2_cut_2`，21 格 0.88 秒；`tools/anim/deliver_anya_A.py`）：兩翼往鏡頭猛力扇一下，第 9 格起程式炎彈齊射（`modules/flamebarrage.js`，320 顆、從兩翼放射狀迎面噴、收在演出窗裡），第 17 格打到。原本的守墓者「數不清」幻影光束已從 A 拿掉；**幻影程式（`enemy.js` 的 `phantom`）與素材（`many_beam_front_v1`、`many_headup_v1`）A.L. 要留著、之後用**，不要回收。
    - ✔ M（12-29）：HappyWan 抱頭＋炎翼打鏡頭，A.L. 剪 `anya_rampage_wing_hw_v1_cut` → `anya_rampage_miss_v1`（55 張 67 拍）；炎翼撐滿那幾格上下有切邊，A.L.「不用放大」。⚠ 回待機段 R 用本機 Wan 補（`anya_rampage_wingR_v1`），等 A.L. 剪。
    - ✔ 射擊只打雙翼（12-29）：`config.ENEMY_AIM`（暴走安雅＋夢魘安雅），普攻／BR 準心／反擊／共鬥飛刀都問 `enemy.aimSpot`；中彈處燒穿一個洞再補回來（`enemy.wingHole`）。換待機要重跑 `tools/anim/wing_aim.py`。
    - ✔ D（12-29，-4038，碎石加快）：`anya_rampage_D_v2`（A.L. 剪 `anya_rampage_D_R_v1_cut_2`，55 格含 R，`tools/anim/deliver_anya_D.py`）：振翅→張滿狂燃→第 14 格核爆式半球爆發 0.85 秒（`modules/groundburst.js`，收在演出窗裡；素材 `fx/groundburst_*.webp`，`tools/anim/deliver_groundburst.py`）→第 18 格打到→張滿狂燃動畫多一圈（地面爆炸只有一次）→收翼回待機（共 73 格 3.04 秒）。來源鏈：HappyWan 原片 → `smooth_anya_flap.py`（RIFE 補順）→ `deliver_anya_blaze.py`（狂燃）→ `grade_anya_DR.py`（R 校色）。
+   - ✔ 法環（12-30，-4048，A.L.「加法環」）：夢魘米夏那圈金色符文，`niaura.js` 畫，位置與粗細在 `anya_rampage_idle_v1/anim.json` 的 `aura`（重交待機要把這一格帶過去）；A／D／M 期間也在。
    - ✔ 盤面一律由大點到小（12-29，-4044，A.L.）：敵人卡 `boardDesc:1`；內部順序照舊，只有顯示的數字反過來（`combat.buildGrid`）。其他怪要用就在卡上寫同一格。
    - ✔ 擊敗（12-29，-4037）：`anya_rampage_down_v1`＝M 第 0～13 格抱頭、停最後一格（`ENEMY_DOWN`）。
    - ⚠ 欠：數值、大小、背景、曲子都暫借夢魘安雅測試戰；手機沒測。
@@ -145,7 +146,7 @@
 11. ⚠ 辛恩
 12. ⚠ 貝琳妲
 13. ⚠ 巨大禍魘
-14. ⚠ 惡夢安雅
+14. 惡夢安雅 —— 12-30 A.L.「惡夢安雅改為覺醒安雅」：先當成與第 7 項同一隻，等他確認能不能劃掉
 - 清單只有名字：每一項要做到哪（立繪／待機／ADM／劈落硬接／戰鬥卡）A.L. 還沒說，開工該項時先問，不要自己推。
 - 磁碟上看到的現有件（只是事實，不代表那一項已完成）：尼莫＝戰鬥卡 `vf_nemo`（薇拉馮德夜襲）等在 `script/enemies.js`、立繪 `man_nemo.webp`，沒有動畫資料夾；空之主＝孤舟島劇情已有四場（`flight/index.html` 的 `LI_HUNT_*`、旗 `li_lord1`…）；巨型聖徒＝`mon_saint_giant`、`saint_ug_giant`（地下聖徒，有待機與 A），清單上的「巨大聖徒」是不是這隻要問；安雅＝`mon_np_anyawings`（光翼，有待機與 A），與「暴走安雅」「惡夢安雅」的關係要問；貝琳妲＝只找到遭遇 cut-in `belinda_ci_boss.jpg`。其餘幾項這次沒找到現成的敵人素材（只用名字搜，沒有逐一盤）。
 

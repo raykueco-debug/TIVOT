@@ -9,6 +9,7 @@
    ⚠ 座標一律用「設計稿座標」（調整頁那張 1254×1350 的畫布）；`pose` 給的是待機片框，這裡換算。
    立繪換了站姿：anim.json 的 `aura`＝{ frame（調整頁那個片框在立繪畫布的框，pose 用它換算）, at（法環跟著頭移多少）, ro（法環傾角）, eyes, eyeRo }，全是設計稿座標。
    聖徒尼莫（12-25 A.L.「眼睛改金光 配米夏同款氣浪」）：`aura` 多三格 —— `halo:false`（不畫法環）、`eyeCol:'gold'`（金色眼光）、`wx`（氣浪源頭橫移，設計稿座標）。沒寫＝米夏原樣。
+   覺醒安雅（12-30 A.L.「加法環」）：`wind:false`（不要氣浪）、`haloFront:true`（法環畫在人前面 —— 翅膀跟人同一張圖，畫後面會被翅膀蓋掉）、`keep:true`。
    接線：enemy.js 的待機 anim.json 寫 `fx:'niAura'` 就啟動；`pose()` 回 null＝正在播別的片（舊攻擊片自己畫了氣浪）⇒ 淡掉。 */
 const P={ rr:265, th:1, hx:0, hy:0, tl:0.27, ro:11, rh:26, de:1, r:1, n:36, s:1, o:1.7, ey:1 };
 const OY=100, Q=1.336, OX0=137.9-110*Q, OY0=246.9-130*Q;        // 片框 960×960 在設計稿裡的位置與倍率
@@ -38,13 +39,16 @@ function wave(C,b,A){ const g=b.t/b.d, hd=1-Math.pow(1-Math.min(1,g*1.7),3), tl=
   const [x0,y0]=at(b.p,tl), [x1,y1]=at(b.p,hd), gr=(a,c)=>{ const z=C.createLinearGradient(x0,y0,x1,y1); z.addColorStop(0,a+'00'); z.addColorStop(.55,a+'88'); z.addColorStop(1,c+'ff'); return z; }, al=v=>{ C.globalAlpha=Math.min(1,v); };
   C.globalCompositeOperation='lighter'; C.fillStyle=gr('#ff9a2a','#ffb84a'); al(.13*M); rib(C,b,tl,hd,2.1*sp,0,up,16); al(.2*M); rib(C,b,tl,hd,1.25*sp,0,up,16); C.fillStyle=gr('#ffc860','#ffe6a6'); al(.26*M); rib(C,b,tl,hd,.6*sp,.08,up,18);
   C.fillStyle=gr('#ffe9b0','#ffffff'); al(.5*M); for(const [e,a,z] of b.fl) rib(C,b,tl+(hd-tl)*a,tl+(hd-tl)*z,.085,e*sp,up,18); }
-function halo(C,now,ang,A,ro){ const S=runes(), rx=P.rr, ry=rx*P.tl, h=P.rh, pul=(.9+.1*Math.sin(now*3.1))*A, NR=Math.max(8,Math.round(PI2*rx/(h*.92)*P.de));
+/* 小尺寸用的符文（逐次減半，直接從 96×128 縮到十幾 px 會碎成雜點）；筆劃先加粗 */
+let SPS=null;
+const runesS=()=>SPS||(SPS=runes().map(t=>{ let a=t; for(const w of [48,24]){ const b=document.createElement('canvas'); b.width=w; b.height=w*4/3; const x=b.getContext('2d'); x.imageSmoothingQuality='high'; x.globalCompositeOperation='lighter'; x.drawImage(a,0,0,b.width,b.height); if(w===24) x.drawImage(a,0,0,b.width,b.height); a=b; } return a; }));
+function halo(C,now,ang,A,ro,U){ const sm=!!(U&&U.small), S=sm?runesS():runes(), TH=P.th*((U&&U.th)||1), rx=P.rr, ry=rx*P.tl, h=(U&&U.rh)||P.rh, pul=(.9+.1*Math.sin(now*3.1))*A, NR=Math.max(8,Math.round(PI2*rx/(h*.92)*P.de));
   C.globalCompositeOperation='lighter'; C.translate(892+P.hx, OY+142+P.hy); C.rotate((ro!=null?ro:P.ro)*Math.PI/180);
   for(const front of [false,true]){ const dim=(front?1:.6)*pul;
-    for(const y of [h*.72,-h*.72]){ C.beginPath(); C.ellipse(0,y,rx,ry,0,front?Math.PI:0,front?PI2:Math.PI); for(const [lw,a,col] of [[6,.13,'#ff9a2a'],[2.64,.3,'#ffc04d'],[1.2,.95,'#fff3cc']]){ C.lineWidth=lw*P.th; C.globalAlpha=.9*a*dim; C.strokeStyle=col; C.stroke(); } }
-    for(let i=0;i<NR;i++){ const t=ang+i/NR*PI2, z=Math.cos(t); if((z>=0)!==front) continue; const sz=h*(1+.12*z), w=sz*.6*z; C.globalAlpha=dim*Math.min(1,Math.abs(z)*3+.25); C.save(); C.translate(rx*Math.sin(t),-ry*z); C.scale(w/48,sz/80); C.drawImage(S[(i*5)%S.length],-48,-64); C.restore(); }
+    for(const y of [h*.72,-h*.72]){ C.beginPath(); C.ellipse(0,y,rx,ry,0,front?Math.PI:0,front?PI2:Math.PI); for(const [lw,a,col] of [[6,.13,'#ff9a2a'],[2.64,.3,'#ffc04d'],[1.2,.95,'#fff3cc']]){ C.lineWidth=lw*TH; C.globalAlpha=.9*a*dim; C.strokeStyle=col; C.stroke(); } }
+    for(let i=0;i<NR;i++){ const t=ang+i/NR*PI2, z=Math.cos(t); if((z>=0)!==front) continue; const sz=h*(1+.12*z), w=sz*.6*z; C.globalAlpha=dim*Math.min(1,Math.abs(z)*3+.25); C.save(); C.translate(rx*Math.sin(t),-ry*z); C.scale(w/48,sz/80); C.drawImage(S[(i*5)%S.length],-48,-64,96,128); C.restore(); }
     for(let i=0;i<8;i++){ const t=ang+(i+.5)/8*PI2, z=Math.cos(t), q=Math.sin(t); if((z>=0)!==front) continue; const x=rx*1.03*q, y=-ry*1.03*z, X=rx*1.2*q, Y=-ry*1.25*z-h*.9, m=Math.hypot(X-x,Y-y)||1, nx=-(Y-y)/m, ny=(X-x)/m;
-      for(const [w,a,col] of [[6,.25,'#ff9a2a'],[2.6,.95,'#ffe9b0']]){ C.globalAlpha=a*dim; C.fillStyle=col; C.beginPath(); C.moveTo(x-(X-x)*.2,y-(Y-y)*.2); C.lineTo(x+(X-x)*.25+nx*w,y+(Y-y)*.25+ny*w); C.lineTo(X,Y); C.lineTo(x+(X-x)*.25-nx*w,y+(Y-y)*.25-ny*w); C.fill(); } } } }
+      for(const [w0,a,col] of [[6,.25,'#ff9a2a'],[2.6,.95,'#ffe9b0']]){ const w=w0*(sm?TH*.7:1); C.globalAlpha=a*dim; C.fillStyle=col; C.beginPath(); C.moveTo(x-(X-x)*.2,y-(Y-y)*.2); C.lineTo(x+(X-x)*.25+nx*w,y+(Y-y)*.25+ny*w); C.lineTo(X,Y); C.lineTo(x+(X-x)*.25-nx*w,y+(Y-y)*.25-ny*w); C.fill(); } } } }
 const EYE={ red:[['rgba(255,30,30,1)','rgba(255,20,24,.55)','rgba(255,0,20,0)'],['rgba(255,40,40,.9)','rgba(255,20,24,.55)','rgba(255,0,20,0)'],['rgba(255,200,180,1)','rgba(255,20,24,.55)','rgba(255,0,20,0)']],
   gold:[['rgba(255,196,40,1)','rgba(255,170,20,.55)','rgba(255,150,0,0)'],['rgba(255,190,50,.9)','rgba(255,170,20,.55)','rgba(255,150,0,0)'],['rgba(255,248,210,1)','rgba(255,200,60,.55)','rgba(255,150,0,0)']] };
 function eyes(C,now,A,U){ const e=P.ey*A*(.85+.15*Math.sin(now*2.2)), K=EYE[(U&&U.eyeCol)||'red']||EYE.red;
@@ -64,9 +68,9 @@ export function start(top, img, pose, low){
     if(p){ const sib=top.querySelector(':scope > .en-idle'); if(sib && (ft.parentNode!==top || ft.previousElementSibling!==sib)) sib.after(ft); }
     for(const [e,c] of [[bk,cb],[ft,cf]]){ if(e.width!==cw||e.height!==ch){ e.width=cw; e.height=ch; } c.setTransform(1,0,0,1,0,0); c.globalAlpha=1; c.globalCompositeOperation='source-over'; c.clearRect(0,0,cw,ch); }
     ang+=dt*.7*P.r; if(A<=0||!lp){ B.length=0; return; }
-    while(B.length<N) B.push(mk(lp.aura&&lp.aura.wx)); for(let i=B.length-1;i>=0;i--) if((B[i].t+=dt*P.s)>=B[i].d) B.splice(i,1);
+    while(B.length<((lp.aura&&lp.aura.wind===false)?0:N)) B.push(mk(lp.aura&&lp.aura.wx)); for(let i=B.length-1;i>=0;i--) if((B[i].t+=dt*P.s)>=B[i].d) B.splice(i,1);
     const kx=lp.w/960/Q*dpr, ky=lp.h/960/Q*dpr, al=A*lp.op, hd=lp.head||[0,0,0], base=c=>c.setTransform(kx,0,0,ky,lp.l*dpr-OX0*kx,lp.t*dpr-OY0*ky), follow=c=>{ c.translate(HX+hd[0]*Q,HY+hd[1]*Q); c.rotate(hd[2]*Math.PI/180); c.translate(-HX,-HY); };
     base(cb); base(cf); for(const b of B) if(b.t>0) wave(b.front?cf:cb,b,al);
-    const U=lp.aura; if(!U||U.halo!==false){ cb.save(); if(lp.haloMove) follow(cb); if(U&&U.at) cb.translate(U.at[0],U.at[1]); halo(cb,now,ang,al,U&&U.ro); cb.restore(); } cf.save(); follow(cf); eyes(cf,now,al,U); cf.restore(); };
+    const U=lp.aura; if(!U||U.halo!==false){ const c=U&&U.haloFront?cf:cb; c.save(); if(lp.haloMove) follow(c); if(U&&U.at) c.translate(U.at[0],U.at[1]); halo(c,now,ang,al,U&&U.ro,U); c.restore(); } cf.save(); follow(cf); eyes(cf,now,al,U); cf.restore(); };
   me.raf=requestAnimationFrame(t=>{ last=t; tick(t); }); }
 export function stop(){ if(!run) return; cancelAnimationFrame(run.raf); run.bk.remove(); run.ft.remove(); run=null; }
