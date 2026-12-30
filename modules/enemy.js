@@ -33,6 +33,7 @@ import * as smoke from './smokefx.js';   // 煙團一律畫布（12-18 A.L.「�
 import * as groundShadow from './groundShadow.js';   // 接地陰影（ver -1702，葉節點）
 import * as biteShock from './biteshock.js';
 import { groundBurst, warmGroundBurst } from './groundburst.js';   // 地面爆炸衝擊波（葉節點，12-29 暴走安雅 D）
+import { risingFlame } from './risingflame.js';   // 持續升騰的紫燄（葉節點，12-30 單翼米夏掐脖）
 import { flameBarrage, warmFlameBarrage } from './flamebarrage.js';   // 無數紫炎彈（葉節點，12-29 暴走安雅 A）
 import * as niAura from './niaura.js';   // 夢魘米夏的法環／氣浪／眼光（葉節點，12-18）
 import { bloodSpray } from './bloodspray.js';   // 血珠飛濺（葉節點）
@@ -2335,7 +2336,7 @@ export function brtStop(how){ if(clipKind!=='brt' || !clipT) return;
   duelEnd(); }
 export function duelOn(){ return clipDuel && suckLooping(); }
 function duelEnd(){ suckOn=false; suckPushFn=null; suckClear(); state.suckHold=false; }
-let suckOn=false, suckCfg=null, suckTimers=[], suckSnd=null, suckIdleSnd=null, suckDrainT=0, suckPushFn=null;
+let suckFlame=null, suckOn=false, suckCfg=null, suckTimers=[], suckSnd=null, suckIdleSnd=null, suckDrainT=0, suckPushFn=null;
 /* D 爪擊循環（suck.on==='delay'，骨蕨懸刺者）正在跑：期間延時不另外跑 D（combat 延時計時器問它，12-14 A.L.） */
 export function suckLooping(){ if(duelGuard && dodgeBusy && suckOn) return true; return !!(suckOn && suckCfg && clipT && clipKind===(suckCfg.on||'atk')); }   // 12-18 骨蕨懸刺者 A／D 對調後循環在 A：一樣擋住延時另跑一支
 /* 不防禦（卡上 `suck.open`，12-30 A.L. 單翼米夏掐脖：「這個狀態的米夏不會防禦 所以被子彈打到會一直濺血」）：從撲上來到放手歸位，劈落整個關掉（combat.parryOpen 問它），每一發都在彈著點噴血（hitBlood） */
@@ -2346,7 +2347,7 @@ function suckPlay(k){ const key=suckSe(k); if(key) SFX.play(asset(key), sfxGain(
 function suckIdle(on){
   if(suckIdleSnd){ try{ suckIdleSnd.stop(200); }catch(_){} suckIdleSnd=null; }
   const key=on && suckSe('idle'); if(key && !state.over) suckIdleSnd=SFX.playLoop(asset(key), sfxGain(key)); }
-function suckClear(){ suckTimers.forEach(clearTimeout); suckTimers=[]; clearInterval(suckDrainT); suckDrainT=0;
+function suckClear(){ suckTimers.forEach(clearTimeout); suckTimers=[]; clearInterval(suckDrainT); suckDrainT=0; if(suckFlame){ suckFlame(); suckFlame=null; }
   if(suckSnd){ try{ suckSnd.stop(150); }catch(_){} suckSnd=null; } }
 export function suckStop(){ suckPushFn=null; if(suckCfg && driftPin) driftPin=downNear; suckClear(); suckIdle(false); suckOn=false; suckCfg=null; state.suckHold=false; }
 /* 換怪那一刻：這一隻有 suck 就開 I 的嗡嗡聲 */
@@ -2364,6 +2365,7 @@ function suckBegin(SU, tHit, tFrom){
   suckTimers.push(setTimeout(()=>suckPlay('stab'), tHit));
   suckTimers.push(setTimeout(()=>{ if(state.over) return; suckOn=true;
     const key=suckSe('suck'); if(key) suckSnd=SFX.playLoop(asset(key), sfxGain(key));
+    if(SU.flame){ const top=$('top'), f=clipEl||idleEl||$('enemyImg'); if(top && f) suckFlame=risingFlame({ top, front:f, low:lowSpec() }); }   // 掐住期間紫燄一直往上竄，放手（suckClear）就收
     if(SU.perSec===0) return;   // 不吸血、只循環（12-14 骨蕨懸刺者左右爪）
     let acc=0, shown=0, lastShow=performance.now(); const TICK=250;
     suckDrainT=setInterval(()=>{ if(!suckOn || state.over || !(state.enemyHp>0)){ clearInterval(suckDrainT); suckDrainT=0; return; }
