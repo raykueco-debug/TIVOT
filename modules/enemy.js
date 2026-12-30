@@ -2338,6 +2338,8 @@ function duelEnd(){ suckOn=false; suckPushFn=null; suckClear(); state.suckHold=f
 let suckOn=false, suckCfg=null, suckTimers=[], suckSnd=null, suckIdleSnd=null, suckDrainT=0, suckPushFn=null;
 /* D 爪擊循環（suck.on==='delay'，骨蕨懸刺者）正在跑：期間延時不另外跑 D（combat 延時計時器問它，12-14 A.L.） */
 export function suckLooping(){ if(duelGuard && dodgeBusy && suckOn) return true; return !!(suckOn && suckCfg && clipT && clipKind===(suckCfg.on||'atk')); }   // 12-18 骨蕨懸刺者 A／D 對調後循環在 A：一樣擋住延時另跑一支
+/* 不防禦（卡上 `suck.open`，12-30 A.L. 單翼米夏掐脖：「這個狀態的米夏不會防禦 所以被子彈打到會一直濺血」）：從撲上來到放手歸位，劈落整個關掉（combat.parryOpen 問它），每一發都在彈著點噴血（hitBlood） */
+export function openHold(){ return !!(suckCfg && suckCfg.open && state.suckHold); }
 export function suckPush(){ return suckLooping() && suckPushFn ? suckPushFn() : false; }
 function suckSe(k){ return (suckCfg && suckCfg.se && suckCfg.se[k]) || null; }
 function suckPlay(k){ const key=suckSe(k); if(key) SFX.play(asset(key), sfxGain(key)); }
@@ -2463,8 +2465,10 @@ export function playActionClip(kind, onDone, opts){   // opts.hold：播完停�
   /* `lead`（12-14 Ray 骨蕨懸刺者：「那是D的第一個動作」）：這支片之前先播另一支（停在最後一格、不回待機），播完才接本片；打到的時間＝前導長度＋本片的 */
   if(c.lead && !(opts && (opts.leadDone || opts.clip))){ const LL=clipCache[c.lead.dir]; if(!LL || !LL.fr) loadClip(c.lead.dir); else {
     const rest={ ...(opts||{}), leadDone:true }, fl=LL.j.fps||24, tLead=(c.lead.leap ? c.lead.leap.from*1000/fl + (c.lead.leap.ms||240) : LL.fr.length*1000/fl) + 40;
-    playActionClip(kind, ()=>playActionClip(kind, onDone, rest), { clip:c.lead, hold:true });
-    return Math.round(tLead + clipHitMs(c, L)); } }   // R／光束破棺片不作廢隊伍：排著的 A／D／M 等它播完再接（12-06）   // 倒地／登場等其他片接手 ⇒ 隊伍作廢
+    /* `lead.ownHit`（12-30 單翼米夏：橫斬接掐脖）：扣血落在前導片自己打到的那一格，後面那支只演 */
+    const own=c.lead.ownHit; if(own){ delete rest.onHit; delete rest.onStart; }
+    playActionClip(kind, ()=>playActionClip(kind, onDone, rest), { clip:c.lead, hold:true, ...(own && opts ? { onHit:opts.onHit, onStart:opts.onStart } : {}) });
+    return Math.round(own ? clipHitMs(c.lead, LL) : tLead + clipHitMs(c, L)); } }   // R／光束破棺片不作廢隊伍：排著的 A／D／M 等它播完再接（12-06）   // 倒地／登場等其他片接手 ⇒ 隊伍作廢
   /* 先靠近再播（12-03，Ray 王座徘徊者一般態：「攻擊發動時靠近先畫面再播動畫 這樣就可以把動畫裁到不露邊」「idle遠一點沒關係 發動攻擊時位移到可以接動畫的大小」）：
      寫了 pinBottom 的片子 ⇒ 待機那一格先以放大軸心放大到片子的倍率（approachMs），到位才真的開播；這段期間佔著 clipT，A／D／M 照排隊。 */
   if(c.pinBottom && !(opts && opts.approached) && idleEl && idleFr && !clipT){ const z=pinZoom(); if(z){
@@ -2802,7 +2806,8 @@ function guardShoot(g, fire){ if(fire===undefined) fire=true;
 /* 打得進去的普攻也擺射擊架勢、照樣交叉開火（12-27 A.L.「不管有沒命中都是用射擊架勢」「玩家開火尼莫也要交叉開火」）：同一支 guardShoot。破防彈雨（dualShot）也叫它。 */
 export function shootStance(){ const S=dodgeSpec(), g=S && S.guard && S.guard.shoot; if(g) guardShoot(g, true); }
 /* 命中濺血（12-27 聖徒尼莫，A.L.「命中的話會在角色邊緣飛濺少許血」）：卡上 `hitBlood:1`。普攻真的打進去的那一發，在命中那一高度、身體靠近落點的那一側邊緣噴一小團（bloodSpray 縮小版）。 */
-export function hitBlood(x, y){ const c=curCard(); if(!c || !c.hitBlood || state.enemyHp<=0) return; const host=$('fxTop'), el=$('enemyImg'), top=$('top'); if(!host || !top) return;
+export function hitBlood(x, y){ if(openHold() && state.enemyHp>0){ const h=$('fxTop'); if(h && h.clientWidth) bloodSpray(h, [x/h.clientWidth, y/h.clientHeight], { n:26, life:620, k:0.5 }); return; }
+  const c=curCard(); if(!c || !c.hitBlood || state.enemyHp<=0) return; const host=$('fxTop'), el=$('enemyImg'), top=$('top'); if(!host || !top) return;
   const W=host.clientWidth, H=host.clientHeight; if(!W || !H) return;
   const j=idleJ, r=(j && idleBox(j)) || (el && el.getBoundingClientRect()); if(!r) return;
   const cx=r.left+r.width/2, half=r.width*(c.hitBlood.edge||0.2), ex=cx+(x<cx ? -half : half)*(0.8+Math.random()*0.3);

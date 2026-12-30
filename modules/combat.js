@@ -2264,7 +2264,7 @@ function applyEnemyMods(dmg, src){
    ⚠ 這一發的結果只活到這一次點擊結束（microtask 歸零），不會漏到下一發或別的路徑。 */
 let shotParry=false;
 function parryOpen(){
-  return state.enemyParry>0 && state.enemyHp>0 && !state.saintMode && !state.niMode && !state.dualWield;
+  return state.enemyParry>0 && state.enemyHp>0 && !state.saintMode && !state.niMode && !state.dualWield && !enemy.openHold();   // 掐脖中不防禦（12-30）
 }
 function rollShotParry(){
   shotParry = parryOpen() && !enemy.duelOn() && Math.random() < state.enemyParry;

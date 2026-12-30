@@ -130,7 +130,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.30-4052';
+export const VERSION = 'ver 2026.12.30-4053';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6428,7 +6428,8 @@ export const ENEMY_ATK = {
   man_misha_guard1: { dir:'resources/enemy/anim/man_misha_guard1_fire_v1_slim/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.41,0.57], r:0.26 }] },   // 米夏親衛隊開槍（12-20 A.L.「adm都用開槍動作 三個人分開做」「程式加槍火」）：三人各一支，只登記 A ⇒ D／M 由群戰遞補演同一支；槍火程式畫在第 0 格槍口
   man_misha_guard2: { dir:'resources/enemy/anim/man_misha_guard2_fire_v2_slim/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.344,0.133], r:0.172 }] },   // v2＝補完被裁的腳（12-20 A.L.）
   man_misha_guard3: { dir:'resources/enemy/anim/man_misha_guard3_fire_v2_slim/', hit:1, stay:true, fx:[{ frame:0, type:'muzzle', at:[0.321,0.098], r:0.17 }] },
-  man_misha_onewing: { dir:'resources/enemy/anim/misha_onewing_atk_v1_slim/', hit:10, windupSe:'se_flame', fx:[{ frame:4, se:'se_clothes', vol:0.7 }, { frame:9, se:'se_sword_swing' }, { frame:10, type:'shake', level:'heavy', se:'se_flesh', vol:0.8 }, { frame:10, se:'se_flame' }, { frame:18, se:'se_land', vol:0.5 }] },   // 單翼米夏 A（12-30 A.L. 剪 misha_onewing_rush_hw_v1_cut，27 拍）：衝到鏡頭前紫光橫斬，第 10 拍斬到；音效暫配
+  man_misha_onewing: { dir:'resources/enemy/anim/misha_onewing_choke_v1_slim/', hit:8, fx:[{ frame:3, se:'se_clothes', vol:0.7 }, { frame:8, type:'shake', level:'heavy', se:'se_flesh', vol:0.8 }],   // 橫斬完撲上來單手掐脖（12-30 A.L.「這個接A 會一直掐著玩家扣血並回血直到清盤退回」）；循環與扣血＝卡上 suck
+    lead:{ dir:'resources/enemy/anim/misha_onewing_atk_v1_slim/', hit:10, windupSe:'se_flame', fx:[{ frame:4, se:'se_clothes', vol:0.7 }, { frame:9, se:'se_sword_swing' }, { frame:10, type:'shake', level:'heavy', se:'se_flesh', vol:0.8 }, { frame:10, se:'se_flame' }, { frame:18, se:'se_land', vol:0.5 }], ownHit:1 } },   // 單翼米夏 A（12-30 A.L. 剪 misha_onewing_rush_hw_v1_cut，27 拍）：衝到鏡頭前紫光橫斬，第 10 拍斬到；音效暫配
   man_misha_ni_body: { dir:'resources/enemy/anim/man_misha_ni_rush_v11/', hit:16, niFrom:21, cover:{ from:3, to:19, over:1.02 }, fx:[{ frame:1, se:'se_sword_flash' }, { frame:3, se:'se_clothes', vol:0.7 }, { frame:11, type:'riseSlash', ms:210, hold:50, fade:200, se:'se_sword_swing' }, { frame:16, type:'shake', level:'heavy', se:'se_flesh', vol:0.8 }, { frame:19, se:'se_land', vol:0.5 }, { frame:25, se:'se_sword_flash' }] },   // 夢魘米夏 A＝衝臉 17 拍（A.L. 剪法；震盤改在一開播＝卡上 bigWipe.on:'atk'，12-18）→ 第 17 拍從白光裡往後跳開、19 落地 → 21 站穩 → 25 血振甩出（R＋血振＝A.L. 的 misha_ni_nR_trim_cut） → 回待機（12-18 新畫風全套）；第 21 拍起法環／氣浪由程式回來（niFrom）
   man_misha: { dir:'resources/enemy/anim/man_misha_kesa_v1/', hit:15, fx:[{ frame:4, type:'pressure', at:[0.5,0.4], wipe:'hold', se:'se_preasure' }, { frame:4, type:'bgNeg', ms:1375 }, { frame:10, se:'se_sword_swing' }, { frame:15, type:'shake', level:'heavy', se:'se_flesh', vol:0.8 }, { frame:15, type:'figNeg', ms:917 }, { frame:37, se:'se_clothes', vol:0.5 }] },   // 米夏 A＝雙手袈裟斬（12-17 A.L.「雙手袈裟斬下 不是兜割」；HappyWan 跑斬＋收刀，A.L. 剪的 misha_kesa_full_cut 53 拍，第 15 拍劍光掃到底＝打到重震）；背景紫紅負片＝原片 23～88 格＝第 4～37 拍（33 拍 ×1000/24）。上一版四宮格 man_misha_chop2h_v1 hit:16（太卡通）
   mon_uglake_sewnwing_side: { dir:'resources/enemy/anim/mon_uglake_sewnwing_side_atk_v1/', hit:21, inPlace:true, cover:{ from:0 }, windupSe:'se_barkwasp_wing', windupMs:0, fx:[{ frame:21, se:'se_rootgnat_stab' }],   /* 起手昆蟲振翅、第 21 格尾針刺到＝刺擊音（12-14 A.L.，同掠飛者掛在片子上，ADM 一律響） */ flyBack:{ ms:1000, waitMs:300 } },   // 縫翅刃蟲 A＝邊轉身邊撲近→尾針螫→往下滑出畫面（12-11 Ray 剪 Kling 35 格，第 21 格尾針刺到最近＝打到；第 29 格起美術已烘進往下平移、末格空畫面 ⇒ 從畫面外飛回）；12-14 A.L.「縫翅刃蟲也接上 注意不要裁邊」：cover 蓋滿敵窗，片框邊不露；D／M 還沒做，三支先共用 A
