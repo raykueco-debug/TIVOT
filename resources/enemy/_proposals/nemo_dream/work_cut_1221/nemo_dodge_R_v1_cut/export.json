@@ -1,0 +1,49 @@
+{
+ "from": "enemy_atk/nemo_dodge_R_v1",
+ "kept_index": [
+  3,
+  14,
+  20,
+  21,
+  24,
+  25,
+  27,
+  28,
+  30,
+  31,
+  34,
+  35,
+  39
+ ],
+ "holds": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "fps": 24,
+ "xf": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "from": "ci/nemocross_all",
+ "kept_index": [
+  0,
+  8,
+  16,
+  24,
+  31,
+  36,
+  40,
+  43,
+  46,
+  49,
+  52,
+  55,
+  70,
+  84,
+  88,
+  92,
+  96,
+  100,
+  104,
+  110,
+  116,
+  122,
+  128
+ ],
+ "loop_from": "ci/nemocross_end128_loop",
+ "loop_start": 23,
+ "loop_frames": 48,
+ "fps": 24
+}
