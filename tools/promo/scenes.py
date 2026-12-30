@@ -534,3 +534,8 @@ SCENES = {
     'settle': 1500, 'bot': STORY_BOT, 'secs': 50,
   },
 }
+
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+import human_play as _hp
+SCENES.update(_hp.SCENES)

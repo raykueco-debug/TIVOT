@@ -63,3 +63,6 @@ dist/
 .wrangler/
 release/capacitor/node_modules/
 release/apk_latest.json
+
+# 行銷錄影成品（單支 50～110 MB，不入版控）
+_marketing/boss_play/
