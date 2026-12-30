@@ -3775,8 +3775,8 @@ function clipFx(f, el){
   /* 無數紫炎彈（12-29 暴走安雅 A）：`wings:[[x,y]…]`＝兩片翅膀上的發射點（立繪畫布座標）、`n`＝顆數、`ms`＝射多久、`fly`＝飛到鏡頭前要多久 */
   if(f.type==='flameBarrage'){ const top=$('top'), eImg=$('enemyImg'); if(!top || !eImg) return; const w=f.wings.map(q=>canvasBoxInTop(eImg, { canvas:f.canvas, box:[q[0],q[1],0,0] })).filter(Boolean).map(b=>[b.left,b.top]);
     if(w.length) phantomStops.push(flameBarrage({ top, front:clipEl||idleEl||eImg, wings:w, n:Math.round((f.n||260)*(lowSpec() ? 0.5 : 1)), ms:f.ms, fly:f.fly })); return; }
-  /* 紫燄太刀斬下（12-30 單翼米夏 D）：`hand:[x,y]`＝舉刀那隻手在立繪畫布上的點、`ms`＝劈下多久、`fade`＝燒散多久 */
-  if(f.type==='flameTachi'){ const top=$('top'), eImg=$('enemyImg'), p=eImg && canvasBoxInTop(eImg, { canvas:f.canvas, box:[f.hand[0],f.hand[1],0,0] }); if(top && p) phantomStops.push(flameTachi({ top, front:clipEl||idleEl||eImg, x:p.left, y:p.top, ms:f.ms, fade:f.fade })); return; }
+  /* 紫燄太刀斬下（12-30 單翼米夏 D）：一點鐘斜劈到七點鐘；`ms`＝劈下多久、`fade`＝燒散多久 */
+  if(f.type==='flameTachi'){ const top=$('top'), el0=clipEl||idleEl||$('enemyImg'); if(top && el0) phantomStops.push(flameTachi({ top, front:el0, ms:f.ms, fade:f.fade })); return; }
   if(f.type==='violetFlash') return spawnVioletFlash();
   /* 振翅揚塵（ver -3159，Ray：「兩次振翅下方都有塵 塵是由中心往兩側吹飛」）：在牠腳下那條地面線（立繪底緣）從中心炸開、貼地往左右兩邊吹，邊飛邊變大變淡。
      `n`＝團數、`spread`＝往兩側吹多遠（敵人區寬的比例）、`col`＝[r,g,b]、`ms`＝壽命。 */
