@@ -6,6 +6,7 @@
    · 一格一格跳（FPS），不補間。火花＝發光小點拖短尾，走同一組路徑。   · eyes＝[[x,y]…]（#top 座標）：兩眼紅光拖出滑順的光帶（A.L.「幀數高一點 都往人物左眼方向偏上飄 不要閃 參考獵魔鋼彈」「透明度高一點 粗一點」）：
      常亮不閃、都往畫面右上飄、半透明；自己一張畫布、跟螢幕更新率跑，不吃紫燄的 12 幀。 */
 const DIR=-.60;   // 目光與紫燄共用的方向：往畫面右上約 34 度
+const SPEED=4.6;   // 紫燄與目光共用的速度：每秒跑幾個演出窗寬（A.L.「兩個同樣快 再快一點」）
 const FPS=12, T=128, tex=new Float32Array(T*T), rnd=(a,b)=>a+Math.random()*(b-a); let made=false, dot=null, red=null;
 function make(){ if(made) return; made=true;
   for(const [g,a] of [[8,.5],[16,.3],[32,.2]]){ const r=Array.from({length:g*g},()=>Math.random()), s=g/T;   // 可接縫的值雜訊
@@ -32,23 +33,23 @@ export function risingFlame({ top, front, low, eyes }){
   const N=w*h, U=new Float32Array(N), V=new Float32Array(N), M=new Float32Array(N);
   for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const o=y*w+x, X=(x+.5)*s-W/2, Y=(y+.5)*s-H/2, al=X*UX+Y*UY, cr=-X*UY+Y*UX+ARC*al*al, e=Math.min(1,Math.abs(X)/(W*.5));
     U[o]=cr*K+400; V[o]=al*K+400; M[o]=.20*e*e-.30*(1-e)*Math.min(1,Math.max(0,(H*.12-Y)/(H*.25))); }
-  const sp=(p,t)=>{ p.c=rnd(-.75,.75)*H; p.a=rnd(-.85,.55)*W; p.t0=t; p.life=rnd(.15,.36); p.v=rnd(700,1950); p.z=Math.pow(Math.random(),2)*6+3; };
+  const sp=(p,t)=>{ p.c=rnd(-.75,.75)*H; p.a=rnd(-.85,.55)*W; p.t0=t; p.life=rnd(.12,.30); p.v=rnd(.6,1.4)*SPEED*W; p.z=Math.pow(Math.random(),2)*6+3; };
   const S=Array.from({length:low?30:65},()=>{ const p={}; sp(p,0); p.t0=-rnd(0,p.life); return p; });
   /* 眼睛的光帶：從眼睛往右上飄，波紋順著帶子往尾端流，尾端淡掉；另有幾縷細光不斷從帶子上脫開飄走 */
   const EY=(eyes||[]).map(([x,y],i)=>({ x, y, k:i*1.7, B:Array.from({length:low?3:6},(_,n)=>({ p:n/(low?3:6), o:rnd(-1,1), v:rnd(.75,1.15) })) })), ec=EY.length ? document.createElement('canvas') : null, eg=ec && ec.getContext('2d');
   if(ec){ ec.className='ground-burst'; ec.width=W*d; ec.height=H*d; c.after(ec); ec.animate([{opacity:0},{opacity:1}],{duration:200}); }
-  const LEN=W*.52;
-  const mid=(E,q,t)=>{ const sw=(Math.sin(q*4.6-t*13+E.k)*.034+Math.sin(q*9.5-t*21+E.k*2)*.012)*W*q, lift=-.085*W*q*q; return [E.x+UX*LEN*q-UY*sw, E.y+UY*LEN*q+UX*sw+lift]; };
+  const LEN=W*.52, FL=SPEED*W/LEN;   // FL＝光帶上的波紋與粗細每秒跑幾個帶長（與紫燄同速；空間頻率別再調高，60 幀下會看成倒著跑）
+  const mid=(E,q,t)=>{ const sw=(Math.sin((q-t*FL)*4.6+E.k)*.034+Math.sin((q-t*FL)*8+E.k*2)*.012)*W*q, lift=-.085*W*q*q; return [E.x+UX*LEN*q-UY*sw, E.y+UY*LEN*q+UX*sw+lift]; };
   /* 粗細：兩組鼓起的節沿光帶往尾端跑，細的地方收到四成、鼓的地方快兩倍 */
-  const thick=(q,t,k)=>{ const a=.5+.5*Math.sin(q*13-t*19+k), b=.5+.5*Math.sin(q*29-t*34+k*3); return .40+1.15*a*a+.40*b*b*b; };
+  const thick=(q,t,k)=>{ const a=.5+.5*Math.sin((q-t*FL)*7+k), b=.5+.5*Math.sin((q-t*FL)*12+k*3); return .40+1.15*a*a+.40*b*b*b; };
   const band=(E,t,q0,q1,wd,off,col)=>{ const n=22, L=[], R=[]; for(let i=0;i<=n;i++){ const u=i/n, q=q0+(q1-q0)*u, a=mid(E,q,t), b=mid(E,q+.01,t), dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1, e=wd*(q0>0 ? Math.sin(Math.PI*u) : Math.min(1,.55+u*4)*Math.pow(1-u,.85)*thick(u*(q1-q0),t,E.k)), o=off*q; L.push([a[0]-dy/l*(o+e),a[1]+dx/l*(o+e)]); R.push([a[0]-dy/l*(o-e),a[1]+dx/l*(o-e)]); }
     eg.fillStyle=col; eg.beginPath(); L.concat(R.reverse()).forEach((p,i)=>i?eg.lineTo(p[0],p[1]):eg.moveTo(p[0],p[1])); eg.closePath(); eg.fill(); };
   const eyeDraw=()=>{ if(dead || !ec.isConnected) return; requestAnimationFrame(eyeDraw); const t=(performance.now()-T0)/1000; eg.setTransform(d,0,0,d,0,0); eg.clearRect(0,0,W,H);
     for(const E of EY){ const G=(r,g_,b,a)=>{ const z=eg.createLinearGradient(E.x,E.y,E.x+UX*LEN,E.y+UY*LEN); z.addColorStop(0,`rgba(${r},${g_},${b},${a})`); z.addColorStop(.45,`rgba(${r},${g_},${b},${a*.62})`); z.addColorStop(1,`rgba(${r},${g_},${b},0)`); return z; };
       band(E,t,0,1,W*.040,0,G(255,20,36,.20)); band(E,t,0,.94,W*.026,0,G(255,16,32,.34)); band(E,t,0,.80,W*.013,0,G(255,70,70,.50)); band(E,t,0,.55,W*.005,0,G(255,205,195,.70));
-      for(const b of E.B){ const q=(b.p+t*1.7*b.v)%1.25; if(q>1) continue; band(E,t,q+.001,Math.min(1.15,q+.24),W*.0065*(1-q*.5),b.o*W*.10,`rgba(255,40,50,${(.42*(1-q)*Math.min(1,q*6)).toFixed(3)})`); }
+      for(const b of E.B){ const q=(b.p+t*FL*b.v)%1.25; if(q>1) continue; band(E,t,q+.001,Math.min(1.15,q+.24),W*.0065*(1-q*.5),b.o*W*.10,`rgba(255,40,50,${(.42*(1-q)*Math.min(1,q*6)).toFixed(3)})`); }
       const R=W*.075; eg.globalAlpha=.85; eg.drawImage(red,E.x-R,E.y-R*.72,R*2,R*1.44); eg.globalAlpha=1; } };
-  let dead=false, id=0; const T0=performance.now(), SPD=1350*K;   // 燄衝出去的速度（px/秒 × K）
+  let dead=false, id=0; const T0=performance.now(), SPD=SPEED*W*K;   // 燄衝出去的速度（px/秒 × K）
   const draw=()=>{ if(dead || !c.isConnected) return; const t=(performance.now()-T0)/1000, z=t*SPD;
     for(let n=0,o=0;n<N;n++,o+=4){ const u=U[n], q=V[n]-z, pf=(at(u*.26+17, (q+z*.25)*.20)-.60+M[n])*2.0; if(pf<=-.2){ D[o+3]=0; continue; }
       const X=u+(at(u*.3+t*11, q*.16)-.5)*11, r1=1-Math.abs(at(X*.95, q*.17)*2-1), r2=1-Math.abs(at(X*2.0+31, (q-z*.2)*.42)*2-1), k0=at(u*.9+9, (q-z*.12)*.50);   // k0＝打碎
