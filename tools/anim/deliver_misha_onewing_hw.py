@@ -1,6 +1,6 @@
 """單翼米夏刀攻擊交件（HappyWan 720P 3 秒，去背 onewing_degreen.py，A.L. 12-30 剪）。用法：py tools/anim/deliver_misha_onewing_hw.py A|D
 A＝misha_onewing_rush_hw_v1_cut（27 拍：蓄力→衝到鏡頭前紫光橫斬→跳回），原片第 24 格斬到。
-D＝misha_onewing_spin_hw_v1_cut（24 拍：炎翼炸開→旋身→舉刀→劈完），原片第 57 格劈完；舉刀到劈完中間 A.L. 剪掉，由 modules/flametachi.js 畫紫燄太刀補。
+D＝misha_onewing_spin_hw_v1_cut（24 拍：炎翼炸開→旋身→舉刀→劈完），原片第 57 格劈完；舉刀到劈完中間 A.L. 剪掉，由程式的紫色劍光補（enemy.riseSlash）。
 首圖 hw_blade_first.png（1920×1080）裡的人與立繪同一張，box 由兩邊的人物外框換算。"""
 import json, os, sys, shutil
 import numpy as np

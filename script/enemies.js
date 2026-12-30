@@ -6294,7 +6294,7 @@ ENEMIES.nemo_saint = Object.assign({}, ENEMIES.nemo_dream, { image:'enemy_nemo_s
 ENEMIES.anya_nightmareboss = Object.assign({}, ENEMIES.nightmare_natalia, { name:'夢魘安雅', story:0, boss:1, image:'enemy_anya_nightmareboss', fit:{ mode:'contain', pos:'50% 100%', scale:1.2, shiftY:-0.05 } });
 /* 覺醒安雅（原名暴走安雅，12-30 A.L. 改名、加法環；鑰匙與檔名仍是 rampage。法環＝待機 anim.json 的 `aura`，niaura.js 畫）：待機＋A（往鏡頭扇翅、無數紫炎彈）＋M（抱頭、炎翼打鏡頭）＋D（張翼狂燃、地面爆發），測試戰 test_anya_rampage。大小 A.L. 12-29 在遊戲裡調的（自己的 fit），數值照夢魘安雅那張卡（⚠ 暫定，等 A.L. 給）。 */
 ENEMIES.anya_rampage = Object.assign({}, ENEMIES.anya_nightmareboss, { name:'覺醒安雅', boardDesc:1, image:'enemy_anya_rampage', fit:{ mode:'contain', pos:'50% 100%', scale:0.9, shiftY:-0.18 }, hitFx:{ ...ENEMIES.nightmare_natalia.hitFx, assault:'anya_flame', ult:'anya_flame', wrong:'anya_flame', delay:'anya_flame' } });
-/* 單翼米夏（12-30 A.L.「單手捂臉露出赤眼」、紫炎單翼從左肩繞到胸前）：待機＋A（衝到鏡頭前橫斬）＋D（旋身、紫燄太刀斬下），測試戰 test_misha_onewing；數值照夢魘米夏那張卡（⚠ 暫定，等 A.L. 給），但不繼承 bigWipe：A 一開播就震盤會把 5 秒的延時一直重數，D 永遠出不來。M／擊敗還沒做。 */
+/* 單翼米夏（12-30 A.L.「單手捂臉露出赤眼」、紫炎單翼從左肩繞到胸前）：待機＋A（衝到鏡頭前橫斬）＋D（旋身、紫色劍光斬下），測試戰 test_misha_onewing；數值照夢魘米夏那張卡（⚠ 暫定，等 A.L. 給），但不繼承 bigWipe：A 一開播就震盤會把 5 秒的延時一直重數，D 永遠出不來。M／擊敗還沒做。 */
 ENEMIES.misha_onewing = Object.assign({}, ENEMIES.ws_misha_ni, { name:'單翼米夏', image:'enemy_misha_onewing', idle:undefined, bigWipe:undefined, fit:{ mode:'contain', pos:'50% 100%', scale:0.94, shiftY:-0.04 } });
 ENEMIES.valse_pirate = Object.assign({}, ENEMIES.pirate_ship, { name:'黑船洛爾夫', story:1,   // 名號 ver -2892（Ray 點頭的草稿）
   grapple: Object.assign({}, ENEMIES.pirate_ship.grapple, { to:[1,2,3,4,6,7,8].map(n=>'sky_pirate_'+n) }) });

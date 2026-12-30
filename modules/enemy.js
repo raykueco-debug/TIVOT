@@ -34,7 +34,6 @@ import * as groundShadow from './groundShadow.js';   // 接地陰影（ver -1702
 import * as biteShock from './biteshock.js';
 import { groundBurst, warmGroundBurst } from './groundburst.js';   // 地面爆炸衝擊波（葉節點，12-29 暴走安雅 D）
 import { flameBarrage, warmFlameBarrage } from './flamebarrage.js';   // 無數紫炎彈（葉節點，12-29 暴走安雅 A）
-import { flameTachi } from './flametachi.js';   // 紫燄太刀斬下（葉節點，12-30 單翼米夏旋身斬）
 import * as niAura from './niaura.js';   // 夢魘米夏的法環／氣浪／眼光（葉節點，12-18）
 import { bloodSpray } from './bloodspray.js';   // 血珠飛濺（葉節點）
 import { swing, guardArcSvg, ARC_SWEEP, ARC_LIFE } from './guardarc.js';   // 劈落刀光的唯一畫法（編輯頁共用）
@@ -216,7 +215,8 @@ export function missStare(){ const key=(curCard()||{}).missStare, src=key && ass
   setTimeout(()=>{ d.remove(); if(stareEl===d) stareEl=null; }, STARE_MS+50); return true; }
 /* ══ 升斬全白（12-17 A.L. 夢魘米夏：「刃光由下往上掃過整個畫面 畫面全白」「刃光應該是銳三角 從演出窗下方往上掃」）══
    動作片的 fx `{ frame, type:'riseSlash', ms, hold, fade, from:[u,u2] }`：從演出窗（#top）下緣刺出一道銳三角刃光，尖端衝到上緣外（from＝底／頂的橫向位置比例），
-   最後三成時間往兩側張開把演出窗填白，停 hold 再淡出 fade。「a的刃光跟全屏效果都限演出窗內」⇒ 整層掛在 #top 裡、被它裁掉，數字盤不蓋。片尾回待機就藏在全白底下。自己拆，不看片子有沒有被打斷。 */
+   最後三成時間往兩側張開把演出窗填白，停 hold 再淡出 fade。「a的刃光跟全屏效果都限演出窗內」⇒ 整層掛在 #top 裡、被它裁掉，數字盤不蓋。片尾回待機就藏在全白底下。自己拆，不看片子有沒有被打斷。
+   `line:[x0,y0,x1,y1]`＝改成從 (x0,y0) 劈到 (x1,y1)（演出窗比例，可以出窗外；兩旁細刺往垂直方向錯開）；`tint:{halo,thorn,core,fill}`＝改色（12-30 A.L. 單翼米夏「用劍光改色」）。兩格都沒寫＝原本的金白。 */
 let riseEl=null;
 /* 槍棺掃過（12-27 A.L.「出一個槍棺掃過畫面的素材 快速模糊不用細節 用程式接上 進入角度同鐵鍊」）：
    `img`＝橫向、頭朝右的模糊槍棺圖；`deg`＝行進方向（畫面角度，負＝往右上）；`size`＝棺長／敵窗寬；`ms`＝掃過整個敵窗的時間。
@@ -256,18 +256,18 @@ function coffinSweep(f){ const top=$('top'); if(!top || !f.img) return; const im
 function riseSlash(f){ const top=$('top'); if(!top) return; if(riseEl) riseEl.remove();
   const ms=f.ms||210, hold=f.hold!=null?f.hold:150, fade=f.fade||450, R=0.75, W=top.clientWidth*R, H=top.clientHeight*R, side=f.dir==='right';   // side＝由左往右（12-18 A.L.「橫向刃光跟A同模式」）：同一套三角／張開／全白，軸轉成橫的
   const cv=document.createElement('canvas'); cv.className='fx-riseslash'; cv.width=Math.round(W); cv.height=Math.round(H); top.appendChild(cv); riseEl=cv;
-  const x=cv.getContext('2d'), L=0, T=0, B=H, u=f.from||[0.30,0.66];
+  const x=cv.getContext('2d'), L=0, T=0, B=H, u=f.from||[0.30,0.66], ln=f.line, C=Object.assign({ halo:'255,206,112', thorn:'rgba(255,240,205,.9)', core:'#fff', fill:'#fff' }, f.tint);
   const tri=(bx,by,ax,ay,hw)=>{ const dx=ax-bx, dy=ay-by, n=Math.hypot(dx,dy)||1, px=-dy/n*hw, py=dx/n*hw; x.beginPath(); x.moveTo(ax,ay); x.lineTo(bx+px,by+py); x.lineTo(bx-px,by-py); x.closePath(); };
   const t0=performance.now();
   const tick=()=>{ if(riseEl!==cv) return; const t=performance.now()-t0;
     if(t<ms){ const p=t/ms, rise=1-Math.pow(1-Math.min(1,p/0.62),2.4), open=Math.max(0,(p-0.66)/0.34), hw=W*(0.030+0.055*rise+1.5*open*open);
-      const bx=side?-W*0.12:L+W*u[0], by=side?H*u[0]:B+H*0.12, ex=side?W*1.55:L+W*u[1], ey=side?H*u[1]:T-H*0.55, ax=bx+(ex-bx)*rise, ay=by+(ey-by)*rise;   // 尖端衝出上緣
+      const bx=ln?W*ln[0]:side?-W*0.12:L+W*u[0], by=ln?H*ln[1]:side?H*u[0]:B+H*0.12, ex=ln?W*ln[2]:side?W*1.55:L+W*u[1], ey=ln?H*ln[3]:side?H*u[1]:T-H*0.55, ax=bx+(ex-bx)*rise, ay=by+(ey-by)*rise;   // 尖端衝出上緣
       x.clearRect(0,0,cv.width,cv.height); x.save(); x.beginPath(); x.rect(L,T,W,H); x.clip();
-      for(const [k,a] of [[2.6,0.16],[1.9,0.28],[1.45,0.5]]){ tri(bx,by,ax,ay,hw*k); x.fillStyle=`rgba(255,206,112,${a})`; x.fill(); }   // 金暈
-      for(const [d,l,w] of [[-0.13,0.72,0.28],[0.11,0.84,0.34],[0.20,0.55,0.18]]){ if(side) tri(bx,by+H*d,bx+(ax-bx)*l,by+H*d*0.5+(ay-by)*l,hw*w); else tri(bx+W*d,by,bx+W*d*0.5+(ax-bx)*l,by+(ay-by)*l,hw*w); x.fillStyle='rgba(255,240,205,.9)'; x.fill(); }   // 兩旁的細刺
-      tri(bx,by,ax,ay,hw); x.fillStyle='#fff'; x.fill(); x.restore();
+      for(const [k,a] of [[2.6,0.16],[1.9,0.28],[1.45,0.5]]){ tri(bx,by,ax,ay,hw*k); x.fillStyle=`rgba(${C.halo},${a})`; x.fill(); }   // 金暈
+      for(const [d,l,w] of [[-0.13,0.72,0.28],[0.11,0.84,0.34],[0.20,0.55,0.18]]){ if(ln){ const n=Math.hypot(ex-bx,ey-by)||1, nx=-(ey-by)/n*W*d, ny=(ex-bx)/n*W*d; tri(bx+nx,by+ny,bx+nx*0.5+(ax-bx)*l,by+ny*0.5+(ay-by)*l,hw*w); } else if(side) tri(bx,by+H*d,bx+(ax-bx)*l,by+H*d*0.5+(ay-by)*l,hw*w); else tri(bx+W*d,by,bx+W*d*0.5+(ax-bx)*l,by+(ay-by)*l,hw*w); x.fillStyle=C.thorn; x.fill(); }   // 兩旁的細刺
+      tri(bx,by,ax,ay,hw); x.fillStyle=C.core; x.fill(); x.restore();
       requestAnimationFrame(tick); return; }
-    x.globalAlpha=1; x.fillStyle='#fff'; x.fillRect(0,0,cv.width,cv.height);
+    x.globalAlpha=1; x.fillStyle=C.fill; x.fillRect(0,0,cv.width,cv.height);
     const a=cv.animate([{opacity:1},{opacity:1,offset:hold/(hold+fade)},{opacity:0}],{duration:hold+fade,easing:'linear',fill:'forwards'}); a.onfinish=()=>{ cv.remove(); if(riseEl===cv) riseEl=null; }; };
   tick(); }
 let bgNegT=0;
@@ -3775,8 +3775,6 @@ function clipFx(f, el){
   /* 無數紫炎彈（12-29 暴走安雅 A）：`wings:[[x,y]…]`＝兩片翅膀上的發射點（立繪畫布座標）、`n`＝顆數、`ms`＝射多久、`fly`＝飛到鏡頭前要多久 */
   if(f.type==='flameBarrage'){ const top=$('top'), eImg=$('enemyImg'); if(!top || !eImg) return; const w=f.wings.map(q=>canvasBoxInTop(eImg, { canvas:f.canvas, box:[q[0],q[1],0,0] })).filter(Boolean).map(b=>[b.left,b.top]);
     if(w.length) phantomStops.push(flameBarrage({ top, front:clipEl||idleEl||eImg, wings:w, n:Math.round((f.n||260)*(lowSpec() ? 0.5 : 1)), ms:f.ms, fly:f.fly })); return; }
-  /* 紫燄太刀斬下（12-30 單翼米夏 D）：一點鐘斜劈到七點鐘；`ms`＝劈下多久、`fade`＝燒散多久 */
-  if(f.type==='flameTachi'){ const top=$('top'), el0=clipEl||idleEl||$('enemyImg'); if(top && el0) phantomStops.push(flameTachi({ top, front:el0, ms:f.ms, fade:f.fade })); return; }
   if(f.type==='violetFlash') return spawnVioletFlash();
   /* 振翅揚塵（ver -3159，Ray：「兩次振翅下方都有塵 塵是由中心往兩側吹飛」）：在牠腳下那條地面線（立繪底緣）從中心炸開、貼地往左右兩邊吹，邊飛邊變大變淡。
      `n`＝團數、`spread`＝往兩側吹多遠（敵人區寬的比例）、`col`＝[r,g,b]、`ms`＝壽命。 */
