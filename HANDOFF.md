@@ -106,8 +106,8 @@
 **★ 停點（2026-12-31 關機前，程式 -4082）**
 - **覺醒米夏＝單翼米夏**（同一隻，12-31 改名，鑰匙 `misha_onewing`）：立繪、待機（法環＋兩眼紅光）、A 掐脖吸血、D／M 輪播兩支斬擊、打掉吸血必爆、吸血中延時／點錯 3 倍、聖徒化／夢魘化／共鬥／BR 中止吸血、擊敗跪地喘氣，都已接上；效能優化完成（-4082）。⚠ 等 A.L.：數值、曲子、其他音效都還是暫借；手機沒測。過程檔 `_proposals/misha_onewing/work/`（GPT KF、Wan 輸入、提示詞腳本、拆格、剪好的 cut、HappyWan 原片、吸血音原檔、法環調整頁）。
 - **覺醒安雅＝暴走安雅**（鑰匙 `anya_rampage`）：A.L. 12-29 說完成。⚠ 等 A.L.：數值／背景／曲子暫借夢魘安雅；`anya_rampage_wingR_v1`（M 的回待機段）要不要接；清單第 14 項能不能劃掉；手機沒測。過程檔 `_proposals/anya_rampage/work/`。
-- **聖徒尼莫**（`nemo_saint`）：待機、A＝BR 交叉開火、D 甩鍊（chain_v5）、M 換彈都已接上。⚠ 等 A.L.：金眼 CI v4 影片檔還沒收到（暫用夢境版）；`fx/nemo_mag_spin_0~3.webp` 要不要回收；鏡湖戰（第 2 項）與最終戰（第 3 項）算不算完成；手機沒測。12-28 的短段與 Kling 拆格在 `_proposals/nemo_saint/work_1228/`。
-- **下一步**：空之主四隻、空之王四隻、巨大聖徒、飛行聖徒、璐娜莉亞／SI、辛恩、貝琳妲、巨大禍魘；每隻開工前先問 A.L. 要做到哪。
+- **聖徒尼莫**（`nemo_saint`）：待機、A＝BR 交叉開火、D 甩鍊（chain_v5）、M 換彈都已接上。⚠ 等 A.L.：金眼 CI v4 影片檔還沒收到（暫用夢境版）；`fx/nemo_mag_spin_0~3.webp` 要不要回收；手機沒測。12-28 的短段與 Kling 拆格在 `_proposals/nemo_saint/work_1228/`。
+- **下一步**：璐娜莉亞／SI（A.L. 指定先做），再來空之主四隻、空之王四隻、巨大聖徒、飛行聖徒、辛恩、貝琳妲、巨大禍魘；每隻開工前先問 A.L. 要做到哪。
 - 沒有在跑或排隊的 Wan。守墓者群抬頭（`many_headup`）的過程檔在 `_proposals/gk_many_headup_1229/`。
 **★ 接下來要做（A.L. 2026-12-21 交辦，照他列的順序；做完一項就把那一行改成 ✔）**
 1. ⚠ 尼莫 夢境戰 —— **進行中（12-22 停在 -3946）**，卡 `nemo_dream`（`script/enemies.js`）、測試戰 `test_nemo_dream`
@@ -131,8 +131,8 @@
      - 資源頁（12-28）：甩鍊 `tools/enemy_review/rp_nemo_chain.html`、甲板戰 `rp_deck.html`（`rp_1228.py` 產生；repo 根目錄開 8135、chk 開 8130）。
      - 過程檔：`_proposals/nemo_saint/chain_kf/`（KF 各版、畫板路徑圖、Wan 用 A/B 圖）；`ref_dmc_dante_v1.jpg` 是外部版權參考圖，**不入庫**（只在本機）。
    - ⚠ 重裝尼莫過程檔 `_proposals/nemo_heavy/{sg,mg2,kf_dodge,gunfire}/`、`anim/man_nemo_heavy_mg_v1~v2/`、樹龍 `_tree_dragon/lift_entry/` 12-28 依 A.L.「全進度推上 包括未完成的」一併推上（未定稿）。
-2. ⚠ 尼莫 鏡湖戰
-3. ⚠ 尼莫 最終戰
+2. ✔ 尼莫 鏡湖戰（A.L. 確認做完）
+3. ✔ 尼莫 最終戰（A.L. 確認做完）
 4. ⚠ 空之主 四隻
 5. ⚠ 空之王 四隻
 6. ⚠ 覺醒米夏（12-31 改名，原「單翼米夏」；鑰匙檔名照舊 misha_onewing）—— **立繪＋待機＋A＋D ✔（12-30 -4052）**：卡 `misha_onewing`、測試戰 `test_misha_onewing`。A＝`misha_onewing_atk_v1`（衝到鏡頭前紫光橫斬，第 10 拍打到）；D＝`misha_onewing_delay_v1`（旋身、舉刀，一點往七點的紫色劍光由程式畫（`enemy.riseSlash` 改色），第 20 拍打到）；都是 HappyWan 片、A.L. 剪，交件 `tools/anim/deliver_misha_onewing_hw.py`、去背 `tools/anim/onewing_degreen.py`。卡上拿掉 bigWipe（不然 D 出不來）。**欠 M（現在是米夏注視一閃）／擊敗**；數值、曲子、音效暫借 **分法（-4073，A.L.「a吸血 另外兩個dm輪播」）：A＝掐脖吸血、D／M＝旋身紫光劈下與衝臉橫斬輪播（卡上 `admCycle:['delay','miss']`，`missStare` 拿掉）；下面寫「A 前段橫斬」的是舊的。** **-4075：不劈落（`parryBasic:0`）；動作片播到一半窗大小改變會照片子自己的框重擺（`enemy.clipRefit`，全敵人通用），紫燄／赤眼跟著重生。** **-4076：掐脖循環音 ✔ `se_onewing_drain`（ElevenLabs，A.L. 挑 2 號：撲出就放、`suck.se.range` 只循環後段；候選 `se/_cand_onewing/`）。** **-4080：喘氣循環改用 A.L. 剪的 `misha_onewing_kneel_v2`（30 格 43 拍）；法環照 A.L. 提交值（`aura` 的 `at/ro/tl/haloSplit`，調整頁＝ComfyUI `tivot_wan/out/onewing_halo_demo`）；清盤打掉吸血必出清盤爆擊（`suck.crit`）；掐住時延時／點錯 3 倍（`suck.adMul`）；聖徒化／夢魘化／共鬥／BR 立刻鬆手（`suck.abort`）；待機兩眼紅光跟著頭（`tools/anim/onewing_idle_eyes.py`）。** **-4068：A 改成「橫斬 → 撲上來單手掐脖」**：`misha_onewing_choke_v1`（9 拍剪片＋48 拍髮飄循環，`tools/anim/deliver_misha_onewing_choke.py`），橫斬變前導（`lead.ownHit`＝扣血落在斬到那一格）；卡上 `suck{perSec:5,open:1,flame:1}`＝每秒扣你 5 回他 5（A.L. 定）、碎紫燄＋火花跟目光同角度往畫面右上衝、24 幀；卡上 `suck.eyes`＝兩眼常亮、紅色光帶往畫面右上拖（參考獵魔鋼彈，滿幀跑）（`modules/risingflame.js`）、清盤放手、期間不劈落、每發在彈著點噴血（`enemy.openHold`）。退回片 ✔（`misha_onewing_choke_r_v1`，A.L. 剪；`suck.rClip`＝吃自己的框、`pan` 鏡頭跟頭、`headshot` 額頭槍火＋血花慢動作，命中後那幾格補中間格放慢）。法環 ✔（-4069，待機 anim.json 的 `fx:'niAura'`＋`aura`，沒有氣浪）。擊敗 ✔（-4072，`ENEMY_DOWN.man_misha_onewing`：A.L. 剪的跪地 26 格 → `loopDir` 跪著喘氣循環到閉棺，翅膀不加閃爍；掐住時被打死＝先播退回片再接跪地）。
@@ -148,7 +148,7 @@
    - ⚠ 欠：數值、大小、背景、曲子都暫借夢魘安雅測試戰；手機沒測。
 8. ⚠ 巨大聖徒
 9. ⚠ 飛行聖徒
-10. ⚠ 璐娜莉亞／SI
+10. ⚠ 璐娜莉亞／SI —— **進行中（A.L. 指定排到空之主前面）**，現有立繪 `lunaria_si_arm`（機槍）等，還沒有敵人卡與動畫
 11. ⚠ 辛恩
 12. ⚠ 貝琳妲
 13. ⚠ 巨大禍魘
