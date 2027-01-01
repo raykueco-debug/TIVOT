@@ -130,7 +130,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2026.12.31-4082';
+export const VERSION = 'ver 2027.01.02-4088';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -406,7 +406,7 @@ export const GAME_CONFIG = {
       /* ══ 「這一局沒招了」的臉（ver -1047，Ray：「三人如果處於熔斷、無飛刀狀態
          分別用的圖是 Anya_SI_Desperate／Sorana_SI_panic／Nouvelle_SI_Desperate」）══
          破防計量表中央的頭像，在**變身的槽已經用掉**時換成這一張（`ART` 的差分鍵）。
-         ⚠ 三種變身共用同一個槽（`state.saintUsedThisBattle`，§0.5「局」）——
+         ⚠ 三種變身各有自己的槽（`state.installUsed`，2027-01-01 起），這裡看的是她自己那一格 ——
            聖徒化／夢魘化／共鬥發動即鎖，所以「用掉了」對三個人是同一件事。
          ⚠ 沒寫＝一直用基本立繪（蕾妮／馬季諾就是這樣）。 */
       faceSpent:'desperate',
@@ -591,7 +591,7 @@ export const GAME_CONFIG = {
       /* ══ 「這一局沒招了」的臉（ver -1047，Ray：「三人如果處於熔斷、無飛刀狀態
          分別用的圖是 Anya_SI_Desperate／Sorana_SI_panic／Nouvelle_SI_Desperate」）══
          破防計量表中央的頭像，在**變身的槽已經用掉**時換成這一張（`ART` 的差分鍵）。
-         ⚠ 三種變身共用同一個槽（`state.saintUsedThisBattle`，§0.5「局」）——
+         ⚠ 三種變身各有自己的槽（`state.installUsed`，2027-01-01 起），這裡看的是她自己那一格 ——
            聖徒化／夢魘化／共鬥發動即鎖，所以「用掉了」對三個人是同一件事。
          ⚠ 沒寫＝一直用基本立繪（蕾妮／馬季諾就是這樣）。 */
       takenVoice:'vo_anya_taken',   // 墓穴突襲時限到被帶走那一刻（12-07 Ray）
@@ -725,7 +725,7 @@ export const GAME_CONFIG = {
       /* ══ 「這一局沒招了」的臉（ver -1047，Ray：「三人如果處於熔斷、無飛刀狀態
          分別用的圖是 Anya_SI_Desperate／Sorana_SI_panic／Nouvelle_SI_Desperate」）══
          破防計量表中央的頭像，在**變身的槽已經用掉**時換成這一張（`ART` 的差分鍵）。
-         ⚠ 三種變身共用同一個槽（`state.saintUsedThisBattle`，§0.5「局」）——
+         ⚠ 三種變身各有自己的槽（`state.installUsed`，2027-01-01 起），這裡看的是她自己那一格 ——
            聖徒化／夢魘化／共鬥發動即鎖，所以「用掉了」對三個人是同一件事。
          ⚠ 沒寫＝一直用基本立繪（蕾妮／馬季諾就是這樣）。 */
       takenVoice:'vo_sorana_taken',   // 墓穴突襲時限到被帶走那一刻（12-07 Ray）
@@ -3676,6 +3676,9 @@ export const GAME_CONFIG = {
            （秒數 × (1−壓制力)÷(1−sub)，改裝階也算；例：改滿 55% → 0.39 秒）。唯一算式在 blockPushSecOf。
            現在六把副武器都是 30%，做副武器特色時改 script/weapons.js 每張卡的 `suppress` 就好。 */
     adWipe:true,   // 12-19 A.L.「AD都改成觸發清盤 M不清」：A（圈沒擋下）／D（延時到）一觸發就清盤，新盤等那支動作演完。單隻關掉＝卡上 `adWipe:false`；唯一那一支在 combat.adWipe
+    /* 敵人攻擊動畫中連點演出窗開槍減傷（2027-01-01 A.L.；modules/atkshoot.js）：每槍 −per、最多 −max、兩槍至少隔 minMs。⚠ 全部暫定，主線完成後 A.L. 一次調 */
+    /* hold＝被抓住（米夏掐脖吸血、吸根蚊吸血、骨蕨懸刺者連砍）要點幾下演出窗才鬆手；單隻要不同＝卡上 `suck.hits` */
+    atkShoot: { per:0.05, max:0.5, minMs:50, hold:16 },
     suppress: { main:0.10, sub:0.30, perModLv:0.05, bandMul:{ block:0, perfect:0.5, counter:1 }, blockPushSec:0.6 },   // 12-06 Ray「增加黃圈反擊的懲罰」：0.3→0.6；12-18 A.L.「點擊扣D值預設改成10%」main 0.30→0.10
     /* 爆擊命中特效（ver -3044，動畫副理交件 ef_crit_1~4；modules/critfx.js 播）：各格毫秒照交件建議，第 4 張邊播邊淡出；
        `sizeVw`＝特效框邊長佔畫面寬的比例（原尺寸下本體約 180～320 px／512）。PERFECT CRITICAL 定案後接上。 */
@@ -3699,7 +3702,7 @@ export const GAME_CONFIG = {
                    bulletTime: { rate:0.18, ms:400, zoom:1.04, se:'se_enemy_holyburst', duckBgm:true },
                    /* 打到那一刻的特效（ver -3051，Ray：GPT 那套 critfx 拿掉，改原本的槍火放大＋火星飛濺）：k＝槍火倍率、sparks＝加噴幾條火星、sparkReach＝飛濺距離倍率 */
                    hitBurst: { k:2.2, sparks:40, sparkReach:1.6 },
-                   hitSe:'sfx_startbt' },   // 擊中那一刻的音（ver -3053，Ray：神樂鈴）；開槍用原本的槍聲，`se`（falcon）只剩五連 MB 在用
+                   hitSe:'se_crit_hit' },   // 擊中那一刻的音（01-02 A.L. 選定 V5：重金屬命中＋乾淨深遠回音；取代 -3053 的神樂鈴）；連發時上一聲的尾音由 combat.perfectCritFx 淡掉；開槍用原本的槍聲，`se`（falcon）只剩五連 MB 在用
     /* counterStaggerClear（-2702）已由 `suppress` 取代（ver -3041），沒有人讀。 */   // ver -2702（Ray：「黃圈反擊只減 1/4 delay，橘圈 1/3，紅圈 1/2」）；舊值一律 0.5 ——   // 反擊硬直：被反擊時延時計時**已經走掉的那一段**清掉幾成（ver -2618，Ray：「反擊不應該全清延時 應該清1/2」；1＝舊的全清）。只有 defense.staggerOnCounter 讀
 
     // 聖能與大絕蓄力
@@ -4209,7 +4212,7 @@ export const GAME_CONFIG = {
       /* ── 聖徒化／搭檔 ── */
       se_saint_install:1.059, vo_saint_maxburst:0.955, vo_lunamg:2.066,   // se_lunaMG → vo_lunaMG（Ray 改名，ver -508）；se_saint_maxburst → vo_saint_maxburst（ver -641）
       /* ── UI ── */
-      se_ui_click:4.750, se_ui_kagurabell:2.530, se_ui_pageflip:2.359,
+      se_ui_click:4.750, se_ui_kagurabell:2.530, se_crit_hit:1.585, se_ui_pageflip:2.359,
       se_ui_sortie:1.184, se_ginclick:1.106, se_metalclip:1.139,
       /* stage7 兩支（ver -922）：⚠ 增益是**對著已校準的鄰居** `se_metalclip`（−17.1 LUFS
          → 1.139）推出來的 —— 實測 se_metalopen −16.7（大 0.4 dB）、
@@ -5507,6 +5510,7 @@ export const ASSETS = {
 
   // 開始遊戲 stinger（點下開始瞬間，蓋過 BGM 切歌的淡出/進入前段）
   sfx_start:         "resources/audio/se/se_ui_sortie.m4a",
+  se_crit_hit:       "resources/audio/se/se_crit_hit.m4a",   // 會心一擊擊中（01-02；來源 resources/audio/_raw/crit_bat_11labs_0101/V5.wav）
   sfx_startbt:       "resources/audio/se/se_ui_kagurabell.m4a",   // 出陣鈕/overkill/Boss S 第一按（神楽鈴）
   // 通用 UI 音：所有未指定音效的按鈕（bindBtn/menuClick 統一出口）／搭檔選人換卡翻頁
   se_general_click:  "resources/audio/se/se_ui_click.m4a",

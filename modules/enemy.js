@@ -2347,12 +2347,13 @@ export function suckPush(){ return suckLooping() && suckPushFn ? suckPushFn() : 
 function suckSe(k){ return (suckCfg && suckCfg.se && suckCfg.se[k]) || null; }
 function suckPlay(k){ const key=suckSe(k); if(key) SFX.play(asset(key), sfxGain(key)); }
 function suckSound(){ const key=suckSe('suck'); if(key) suckSnd=SFX.playLoop(asset(key), sfxGain(key), null, suckCfg.se.range); }
-export function suckCrit(){ return suckLooping() && !!suckCfg.crit; }   // 這一盤清掉＝打掉吸血，最後一擊必爆
+export function grabbing(){ return !!(suckOn && suckCfg && !suckCfg.tail); }   // 抓住型正抓著玩家：新盤等鬆手才出（2027-01-01 A.L.「一被抓就要清盤」）
+export function suckCrit(){ return suckLooping() && !!suckCfg.crit; }   // 打掉抓住的那一槍必爆（原本是清盤那一擊，2027-01-01 改）
 export function suckMul(){ return suckLooping() ? (suckCfg.adMul||0) : 0; }   // 吸血期間 D／M 打到玩家的倍率（0＝沒寫，照舊）
 function suckIdle(on){
   if(suckIdleSnd){ try{ suckIdleSnd.stop(200); }catch(_){} suckIdleSnd=null; }
   const key=on && suckSe('idle'); if(key && !state.over) suckIdleSnd=SFX.playLoop(asset(key), sfxGain(key)); }
-function suckClear(){ suckTimers.forEach(clearTimeout); suckTimers=[]; clearInterval(suckDrainT); suckDrainT=0; if(suckFlame){ suckFlame(); suckFlame=null; }
+function suckClear(){ if(api.grabEnd) api.grabEnd(); suckTimers.forEach(clearTimeout); suckTimers=[]; clearInterval(suckDrainT); suckDrainT=0; if(suckFlame){ suckFlame(); suckFlame=null; }
   if(suckSnd){ try{ suckSnd.stop(150); }catch(_){} suckSnd=null; } }
 export function suckStop(){ suckPushFn=null; if(suckCfg && driftPin) driftPin=downNear; suckClear(); suckIdle(false); suckOn=false; suckCfg=null; state.suckHold=false; }
 /* 換怪那一刻：這一隻有 suck 就開 I 的嗡嗡聲 */
@@ -2371,8 +2372,9 @@ function suckBegin(SU, tHit, tFrom){
   if(!duelResume) duelShots=0; duelResume=false;
   suckCfg=SU; suckClear(); suckIdle(false); state.suckHold=true; suckPlay('dive'); if(SU.se && SU.se.early) suckSound();   // early：撲出那一刻就放（12-31）
   suckTimers.push(setTimeout(()=>suckPlay('stab'), tHit));
-  if(SU.abort){ const w=()=>{ if((state.saintMode||state.niMode||state.dualWield||state.coopMode) && suckOn){ suckRelease(); return; } suckTimers.push(setTimeout(w, 40)); }; w(); }   // 聖徒化／夢魘化／共鬥／BR 一開就鬆手（12-31 A.L.）；還在撲的話，抓到那一刻就放
+  if(SU.abort || !SU.tail){ const w=()=>{ if((state.saintMode||state.niMode||state.dualWield||state.coopMode) && suckOn){ suckRelease(); return; } suckTimers.push(setTimeout(w, 40)); }; w(); }   // 聖徒化／夢魘化／共鬥／BR 一開就鬆手（12-31 A.L.）；還在撲的話，抓到那一刻就放
   suckTimers.push(setTimeout(()=>{ if(state.over) return; suckOn=true;
+    if(!SU.tail && api.grabStart) api.grabStart(SU.hits);   // 抓住了：點演出窗打滿次數才鬆手（2027-01-01 A.L.，modules/atkshoot.js；`hits`＝這隻自己的次數）
     if(!(SU.se && SU.se.early)) suckSound();
     suckFlameOn(SU);
     if(SU.perSec===0) return;   // 不吸血、只循環（12-14 骨蕨懸刺者左右爪）
@@ -2383,6 +2385,8 @@ function suckBegin(SU, tHit, tFrom){
       if(got>0) suckFeel();   // 12-12 Ray：「吸血時玩家畫面要有被吸血的效果 每扣一次血抖一下」
       if(shown>0 && performance.now()-lastShow>=1000){ if(api.stealFloat) api.stealFloat(shown); shown=0; lastShow=performance.now(); } }, TICK);
   }, tFrom)); }
+/* 清盤：只收「對射／掃射」那種循環（tail）與已經打死的；抓住型（吸血、連砍）清盤不鬆手，改由點演出窗打掉（2027-01-01 A.L.） */
+export function suckBoardClear(){ return (suckCfg && suckCfg.tail) || !(state.enemyHp>0) ? suckRelease() : false; }
 export function suckRelease(){
   if(!suckOn || !suckCfg) return false;
   if(suckCfg.tail){ duelEnd(); dropActQ(); return true; }   // 對射（duel）：放開循環，片子自己接到收槍那一段
@@ -2719,7 +2723,7 @@ export function roarWipe(o){
 export function atkPlaying(){ return !!clipT && clipKind==='atk'; }   // A 片還在播（12-17 米夏威壓：新盤等他斬完復位）
 export function adPlaying(){ return (!!clipT && (clipKind==='atk' || clipKind==='delay')) || actQ.some(q=>q.kind==='atk' || q.kind==='delay'); }   // A／D 片在播或排著（12-19 A／D 清盤：新盤等它演完）
 /* 這一下 A／D 不清盤的（12-19）：招式本身就是「對這一盤做事」—— 清掉就等於那一招沒效果。卡上 `adWipe:false` 也算。
-   落棺／墓穴突襲（照殘格扣血）／光點攻擊／遠影 D（自己會清）／毒液污盤／寄生種子 A・D／吸血與爪擊循環（要靠點格子掙脫）／片上有綑盤、數字消失、半盤碎的。 */
+   落棺／墓穴突襲（照殘格扣血）／光點攻擊／遠影 D（自己會清）／毒液污盤／寄生種子 A・D／片上有綑盤、數字消失、半盤碎的。 */
 const BOARD_FX={ shroudBind:1, boardBlank:1, shatterHalf:1, silkShot:1, seedHit:1 };   // seedHit＝寄生種子 A：藤蔓靠點掉這一盤的格子長，清盤換新盤會讓它一長出來就枯（12-19）
 export function adWipeSkip(kind){ const en=curCard(); if(!en || en.adWipe===false) return true;
   if(en.coffinSeal || en.coffinVeil || en.cryptRush || en.orbAssault) return true;
@@ -2727,7 +2731,6 @@ export function adWipeSkip(kind){ const en=curCard(); if(!en || en.adWipe===fals
   if(kind==='delay' && (en.farD || en.delayVenom || en.seedDM)) return true;
   if(clipDuel && (clipT || kind==='atk')) return true;   // 對射那一支不清盤（A 是開播那一刻才問，clipDuel 已經是這一支）
   if(en.admCycle && kind!=='atk' && !(kind==='wrong' && (adBusy() || missPending()))){ const n=cycleClip(kind==='wrong' ? 'miss' : kind, clipT ? actQ.length : 0); if(n && n.duel) return true; }   // D／M：問接下來輪到的是不是對射
-  if(en.suck && (en.suck.on||'atk')===kind) return true;
   const c=clipFor(kind); return !!(c && [c, c.lead].some(x=>x && (x.fx||[]).some(f=>BOARD_FX[f.type]))); }
 export function delayWipes(){ const c=clipFor('delay'); return !!(c && c.wipe); }
 export function playHurt(){ if(clipT || state.enemyHp<=0 || hasEvade() || !clipFor('hurt')) return; playActionClip('hurt'); }

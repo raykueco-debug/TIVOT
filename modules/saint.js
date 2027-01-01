@@ -25,7 +25,7 @@
 
 import { i18nT } from '../i18n/scriptTr.js';   // 介面字譯文（ver -1909；中文時原樣回傳）
 import { partnerCiKeys, installCiKey, ciShownFrames, GAME_CONFIG, asset, sfxGain, isVoiceKey } from '../config.js';
-import { state, enterSaint, exitSaint, enterNightmare, exitNightmare, enterCoop, exitCoop, enterHunt, exitHunt, markExecution, markMaxBurst, addInstallDamage, storyMode } from '../state.js';
+import { state, installSlot, enterSaint, exitSaint, enterNightmare, exitNightmare, enterCoop, exitCoop, enterHunt, exitHunt, markExecution, markMaxBurst, addInstallDamage, storyMode } from '../state.js';
 import { SFX } from '../audio.js';
 import { L, fmt } from '../i18n.js';   // 多語言（cut-in 副標/浮動字）
 import * as prog from '../script/progress.js';   // 九階強化的加成（ver -707；葉節點，無循環）
@@ -88,7 +88,7 @@ export function activateSaint(dir){
   if(storyMode() && state.pickedPartner==='anya'){
     if(state.over||state.saintMode||state.niMode||state.cutinPlaying||state.saintUsedThisBattle
        ||state.transitioning||state.dualWield||state.enemyHp<=0) return;
-    state.saintUsedThisBattle = true;   // Install 一場一次：聖徒化與惡夢化同一個槽
+    state.saintUsedThisBattle = true;   // 一場一次（夢魘化自己的那一格）
     activateNightmare();
     return;
   }
@@ -172,7 +172,7 @@ export function activateCoop(dir){
   const baseSec = coopBaseSec();
   /* 下夾 minSec ＝**把計量表墊到那個秒數對應的點數**（ver -1005）：
      時間的真相是計量表，所以「至少 3 秒」也要寫在計量表上，不另存一份秒數。 */
-  state.saintUsedThisBattle = true;                   // 與聖徒化／惡夢化同槽（一場一次）
+  state.saintUsedThisBattle = true;                   // 一場一次（共鬥自己的那一格）
   if(api.setEnergy) api.setEnergy(Math.max(en, Math.min(100, (c.minSec||3)*100/baseSec)));
   /* ⚠ 發動**那一刻**先把場上的攻擊圈收掉（ver -871，Ray：「索拉娜的共鬥發動時
      不會清場上的攻擊圈」）—— 不清的話紅圈掛著陪整段 cut-in、一路留進無敵窗。
@@ -348,11 +348,12 @@ function endHunt(){
    **不要**再直接叫 `resetInstallSlot()` —— 那一支會讓同一隻怪再開一次。
    ⚠ 打死敵人的處決也走 defer：換怪就兌現，結果與以前一樣。
    ⚠ 欠著的那一筆在**換局**時作廢（combat 的兩處歸零）—— 新的一局本來就是滿槽。 */
-export function deferInstallReload(){ state.installReloadPending = true; }
+export function deferInstallReload(){ (state.installReloadPending = state.installReloadPending || {})[installSlot()] = 1; }   // 記在賺到的那一種變身上
 export function applyInstallReload(){
   if(!state.installReloadPending) return;
-  state.installReloadPending = false;
-  if(state.saintUsedThisBattle) resetInstallSlot();
+  const own=state.installReloadPending; state.installReloadPending = null;
+  const cur=installSlot(); for(const k in own) if(k!==cur) state.installUsed[k]=false;   // 中途換過人：別種的直接解開
+  if(own[cur] && state.saintUsedThisBattle) resetInstallSlot();
 }
 export function resetInstallSlot(){
   state.saintUsedThisBattle = false;
@@ -1475,7 +1476,7 @@ export function playCutin(done, label, imgKey, opts){
    （聖徒化那條印 SAINT、惡夢化那條印 NIGHTMARE）—— cut-in 自己分不出這一場是哪一套
    （`exitSaint`／`exitNightmare` 在叫它之前就跑掉了）。
    ⚠ 解槽走 `resetInstallSlot()`（saint 自己的具名 setter，鐵律 9）：
-     聖徒化／惡夢化／共鬥共用 `saintUsedThisBattle` 那一個槽。 */
+     `saintUsedThisBattle` ＝現在這位搭檔那一種變身的槽（三種分開，2027-01-01）。 */
 /* 五連完美清盤的 MB（ver -3045）：借聖徒化 MB 那一張 cut-in（同一套演出，鐵律 8）；不進出聖徒化。 */
 export function playBoardBurst(done){ playSaintCutin('burst', done); }
 function playSaintCutin(kind, done, reload){
@@ -1595,7 +1596,7 @@ export function reset(){
   const g0=$('grid'); if(g0) g0.classList.remove('ni');
   stopTimers();
   if(state.saintMode) exitSaint();
-  state.saintUsedThisBattle=false;
+  state.installUsed={};
   state.saintDamageDealt=0;
   state.saintPrevBoard=null;
   state.saintPrevAssault=null;

@@ -173,7 +173,11 @@ export const state = {
   /* ── 3.5 聖徒化（擁有者：saint；saintMode 只有 saint.js 能寫） ── */
   saintMode: false,
   saintTimer: null,
-  saintUsedThisBattle: false,
+  /* 變身「每場一次」分三格：si 聖徒化／ni 夢魘化／coop 共鬥，各算各的（2027-01-01 A.L.「ni si 共鬥分開計 不要一起熔斷」）。
+     `saintUsedThisBattle` ＝**現在這位搭檔**的那一格（換人就自動看另一格），讀寫都走它；整場歸零寫 `installUsed={}`。 */
+  installUsed: {},
+  get saintUsedThisBattle(){ return !!this.installUsed[installSlot()]; },
+  set saintUsedThisBattle(v){ this.installUsed[installSlot()]=!!v; },
   saintDamageDealt: 0,
   saintReactTimer: null,
   saintPrevBoard: null,
@@ -214,7 +218,7 @@ export const state = {
   /* 連續反擊開火數（安雅「赤爪星」：滿 10 回填主動技，ver -1778）。挨一整發就歸零；跨場累積（同 lucidStreak）。 */
   counterStreak: 0,
   /* 欠著的 Install 回填（ver -1775）：這一場賺到的回填**下一場**才生效。擁有者 saint（defer／apply 兩支）。 */
-  installReloadPending: false,
+  installReloadPending: null,   // 欠著的回填：{ si|ni|coop:1 }，換怪才兌現
   energyBoostUntil: 0,   // 破防值累積加速（×N）的結束時刻（ms）；addEnergy 讀它
   enemyAtkSuppressUntil: 0,
   suckHold: false,   // 吸根蚊吸血中（12-12，擁有者 enemy.js 的 suckBegin／suckRelease／suckStop）
@@ -267,7 +271,7 @@ export const state = {
      `partnerActiveUsed` 永遠是**現在這一位**的那一格；換人（combat.cyclePartner）時把它存進
      `activeUsedBy[舊的]`、換上 `activeUsedBy[新的]`。以前全隊共用一格 —— 索菈娜用過主動技，
      換成諾薇兒／安雅也跟著發不出來（讀起來就像「熔斷連主動技一起鎖了」）。
-     ⚠ 變身（聖徒化／夢魘化／共鬥）的槽**照舊全隊共用**（`saintUsedThisBattle`），不受影響。 */
+     ⚠ 變身（聖徒化／夢魘化／共鬥）的槽也各算各的（`installUsed`，2027-01-01 起）。 */
   activeUsedBy: {},
   partnerActiveUsed: false,
   /* 敵人減速（ver -2606，安雅清醒夢：Ray「敵人的 D 跟 A 速度減半 10 秒」）。擁有者 partner；
@@ -543,4 +547,6 @@ export function initEnemyHp(hp){
    本篇＝劇情插入戰／劇情帶起來的教學（城鎮那條線）；其餘（首頁出陣、首頁教學）＝試玩版。
    ⚠ 武器數值分兩套（`config.weapons[].story`），**只有這一支**決定要用哪一套 ——
      不要在各模組各判斷一次（鐵律 8）。 */
+/* 現在這位搭檔的變身是哪一種（分流同 saint.activateSaint：安雅＝夢魘化、索菈娜＝共鬥、其餘＝聖徒化） */
+export function installSlot(){ const k=state.pickedPartner; return storyMode() ? (k==='anya' ? 'ni' : k==='sorana' ? 'coop' : 'si') : 'si'; }
 export function storyMode(){ return !!(state.scriptRun || state.tutorialStoryRun); }

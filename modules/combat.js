@@ -22,6 +22,7 @@ import { L, fmt } from '../i18n.js';   // 多語言（浮動字/RELOADING）   /
 import * as enemy from './enemy.js';
 import * as hap from './haptics.js';   // 震動（葉節點：只依賴 settings/瀏覽器 API）
 import * as settings from './settings.js';  // 戰鬥提示開關（fxOn，ver -748；settings 是葉節點不反向 import）
+import * as atkShoot from './atkshoot.js';
 import * as defense from './defense.js';
 import * as weapon from './weapon.js';
 import * as saint from './saint.js';
@@ -141,7 +142,8 @@ export function setup(){
                     「什麼時候該震」的判斷在 defense —— 經此轉交（defense 不 import enemy）。 */
                  slamEnemy: enemy.slamEnemy,
                  adWipe, sweepAssault, atkCutin, roarWipe: enemy.roarWipe,   // Boss 大招前震盤（12-18 A.L.；唯一那一支在 enemy）
-                 onAssaultLand: enemy.onAssaultLand, spawnStrike: enemy.spawnStrike, spawnBurst: ultSpawn, breakCombo,
+                 onAssaultLand: (hit, start)=>{ const f=atkShoot.track(), w=enemy.onAssaultLand(hit && (()=>f.run(hit)), start); f.wait(w); return w; },   // 出手到打到之間可以連點開槍減傷（2027-01-01，modules/atkshoot.js）
+                 spawnStrike: enemy.spawnStrike, spawnBurst: ultSpawn, breakCombo,
                  larvaCounter: enemy.larvaeCounter, orbWave: enemy.orbWave, orbThreat: enemy.orbThreat, orbBeam: enemy.orbBeam, orbGone: enemy.orbGone,   // 光點攻擊（12-03 王座徘徊者空戰覺醒態 A）   // breakCombo：圈沒擋下來落下那一刻就斷連擊（12-03）
                  groupRingSources: enemy.groupRingSources, enemyRingPoint: enemy.enemyRingPoint, ringOwnerAlive: enemy.ringOwnerAlive, setRingActor: enemy.setRingActor,   // 群戰一人一圈（ver -3015）
                  hasActionClips: enemy.hasActionClips,   // 有攻擊／延時動畫的怪（ver -2496）：攻擊落下就把延時倒數歸零   // 空戰怪主動攻擊的演出（ver -2445：收圈那一刻）：演出歸 enemy，「圈收了」歸 defense
@@ -339,7 +341,8 @@ export function setup(){
   // 敵人：換敵刷血條（updateBars）等注入（Boss 亂入的 startIntruderFight 已隨挑戰撤，ver -3133）。
   /* ⚠ `screenShake` 給「降臨」的著地那一拍用（ver -640）——
      震動的實作只有 combat 這一支（鐵律 8），enemy 不自己加 class。 */
-  enemy.init({ brtClash, lifeSteal, floatDmg, muzzleAtPoint, clearThreat: defense.clearThreat, extRing: defense.resolveExtRing, extBand: defense.extBand, larvaHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); }, tossHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); _tossMute=true; try{ enemyAttack(d, 'assault', undefined, true); } finally { _tossMute=false; } },   /* 夢魘米夏甩回來的彈片打到（12-18）：扣一點血；受擊只有子彈飛行音＋彈孔（enemy.tossTracers 自己演），不出卡上的受擊特效與受擊音 */ clawHit:(d,fx)=>{ if(state.over) return; enemy.setActFx(fx||'claw1'); floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); },   /* 骨蕨懸刺者左右爪循環的每一爪（12-14）：單爪受擊＋扣血 */   /* 12-13 Ray「幼體被噴以後自爆增傷怎麼沒有」：爆幾隻扣幾倍，浮出扣血數字（鎖血測試也看得到） */   /* 囊冠飛魘幼體爆開扣血（12-13） */ stealFloat:n=>floatDmg('+'+n, '50%', '22%', false, 'heal'),   /* 吸血（12-12 吸根蚊） */ admBeam: ()=>coffin.veilBeamNow(), updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, goNextBoard: ()=>goNextBoard(), plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
+  atkShoot.init({ floatDmg, shoot:(x,y)=>{ const t=$('top').getBoundingClientRect(); muzzleAtPoint(x, y); enemy.ejectShellAt(x, y); enemy.fireTracerSide(x-t.left, y-t.top); SFX.gunshot(true); hap.shot(); }, resetIntervalDeadline, grabBreak });
+  enemy.init({ grabStart: atkShoot.grabStart, grabEnd: atkShoot.grabEnd, brtClash, lifeSteal, floatDmg, muzzleAtPoint, clearThreat: defense.clearThreat, extRing: defense.resolveExtRing, extBand: defense.extBand, larvaHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); }, tossHit:d=>{ if(state.over) return; floatDmg('-'+d, '50%', '40%', true); _tossMute=true; try{ enemyAttack(d, 'assault', undefined, true); } finally { _tossMute=false; } },   /* 夢魘米夏甩回來的彈片打到（12-18）：扣一點血；受擊只有子彈飛行音＋彈孔（enemy.tossTracers 自己演），不出卡上的受擊特效與受擊音 */ clawHit:(d,fx)=>{ if(state.over) return; enemy.setActFx(fx||'claw1'); floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, 'assault', undefined, true); },   /* 骨蕨懸刺者左右爪循環的每一爪（12-14）：單爪受擊＋扣血 */   /* 12-13 Ray「幼體被噴以後自爆增傷怎麼沒有」：爆幾隻扣幾倍，浮出扣血數字（鎖血測試也看得到） */   /* 囊冠飛魘幼體爆開扣血（12-13） */ stealFloat:n=>floatDmg('+'+n, '50%', '22%', false, 'heal'),   /* 吸血（12-12 吸根蚊） */ admBeam: ()=>coffin.veilBeamNow(), updateBars, screenShake, coffinQuake, roarBlast, healEnemyPct, wipeBoard, goNextBoard: ()=>goNextBoard(), plunderCell, shatterHalf, setEnergy, farHit, farDone,   /* 遠影 D 的結算（12-03） */   /* setEnergy：-2925 顱石堆攻擊扣破防值 */
     /* ══ 放光（光砲）那一段的整套處理（ver -1449 清圈；-1666 補齊）══
        清畫面上的圈 ＋ 取消這一波還沒出的 ＋ 光退了才從頭算下一次攻擊 ——
        **三件事在 defense 那一支裡**（它才擁有 threats 與排程，鐵律 7/8），
@@ -403,7 +406,7 @@ export function goNextBoard(hold){
   const cap=performance.now()+6000;
   const done=()=>{
     if(state.over) return;
-    if(hold && (hold() || enemy.adPlaying()) && performance.now()<cap){ setTimeout(done, 40); return; }
+    if(hold && (enemy.grabbing() || ((hold() || enemy.adPlaying()) && performance.now()<cap))){ setTimeout(done, 40); return; }
     if(hold) SFX.play(asset('sfx_reload'), sfxGain('sfx_reload'));   // 撐著等敵人復位的那種：換彈聲跟著新盤出來才響
     t.classList.remove('on');
     state.transitioning=false;
@@ -1127,7 +1130,7 @@ function clearBoard(opts){
   const wasAlive = state.enemyHp>0;   // overkill 那一盤不算進五連完美清盤（ver -3045）
   SFX.clear();                      // 清盤：神聖鈴響
   enemy.clearFeathers();            // 羽蛇封窗的羽毛：清盤吹走（ver -2792）
-  enemy.suckRelease();              // 吸根蚊吸血中：清盤＝擊退（放 R，12-12）
+  enemy.suckBoardClear();           // 對射循環：清盤＝收手。抓住型（吸血／連砍）清盤不鬆手，要點演出窗打掉（2027-01-01）
   if(!brtWon) enemy.clearGuard(); brtWon=false;   // BRT 收尾爆擊那一盤不硬接（牠剛被打穿）
                                     // 清盤放一次硬接（12-22 尼莫）
   enemy.seedCleared();              // 寄生種子（12-15）：清盤＝花全開
@@ -1214,13 +1217,10 @@ export function perfectTestCycle(){
 export function perfectTestMode(){ return pcTest; }
 function perfectShotKind(num){
   if(pcTest==='all' && num===state.expect && state.enemyHp>0 && !state.saintMode && !state.niMode && !state.dualWield) return 'crit';   // 管理人測試：每發都爆
-  const sk = num===state.expect && state.expect===state.N && state.enemyHp>0 && enemy.suckCrit();   // 打掉吸血的那一擊：點錯過也必出清盤爆擊（12-31）
-  if(!sk && !(num===state.expect && state.expect===state.N && state.boardClean && state.enemyHp>0)) return null;
+  if(!(num===state.expect && state.expect===state.N && state.boardClean && state.enemyHp>0)) return null;
   if(state.saintMode || state.niMode || state.dualWield || state.tutorialActive) return null;
-  if(sk && !state.boardClean) return 'crit';
-  const C=PC(); if(!sk && !C.mbStreak && !C.time) return null;
+  const C=PC(); if(!C.mbStreak && !C.time) return null;
   if(C.mbStreak && (state.perfStreak|0)+1 >= C.mbStreak) return 'mb';
-  if(sk) return 'crit';
   const ch = perfectChance((Date.now()-state.boardStartTime)/1000) + charmSum('critPerfect');
   return (pcTest==='crit' || Math.random() < ch) ? 'crit' : null;
 }
@@ -1233,9 +1233,10 @@ function perfectCheer(){
   const pc=((GAME_CONFIG.partners||{})[state.pickedPartner])||{}; if(!pc.cheerVoice || state.noPartner) return;
   const k=SFX.pickShuffle(pc.cheerVoice); if(!k) return; const src=asset(k); if(src){ try{ SFX.playVoice(src, sfxGain(k)); }catch(_){} }
 }
+let critCue=null;
 function perfectCritFx(pt, label){
   if(!label) perfectCheer();   // BR 弱點（有帶字）不放讚聲：一窗最多四次
-  { const k=PC().hitSe; if(k){ const src=asset(k); if(src){ try{ SFX.play(src, sfxGain(k)); }catch(_){} } } }   // 擊中音（ver -3053，Ray：「擊中放神樂鈴」）
+  { const k=PC().hitSe; if(k){ const src=asset(k); if(src){ try{ if(critCue) critCue.stop(180); critCue=SFX.playCue(src, sfxGain(k)); }catch(_){} } } }   // 擊中音（3 秒長尾）：連發時先把上一聲的尾音淡掉，不疊成一團（01-02）
   if(pt){ const C=PC().hitBurst||{}, k=C.k||2.2;   // 原本的槍火放大＋火星飛濺（ver -3051，Ray：「gpt 的槍擊特效拿掉，換成大一點的原特效加上火星飛濺」）
     const host=$('fxTop'); muzzleBurst(host, pt.lx, pt.ly, k); sparkSpray(host, pt.lx, pt.ly, C.sparks||40, k*(C.sparkReach||1.6)); }
   floatDmg(label||'PERFECT CRITICAL','50%','26%',true);
@@ -1633,7 +1634,7 @@ let _sweepT=null;
 function stopSweep(){ if(_sweepT){ clearTimeout(_sweepT); _sweepT=null; enemy.suckRelease(); } }   // 片子若是循環開火（duel，聖徒尼莫）一起收槍
 function sweepAssault(dmg){
   const cfg=((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).atkSweep; if(!cfg || _sweepT) return false;
-  const cells=state.cells, every=cfg.every||500; let shots=0;   // `max`＝最多打幾發、`dmg`＝每格扣多少（沒寫照這發 A 的傷害）：聖徒尼莫的 BR（12-28 A.L.「交叉開火16發」）
+  const cells=state.cells, every=cfg.every||500, soft=atkShoot.current(); let shots=0;   // `max`＝最多打幾發、`dmg`＝每格扣多少（沒寫照這發 A 的傷害）：聖徒尼莫的 BR（12-28 A.L.「交叉開火16發」）
   const end=()=>{ enemy.suckRelease(); };
   const step=()=>{ _sweepT=null;
     if(state.cutinPlaying && !state.over && state.cells===cells){ _sweepT=setTimeout(step, 100); return; }   // CI／暫停中不開槍
@@ -1643,7 +1644,7 @@ function sweepAssault(dmg){
     c.classList.add('done'); c.classList.remove('next'); enemy.shatterCell(c); glassShards(c);
     state.boardClean=false; advanceExpectPastCleared(); markNext(); updateStatus();
     enemy.sweepShot(shots++);
-    enemyAttack(cfg.dmg!=null ? cfg.dmg : dmg, 'assault', undefined, true);
+    atkShoot.withMul(soft, ()=>enemyAttack(cfg.dmg!=null ? cfg.dmg : dmg, 'assault', undefined, true));   // 起手時開槍的減傷算在整輪掃射上
     if(state.over) return end();
     if(live.length===1){ end(); state.transitioning=true; stopIntervalTimer(); _adReload=true; setTimeout(()=>{ state.transitioning=false; goNextBoard(); }, 450); return; }
     if(cfg.max>0 && shots>=cfg.max) return end();
@@ -1830,6 +1831,12 @@ function breakCombo(){
 let owedMiss=null;   // 欠著的 M（見 enemyAttack 的延時／點錯動畫那一段）；stopAll 清，另有 8 秒過期保險
 let _tossMute=false;
 /* 被掐住吸血時延時／點錯（卡上 suck.adMul，12-31 A.L.「米夏吸血時md會造成3倍傷害 也要有受傷音效」）：不演 D／M 片，當場扣 N 倍；受傷音、紅閃、震動照走，跳出扣的數字 */
+/* 抓住型攻擊被打掉的最後一槍（2027-01-01 A.L.，modules/atkshoot.js 叫）：卡上 `suck.crit` ＝清盤爆擊同一套演出與倍率（12-31 A.L.「把吸血打掉的那一擊也要出爆擊特效跟傷害」） */
+function grabBreak(x, y){
+  if(!enemy.suckCrit()){ enemy.suckRelease(); return; }
+  const r=$('top').getBoundingClientRect();
+  bulletTime(()=>{ perfectCritFx({ lx:x-r.left, ly:y-r.top }); enemyDamage(Math.round(hitDamage()*(PC().mul||2)), true, false, 'basic'); enemy.suckRelease(); });
+}
 function suckHurt(dmg, kind){ const k=enemy.suckMul(); if(!k) return false; const d=Math.round(dmg*k); floatDmg('-'+d, '50%', '40%', true); enemyAttack(d, kind, undefined, true); return true; }
 function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   /* ADM 輪換（12-07 Ray 守墓者墓穴突襲型：「已中m的話 如果再m就d」）：血手印還在畫面上（M 已打到、還沒清）⇒ 這一下點錯當延時 D 演、照 D 的傷害 */
@@ -1871,14 +1878,14 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   /* -2450（Ray：「噴鱗跟鱗雨要有一點時間差，鱗雨時才受擊」）：先噴、隔一拍鱗雨刮過，這一擊（扣血、計數、畫面抖動）延到鱗雨那一刻 */
   if(_plain && (kind==='delay'||kind==='wrong') && !_rainLanded){
     const wait=_feather ? enemy.featherBurst() : enemy.skyScaleRain();
-    if(wait>0){ setTimeout(()=>{ if(state.over) return; enemyAttack(dmg, kind, saintAmt, true); }, wait); return; }
+    if(wait>0){ const f=atkShoot.track(); f.wait(wait); setTimeout(()=>f.run(()=>{ if(state.over) return; enemyAttack(dmg, kind, saintAmt, true); }), wait); return; }
   }
   /* 卡上 `delayVenom:true`（ver -2533，蜈蚣）：延時＝噴毒 → 一秒後毒液刷過全畫面那一刻才扣血，並污損數字盤（清盤才解除） */
   const _venom = kind==='delay' && !!((GAME_CONFIG.enemies||{})[state.currentEnemyKey]||{}).delayVenom;
   if(_venom && !_rainLanded){
     venomImgs();   // 先暖九張潑痕圖：毒雨到之前約一秒，圖已經在快取裡
     const wait=enemy.venomSpit();
-    if(wait>0){ setTimeout(()=>{ if(state.over) return; enemyAttack(dmg, kind, saintAmt, true); }, wait); return; }
+    if(wait>0){ const f=atkShoot.track(); f.wait(wait); setTimeout(()=>f.run(()=>{ if(state.over) return; enemyAttack(dmg, kind, saintAmt, true); }), wait); return; }
   }
   if(_venom){ venomBoard(); dmg=0; }
   /* A／D 互換模式（12-06 守墓者，state.adSwap）：石棺的效果跟著片子走 —— A 放飛起掉棺（上棺、不扣血）、D 放射棺（下棺、扣血）。撞破石棺（_crashHit）不換。 */
@@ -1912,7 +1919,8 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
     const hitNow = kind==='wrong'
       ? ()=>{ const o=owedMiss; owedMiss=null; if(state.over || !o || state.enemyHp<=0) return; missHealNow(o.n); adSwapFlip(); enemyAttack(o.dmg, 'wrong', o.n>1 ? o.saint : saintAmt, true); }
       : ()=>{ if(state.over || state.enemyHp<=0) return; enemyAttack(dmg, kind, saintAmt, true); if(enemy.delayWipes()){ wipeBoard(); resetIntervalDeadline(); } };   // 片上寫 wipe＝打到那一格整盤碎掉（12-17 米夏 D）
-    const wait=enemy.playActionClip(kind==='wrong' ? 'miss' : 'delay', null, { onHit:hitNow, boardDone:kind==='wrong' });   // 點錯播 M（沒有 M 的怪 clipFor 會借延時那一支，ver -2524）；12-03 ADM 排隊：扣血由 enemy 在真的打到那一刻叫 hitNow
+    const f=atkShoot.track(), wait=enemy.playActionClip(kind==='wrong' ? 'miss' : 'delay', null, { onHit:()=>f.run(hitNow), boardDone:kind==='wrong' });   // 點錯播 M（沒有 M 的怪 clipFor 會借延時那一支，ver -2524）；12-03 ADM 排隊：扣血由 enemy 在真的打到那一刻叫 hitNow
+    f.wait(wait);
     if(wait>0) return;
     if(kind==='wrong') owedMiss=null;   // 沒有動作片（當場結算）＝沒有欠
   }
@@ -2087,6 +2095,7 @@ function enemyAttack(dmg, kind, saintAmt, _rainLanded){
   const immune = partner.immuneActive();
   if(immune && dmg>0) floatDmg((L.battle.immune||i18nT('免傷')),'50%','46%',true);
   // 鎖血（管理人測試，ver -463）：只擋掉血這一行——上面的特效/計數照走，手感不失真
+  if(!_scriptedAtk) dmg=atkShoot.soften(dmg);   // 攻擊演出中開的槍（2027-01-01）
   /* 酒「苦行者」（ver -3194）：受到的傷害 ×0.8。只在真的扣血這一行乘（聖徒化／惡夢化的槽不受影響）。 */
   if(dmg>0){ const _dm=prog.drinkMul('dmgTaken'); if(_dm!==1) dmg=Math.max(1, Math.round(dmg*_dm)); }
   if(dmg>0 && !_scriptedAtk){ const _v=enemy.seedSurge(); if(_v>0){ dmg+=_v; floatDmg('-'+_v,'14%','80%',false,'vinedmg'); } }   // 寄生中又被打中：藤跳兩格＋額外傷害（12-15）
@@ -3214,7 +3223,7 @@ function cryptTakenFx(who){
              { duration:1200, easing:'cubic-bezier(.3,.1,.4,1)', fill:'forwards' });
   setTimeout(()=>el.remove(), 1300);
 }
-function stopAll(){ owedMiss=null; prog.setBattleAllStars(null);
+function stopAll(){ owedMiss=null; atkShoot.clear(); prog.setBattleAllStars(null);
   stopSweep();   // 掃射逐格計傷（12-25 效能：勝負／離戰當下就停，不等下一拍）
   coffin.clearAll();
   crypt.abort(); crPrevBoard=null; clearTimeout(enemyAttack._crT);
@@ -3716,7 +3725,7 @@ function storyFramed(){ return state.tutorialStoryRun || state.scriptRun; }
      在那裡開特例會讓「這一場到底重置了什麼」變成兩份答案（鐵律 7）。
    ⚠ 段落的收尾有三處，全部走 `endSession()`（鐵律 8）：`sessionEnd` 的那一場打贏、
      `goHome`（回首頁／被抬走）、`progress.newRun`（重開一輪，由 main 呼叫）。 */
-let sessionCarry=null;                 // { saintUsed, partnerUsed, energy }
+let sessionCarry=null;                 // { installUsed, partnerUsed, energy }
 export function sessionOf(battleId){
   const b=GAME_CONFIG.battles && GAME_CONFIG.battles[battleId];
   return (b && b.session) || null;
@@ -3726,8 +3735,8 @@ export function sessionOf(battleId){
    戰鬥外用：這一局（連戰中）的變身槽已經用掉 ⇒ 解開帶過場的那一份，下一隻怪開打就是滿槽。
    ⚠ 沒有連戰中的帳（`sessionCarry`）＝下一場本來就是新的一局、滿槽 ⇒ 回 false（不扣道具）。 */
 export function refillCarriedInstall(){
-  if(!sessionCarry || !sessionCarry.saintUsed) return false;
-  sessionCarry.saintUsed=false;
+  if(!sessionCarry || !Object.values(sessionCarry.installUsed||{}).some(Boolean)) return false;
+  sessionCarry.installUsed={};   // 三種變身一起補滿
   return true;
 }
 export function battleNeedsGate(battleId){
@@ -3917,7 +3926,7 @@ function carryHpOrClear(){
 }
 function sessionSave(){
   if(!state.battleSession) return;
-  sessionCarry={ saintUsed:!!state.saintUsedThisBattle,
+  sessionCarry={ installUsed:Object.assign({}, state.installUsed),
                  partnerUsed:!!state.partnerActiveUsed,
                  activeUsedBy:Object.assign({}, state.activeUsedBy||{}, { [state.pickedPartner]:!!state.partnerActiveUsed }),
                  cryptTaken:Object.assign({}, state.cryptTaken||{}),
@@ -3976,7 +3985,7 @@ function win(){
     if(state.storyBattle && _wsb && _wsb.talkOnce) prog.addFlags([_wsb.talkOnce]);   // 只有劇情戰記（ver -493）
     /* `saintFlag`（ver -2269）：打贏時**這一場用過聖徒化**就插這支旗 —— 戰後劇情靠 `onlyIf`／`skipIf` 分兩種說法。
        ⚠ 只在打贏這一刻記（同 talkOnce）：打輸回檔重打，以最後打贏的那一次為準。 */
-    if(_wsb && _wsb.saintFlag && state.saintUsedThisBattle) prog.addFlags([_wsb.saintFlag]);
+    if(_wsb && _wsb.saintFlag && state.installUsed.si) prog.addFlags([_wsb.saintFlag]);
   }
   enemy.playEndVoice(true);   // 敵人卡的 winVoice（ver -1920）
   state.over=true; clockPause(); stopAll();
@@ -4493,7 +4502,7 @@ export function startGame(){
      ⚠ 段落是**這一場的卡**宣告的：接得上（同一段）就沿用，接不上就是新的一段。 */
   { const sess = sb && sb.session || null;
     if(sess && state.battleSession===sess && sessionCarry){
-      state.saintUsedThisBattle = sessionCarry.saintUsed;
+      state.installUsed         = Object.assign({}, sessionCarry.installUsed||{});   // 三種變身各一格（2027-01-01）
       state.activeUsedBy        = Object.assign({}, sessionCarry.activeUsedBy||{});   // 逐位（ver -1844）
       state.cryptTaken          = Object.assign({}, sessionCarry.cryptTaken||{});    // 被墓穴吞掉的誰（12-07）
       if(state.pickedPartner && state.cryptTaken[state.pickedPartner]){   // 同一局裡被吞掉的不會回來：換剩下的，沒有就留空

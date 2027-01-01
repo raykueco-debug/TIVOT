@@ -1077,6 +1077,8 @@
     100%{opacity:0;   transform:translate(var(--dx),var(--dy)) scale(1.5);}
   }
   #fxTop{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden;}
+  /* 被抓住時還要點幾下（modules/atkshoot.js） */
+  .grab-count{position:absolute;left:50%;top:66%;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:20px;font-weight:700;letter-spacing:.08em;text-shadow:0 0 6px #b0101c,0 0 2px #000,0 1px 3px #000;}
   /* ══ 子彈的火線（ver -1622）══ 一條帶漸層的細長條，尾端淡、頭端亮到爆白。
      ⚠ `mix-blend-mode:screen`（同飛刀／星芒）：黑的地方自然消失，疊在敵人身上是加亮。
      ⚠ `transform-origin:0 50%` —— 旋轉軸在尾端，平移的那一點就是「尾巴在哪」。
