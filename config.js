@@ -130,7 +130,7 @@ export const HITFX = {
  *     以為是快取卡住 —— 版本號不動就等於沒有版本號）。
  *  ⚠ 它同時是**暖開機戳記的鑰匙**（main.js 的 `WARM_BOOT`）：版本一變，
  *    上一版的戳記就失效 → 下一次開機重跑完整讀取。那正是改版後該有的行為。 */
-export const VERSION = 'ver 2027.01.02-4088';
+export const VERSION = 'ver 2027.01.02-4089';
 
 /* ══ 空中怪 16 隻的戰鬥卡（ver -2268）══ 每一隻一張 `flight_<鍵>`（飛行頁 `battleIdFor` 的命名），
    內容同羽蛇那一場：船戰、艦載武器音、連射間隔 180ms。⚠ 這份鍵清單在三處：這裡／
@@ -6599,7 +6599,7 @@ export const ENEMY_DODGE = {
   cap_downtown1: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_downtown1_block_v1_slim/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_downtown1_parry_v1_slim/', f:3 }] } },
   cap_downtown2: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/cap_downtown2_block_v1_slim/', hold:[1,6], se:'se_sword_block' }, cuts:[{ dir:'resources/enemy/anim/cap_downtown2_parry_v1_slim/', f:3 }] } },
   man_misha_ni_body: { guard:{ minMs:120, cuts:[
-    { dir:'resources/enemy/anim/man_misha_ni_cutL_v1/', f:2 }, { dir:'resources/enemy/anim/man_misha_ni_cutR_v1/', f:2 } ] },   // 左右劈落（12-18）：普攻每被擋一發輪流播，規則同一般米夏
+    { dir:'resources/enemy/anim/man_misha_ni_cutL_v2/', f:2 }, { dir:'resources/enemy/anim/man_misha_ni_cutR_v1/', f:2 } ] },   // 左右劈落（12-18）：普攻每被擋一發輪流播，規則同一般米夏
     catchGun:{ dir:'resources/enemy/anim/man_misha_ni_catch_v1/', from:0, hold:[8,28], fist:30, toss:38, palm:[429,166], hand:[690,305], lead:125 } },   // 夢魘米夏接彈（12-18 A.L. 剪 misha_ni_catch3_cut）：反擊打中＝伸掌擋彈，張掌循環到那把槍打完 → 握拳 → 甩手灑碎彈片（enemy.catchGun）
   man_misha: { guard:{ minMs:120, heavy:{ dir:'resources/enemy/anim/man_misha_guard_heavy_v1_slim/', hold:[1,6], se:'se_sword_block' }, cuts:[
     { dir:'resources/enemy/anim/man_misha_cut8s_dl_v1/', f:2 },   // 右上往左下劈
@@ -6627,6 +6627,7 @@ export const ENEMY_AIM = {
   anya_si_nightmareboss: [[195,105],[211,105],[227,105],[242,105],[180,128],[242,128],[258,128],[227,151],[242,151],[258,151],[195,174],[211,174],[227,174],[242,174],[258,174],[164,198],[180,198],[195,198],[211,198],[227,198],[242,198],[164,221],[180,221],[648,244],[664,244],[680,244],[695,244],[711,244],[617,267],[633,267],[648,267],[664,267],[680,267],[695,267],[711,267],[727,267],[742,267],[758,267],[773,267],[789,267],[805,267],[852,267],[633,291],[648,291],[664,291],[680,291],[695,291],[711,291],[727,291],[742,291],[758,291],[773,291],[789,291],[805,291],[820,291],[836,291],[852,291],[133,314],[633,314],[648,314],[664,314],[680,314],[695,314],[711,314],[727,314],[742,314],[758,314],[773,314],[789,314],[117,337],[648,337],[664,337],[680,337],[695,337],[711,337],[117,360],[648,360],[664,360],[680,360],[695,360],[711,360],[117,384],[664,384],[680,384],[695,384],[711,384],[117,407],[711,407],[117,500],[117,523]],
 };
 export const ENEMY_MISS = {
+  man_lunaria: { dir:'resources/enemy/anim/man_lunaria_miss_v1_slim/', hit:8, noDmg:1 },   // 璐娜莉亞 M＝殺氣（2027-01-02 A.L.「接M」）：狂風從第 5 格起，第 8 格全滿＝清玩家破防值（程式待接，見 TO_CODE）；第 42～46 格倒放開頭回 I
   man_misha_onewing: { dir:'resources/enemy/anim/misha_onewing_atk_v1_slim/', hit:10, windupSe:'se_flame', fx:[{ frame:4, se:'se_clothes', vol:0.7 }, { frame:9, se:'se_sword_swing' }, { frame:10, type:'shake', level:'heavy', se:'se_flesh', vol:0.8 }, { frame:10, se:'se_flame' }, { frame:18, se:'se_land', vol:0.5 }] },   // 單翼米夏 M：衝到鏡頭前紫光橫斬（12-30 A.L. 剪 misha_onewing_rush_hw_v1_cut，27 拍；原本是 A，改成「A 吸血，另外兩個 DM 輪播」＝卡上 admCycle:['delay','miss']）；音效暫配
   anya_si_rampage: { dir:'resources/enemy/anim/anya_rampage_miss_v1/', hit:20, windupSe:'se_flame', fx:[{ frame:20, type:'shake', level:'heavy' }, { frame:26, type:'shake', level:'heavy' }, { frame:26, se:'se_flame' }, { frame:32, type:'shake', level:'heavy' }, { frame:32, se:'se_flame' }] },   // 暴走安雅 M（12-29 A.L. 剪 anya_rampage_wing_hw_v1_cut，67 格）：抱頭、炎翼連打鏡頭三下；第 20 格打到
   man_nemo14: { dir:'resources/enemy/anim/man_nemo14_miss_v1_slim/', hit:4, fx:[{ frame:4, type:'muzzle', gun:'player', at:[0.547,0.566], k:2.2 }, { frame:4, type:'muzzle', gun:'player', at:[0.791,0.296], k:1.9 }, { frame:4, se:'em_shot' }, { frame:6, se:'em_shot' }] },   // 14 歲尼莫 M＝右閃開槍（12-22 A.L. 剪 n14_M3_opt_cut，21 格）：空中 4 開火 → 落地 → 起身回待機
